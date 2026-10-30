@@ -1,0 +1,104 @@
+# Dipwise
+
+Stock alerts for people who buy dips with a plan. You mark the price range where you'd buy and where you'd sell, and an owl called Dippy tells you when a stock gets there. No account, no ads, and it never connects to your broker.
+
+iPhone, iPad, Apple Watch and widgets. English, German, Spanish, French, Italian, Brazilian Portuguese, Japanese and Korean.
+
+Not on the App Store yet.
+
+## What works
+
+**Plans and alerts**
+- Drag buy and sell zones on a chart
+- 28 smart alert types (RSI, moving averages, trailing stop and so on), with adjustable thresholds
+- "Dippy's recommended set" adds a sensible group of alerts in one tap
+- Odds card: how likely a stock is to reach your zone within 30 and 90 days, worked out from its past year of daily moves
+
+**Portfolio**
+- CSV import from a broker, or manual entry
+- Performance chart, comparison with any ETF or index, allocation, dividend calendar
+- Income goal planner
+- Risk section: volatility, biggest fall, worst day, beta, a 20% crash estimate, largest position
+- Your Profile: investor DNA and blind spots
+
+**Flock (the anonymous community)**
+- Crowd buy and sell zones per stock, top investors, following
+- Fear & Greed index built from the daily check-in
+- Runs on sample data for now, see below
+
+**Daily habit**
+- Morning brief at 8:00 by default, recapping the last session
+- Streaks, levels, Dip Journal
+- 13 achievements, each with an outfit for Dippy. Pro members also get a flag for one of 15 countries
+
+**Everything else**
+- Seven widgets, Apple Watch app
+- Desk Mode for iPhone Duo, using the outer display while the phone stands on a desk
+- Paywall with yearly, monthly and lifetime plans, plus a 10-minute Pro preview once a day
+- Company logos on stock tiles
+
+**App Store material** (in `Marketing/AppStore/`)
+- Screenshots for iPhone 6.9", 6.5", 6.3", iPad 13" and Apple Watch
+- Headers, header videos and search images in all 8 languages
+- Listing text in `Listing.md`, including names and keywords per language
+- `Marketing/ScreenshotStudio/validate_assets.swift` checks all of it against Apple's sizes
+
+## What's left before launch
+
+Must do:
+
+1. **App Store Connect record.** The connected record uses the bundle ID `app.bitrig.new.b4536f9a-42fb-4a06-a480-36c5362c8e18`, the app builds as `app.bitrig.lukaskaniansky.dipwise`. They have to match. There may also be a duplicate Dipwise record to clean up, which could be why the plain name "Dipwise" was refused in German.
+2. **Flock.** `FlockConfiguration.containerID` is still nil, so release builds hide the Flock. Set the container, add the iCloud entitlement and deploy `CloudKitSchema.ckdb`. The screenshots show the Flock, so App Review will reject them if this isn't done. Crowd views also need enough members before they show anything real, so launch needs a plan for the first weeks.
+3. **Market data.** `MarketData.proxyURL` is nil, so the app reads Yahoo's unofficial API directly. That isn't licensed for a commercial app. Deploy `Backend/quote-proxy` with a paid data key (15-minute delayed data is enough).
+4. **Push alerts.** Same worker. Create the KV namespace (the id in `wrangler.toml` is a placeholder) and add the APNs secrets. Until then alerts rely on background refresh and won't be instant.
+5. **Pro products.** Create `dipwise.pro.monthly`, `dipwise.pro.yearly` and `dipwise.pro.lifetime` in App Store Connect. Planned prices: €6.99, €49.99 with a 7-day trial, €149.99.
+6. **Legal bits.** Host `PrivacyPolicy.md` somewhere public, and replace `support@example.com` in `AppLinks.swift` and the privacy policy.
+7. **Logos.** They come from Parqet's public logo service, with financialmodelingprep.com as backup. Check the terms of both or move to a licensed source.
+
+Should do:
+
+- Real device testing, especially notifications, widgets, Apple Watch and iPhone Duo. Most testing so far has been in the simulator.
+- Go through every screen in every language. Recent strings were translated without a native speaker reading them.
+- Screen-by-screen check of Dippy with outfits on, the latest layout fix hasn't been looked at everywhere.
+- In the App Store images only the header, videos and search images are localized. Screenshots are English, with English app screens.
+- iPad screenshots use older captures than the iPhone set.
+- The odds and Fear & Greed screenshots are drawn by hand from demo numbers. Keep them in line with the real screens if those change.
+
+## Ideas for after launch
+
+- Earnings and dividend date alerts (needs an earnings feed)
+- "Why it moved" inside an alert (needs a news feed)
+- Per-stock Flock positioning: share of the flock holding it and their average entry
+- Weekly portfolio report as a card people can share
+- A/B test the Pro preview and the search image
+
+## Project layout
+
+```
+App/                    iPhone and iPad app
+Shared/                 Code shared with widgets and watch
+Widget Extension/       iPhone widgets
+Watch/                  Apple Watch app
+Watch Widget Extension/ Watch complications
+Backend/quote-proxy/    Cloudflare Worker: quotes and push alerts
+Marketing/AppStore/     Finished store assets and listing text
+Marketing/ScreenshotStudio/  Scripts that generate those assets
+```
+
+The project is built with Bitrig and defined by `Project.json`.
+
+```
+bitrig build -destination "generic/platform=iOS Simulator"
+bitrig preview -platform iOS
+```
+
+Regenerate store images:
+
+```
+python3 Marketing/ScreenshotStudio/compose.py Marketing/ScreenshotStudio/Raw Marketing/AppStore
+swift Marketing/ScreenshotStudio/validate_assets.swift Marketing/AppStore
+```
+
+Debug builds accept launch arguments for screenshots, such as `-demoPortfolio`, `-previewPro YES`, `-startTab flock`, `-openStock NVDA` and `-marketingScene lock`. There's a full list in `Marketing/AppStore/Listing.md`.
+
+The API key and the APNs key belong in Cloudflare secrets only, never in the app.
