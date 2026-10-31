@@ -1235,10 +1235,10 @@ def inner_display(screen, height):
 
 
 def duo_story(raw, raw_dir):
-    """The iPhone Duo set: Desk Mode on the outer display, standing on its edge, and the roomy inner display."""
+    """The iPhone Duo set, eight images: Desk Mode standing on its edge, the inner display, and the everyday screens."""
     W, H = 2007, 2853
     k = W / 1320
-    story = ForestStory((W, H), 4, 1500)
+    story = ForestStory((W, H), 8, 1500)
     bezel = Bezel("iphone-duo-outer-landscape", upside_down=True)
     x = story.x
     caption = font(ROUNDED, 74, "Semibold")
@@ -1267,13 +1267,24 @@ def duo_story(raw, raw_dir):
 
     for index, text, sub, name in [
         (2, "Open it.\n*See more.*", "Your whole portfolio on the inner display.", "duo-inner-home"),
-        (3, "See your *odds*\nin full.", "Charts and numbers, with nothing cut off.", "duo-inner-odds"),
+        (4, "See your *odds*\nin full.", "Charts and numbers, with nothing cut off.", "duo-inner-odds"),
+        (7, "See what the\n*flock* is doing.", "Fear & Greed, and what investors are doing.", "duo-inner-flock"),
     ]:
         story.title(index, text, 180, 190)
         line(index, sub, 610)
         story.place(index, inner_display(raw(name), 2040), W / 2, 760)
 
-    return story.frames(["01-built-for-duo", "02-plans-and-flock", "03-inner-display", "04-odds"]), story.canvas
+    # The everyday screens, on the outer display, closed in the hand.
+    for index, text, sub, name in [
+        (3, "Show me where\nyou'd *buy*.", "Drag your buy zone right on the chart.", "duo-outer-plan"),
+        (5, "Get alerted the\n*moment it dips*.", "Right on the lock screen, the second it happens.", "duo-outer-lock"),
+        (6, "*28* alerts,\nin plain words.", "Trend, momentum, and your own position.", "duo-outer-smart"),
+    ]:
+        story.title(index, text, 180, 190)
+        line(index, sub, 610)
+        story.place(index, inner_display(raw(name), 2040), W / 2, 760)
+
+    return story.frames(["01-built-for-duo", "02-plans-and-flock", "03-inner-display", "04-buy-zone", "05-odds", "06-alert", "07-smart-alerts", "08-flock"]), story.canvas
 
 
 # MARK: - iPad

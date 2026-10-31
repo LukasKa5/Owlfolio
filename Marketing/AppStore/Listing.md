@@ -189,4 +189,4 @@ Regenerate with the same command as the screenshots; `compose.py` writes `Header
 
 ## iPhone Duo screenshots
 
-Four images in `iPhone-Duo-2007x2853/` and `iPhone-Duo-1398x2034/`: Desk Mode standing on its edge, its plans and flock pages, and the inner display with Home and the odds. The wording is "made specifically for it" rather than "best", because Apple asks not to make claims that can't be verified.
+Eight images in `iPhone-Duo-2007x2853/` and `iPhone-Duo-1398x2034/`: Desk Mode, its plans and flock pages, the inner display with Home, the odds and the Flock, and the buy zone, alert and smart alert screens on the outer display. The wording is "made specifically for it" rather than "best", because Apple asks not to make claims that can't be verified.
