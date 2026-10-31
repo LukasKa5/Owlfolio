@@ -22,7 +22,7 @@ let mint = c(0x2FE6A0)
 let amber = c(0xFFB224)
 
 // Night-sky background
-ctx.drawLinearGradient(grad([c(0x0A1A2C), c(0x143A52), c(0x1E5068), c(0x0A1C2C)], [0, 0.45, 0.72, 1]), start: P(512, 0), end: P(512, 1024), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+ctx.drawLinearGradient(grad([c(0x16405A), c(0x0C2438), c(0x060F1C)], [0, 0.5, 1]), start: P(300, 0), end: P(724, 1024), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 
 // Chart grid
 ctx.setStrokeColor(c(0xFFFFFF, 0.06)); ctx.setLineWidth(4)
