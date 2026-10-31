@@ -12,6 +12,7 @@ let folder = URL(fileURLWithPath: arguments[1])
 let output = URL(fileURLWithPath: arguments[2])
 let fps = Int32(arguments[3]) ?? 30
 let isPreview = arguments.count > 4 && arguments[4] == "preview"
+let isSocial = arguments.count > 4 && arguments[4] == "social"
 
 let frames = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
     .filter { $0.pathExtension == "png" }
@@ -39,7 +40,7 @@ let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
         AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
     ],
     AVVideoCompressionPropertiesKey: [
-        AVVideoAverageBitRateKey: isPreview ? 11_000_000 : 60_000_000,
+        AVVideoAverageBitRateKey: isPreview ? 11_000_000 : (isSocial ? 14_000_000 : 60_000_000),
         AVVideoProfileLevelKey: isPreview ? AVVideoProfileLevelH264High40 : AVVideoProfileLevelH264HighAutoLevel,
         AVVideoExpectedSourceFrameRateKey: fps,
         AVVideoMaxKeyFrameIntervalKey: fps,
