@@ -1767,11 +1767,12 @@ def localized_lock_screen(raw, raw_dir, lang):
     return screen
 
 
-def lock_alert_card(raw_dir, lang, width=1236):
+def lock_alert_card(raw_dir, lang, width=1236, logical=412, body=None):
     """iOS's lock screen notification, drawn at 3x in the language: the light platter, the icon, the title, "now", and
     the body, the same colors as the app's own render."""
-    _, now, title, body = LOCK_ALERT[lang]
-    k = width / 412
+    _, now, title, full_body = LOCK_ALERT[lang]
+    body = body or full_body
+    k = width / logical
     pad_x, pad_y, icon = 14 * k, 12 * k, 38 * k
     title_font = text_font_for(lang, 15 * k, "Semibold")
     body_font = text_font_for(lang, 15 * k, "Regular")
@@ -1804,27 +1805,37 @@ def lock_alert_card(raw_dir, lang, width=1236):
     return card
 
 
+# The alert's short form for search: one line someone can read at thumbnail size.
+SEARCH_ALERT = {
+    "en": "Now $211.38. Your plan: buy 3 shares.",
+    "de": "Jetzt 211,38 $. Dein Plan: 3 Aktien kaufen.",
+    "es": "Ahora 211,38 $. Tu plan: comprar 3 acciones.",
+    "fr": "Maintenant 211,38 $. Plan : acheter 3 actions.",
+    "it": "Ora 211,38 $. Il tuo piano: comprare 3 azioni.",
+    "pt-BR": "Agora US$ 211,38. Plano: comprar 3 ações.",
+    "ja": "現在 $211.38。プラン：3株購入。",
+    "ko": "현재 $211.38. 계획: 3주 매수.",
+}
+
+
 def search_asset(raw, raw_dir, size, lang="en"):
-    """The search results asset, the header's sibling: the same night forest, the same big line with the moon as a
-    letter, and then the app itself, as Apple asks for search: what it does at a glance, shown firsthand. A real iPhone
-    rises from the bottom edge the way Dippy does on the header, its dip alert lifted off the lock screen, large enough
-    to read even as a small search result, with Dippy perched on top. Everything is in the asset's language."""
+    """The search results asset, built for its real size, a small card among other apps. Three things and nothing
+    else: the header's line saying what the app does, Dippy's face from the header, the strongest thing to catch an
+    eye in a list, and the one moment the app exists for, a real iOS alert, large enough to read at thumbnail size."""
     W, H = size
     u = H / 1080
     cx = W / 2
     canvas = header_scene(size)
-    moonlit_line(canvas, SEARCH_LINES[lang], cx, 0, lang, H * 0.1, min(W * 0.88, H * 1.42), u, middle=H * 0.13)
-
-    phone = Bezel("iphone-18-pro-max")
-    top = H * 0.39
-    device, k = phone.device(localized_lock_screen(raw, raw_dir, lang), H * 1.25)
-    left = round(cx - device.width / 2)
-    shadowed(canvas, device, left, round(top), blur=round(40 * u), offset=round(26 * u), opacity=170)
-    bx, by = phone.box[0], phone.box[1]
-    at = lambda px, py: (left + (bx + px) * k, top + (by + py) * k)
-    card = lock_alert_card(raw_dir, lang)
-    lift_over(canvas, card, at, k, (42, 708, 1278, 708 + card.height), scale=1.5)
-    perch(canvas, raw_dir, "idle", cx + device.width / 2 - 150 * u, top + 10 * u, H * 0.13)
+    moonlit_line(canvas, SEARCH_LINES[lang], cx, 0, lang, H * 0.105, min(W * 0.9, H * 1.42), u, middle=H * 0.14)
+    owl = H * 0.66
+    perch(canvas, raw_dir, "idle", cx, H * 0.26 + owl * 0.97, owl)
+    # As large as the language allows while the alert stays on one line under its title.
+    width = round(min(W * 0.86, H * 1.5))
+    for logical in range(330, 460, 10):
+        card = lock_alert_card(raw_dir, lang, width=width, logical=logical, body=SEARCH_ALERT[lang])
+        if card.height * logical / width <= 66:
+            break
+    shadowed(canvas, card, cx - card.width / 2, H * 0.965 - card.height, blur=round(36 * u), offset=round(18 * u), opacity=170)
     return canvas
 
 
