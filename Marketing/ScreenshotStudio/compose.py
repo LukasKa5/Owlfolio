@@ -1216,7 +1216,7 @@ def iphone_story(raw, raw_dir):
 
 # MARK: - iPhone Duo
 
-def inner_display(screen, height):
+def inner_display(screen, height, crease=True):
     """iPhone Duo open flat: the inner display in a slim dark frame with an aluminum edge, and the crease of the hinge
     just catching the light down the middle."""
     frame = round(height * 0.012)
@@ -1228,9 +1228,10 @@ def inner_display(screen, height):
     d.rounded_rectangle((0, 0, device.width - 1, device.height - 1), radius=r + frame, fill=(14, 14, 16, 255), outline=(170, 176, 182, 255), width=max(3, frame // 3))
     image = screen.convert("RGB").resize((w, h), Image.LANCZOS)
     device.paste(image, (frame, frame), rounded_mask((w, h), r))
-    crease = Image.new("RGBA", device.size, (0, 0, 0, 0))
-    ImageDraw.Draw(crease).rectangle((device.width // 2 - 2, frame, device.width // 2 + 2, device.height - frame), fill=(0, 0, 0, 16))
-    device.alpha_composite(crease)
+    if crease:
+        fold = Image.new("RGBA", device.size, (0, 0, 0, 0))
+        ImageDraw.Draw(fold).rectangle((device.width // 2 - 2, frame, device.width // 2 + 2, device.height - frame), fill=(0, 0, 0, 16))
+        device.alpha_composite(fold)
     return device
 
 
@@ -1282,7 +1283,7 @@ def duo_story(raw, raw_dir):
     ]:
         story.title(index, text, 180, 190)
         line(index, sub, 610)
-        story.place(index, inner_display(raw(name), 2040), W / 2, 760)
+        story.place(index, inner_display(raw(name), 2040, crease=False), W / 2, 760)
 
     return story.frames(["01-built-for-duo", "02-plans-and-flock", "03-inner-display", "04-buy-zone", "05-odds", "06-alert", "07-smart-alerts", "08-flock"]), story.canvas
 
