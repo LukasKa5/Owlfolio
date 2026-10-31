@@ -1,5 +1,6 @@
 // Encodes a folder of numbered PNG frames into an H.264 .mov with AVFoundation, tagged Rec. 709, for App Store
-// header videos.  Usage: encode_frames <frames folder> <output.mov> <fps>
+// header videos, or with "preview" for app previews.
+// Usage: encode_frames <frames folder> <output.mov> <fps> [preview]
 
 import AVFoundation
 import CoreGraphics
@@ -10,6 +11,7 @@ let arguments = CommandLine.arguments
 let folder = URL(fileURLWithPath: arguments[1])
 let output = URL(fileURLWithPath: arguments[2])
 let fps = Int32(arguments[3]) ?? 30
+let isPreview = arguments.count > 4 && arguments[4] == "preview"
 
 let frames = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
     .filter { $0.pathExtension == "png" }
@@ -24,7 +26,9 @@ let first = image(at: frames[0])
 let width = first.width, height = first.height
 try? FileManager.default.removeItem(at: output)
 
-let writer = try AVAssetWriter(outputURL: output, fileType: .mov)
+let videoOutput = isPreview ? output.deletingPathExtension().appendingPathExtension("video.mov") : output
+try? FileManager.default.removeItem(at: videoOutput)
+let writer = try AVAssetWriter(outputURL: videoOutput, fileType: .mov)
 let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
     AVVideoCodecKey: AVVideoCodecType.h264,
     AVVideoWidthKey: width,
@@ -35,8 +39,8 @@ let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
         AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
     ],
     AVVideoCompressionPropertiesKey: [
-        AVVideoAverageBitRateKey: 60_000_000,
-        AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
+        AVVideoAverageBitRateKey: isPreview ? 11_000_000 : 60_000_000,
+        AVVideoProfileLevelKey: isPreview ? AVVideoProfileLevelH264High40 : AVVideoProfileLevelH264HighAutoLevel,
         AVVideoExpectedSourceFrameRateKey: fps,
         AVVideoMaxKeyFrameIntervalKey: fps,
     ],
@@ -70,9 +74,41 @@ input.markAsFinished()
 let done = DispatchSemaphore(value: 0)
 writer.finishWriting { done.signal() }
 done.wait()
-if writer.status == .completed {
-    print("wrote \(output.path)")
-} else {
-    print("failed: \(String(describing: writer.error))")
-    exit(1)
+guard writer.status == .completed else {
+  print("failed: \(String(describing: writer.error))")
+  exit(1)
 }
+
+// App previews need a stereo AAC track, even a silent one, and nothing else about the picture changes.
+if isPreview {
+  let seconds = Double(frames.count) / Double(fps)
+  let audioURL = output.deletingPathExtension().appendingPathExtension("silence.m4a")
+  try? FileManager.default.removeItem(at: audioURL)
+  let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 256_000]
+  do {
+    let file = try AVAudioFile(forWriting: audioURL, settings: settings)
+    let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(48_000))!
+    buffer.frameLength = buffer.frameCapacity
+    for channel in 0..<Int(file.processingFormat.channelCount) {
+      memset(buffer.floatChannelData![channel], 0, Int(buffer.frameLength) * MemoryLayout<Float>.size)
+    }
+    for _ in 0..<Int(seconds.rounded(.up)) { try file.write(from: buffer) }
+  }
+  let merged = DispatchSemaphore(value: 0)
+  Task {
+    let composition = AVMutableComposition()
+    let video = AVURLAsset(url: videoOutput), audio = AVURLAsset(url: audioURL)
+    let range = CMTimeRange(start: .zero, duration: try await video.load(.duration))
+    let v = try await video.loadTracks(withMediaType: .video)[0], a = try await audio.loadTracks(withMediaType: .audio)[0]
+    try composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)!.insertTimeRange(range, of: v, at: .zero)
+    try composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)!.insertTimeRange(range, of: a, at: .zero)
+    try? FileManager.default.removeItem(at: output)
+    let session = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough)!
+    try await session.export(to: output, as: .mov)
+    merged.signal()
+  }
+  merged.wait()
+  try? FileManager.default.removeItem(at: videoOutput)
+  try? FileManager.default.removeItem(at: audioURL)
+}
+print("wrote \(output.path)")

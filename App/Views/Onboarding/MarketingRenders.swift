@@ -163,19 +163,22 @@ struct MarketingRenders: View {
     try? await Task.sleep(for: .seconds(2))
     let day = QuoteService.marketingDate ?? .now
     let morning = Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: day) ?? day
-    let renderer = ImageRenderer(content:
-      // In this pose the outer camera sits in the bottom trailing corner.
-      DeskModeView(frozenDate: morning, simulatedCamera: CGRect(x: 678 - 52, y: 466 - 52, width: 40, height: 40))
-        .environment(quotes)
-        .environment(flock)
-        .modelContainer(DipwiseApp.container)
-        .frame(width: 678, height: 466)
-    )
-    renderer.scale = 3
-    guard let data = renderer.uiImage?.pngData() else { return }
-    let url = URL.documentsDirectory.appending(path: "desk-mode.png")
-    try? data.write(to: url)
-    saved.append(url.lastPathComponent)
+    // Each of Desk Mode's pages, at exactly iPhone Duo's outer display resolution.
+    for page in DeskModeView.Page.allCases {
+      let renderer = ImageRenderer(content:
+        // In this pose the outer camera sits in the bottom trailing corner.
+        DeskModeView(frozenDate: morning, simulatedCamera: CGRect(x: 678 - 52, y: 466 - 52, width: 40, height: 40), startPage: page)
+          .environment(quotes)
+          .environment(flock)
+          .modelContainer(DipwiseApp.container)
+          .frame(width: 678, height: 466)
+      )
+      renderer.scale = 3
+      guard let data = renderer.uiImage?.pngData() else { continue }
+      let name = page == .heatmap ? "desk-mode.png" : "desk-mode-\(page.rawValue).png"
+      try? data.write(to: URL.documentsDirectory.appending(path: name))
+      saved.append(name)
+    }
   }
 
   /// The intro's own "Try it" chip, for the hint on the buy zone screenshot.

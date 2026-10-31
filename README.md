@@ -38,7 +38,8 @@ Not on the App Store yet.
 - Company logos on stock tiles
 
 **App Store material** (in `Marketing/AppStore/`)
-- Screenshots for iPhone 6.9", 6.5", 6.3", iPad 13" and Apple Watch
+- Screenshots for iPhone 6.9", 6.5", 6.3", iPhone Duo, iPad 13" and Apple Watch
+- App preview video in English
 - Headers, header videos and search images in all 8 languages
 - Listing text in `Listing.md`, including names and keywords per language
 - `Marketing/ScreenshotStudio/validate_assets.swift` checks all of it against Apple's sizes

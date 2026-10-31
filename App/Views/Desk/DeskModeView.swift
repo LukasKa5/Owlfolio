@@ -17,12 +17,18 @@ struct DeskModeView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.modelContext) private var modelContext
   @Environment(FlockService.self) private var flock
-  @State private var page = Page.heatmap
+  @State private var page: Page
   @State private var isTouched = false
   @State private var selectedIndex: Int?
   @State private var focus: String?
   @State private var tickerWidth: CGFloat = 0
   @State private var camera: CGRect?
+
+  init(frozenDate: Date? = nil, simulatedCamera: CGRect? = nil, startPage: Page = .heatmap) {
+    self.frozenDate = frozenDate
+    self.simulatedCamera = simulatedCamera
+    _page = State(initialValue: startPage)
+  }
 
   enum Page: String, CaseIterable, Identifiable {
     case heatmap

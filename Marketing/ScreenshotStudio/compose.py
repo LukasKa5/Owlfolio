@@ -1139,12 +1139,12 @@ def night_gauge(story, index, raw_dir):
 
 
 def iphone_story(raw, raw_dir):
-    """Ten pages, one story, told by Dippy in his forest at night, the same world as the header and the search
+    """Nine pages, one story, told by Dippy in his forest at night, the same world as the header and the search
     results. It opens with the header's own line, the moon as the "o" of owl, and ends with Dippy asleep under the
     moon. Phones rise over the forest; where a single card says it better, the card stands on its own."""
     W, H = 1320, 2868
     u = W / 1320
-    story = ForestStory((W, H), 10, 1500)
+    story = ForestStory((W, H), 9, 1500)
     phone = Bezel("iphone-18-pro-max")
     phone_height, phone_top, owl_height = 1990, 740, 230
     x = story.x
@@ -1160,8 +1160,8 @@ def iphone_story(raw, raw_dir):
         return lambda px, py: (left + (bx + px) * k, top + (by + py) * k), k
 
     # 1 · The header's line, moon and all, then the app itself.
-    moonlit_line(story.canvas, "Your *stock-watching*", x(0, W / 2), 0, "en", 118, W * 0.9, 1, middle=232)
-    moonlit_line(story.canvas, "{o}wl.", x(0, W / 2), 0, "en", 200, W * 0.9, 1, middle=420)
+    story.title(0, "Meet *Dippy*.", 150, 170)
+    moonlit_line(story.canvas, "He watches your st{o}cks.", x(0, W / 2), 0, "en", 84, W * 0.9, 1, middle=400, natural=True)
     promises(story.canvas, x(0, W / 2), 560, ["No login", "No ads", "Any broker"], unit=0.86)
     page(0, None, raw("iphone-home"), "wave", top=900, height=1900)
 
@@ -1189,20 +1189,8 @@ def iphone_story(raw, raw_dir):
     page(5, "*28* alerts,\nin plain words.", raw("iphone-plan-smart"), "blush")
     page(6, "I live on your\n*Home Screen*.", fill_black_bottom(raw("iphone-home-widgets")), "look-down", owl_side=-1)
 
-    # 8 · iPhone Duo standing on its edge like a bedside clock, straight on, with room around it.
-    story.title(7, "Your stocks,\n*live on your desk*.", 170)
-    caption = font(ROUNDED, 56, "Semibold")
-    ImageDraw.Draw(story.canvas).text((x(7, W / 2), 560), "The stock tracker made for iPhone Duo", font=caption, fill=(214, 228, 238), anchor="ma")
-    duo = Bezel("iphone-duo-outer-landscape", upside_down=True)
-    front, _ = duo.device(raw("desk-mode"), 800)
-    stand_bottom = 1720
-    top = stand_bottom - front.height
-    standing_shadow(story.canvas, x(7, W / 2), stand_bottom, front.width * 0.92)
-    story.place(7, front, W / 2, top, shadow=0.45)
-    perch(story.canvas, raw_dir, "look-down", x(7, W / 2 - 280), top + 12, owl_height)
-
     # 9 · Apple Watch on its own: big, with its band running off the page, the app filling the display.
-    story.title(8, "Or keep me\non your *wrist*.", 170)
+    story.title(7, "Or keep me\non your *wrist*.", 170)
     wrist = Bezel("watch-series-11")
     watch_device, k = wrist.device(watch_screen(raw("watch-today"), scroll=565), 2050)
     band_fade = Image.new("L", watch_device.size, 255)
@@ -1211,19 +1199,81 @@ def iphone_story(raw, raw_dir):
     for i in range(span):
         bf.line([(0, i), (watch_device.width, i)], fill=round(255 * i / span))
     watch_device.putalpha(Image.composite(watch_device.split()[3], Image.new("L", watch_device.size, 0), band_fade))
-    story.place(8, watch_device, W / 2 - 16, 600)
+    story.place(7, watch_device, W / 2 - 16, 600)
 
     # 10 · Asleep under the moon, rising from the bottom edge like on the header.
-    story.title(9, "Sleep well.\n*I'm on watch.*", 170)
-    full_moon(story.canvas, x(9, W - 260), 760, 92)
+    story.title(8, "Sleep well.\n*I'm on watch.*", 170)
+    full_moon(story.canvas, x(8, W - 260), 760, 92)
     sleeper = owl_image(raw_dir, "sleep", 1150)
     sleeper_top = round(H - sleeper.height * 0.72)
-    paste_clipped(story.canvas, sleeper, round(x(9, W / 2 - sleeper.width / 2)), sleeper_top)
-    sleepy_zs(story.canvas, x(9, W / 2 + 400), sleeper_top - 110, unit=1.4)
+    paste_clipped(story.canvas, sleeper, round(x(8, W / 2 - sleeper.width / 2)), sleeper_top)
+    sleepy_zs(story.canvas, x(8, W / 2 + 400), sleeper_top - 110, unit=1.4)
 
     frames = story.frames(["01-meet-dippy", "02-buy-zone", "03-odds", "04-alert", "05-flock", "06-smart-alerts",
-                           "07-widgets", "08-desk-mode", "09-apple-watch", "10-sleep-well"])
+                           "07-widgets", "08-apple-watch", "09-sleep-well"])
     return frames, story.canvas
+
+
+# MARK: - iPhone Duo
+
+def inner_display(screen, height):
+    """iPhone Duo open flat: the inner display in a slim dark frame with an aluminum edge, and the crease of the hinge
+    just catching the light down the middle."""
+    frame = round(height * 0.012)
+    k = height / screen.height
+    w, h = round(screen.width * k), round(height)
+    device = Image.new("RGBA", (w + frame * 2, h + frame * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(device)
+    r = round(h * 0.045)
+    d.rounded_rectangle((0, 0, device.width - 1, device.height - 1), radius=r + frame, fill=(14, 14, 16, 255), outline=(170, 176, 182, 255), width=max(3, frame // 3))
+    image = screen.convert("RGB").resize((w, h), Image.LANCZOS)
+    device.paste(image, (frame, frame), rounded_mask((w, h), r))
+    crease = Image.new("RGBA", device.size, (0, 0, 0, 0))
+    ImageDraw.Draw(crease).rectangle((device.width // 2 - 2, frame, device.width // 2 + 2, device.height - frame), fill=(0, 0, 0, 16))
+    device.alpha_composite(crease)
+    return device
+
+
+def duo_story(raw, raw_dir):
+    """The iPhone Duo set: Desk Mode on the outer display, standing on its edge, and the roomy inner display."""
+    W, H = 2007, 2853
+    k = W / 1320
+    story = ForestStory((W, H), 4, 1500)
+    bezel = Bezel("iphone-duo-outer-landscape", upside_down=True)
+    x = story.x
+    caption = font(ROUNDED, 74, "Semibold")
+
+    def line(index, text, top=620):
+        ImageDraw.Draw(story.canvas).text((x(index, W / 2), top), text, font=caption, fill=(214, 228, 238), anchor="ma")
+
+    def standing(index, screen, bottom, height=1180):
+        front, _ = bezel.device(screen, height)
+        standing_shadow(story.canvas, x(index, W / 2), bottom, front.width * 0.92, unit=k)
+        story.place(index, front, W / 2, bottom - front.height, shadow=0.45)
+        return bottom - front.height
+
+    story.title(0, "Built for\n*iPhone Duo*.", 200, 215)
+    line(0, "The stock tracker made specifically for it.", 690)
+    top = standing(0, raw("desk-mode"), 2330)
+    perch(story.canvas, raw_dir, "look-down", x(0, W / 2 - 480), top + 20, 340)
+    line(0, "Stand it on your desk. Live heatmap, your total, a ticker.", 2470)
+
+    story.title(1, "Your *plans*.\nThe *flock*. At a glance.", 200, 190)
+    line(1, "Swipe between them on the outer display.", 640)
+    first, _ = bezel.device(raw("desk-mode-plans"), 900)
+    second, _ = bezel.device(raw("desk-mode-flock"), 900)
+    story.place(1, first, W / 2, 800, shadow=0.45)
+    story.place(1, second, W / 2, 1800, shadow=0.45)
+
+    for index, text, sub, name in [
+        (2, "Open it.\n*See more.*", "Your whole portfolio on the inner display.", "duo-inner-home"),
+        (3, "See your *odds*\nin full.", "Charts and numbers, with nothing cut off.", "duo-inner-odds"),
+    ]:
+        story.title(index, text, 180, 190)
+        line(index, sub, 610)
+        story.place(index, inner_display(raw(name), 2040), W / 2, 760)
+
+    return story.frames(["01-built-for-duo", "02-plans-and-flock", "03-inner-display", "04-odds"]), story.canvas
 
 
 # MARK: - iPad
@@ -1245,7 +1295,7 @@ def ipad_story(raw, raw_dir):
         story.place(index, device, W / 2, top)
         perch(story.canvas, raw_dir, pose, x(index, W / 2 + owl_side * (device.width / 2 - 260)), top + 10, owl_height)
 
-    moonlit_line(story.canvas, "Your *stock-watching* {o}wl.", x(0, W / 2), 0, "en", 150, W * 0.9, 1, middle=260)
+    moonlit_line(story.canvas, "Meet *Dippy*. He watches your st{o}cks.", x(0, W / 2), 0, "en", 130, W * 0.9, 1, middle=260, natural=True)
     promises(story.canvas, x(0, W / 2), 470, ["No login", "No ads", "Any broker"], unit=1.15)
     page(0, None, raw("ipad-home"), "wave", top=900, height=1760)
     page(1, "Show me where\nyou'd *buy*.", raw("ipad-stock"), "look-down", owl_side=-1)
@@ -1873,6 +1923,10 @@ def main(raw_dir, out_dir):
     save(phone, out_dir / "iPhone-6.5", size=(1284, 2778))
     save(phone, out_dir / "iPhone-6.3", size=(1206, 2622))
     panorama(phone_canvas, out_dir / "preview-iphone.png")
+    duo_frames, duo_canvas = duo_story(raw, raw_dir)
+    save(duo_frames, out_dir / "iPhone-Duo-2007x2853")
+    save(duo_frames, out_dir / "iPhone-Duo-1398x2034", size=(1398, 2034))
+    panorama(duo_canvas, out_dir / "preview-duo.png")
     tablet, tablet_canvas = ipad_story(raw, raw_dir)
     save(tablet, out_dir / "iPad-13")
     panorama(tablet_canvas, out_dir / "preview-ipad.png")

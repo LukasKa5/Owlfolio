@@ -122,7 +122,7 @@ The captures show the app as it ships with the Flock live. **Before submitting, 
 | 9 | 09-apple-watch.png | Or keep me on your wrist. | Apple Watch Series 11, large, with its band |
 | 10 | 10-sleep-well.png | Sleep well. I'm on watch. | Dippy asleep on the glowing line under the moon |
 
-Apple scales the 6.9-inch set down for every smaller iPhone. `iPhone-6.5/` has the same images at 1284 × 2778, and `iPhone-6.3/` at 1206 × 2622 for the 6.1" and 6.3" slot.
+Apple scales the 6.9-inch set down for every smaller iPhone. `iPhone-6.5/` has the same images at 1284 × 2778, and `iPhone-6.3/` at 1206 × 2622 for the 6.1" and 6.3" slot. Desk Mode is shown only in the iPhone Duo set.
 
 ### iPad 13-inch (2064 × 2752), from `iPad-13/`
 
@@ -182,3 +182,11 @@ The line therefore sits in the iPhone's middle, below its buttons and below iPad
 | Search/<lang>/search-5244x2950.png | Search results, 16:9 |
 
 Regenerate with the same command as the screenshots; `compose.py` writes `Header/` alongside them.
+
+## App preview video (`AppPreview/en/dipwise-preview-886x1920.mov`)
+
+28.6 seconds of the real app filmed on the simulator, opening with "Meet Dippy." and placed first on the product page. 886 x 1920, 30 fps, H.264, silent stereo AAC. It fits the iPhone 6.9", 6.5", and 6.3" slots. The poster frame is `poster-886x1920.png`. Film with `Scripts/record_preview.sh <simulator id>`, then cut with `Marketing/ScreenshotStudio/app_preview.py`. English footage only for now.
+
+## iPhone Duo screenshots
+
+Four images in `iPhone-Duo-2007x2853/` and `iPhone-Duo-1398x2034/`: Desk Mode standing on its edge, its plans and flock pages, and the inner display with Home and the odds. The wording is "made specifically for it" rather than "best", because Apple asks not to make claims that can't be verified.
