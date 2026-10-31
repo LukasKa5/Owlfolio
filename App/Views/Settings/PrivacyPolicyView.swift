@@ -7,7 +7,7 @@ struct PrivacyPolicyView: View {
       VStack(alignment: .leading, spacing: 20) {
         Text("Dipwise is built so your money stays your business. There are no ads, no trackers, and no data sales.")
           .font(.headline)
-        section("What stays on your device", "Your stocks, shares, average costs, cash, alerts, notes, journal, streaks, and settings are stored on your iPhone and shared only with your own Apple Watch and widgets. Dipwise has no accounts, so it never asks for your name or email.")
+        section("What stays on your device", "Your stocks, shares, average costs, cash, alerts, notes, journal, streaks, and settings are stored on your iPhone and shared only with your own Apple Watch and widgets. You don't need an account. If you choose to sign in with Apple or Google, your name, email, and account ID are kept only on this iPhone and never sent to Dipwise.")
         section("What the Flock shares, if you allow it", "With \"Share my alerts anonymously\" on, Dipwise shares each alert's ticker, type, and price levels. With \"Share my portfolio mix anonymously\" on, it shares the percentage each stock makes up of your portfolio, and when you add to or trim a position. Both are stored in Apple's CloudKit public database under a random identifier created on your device. They never include your name, email, amounts, share counts, prices you paid, or notes. Turn either off in Settings to remove that data.")
         section("Market data", "To show prices, Dipwise requests quotes for the tickers you follow from a market data provider. Those requests contain ticker symbols only.")
         section("Purchases", "Subscriptions are handled by Apple. Dipwise never sees your payment details.")

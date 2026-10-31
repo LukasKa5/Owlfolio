@@ -1,0 +1,123 @@
+import Foundation
+import Testing
+@testable import Dipwise
+
+@Suite("Flock sentiment")
+struct FlockSentimentTests {
+  @Test("Today's score is the average of today's check-ins")
+  func average() throws {
+    let sentiment = try #require(FlockSentiment.make(from: [
+      FlockCheckIn(day: "2026-10-30", feeling: .greedy, action: .buying),
+      FlockCheckIn(day: "2026-10-30", feeling: .fearful, action: .selling),
+      FlockCheckIn(day: "2026-10-29", feeling: .greedy, action: .holding),
+    ]))
+    #expect(sentiment.score == 50)
+    #expect(sentiment.today?.count == 2)
+    #expect(sentiment.actions[.buying] == 0.5)
+    #expect(sentiment.actions[.holding] == 0)
+  }
+
+  @Test("No check-ins means no index")
+  func empty() {
+    #expect(FlockSentiment.make(from: []) == nil)
+  }
+
+  @Test("Labels cover the whole scale", arguments: [(0.0, "Extreme fear"), (39.0, "Fear"), (50.0, "Neutral"), (79.0, "Greed"), (100.0, "Extreme greed")])
+  func labels(score: Double, label: String) {
+    #expect(FlockSentiment.label(for: score) == String(localized: String.LocalizationValue(label)))
+  }
+}
+
+@Suite("Market clock")
+struct MarketClockTests {
+  private func newYork(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "America/New_York")!
+    return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+  }
+
+  @Test("Open on a weekday during the session")
+  func open() {
+    #expect(MarketClock.isOpen(at: newYork(2026, 10, 27, 10)))
+    #expect(MarketClock.isOpen(at: newYork(2026, 10, 27, 15, 59)))
+  }
+
+  @Test("Closed before the bell, after it, and on weekends")
+  func closed() {
+    #expect(!MarketClock.isOpen(at: newYork(2026, 10, 27, 9, 29)))
+    #expect(!MarketClock.isOpen(at: newYork(2026, 10, 27, 16, 1)))
+    #expect(!MarketClock.isOpen(at: newYork(2026, 10, 31, 12)))
+  }
+}
+
+@Suite("Outfits and achievements")
+struct OutfitTests {
+  @Test("No achievement awards two outfits")
+  func uniqueRewards() {
+    let ids = DippyOutfit.allCases.compactMap(\.achievementID)
+    #expect(Set(ids).count == ids.count)
+  }
+
+  @Test("Every outfit that's earned has a title")
+  func titles() {
+    for outfit in DippyOutfit.allCases { #expect(!outfit.title.isEmpty, "\(outfit) has no title") }
+  }
+
+  @Test("Flags come with Pro, and there are 15")
+  func flags() {
+    #expect(DippyOutfit.flags.count == 15)
+    for flag in DippyOutfit.flags {
+      #expect(flag.requiresPro)
+      #expect(flag.achievementID == nil)
+    }
+  }
+
+  @Test("A hat always fits inside Dippy's frame")
+  func extent() {
+    for outfit in DippyOutfit.allCases {
+      guard let extent = outfit.extent else { continue }
+      #expect(OwlMark.bounds(for: outfit).contains(extent))
+    }
+  }
+}
+
+@Suite("Portfolio risk")
+@MainActor
+struct PortfolioRiskTests {
+  private func summary(closes: [Double], shares: Double = 10) -> PortfolioSummary {
+    let holding = Holding(symbol: "TEST", name: "Test Inc.", shares: shares, averageCost: 100)
+    let dates = closes.indices.map { Date(timeIntervalSince1970: Double($0) * 86_400) }
+    var quote = makeQuote(price: closes.last ?? 0, closes: closes)
+    quote.dates = dates
+    return PortfolioSummary(holdings: [holding], quotes: ["TEST": quote], baseCurrency: "USD", convert: { value, _ in value })
+  }
+
+  @Test("Biggest fall is measured from the peak")
+  func drawdown() throws {
+    let closes = Array(repeating: 100.0, count: 40) + [200, 100, 150]
+    let risk = try #require(PortfolioRisk.make(summary: summary(closes: closes), benchmark: nil))
+    #expect(abs(risk.maxDrawdown + 0.5) < 0.0001)
+    #expect(abs(risk.worstDay + 0.5) < 0.0001)
+  }
+
+  @Test("A stock that moves exactly like the market has a beta of 1")
+  func beta() throws {
+    let closes = (0..<100).map { 100 + 10 * sin(Double($0) / 3) }
+    let risk = try #require(PortfolioRisk.make(summary: summary(closes: closes), benchmark: makeQuote(price: closes.last!, closes: closes)))
+    #expect(abs((risk.beta ?? 0) - 1) < 0.0001)
+  }
+
+  @Test("A single stock is all of the portfolio, and the verdict says so")
+  func concentration() throws {
+    let closes = (0..<100).map { 100 + Double($0) }
+    let risk = try #require(PortfolioRisk.make(summary: summary(closes: closes), benchmark: nil))
+    #expect(risk.largest?.symbol == "TEST")
+    #expect(risk.largest?.weight == 1)
+    #expect(risk.verdict.contains("TEST"))
+  }
+
+  @Test("Too little history gives no numbers rather than wrong ones")
+  func tooShort() {
+    #expect(PortfolioRisk.make(summary: summary(closes: [100, 101, 102]), benchmark: nil) == nil)
+  }
+}

@@ -83,7 +83,7 @@ Set the base territory to Germany for euro prices (or the U.S. for dollar prices
 - Data used to track you: **None**
 - Data linked to you: **None**
 - Data not linked to you: **Financial Info → Other Financial Info** (anonymous alert price levels and portfolio percentages, only when the user turns on Flock sharing) and **Identifiers → User ID** (a random, app-generated ID that groups those anonymous records). Purpose for both: App Functionality.
-- Dipwise has no accounts and never asks for a name or email.
+- An account is optional. Sign in with Apple or Google is kept on the device only and never sent to a Dipwise server, so it isn't collected.
 
 This matches `App/PrivacyInfo.xcprivacy`.
 

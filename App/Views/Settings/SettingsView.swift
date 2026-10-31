@@ -45,6 +45,7 @@ struct SettingsView: View {
         portfolioSection
         flockSection
         appearanceSection
+        accountSection
         supportSection
         aboutSection
         #if DEBUG
@@ -264,6 +265,21 @@ struct SettingsView: View {
       }
       ShareLink(item: "Dipwise watches your stocks and tells you when they hit your price. Check it out on the App Store.") {
         Label("Tell a Friend", systemImage: "square.and.arrow.up")
+      }
+    }
+  }
+
+  /// Shown only to someone who signed in, with a way to erase it from this iPhone.
+  @ViewBuilder
+  private var accountSection: some View {
+    if let account = AccountStore.shared.account {
+      Section {
+        LabeledContent(account.provider == .apple ? "Apple" : "Google", value: account.email ?? account.name ?? String(localized: "Signed in"))
+        Button("Sign Out and Erase Account", role: .destructive) { AccountStore.shared.signOut() }
+      } header: {
+        Text("Account")
+      } footer: {
+        Text("Kept only on this iPhone. Dipwise works the same without it.")
       }
     }
   }

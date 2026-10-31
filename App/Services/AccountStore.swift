@@ -1,0 +1,159 @@
+import AuthenticationServices
+import CryptoKit
+import Foundation
+import Observation
+import Security
+
+/// The optional account. Dipwise works fully without one. Whoever signs in is remembered in the Keychain on this
+/// iPhone only: nothing is sent to a Dipwise server, and signing out erases it.
+@MainActor
+@Observable
+final class AccountStore {
+  static let shared = AccountStore()
+
+  enum Provider: String, Codable {
+    case apple, google
+  }
+
+  struct Account: Codable, Equatable {
+    var provider: Provider
+    var userID: String
+    var name: String?
+    var email: String?
+  }
+
+  private(set) var account: Account? = AccountStore.load()
+
+  func signIn(_ account: Account) {
+    self.account = account
+    guard let data = try? JSONEncoder().encode(account) else { return }
+    SecItemDelete(Self.query as CFDictionary)
+    var item = Self.query
+    item[kSecValueData as String] = data
+    item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    SecItemAdd(item as CFDictionary, nil)
+  }
+
+  func signOut() {
+    account = nil
+    SecItemDelete(Self.query as CFDictionary)
+  }
+
+  /// Sign in with Apple only gives the name and email the first time, so keep what's already known after that.
+  func signIn(with credential: ASAuthorizationAppleIDCredential) {
+    let formatted = credential.fullName.map { PersonNameComponentsFormatter().string(from: $0) } ?? ""
+    let known = account?.userID == credential.user ? account : nil
+    signIn(Account(provider: .apple, userID: credential.user,
+                   name: formatted.isEmpty ? known?.name : formatted, email: credential.email ?? known?.email))
+  }
+
+  private static let query: [String: Any] = [
+    kSecClass as String: kSecClassGenericPassword,
+    kSecAttrService as String: "dipwise.account",
+    kSecAttrAccount as String: "current",
+  ]
+
+  private static func load() -> Account? {
+    var item = query
+    item[kSecReturnData as String] = true
+    var result: AnyObject?
+    guard SecItemCopyMatching(item as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
+    return try? JSONDecoder().decode(Account.self, from: data)
+  }
+}
+
+/// Sign in with Google through Google's own web page, with no SDK: OAuth 2 for native apps, with PKCE.
+enum GoogleAuth {
+  /// The iOS OAuth client ID from Google Cloud Console, like "1234-abc.apps.googleusercontent.com". While it's nil,
+  /// App Store builds hide the Google button.
+  static let clientID: String? = nil
+
+  static var isConfigured: Bool { clientID != nil }
+
+  enum Failure: LocalizedError {
+    case notConfigured, noCode, noIdentity
+
+    var errorDescription: String? {
+      switch self {
+      case .notConfigured: String(localized: "Sign in with Google isn't set up yet.")
+      case .noCode, .noIdentity: String(localized: "Google didn't confirm who you are. Please try again.")
+      }
+    }
+  }
+
+  @MainActor
+  static func signIn(anchor: ASPresentationAnchor) async throws -> AccountStore.Account {
+    guard let clientID else { throw Failure.notConfigured }
+    let scheme = clientID.components(separatedBy: ".").reversed().joined(separator: ".")
+    let redirect = "\(scheme):/oauth2redirect"
+    let verifier = randomString()
+    let challenge = base64URL(Data(SHA256.hash(data: Data(verifier.utf8))))
+    let state = randomString()
+
+    var components = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
+    components.queryItems = [
+      URLQueryItem(name: "client_id", value: clientID),
+      URLQueryItem(name: "redirect_uri", value: redirect),
+      URLQueryItem(name: "response_type", value: "code"),
+      URLQueryItem(name: "scope", value: "openid email profile"),
+      URLQueryItem(name: "code_challenge", value: challenge),
+      URLQueryItem(name: "code_challenge_method", value: "S256"),
+      URLQueryItem(name: "state", value: state),
+    ]
+    let provider = AnchorProvider(anchor: anchor)
+    let callback: URL = try await withCheckedThrowingContinuation { continuation in
+      let session = ASWebAuthenticationSession(url: components.url!, callback: .customScheme(scheme)) { url, error in
+        if let url { continuation.resume(returning: url) } else { continuation.resume(throwing: error ?? Failure.noCode) }
+      }
+      session.presentationContextProvider = provider
+      session.start()
+    }
+    let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
+    guard items.first(where: { $0.name == "state" })?.value == state,
+          let code = items.first(where: { $0.name == "code" })?.value else { throw Failure.noCode }
+
+    var request = URLRequest(url: URL(string: "https://oauth2.googleapis.com/token")!)
+    request.httpMethod = "POST"
+    request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+    var form = URLComponents()
+    form.queryItems = [
+      URLQueryItem(name: "client_id", value: clientID),
+      URLQueryItem(name: "code", value: code),
+      URLQueryItem(name: "code_verifier", value: verifier),
+      URLQueryItem(name: "grant_type", value: "authorization_code"),
+      URLQueryItem(name: "redirect_uri", value: redirect),
+    ]
+    request.httpBody = form.percentEncodedQuery?.data(using: .utf8)
+    let (data, _) = try await URLSession.shared.data(for: request)
+    struct TokenResponse: Decodable { var id_token: String? }
+    guard let token = try JSONDecoder().decode(TokenResponse.self, from: data).id_token else { throw Failure.noIdentity }
+    return try account(fromIDToken: token)
+  }
+
+  /// Reads who signed in from the ID token, which came straight from Google over HTTPS.
+  static func account(fromIDToken token: String) throws -> AccountStore.Account {
+    let parts = token.components(separatedBy: ".")
+    guard parts.count == 3 else { throw Failure.noIdentity }
+    var payload = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+    payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
+    struct Claims: Decodable { var sub: String; var name: String?; var email: String? }
+    guard let data = Data(base64Encoded: payload), let claims = try? JSONDecoder().decode(Claims.self, from: data) else { throw Failure.noIdentity }
+    return AccountStore.Account(provider: .google, userID: claims.sub, name: claims.name, email: claims.email)
+  }
+
+  private static func randomString() -> String {
+    var bytes = [UInt8](repeating: 0, count: 32)
+    _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+    return base64URL(Data(bytes))
+  }
+
+  private static func base64URL(_ data: Data) -> String {
+    data.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+  }
+
+  private final class AnchorProvider: NSObject, ASWebAuthenticationPresentationContextProviding {
+    let anchor: ASPresentationAnchor
+    init(anchor: ASPresentationAnchor) { self.anchor = anchor }
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor { anchor }
+  }
+}

@@ -1,6 +1,6 @@
 # Dipwise
 
-Stock alerts for people who buy dips with a plan. You mark the price range where you'd buy and where you'd sell, and an owl called Dippy tells you when a stock gets there. No account, no ads, and it never connects to your broker.
+Stock alerts for people who buy dips with a plan. You mark the price range where you'd buy and where you'd sell, and an owl called Dippy tells you when a stock gets there. No account needed, no ads, and it never connects to your broker.
 
 iPhone, iPad, Apple Watch and widgets. English, German, Spanish, French, Italian, Brazilian Portuguese, Japanese and Korean.
 
@@ -52,8 +52,9 @@ Must do:
 3. **Market data.** `MarketData.proxyURL` is nil, so the app reads Yahoo's unofficial API directly. That isn't licensed for a commercial app. Deploy `Backend/quote-proxy` with a paid data key (15-minute delayed data is enough).
 4. **Push alerts.** Same worker. Create the KV namespace (the id in `wrangler.toml` is a placeholder) and add the APNs secrets. Until then alerts rely on background refresh and won't be instant.
 5. **Pro products.** Create `dipwise.pro.monthly`, `dipwise.pro.yearly` and `dipwise.pro.lifetime` in App Store Connect. Planned prices: €6.99, €49.99 with a 7-day trial, €149.99.
-6. **Legal bits.** Host `PrivacyPolicy.md` somewhere public, and replace `support@example.com` in `AppLinks.swift` and the privacy policy.
-7. **Logos.** They come from Parqet's public logo service, with financialmodelingprep.com as backup. Check the terms of both or move to a licensed source.
+6. **Accounts.** The last intro slide offers Sign in with Apple and Google. It's optional and stored only on the phone, there's no backend, so an account doesn't do anything yet. Google needs an OAuth client ID in `GoogleAuth.clientID`; until then release builds hide the button. Decide what an account is for, and keep "No login" in the marketing only while it stays optional.
+7. **Legal bits.** Host `PrivacyPolicy.md` somewhere public, and replace `support@example.com` in `AppLinks.swift` and the privacy policy.
+8. **Logos.** They come from Parqet's public logo service, with financialmodelingprep.com as backup. Check the terms of both or move to a licensed source.
 
 Should do:
 
@@ -98,6 +99,17 @@ Regenerate store images:
 python3 Marketing/ScreenshotStudio/compose.py Marketing/ScreenshotStudio/Raw Marketing/AppStore
 swift Marketing/ScreenshotStudio/validate_assets.swift Marketing/AppStore
 ```
+
+## Tests
+
+37 tests: alert logic, CSV import, risk numbers, Flock sentiment, market hours, outfits, purchases on StoreKit's local engine, and three UI flows. Bitrig can't run tests for a `Project.json` project, so there's a script that makes a normal Xcode project from it (needs `brew install xcodegen`):
+
+```
+Scripts/xcode.sh        # opens it in Xcode, then Cmd-U runs the tests
+Scripts/xcode.sh test   # runs them in the terminal
+```
+
+Run the script again after `Project.json` changes. The generated project is git-ignored. Local purchases use `StoreKit/Dipwise.storekit`.
 
 Debug builds accept launch arguments for screenshots, such as `-demoPortfolio`, `-previewPro YES`, `-startTab flock`, `-openStock NVDA` and `-marketingScene lock`. There's a full list in `Marketing/AppStore/Listing.md`.
 

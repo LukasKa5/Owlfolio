@@ -28,15 +28,18 @@
       ],
       "deploymentTarget": "26.0",
       "entitlements": {
-        "path": "App\/App.entitlements",
+        "path": "App/App.entitlements",
         "properties": {
           "com.apple.security.application-groups": [
             "group.app.bitrig.lukaskaniansky.dipwise"
+          ],
+          "com.apple.developer.applesignin": [
+            "Default"
           ]
         }
       },
       "info": {
-        "path": "App\/Info.plist",
+        "path": "App/Info.plist",
         "properties": {
           "BGTaskSchedulerPermittedIdentifiers": [
             "dipwise.refresh"
@@ -92,28 +95,35 @@
           "path": "Shared"
         },
         {
-          "path": "Widget Extension\/WidgetComponents.swift"
+          "path": "Widget Extension/WidgetComponents.swift"
         },
         {
-          "path": "Widget Extension\/PlansWidget.swift"
+          "path": "Widget Extension/PlansWidget.swift"
         },
         {
-          "path": "Widget Extension\/PortfolioWidget.swift"
+          "path": "Widget Extension/PortfolioWidget.swift"
         },
         {
-          "path": "Widget Extension\/StockPlanWidget.swift"
+          "path": "Widget Extension/StockPlanWidget.swift"
         },
         {
-          "path": "Widget Extension\/WidgetIntents.swift"
+          "path": "Widget Extension/WidgetIntents.swift"
         },
         {
-          "path": "Widget Extension\/FlockWidgets.swift"
+          "path": "Widget Extension/FlockWidgets.swift"
         },
         {
-          "path": "Widget Extension\/MarketWidget.swift"
+          "path": "Widget Extension/MarketWidget.swift"
         }
       ],
-      "type": "application"
+      "type": "application",
+      "scheme": {
+        "testTargets": [
+          "DipwiseTests",
+          "DipwiseUITests"
+        ],
+        "storeKitConfiguration": "StoreKit/Dipwise.storekit"
+      }
     },
     "Dipwise Watch": {
       "dependencies": [
@@ -124,7 +134,7 @@
       ],
       "deploymentTarget": "26.0",
       "entitlements": {
-        "path": "Watch\/Watch.entitlements",
+        "path": "Watch/Watch.entitlements",
         "properties": {
           "com.apple.security.application-groups": [
             "group.app.bitrig.lukaskaniansky.dipwise"
@@ -132,7 +142,7 @@
         }
       },
       "info": {
-        "path": "Watch\/Info.plist",
+        "path": "Watch/Info.plist",
         "properties": {
           "CFBundleDisplayName": "Dipwise",
           "CFBundleShortVersionString": "1.0",
@@ -157,7 +167,7 @@
           "path": "Watch"
         },
         {
-          "path": "App\/Assets.xcassets"
+          "path": "App/Assets.xcassets"
         },
         {
           "path": "Shared"
@@ -168,7 +178,7 @@
     "Dipwise Watch Widget Extension": {
       "deploymentTarget": "26.0",
       "entitlements": {
-        "path": "Watch Widget Extension\/Watch Widget Extension.entitlements",
+        "path": "Watch Widget Extension/Watch Widget Extension.entitlements",
         "properties": {
           "com.apple.security.application-groups": [
             "group.app.bitrig.lukaskaniansky.dipwise"
@@ -176,7 +186,7 @@
         }
       },
       "info": {
-        "path": "Watch Widget Extension\/Info.plist",
+        "path": "Watch Widget Extension/Info.plist",
         "properties": {
           "CFBundleDisplayName": "Dipwise Watch Widget Extension",
           "CFBundleShortVersionString": "1.0",
@@ -207,7 +217,7 @@
     "Dipwise Widget Extension": {
       "deploymentTarget": "26.0",
       "entitlements": {
-        "path": "Widget Extension\/Widget Extension.entitlements",
+        "path": "Widget Extension/Widget Extension.entitlements",
         "properties": {
           "com.apple.security.application-groups": [
             "group.app.bitrig.lukaskaniansky.dipwise"
@@ -215,7 +225,7 @@
         }
       },
       "info": {
-        "path": "Widget Extension\/Info.plist",
+        "path": "Widget Extension/Info.plist",
         "properties": {
           "CFBundleDisplayName": "Dipwise Widget Extension",
           "CFBundleShortVersionString": "1.0",
@@ -243,6 +253,52 @@
         }
       ],
       "type": "app-extension"
+    },
+    "DipwiseTests": {
+      "deploymentTarget": "26.0",
+      "platform": "iOS",
+      "dependencies": [
+        {
+          "target": "Dipwise"
+        }
+      ],
+      "type": "bundle.unit-test",
+      "sources": [
+        {
+          "path": "Tests"
+        },
+        {
+          "path": "StoreKit/Dipwise.storekit",
+          "buildPhase": "resources"
+        }
+      ],
+      "settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "PRODUCT_BUNDLE_IDENTIFIER": "app.bitrig.lukaskaniansky.dipwise.tests"
+      }
+    },
+    "DipwiseUITests": {
+      "deploymentTarget": "26.0",
+      "platform": "iOS",
+      "dependencies": [
+        {
+          "target": "Dipwise"
+        }
+      ],
+      "type": "bundle.ui-testing",
+      "sources": [
+        {
+          "path": "UITests"
+        }
+      ],
+      "settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "PRODUCT_BUNDLE_IDENTIFIER": "app.bitrig.lukaskaniansky.dipwise.uitests"
+      }
     }
   }
 }

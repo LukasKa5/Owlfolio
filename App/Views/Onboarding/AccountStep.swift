@@ -1,0 +1,104 @@
+import AuthenticationServices
+import SwiftUI
+
+/// The intro's last slide: sign in with Apple or Google if you'd like to. Everything works without an account, and the
+/// button below the slide says so.
+struct AccountStep: View {
+  var onSignedIn: () -> Void
+  @State private var errorMessage: String?
+
+  /// App Store builds hide Google until it's set up; development builds show it, so the slide can be checked.
+  private var showsGoogle: Bool {
+    #if DEBUG
+    true
+    #else
+    GoogleAuth.isConfigured
+    #endif
+  }
+
+  var body: some View {
+    VStack(spacing: 24) {
+      LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.4)
+        .frame(width: 130, height: 150)
+      StepTitle(title: "One last thing", message: "Sign in if you'd like to. It's optional, and Dipwise works the same without an account.")
+      VStack(spacing: 12) {
+        SignInWithAppleButton(.signIn) { request in
+          request.requestedScopes = [.fullName, .email]
+        } onCompletion: { result in
+          switch result {
+          case .success(let authorization):
+            if let credential = authorization.credential as? ASAuthorizationAppleIDCredential {
+              AccountStore.shared.signIn(with: credential)
+              onSignedIn()
+            }
+          case .failure(let error):
+            show(error)
+          }
+        }
+        .signInWithAppleButtonStyle(.white)
+        .frame(height: 52)
+        .clipShape(.capsule)
+        if showsGoogle {
+          Button(action: signInWithGoogle) {
+            HStack(spacing: 10) {
+              GoogleMark().frame(width: 20, height: 20)
+              Text("Sign in with Google")
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(.black)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(.white, in: .capsule)
+          }
+          .buttonStyle(.plain)
+        }
+      }
+      .frame(maxWidth: 380)
+      .padding(.horizontal, 28)
+      if let errorMessage {
+        Text(errorMessage)
+          .font(.footnote)
+          .foregroundStyle(Brand.loss)
+          .multilineTextAlignment(.center)
+          .padding(.horizontal, 28)
+      }
+    }
+  }
+
+  private func signInWithGoogle() {
+    guard let anchor = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first?.keyWindow else { return }
+    Task {
+      do {
+        AccountStore.shared.signIn(try await GoogleAuth.signIn(anchor: anchor))
+        onSignedIn()
+      } catch {
+        show(error)
+      }
+    }
+  }
+
+  private func show(_ error: Error) {
+    // Closing the sign-in sheet isn't a problem worth a message.
+    let code = (error as NSError).code
+    if (error as? ASAuthorizationError)?.code == .canceled || (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin || code == ASAuthorizationError.canceled.rawValue { return }
+    errorMessage = error.localizedDescription
+  }
+}
+
+/// Google's four-color "G", drawn in code.
+private struct GoogleMark: View {
+  var body: some View {
+    Canvas { context, size in
+      let line = size.width * 0.22
+      let radius = (size.width - line) / 2
+      let center = CGPoint(x: size.width / 2, y: size.height / 2)
+      let red = Color(red: 0.92, green: 0.26, blue: 0.21), yellow = Color(red: 0.98, green: 0.74, blue: 0.02)
+      let green = Color(red: 0.2, green: 0.66, blue: 0.33), blue = Color(red: 0.26, green: 0.52, blue: 0.96)
+      for (start, end, color) in [(215.0, 325.0, red), (145.0, 215.0, yellow), (40.0, 145.0, green), (0.0, 40.0, blue)] {
+        let arc = Path { $0.addArc(center: center, radius: radius, startAngle: .degrees(start), endAngle: .degrees(end), clockwise: false) }
+        context.stroke(arc, with: .color(color), lineWidth: line)
+      }
+      context.fill(Path(CGRect(x: center.x, y: center.y - line / 2, width: size.width / 2, height: line)), with: .color(Color(red: 0.26, green: 0.52, blue: 0.96)))
+    }
+    .accessibilityHidden(true)
+  }
+}

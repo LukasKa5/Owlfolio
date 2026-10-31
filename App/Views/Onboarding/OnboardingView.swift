@@ -19,7 +19,7 @@ struct OnboardingView: View {
   @State private var showsPaywall = false
   @State private var celebration = 0
 
-  private let pageCount = 10
+  private let pageCount = 11
 
   private var isRegular: Bool { sizeClass == .regular }
 
@@ -49,6 +49,7 @@ struct OnboardingView: View {
     case 5: model.vote == nil ? "Cast your vote" : "Continue"
     case 8: "Allow Notifications"
     case 9: "Start Watching"
+    case 10: "Continue without account"
     default: "Continue"
     }
   }
@@ -69,6 +70,7 @@ struct OnboardingView: View {
           case 6: WidgetShowcaseStep(model: model).fitsScreen()
           case 7: WatchShowcaseStep(model: model).fitsScreen()
           case 8: NotifyStep(model: model).fitsScreen()
+          case 10: AccountStep { showsPaywall = true }.fitsScreen()
           default: RevealStep(model: model, streak: max(1, progress.streak)).fitsScreen()
           }
         }
@@ -119,16 +121,16 @@ struct OnboardingView: View {
       }
       .labelStyle(.iconOnly)
       .font(.title3.weight(.semibold))
-      .opacity(page > 0 && page < pageCount - 1 ? 1 : 0)
-      .disabled(page == 0 || page == pageCount - 1)
-      .accessibilityHidden(page == 0 || page == pageCount - 1)
+      .opacity(page > 0 && page < 9 ? 1 : 0)
+      .disabled(page == 0 || page >= 9)
+      .accessibilityHidden(page == 0 || page >= 9)
       Spacer()
       Button("Skip") { showsPaywall = true }
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.white.opacity(0.7))
-        .opacity(page < pageCount - 1 ? 1 : 0)
-        .disabled(page == pageCount - 1)
-        .accessibilityHidden(page == pageCount - 1)
+        .opacity(page < 9 ? 1 : 0)
+        .disabled(page >= 9)
+        .accessibilityHidden(page >= 9)
     }
     .padding(.horizontal, 24)
     .padding(.top, 12)
@@ -151,6 +153,7 @@ struct OnboardingView: View {
       }
       progress.record(.onboarding)
       SnapshotPublisher.publish(context: modelContext)
+    case 10:
       showsPaywall = true
       return
     default: break
