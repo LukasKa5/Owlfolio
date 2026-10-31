@@ -39,13 +39,13 @@ struct SettingsView: View {
     NavigationStack {
       Form {
         Group {
+          profileSection
           subscriptionSection
         notificationsSection
         briefSection
         portfolioSection
         flockSection
         appearanceSection
-        accountSection
         supportSection
         aboutSection
         #if DEBUG
@@ -269,17 +269,24 @@ struct SettingsView: View {
     }
   }
 
-  /// Shown only to someone who signed in, with a way to erase it from this iPhone.
-  @ViewBuilder
-  private var accountSection: some View {
-    if let account = AccountStore.shared.account {
-      Section {
-        LabeledContent(account.provider == .apple ? "Apple" : "Google", value: account.email ?? account.name ?? String(localized: "Signed in"))
-        Button("Sign Out and Erase Account", role: .destructive) { AccountStore.shared.signOut() }
-      } header: {
-        Text("Account")
-      } footer: {
-        Text("Kept only on this iPhone. Dipwise works the same without it.")
+  /// The first row of Settings: who you are, or an invitation to sign in.
+  private var profileSection: some View {
+    Section {
+      NavigationLink {
+        ProfileView()
+      } label: {
+        HStack(spacing: 14) {
+          ProfileAvatar(size: 56)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(AccountStore.shared.account?.displayName ?? String(localized: "Your Profile"))
+              .font(.headline)
+            Text(AccountStore.shared.account?.email ?? String(localized: "Sign in, your progress, and your plan"))
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+              .lineLimit(1)
+          }
+        }
+        .padding(.vertical, 4)
       }
     }
   }

@@ -5,9 +5,26 @@ import SwiftUI
 /// button below the slide says so.
 struct AccountStep: View {
   var onSignedIn: () -> Void
+
+  var body: some View {
+    VStack(spacing: 24) {
+      LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.4)
+        .frame(width: 130, height: 150)
+      StepTitle(title: "One last thing", message: "Sign in if you'd like to. It's optional, and Dipwise works the same without an account.")
+      SignInButtons(isOnDark: true, onSignedIn: onSignedIn)
+        .frame(maxWidth: 380)
+        .padding(.horizontal, 28)
+    }
+  }
+}
+
+/// Sign in with Apple and with Google, for the intro and the profile.
+struct SignInButtons: View {
+  var isOnDark: Bool
+  var onSignedIn: () -> Void = {}
   @State private var errorMessage: String?
 
-  /// App Store builds hide Google until it's set up; development builds show it, so the slide can be checked.
+  /// App Store builds hide Google until it's set up; development builds show it, so the screen can be checked.
   private var showsGoogle: Bool {
     #if DEBUG
     true
@@ -17,49 +34,42 @@ struct AccountStep: View {
   }
 
   var body: some View {
-    VStack(spacing: 24) {
-      LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.4)
-        .frame(width: 130, height: 150)
-      StepTitle(title: "One last thing", message: "Sign in if you'd like to. It's optional, and Dipwise works the same without an account.")
-      VStack(spacing: 12) {
-        SignInWithAppleButton(.signIn) { request in
-          request.requestedScopes = [.fullName, .email]
-        } onCompletion: { result in
-          switch result {
-          case .success(let authorization):
-            if let credential = authorization.credential as? ASAuthorizationAppleIDCredential {
-              AccountStore.shared.signIn(with: credential)
-              onSignedIn()
-            }
-          case .failure(let error):
-            show(error)
+    VStack(spacing: 12) {
+      SignInWithAppleButton(.signIn) { request in
+        request.requestedScopes = [.fullName, .email]
+      } onCompletion: { result in
+        switch result {
+        case .success(let authorization):
+          if let credential = authorization.credential as? ASAuthorizationAppleIDCredential {
+            AccountStore.shared.signIn(with: credential)
+            onSignedIn()
           }
-        }
-        .signInWithAppleButtonStyle(.white)
-        .frame(height: 52)
-        .clipShape(.capsule)
-        if showsGoogle {
-          Button(action: signInWithGoogle) {
-            HStack(spacing: 10) {
-              GoogleMark().frame(width: 20, height: 20)
-              Text("Sign in with Google")
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(.black)
-            }
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(.white, in: .capsule)
-          }
-          .buttonStyle(.plain)
+        case .failure(let error):
+          show(error)
         }
       }
-      .frame(maxWidth: 380)
-      .padding(.horizontal, 28)
+      .signInWithAppleButtonStyle(isOnDark ? .white : .black)
+      .frame(height: 52)
+      .clipShape(.capsule)
+      if showsGoogle {
+        Button(action: signInWithGoogle) {
+          HStack(spacing: 10) {
+            GoogleMark().frame(width: 20, height: 20)
+            Text("Sign in with Google")
+              .font(.system(size: 19, weight: .medium))
+              .foregroundStyle(.black)
+          }
+          .frame(maxWidth: .infinity, minHeight: 52)
+          .background(.white, in: .capsule)
+          .overlay { Capsule().strokeBorder(.black.opacity(isOnDark ? 0 : 0.15)) }
+        }
+        .buttonStyle(.plain)
+      }
       if let errorMessage {
         Text(errorMessage)
           .font(.footnote)
           .foregroundStyle(Brand.loss)
           .multilineTextAlignment(.center)
-          .padding(.horizontal, 28)
       }
     }
   }
@@ -78,8 +88,7 @@ struct AccountStep: View {
 
   private func show(_ error: Error) {
     // Closing the sign-in sheet isn't a problem worth a message.
-    let code = (error as NSError).code
-    if (error as? ASAuthorizationError)?.code == .canceled || (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin || code == ASAuthorizationError.canceled.rawValue { return }
+    if (error as? ASAuthorizationError)?.code == .canceled || (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin { return }
     errorMessage = error.localizedDescription
   }
 }

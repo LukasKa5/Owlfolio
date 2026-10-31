@@ -43,6 +43,10 @@ struct MarketingSceneView: View {
     Group {
       if scene == "owls" {
         owls
+      } else if scene == "pro-welcome" {
+        ProWelcomeView {}
+      } else if scene == "profile" {
+        NavigationStack { ProfileView() }
       } else if scene == "home-widgets" {
         MarketingHomeScreen()
       } else if isReady {
@@ -74,9 +78,9 @@ struct MarketingSceneView: View {
     }
     .ignoresSafeArea()
     // The Home Screen keeps its real status bar, in white on the wallpaper.
-    .statusBarHidden(scene != "home-widgets")
-    .preferredColorScheme(scene == "home-widgets" ? .dark : nil)
-    .environment(\.colorScheme, .dark)
+    .statusBarHidden(scene != "home-widgets" && scene != "profile" && scene != "pro-welcome")
+    .preferredColorScheme(scene == "home-widgets" ? .dark : (scene == "profile" ? .light : nil))
+    .environment(\.colorScheme, scene == "profile" ? .light : .dark)
     .task {
       await model.loadQuotes()
       for symbol in ["NVDA", "MSFT", "AAPL"] { model.toggle(symbol) }

@@ -22,7 +22,14 @@ final class AccountStore {
     var email: String?
   }
 
-  private(set) var account: Account? = AccountStore.load()
+  private(set) var account: Account? = {
+    #if DEBUG
+    if ProcessInfo.processInfo.arguments.contains("-demoAccount") {
+      return Account(provider: .apple, userID: "demo", name: "Alex Morgan", email: "alex@privaterelay.appleid.com")
+    }
+    #endif
+    return AccountStore.load()
+  }()
 
   func signIn(_ account: Account) {
     self.account = account
@@ -32,6 +39,14 @@ final class AccountStore {
     item[kSecValueData as String] = data
     item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     SecItemAdd(item as CFDictionary, nil)
+  }
+
+  /// The name shown on the profile, which the person can change.
+  func rename(to name: String) {
+    guard var account else { return }
+    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    account.name = trimmed.isEmpty ? nil : trimmed
+    signIn(account)
   }
 
   func signOut() {
@@ -155,5 +170,19 @@ enum GoogleAuth {
     let anchor: ASPresentationAnchor
     init(anchor: ASPresentationAnchor) { self.anchor = anchor }
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor { anchor }
+  }
+}
+
+extension AccountStore.Account {
+  /// The name to show: the person's own, or the start of their email, or a plain fallback.
+  var displayName: String {
+    if let name, !name.isEmpty { return name }
+    if let email, let start = email.split(separator: "@").first { return String(start) }
+    return String(localized: "Dipwise Investor")
+  }
+
+  var initials: String {
+    guard let name, !name.isEmpty else { return "" }
+    return name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
   }
 }

@@ -14,7 +14,6 @@ struct PaywallView: View {
   @State private var flaps = 0
   @State private var pulse = false
   @State private var didPurchase = false
-  @State private var celebrationCount = 0
 
   private var selected: Product? { products.first { $0.id == selectedID } }
 
@@ -65,7 +64,10 @@ struct PaywallView: View {
         .padding()
     }
     .overlay {
-      if didPurchase { celebration }
+      if didPurchase {
+        ProWelcomeView { dismiss() }
+          .transition(.opacity)
+      }
     }
     .task { await loadProducts() }
     .task { await flapForever() }
@@ -232,23 +234,6 @@ struct PaywallView: View {
     .background(.white.opacity(0.06), in: .rect(cornerRadius: 20))
   }
 
-  private var celebration: some View {
-    ZStack {
-      Brand.nightMiddle.opacity(0.92).ignoresSafeArea()
-      VStack(spacing: 16) {
-        LivelyOwl(mood: .celebrating, greeting: .flap, greetingDelay: 0.9)
-          .frame(width: 140, height: 160)
-          .owlFlight(trigger: flaps, height: 50)
-        Text("Welcome to Pro!")
-          .font(.largeTitle.bold())
-        Text("Dippy is watching everything now.")
-          .foregroundStyle(.white.opacity(0.7))
-      }
-      Confetti(trigger: celebrationCount)
-    }
-    .transition(.opacity)
-  }
-
   private func flapForever() async {
     while !Task.isCancelled {
       try? await Task.sleep(for: .seconds(9))
@@ -356,10 +341,6 @@ struct PaywallView: View {
             await NotificationManager.scheduleTrialReminder(daysUntilEnd: offer.period.unit == .week ? offer.period.value * 7 : offer.period.value)
           }
           withAnimation(.smooth) { didPurchase = true }
-          celebrationCount += 1
-          flaps += 1
-          try? await Task.sleep(for: .seconds(2.2))
-          dismiss()
         case .pending:
           errorMessage = "Your purchase is pending approval."
         default:
