@@ -26,6 +26,8 @@ struct MainTabView: View {
         SettingsView()
       }
     }
+    // A sidebar on the Mac and on a roomy iPad; the tab bar on iPhone.
+    .tabViewStyle(.sidebarAdaptable)
     // No blurred band behind the tab bar: content runs cleanly under the floating bar.
     .scrollEdgeEffectHidden(true, for: .bottom)
   }

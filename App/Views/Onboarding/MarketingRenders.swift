@@ -174,7 +174,7 @@ struct MarketingRenders: View {
           .frame(width: 678, height: 466)
       )
       renderer.scale = 3
-      guard let data = renderer.uiImage?.pngData() else { continue }
+      guard let data = renderer.dipwisePNG else { continue }
       let name = page == .heatmap ? "desk-mode.png" : "desk-mode-\(page.rawValue).png"
       try? data.write(to: URL.documentsDirectory.appending(path: name))
       saved.append(name)
@@ -190,7 +190,7 @@ struct MarketingRenders: View {
         .background(Brand.nightMiddle, in: .capsule)
     )
     renderer.scale = 3
-    guard let data = renderer.uiImage?.pngData() else { return }
+    guard let data = renderer.dipwisePNG else { return }
     let url = URL.documentsDirectory.appending(path: "hint-drag.png")
     try? data.write(to: url)
     saved.append(url.lastPathComponent)
@@ -205,7 +205,7 @@ struct MarketingRenders: View {
         .frame(width: 400)
     )
     renderer.scale = 3
-    guard let data = renderer.uiImage?.pngData() else { return }
+    guard let data = renderer.dipwisePNG else { return }
     let url = URL.documentsDirectory.appending(path: "odds-card.png")
     try? data.write(to: url)
     saved.append(url.lastPathComponent)
@@ -222,7 +222,7 @@ struct MarketingRenders: View {
     for (name, view, width) in images {
       let renderer = ImageRenderer(content: view.frame(width: width))
       renderer.scale = 3
-      guard let data = renderer.uiImage?.pngData() else { continue }
+      guard let data = renderer.dipwisePNG else { continue }
       let url = URL.documentsDirectory.appending(path: "\(name).png")
       try? data.write(to: url)
       saved.append(url.lastPathComponent)
@@ -244,7 +244,7 @@ struct MarketingRenders: View {
           .background(Brand.nightMiddle)
       )
       renderer.scale = Self.scale
-      guard let data = renderer.uiImage?.pngData() else { continue }
+      guard let data = renderer.dipwisePNG else { continue }
       let url = folder.appending(path: "watch-\(name).png")
       try? data.write(to: url)
       saved.append(url.lastPathComponent)
@@ -275,7 +275,7 @@ struct MarketingRenders: View {
           .padding(.top, 160)
       )
       renderer.scale = 8
-      guard let data = renderer.uiImage?.pngData() else { continue }
+      guard let data = renderer.dipwisePNG else { continue }
       let url = folder.appending(path: "owl-\(pose.name).png")
       try? data.write(to: url)
       saved.append(url.lastPathComponent)

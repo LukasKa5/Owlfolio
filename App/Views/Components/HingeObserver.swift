@@ -11,10 +11,14 @@ private struct HingeObserver: ViewModifier {
   var action: (Bool) -> Void
 
   func body(content: Content) -> some View {
+    #if os(iOS)
     if #available(iOS 27.1, *) {
       content.onHingeChange { _, context in action(context.hinge != nil) }
     } else {
       content
     }
+    #else
+    content
+    #endif
   }
 }

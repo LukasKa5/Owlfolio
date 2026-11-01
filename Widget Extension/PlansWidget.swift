@@ -12,7 +12,9 @@ struct PlansWidget: Widget {
     }
     .configurationDisplayName("Your Plans")
     .description("Every buy and sell zone, closest first, with the zone and today's price spelled out.")
+    #if os(iOS)
     .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline])
+    #endif
   }
 }
 

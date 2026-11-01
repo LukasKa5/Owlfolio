@@ -58,7 +58,7 @@ struct SettingsView: View {
       .navigationTitle("Settings")
       .sheet(isPresented: $showsPaywall) { PaywallView() }
       .sheet(isPresented: $showsImport) { ImportPortfolioView() }
-      .manageSubscriptionsSheet(isPresented: $showsManageSubscription)
+      .dipwiseManageSubscriptions(isPresented: $showsManageSubscription)
       .offerCodeRedemption(isPresented: $showsRedeemCode)
       .task { notificationStatus = await NotificationManager.authorizationStatus() }
     }
@@ -88,7 +88,11 @@ struct SettingsView: View {
           Text("On").foregroundStyle(.secondary)
         case .denied:
           Button("Turn On in Settings") {
+            #if os(iOS)
             if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            #else
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.notifications") { openURL(url) }
+            #endif
           }
         default:
           Button("Allow") {

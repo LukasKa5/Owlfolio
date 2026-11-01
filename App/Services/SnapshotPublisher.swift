@@ -15,6 +15,8 @@ enum SnapshotPublisher {
     TargetSnapshotStore.save(baseCurrency: AlertSettings.baseCurrency)
     WidgetCenter.shared.reloadAllTimelines()
     PushAlerts.sync(targets: targets, quotes: TargetSnapshotStore.loadQuotes())
+    #if os(iOS)
     WatchSync.shared.send(targets: targets, stocks: stocks, baseCurrency: AlertSettings.baseCurrency, progress: ProgressSnapshot.load())
+    #endif
   }
 }

@@ -13,7 +13,9 @@ struct PortfolioWidget: Widget {
     }
     .configurationDisplayName("Portfolio")
     .description("Your portfolio's value, today's move, and its last month. The large size adds your closest buy zone and today's movers.")
+    #if os(iOS)
     .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
+    #endif
   }
 }
 

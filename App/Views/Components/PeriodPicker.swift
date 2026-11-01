@@ -98,7 +98,9 @@ private struct CustomPeriodSheet: View {
           }
         }
       }
+      #if os(iOS)
       .toolbarBackground(Brand.nightMiddle, for: .navigationBar)
+      #endif
       .environment(\.colorScheme, .dark)
       .tint(Palette.buy)
       .onAppear {

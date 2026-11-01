@@ -29,5 +29,7 @@ enum MarketMonitor {
     SnapshotPublisher.publish(context: context)
     await EarningsStore.shared.load(symbols: holdings.map(\.symbol))
     await ZoneActivityManager.update(holdings: holdings, quotes: quotes.quotes)
+    await PortfolioActivityManager.update(PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase),
+                                          format: quotes.formatBase)
   }
 }

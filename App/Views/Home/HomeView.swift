@@ -61,7 +61,7 @@ struct HomeView: View {
       .refreshable { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }
       .toolbar {
         if showsBrief {
-          ToolbarItem(placement: .topBarLeading) {
+          ToolbarItem(placement: .dipwiseLeading) {
             Button {
               showsProgress = true
             } label: {
@@ -69,7 +69,7 @@ struct HomeView: View {
             }
           }
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .dipwiseTrailing) {
           if isFoldable {
             Button("Desk Mode", systemImage: "chart.xyaxis.line") { showsDesk = true }
           }
@@ -78,9 +78,9 @@ struct HomeView: View {
       }
       .sheet(isPresented: $showsProgress) { ProgressHubView() }
       .navigationDestination(isPresented: $showsIncome) { IncomePlannerView() }
-      .fullScreenCover(isPresented: $showsDesk) { DeskModeView() }
+      .dipwiseCover(isPresented: $showsDesk) { DeskModeView() }
       .onFoldableChange { isFoldable = $0 || HomeView.forcesFoldable }
-      .fullScreenCover(isPresented: $router.showsBrief) { DailyBriefView() }
+      .dipwiseCover(isPresented: $router.showsBrief) { DailyBriefView() }
       .navigationDestination(for: String.self) { symbol in
         StockDetailView(symbol: symbol)
       }

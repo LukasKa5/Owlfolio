@@ -95,12 +95,14 @@ struct DeskModeView: View {
     }
     .modifier(CameraReader(camera: $camera))
     .environment(\.colorScheme, .dark)
-    .statusBarHidden()
+    .dipwiseStatusBarHidden()
     .persistentSystemOverlays(.hidden)
     .sensoryFeedback(.selection, trigger: page)
     .sensoryFeedback(.selection, trigger: focus)
+    #if os(iOS)
     .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
     .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+    #endif
     .task {
       guard frozenDate == nil else { return }
       // Fresh prices every minute while it stands on the desk.
@@ -495,6 +497,7 @@ private struct CameraReader: ViewModifier {
   @Binding var camera: CGRect?
 
   func body(content: Content) -> some View {
+    #if os(iOS)
     if #available(iOS 27.1, *) {
       content.onGeometryChange(for: CGRect?.self) { proxy in
         proxy.reservedRegions(kind: .occlusion).first?.frame
@@ -502,5 +505,8 @@ private struct CameraReader: ViewModifier {
     } else {
       content
     }
+    #else
+    content
+    #endif
   }
 }

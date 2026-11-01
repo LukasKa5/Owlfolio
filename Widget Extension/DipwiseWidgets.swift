@@ -11,6 +11,7 @@ struct DipwiseWidgets: WidgetBundle {
     FlockMoodWidget()
     MarketWidget()
     ZoneLiveActivity()
+    PortfolioLiveActivity()
   }
 }
 

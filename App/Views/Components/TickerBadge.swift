@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// A company's logo on a rounded tile, like the App Store's icons: white for most logos, the app's navy for logos that
 /// are themselves white. Until the logo arrives, or if a ticker has none, a colorful monogram stands in, and the same
@@ -20,7 +19,7 @@ struct TickerBadge: View {
       if let logo {
         RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
           .fill(logo.isLight ? Brand.nightMiddle : .white)
-        Image(uiImage: logo.image)
+        Image(platformImage: logo.image)
           .resizable()
           .scaledToFit()
           // Logos drawn on their own square background fill the tile; the rest get a little room.
@@ -51,7 +50,7 @@ struct TickerBadge: View {
 
 /// A downloaded logo and whether it's mostly white, so it can sit on a dark tile instead.
 struct StockLogo: Equatable {
-  var image: UIImage
+  var image: PlatformImage
   var isLight: Bool
   /// True when the image comes with its own opaque background.
   var hasBackground: Bool
@@ -81,11 +80,11 @@ actor StockLogoStore {
     for source in sources where data == nil {
       guard let url = URL(string: source),
             let (fetched, response) = try? await URLSession.shared.data(from: url),
-            (response as? HTTPURLResponse)?.statusCode == 200, fetched.count > 200, UIImage(data: fetched) != nil else { continue }
+            (response as? HTTPURLResponse)?.statusCode == 200, fetched.count > 200, PlatformImage(data: fetched) != nil else { continue }
       data = fetched
       try? fetched.write(to: file)
     }
-    guard let data, let image = UIImage(data: data) else {
+    guard let data, let image = PlatformImage(data: data) else {
       missing.insert(key)
       return nil
     }
@@ -96,7 +95,7 @@ actor StockLogoStore {
   }
 
   /// True when all four corners are solid, meaning the logo brings its own background.
-  private static func hasOpaqueCorners(_ image: UIImage) -> Bool {
+  private static func hasOpaqueCorners(_ image: PlatformImage) -> Bool {
     guard let cgImage = image.cgImage else { return false }
     let side = 8
     var pixels = [UInt8](repeating: 0, count: side * side * 4)
@@ -108,7 +107,7 @@ actor StockLogoStore {
   }
 
   /// True when the logo's visible pixels are nearly all light, like Amazon's white smile.
-  private static func isMostlyLight(_ image: UIImage) -> Bool {
+  private static func isMostlyLight(_ image: PlatformImage) -> Bool {
     guard let cgImage = image.cgImage else { return false }
     let side = 24
     var pixels = [UInt8](repeating: 0, count: side * side * 4)

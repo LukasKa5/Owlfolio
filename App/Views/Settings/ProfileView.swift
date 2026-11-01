@@ -47,7 +47,7 @@ struct ProfileView: View {
     .navigationBarTitleDisplayMode(.inline)
     .sheet(isPresented: $showsPaywall) { PaywallView() }
     .sheet(isPresented: $showsProgress) { ProgressHubView() }
-    .manageSubscriptionsSheet(isPresented: $showsManage)
+    .dipwiseManageSubscriptions(isPresented: $showsManage)
     .offerCodeRedemption(isPresented: $showsRedeem)
     .sheet(isPresented: $showsCreate) { CreateAccountView() }
     .alert("Couldn't delete your account", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {

@@ -120,7 +120,7 @@ extension View {
   /// Lets rows in a scroll view use swipe actions, like in a list. On older systems, rows keep their context menus.
   @ViewBuilder
   func swipeActionsContainerIfAvailable() -> some View {
-    if #available(iOS 27.0, *) {
+    if #available(iOS 27.0, macOS 27.0, *) {
       swipeActionsContainer()
     } else {
       self

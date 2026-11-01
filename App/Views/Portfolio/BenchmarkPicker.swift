@@ -94,7 +94,7 @@ private struct BenchmarkSearch: View {
                                  description: Text("Search for an ETF, index, stock, or crypto."))
         }
       }
-      .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ETF, index, or stock")
+      .searchable(text: $query, placement: .dipwiseDrawer, prompt: "ETF, index, or stock")
       .task(id: query) {
         let text = query.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { results = []; return }

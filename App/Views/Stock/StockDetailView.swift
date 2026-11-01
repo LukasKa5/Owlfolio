@@ -136,7 +136,7 @@ struct StockDetailView: View {
     .swipeActionsContainerIfAvailable()
     .refreshable { await quotes.refresh(symbols: [symbol]) }
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
+      ToolbarItem(placement: .dipwiseTrailing) {
         Menu("Options", systemImage: "ellipsis") {
           Button("Add Alerts", systemImage: "bell.badge") { showsPlanBuilder = true }
           Button(holding.isOwned ? "Edit Position" : "Add Position", systemImage: "chart.pie") { showsPositionEditor = true }

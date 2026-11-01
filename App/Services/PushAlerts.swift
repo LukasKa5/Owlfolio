@@ -1,5 +1,9 @@
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 import UserNotifications
 
 /// Instant alerts: the user's price-level alerts live on the quote proxy too, which checks them every minute while
@@ -22,7 +26,11 @@ enum PushAlerts {
     guard isEnabled else { return }
     Task {
       guard await NotificationManager.authorizationStatus() == .authorized else { return }
+      #if canImport(UIKit)
       UIApplication.shared.registerForRemoteNotifications()
+      #else
+      NSApplication.shared.registerForRemoteNotifications()
+      #endif
     }
   }
 

@@ -88,7 +88,11 @@ struct SignInButtons: View {
   }
 
   private func signInWithGoogle() {
+    #if os(iOS)
     guard let anchor = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first?.keyWindow else { return }
+    #else
+    guard let anchor = NSApp.keyWindow else { return }
+    #endif
     Task {
       do {
         AccountStore.shared.signIn(try await GoogleAuth.signIn(anchor: anchor))

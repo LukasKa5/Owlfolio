@@ -1,5 +1,9 @@
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Dipwise colors that adapt between light and dark appearance (from the asset catalog).
 /// Fixed brand colors live in `Brand`.
@@ -17,9 +21,15 @@ enum Palette {
   static let canvas = Color("CanvasBackground")
   static let card = Color("CardBackground")
   /// Text on a filled button: white on the deep green of light screens, ink on the mint of navy ones.
+  #if canImport(UIKit)
   static let onTint = Color(uiColor: UIColor { traits in
     traits.userInterfaceStyle == .dark ? UIColor(Brand.owlInk) : .white
   })
+  #else
+  static let onTint = Color(nsColor: NSColor(name: nil) { appearance in
+    appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(Brand.owlInk) : .white
+  })
+  #endif
 }
 
 extension TradeSide {

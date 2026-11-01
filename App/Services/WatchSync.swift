@@ -1,3 +1,4 @@
+#if os(iOS)
 import Foundation
 import WatchConnectivity
 
@@ -40,3 +41,4 @@ final class WatchSync: NSObject, WCSessionDelegate {
     session.activate()
   }
 }
+#endif

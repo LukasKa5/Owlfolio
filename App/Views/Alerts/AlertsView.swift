@@ -110,14 +110,14 @@ struct AlertsView: View {
       .background(Palette.canvas)
       .navigationTitle("Alerts")
       .toolbar {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .dipwiseLeading) {
           NavigationLink {
             AlertInsightsView()
           } label: {
             Label("Insights", systemImage: "chart.bar.xaxis")
           }
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .dipwiseTrailing) {
           Menu("Sort", systemImage: "arrow.up.arrow.down") {
             Picker("Sort by", selection: $sortRaw) {
               ForEach(Sort.allCases) { Text($0.rawValue).tag($0.rawValue) }

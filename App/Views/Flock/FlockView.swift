@@ -61,7 +61,7 @@ struct FlockView: View {
       .navigationTitle("Flock")
       .toolbar {
         if flock.isAvailable {
-          ToolbarItem(placement: .topBarTrailing) {
+          ToolbarItem(placement: .dipwiseTrailing) {
             NavigationLink {
               InvestorProfileView()
             } label: {

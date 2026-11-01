@@ -1,3 +1,4 @@
+#if os(iOS)
 import BackgroundTasks
 import Foundation
 import SwiftData
@@ -17,3 +18,4 @@ enum BackgroundRefresh {
     await MarketMonitor.refresh(context: ModelContext(container), quotes: QuoteStore(), flock: FlockService())
   }
 }
+#endif

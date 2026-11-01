@@ -17,4 +17,16 @@ struct ZoneActivityAttributes: ActivityAttributes {
   var zone: String
   var isBuy: Bool
 }
+
+/// A Live Activity following the whole portfolio through the trading day.
+struct PortfolioActivityAttributes: ActivityAttributes {
+  struct ContentState: Codable, Hashable {
+    var value: String
+    var dayAmount: String
+    var dayChange: Double
+    /// The position moving most today, like "NVDA +2.1%".
+    var mover: String?
+    var updatedAt: Date
+  }
+}
 #endif

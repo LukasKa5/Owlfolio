@@ -12,7 +12,9 @@ struct MarketWidget: Widget {
     }
     .configurationDisplayName("Market")
     .description("Whether the market is open, a countdown to the next bell, and the S&P 500 today.")
+    #if os(iOS)
     .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    #endif
   }
 }
 

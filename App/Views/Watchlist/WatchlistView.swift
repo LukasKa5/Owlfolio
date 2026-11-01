@@ -75,21 +75,21 @@ struct WatchlistView: View {
           }
         }
       }
-      .listStyle(.insetGrouped)
+      .dipwiseGroupedList()
       .scrollContentBackground(.hidden)
       .background(Palette.canvas)
       .navigationTitle("Watchlist")
       .searchable(text: $search, prompt: "Search your stocks")
       .refreshable { await quotes.refresh(symbols: holdings.map(\.symbol)) }
       .toolbar {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .dipwiseLeading) {
           Menu("Sort", systemImage: "arrow.up.arrow.down") {
             Picker("Sort by", selection: $sortRaw) {
               ForEach(Sort.allCases) { Text($0.rawValue).tag($0.rawValue) }
             }
           }
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .dipwiseTrailing) {
           Button("Add Stock", systemImage: "plus") { showsAddStock = true }
         }
       }

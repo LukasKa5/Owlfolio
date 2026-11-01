@@ -44,7 +44,7 @@ struct AddStockView: View {
       .overlay {
         if isSearching && results.isEmpty { ProgressView() }
       }
-      .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Company or ticker")
+      .searchable(text: $query, placement: .dipwiseDrawer, prompt: "Company or ticker")
       .navigationTitle("Add Stock")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {

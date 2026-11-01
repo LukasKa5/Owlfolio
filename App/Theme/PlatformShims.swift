@@ -1,0 +1,139 @@
+import StoreKit
+import SwiftUI
+
+/// One name for things iPhone and Mac do differently, so shared screens read the same on both.
+extension ToolbarItemPlacement {
+  static var dipwiseLeading: ToolbarItemPlacement {
+    #if os(iOS)
+    .topBarLeading
+    #else
+    .navigation
+    #endif
+  }
+  static var dipwiseTrailing: ToolbarItemPlacement {
+    #if os(iOS)
+    .topBarTrailing
+    #else
+    .primaryAction
+    #endif
+  }
+}
+
+extension SearchFieldPlacement {
+  static var dipwiseDrawer: SearchFieldPlacement {
+    #if os(iOS)
+    .navigationBarDrawer(displayMode: .always)
+    #else
+    .automatic
+    #endif
+  }
+}
+
+extension View {
+  @ViewBuilder
+  func dipwiseGroupedList() -> some View {
+    #if os(iOS)
+    listStyle(.insetGrouped)
+    #else
+    listStyle(.inset)
+    #endif
+  }
+
+  func dipwiseCover<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View {
+    #if os(iOS)
+    fullScreenCover(isPresented: isPresented, onDismiss: onDismiss, content: content)
+    #else
+    sheet(isPresented: isPresented, onDismiss: onDismiss, content: content)
+    #endif
+  }
+
+  @ViewBuilder
+  func dipwiseStatusBarHidden(_ hidden: Bool = true) -> some View {
+    #if os(iOS)
+    statusBarHidden(hidden)
+    #else
+    self
+    #endif
+  }
+
+  @ViewBuilder
+  func dipwiseManageSubscriptions(isPresented: Binding<Bool>) -> some View {
+    #if os(iOS)
+    manageSubscriptionsSheet(isPresented: isPresented)
+    #else
+    onChange(of: isPresented.wrappedValue) { _, shown in
+      guard shown else { return }
+      isPresented.wrappedValue = false
+      if let url = URL(string: "https://apps.apple.com/account/subscriptions") { NSWorkspace.shared.open(url) }
+    }
+    #endif
+  }
+}
+
+@MainActor
+extension ImageRenderer {
+  /// The rendered view as PNG data.
+  var dipwisePNG: Data? {
+    #if os(iOS)
+    uiImage?.pngData()
+    #else
+    nsImage?.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0)?.representation(using: .png, properties: [:]) }
+    #endif
+  }
+}
+
+#if os(macOS)
+import AppKit
+
+typealias PlatformImage = NSImage
+
+extension NSImage {
+  var cgImage: CGImage? { cgImage(forProposedRect: nil, context: nil, hints: nil) }
+}
+
+extension Image {
+  init(platformImage: NSImage) { self.init(nsImage: platformImage) }
+}
+
+/// iOS modifiers that mean nothing on the Mac, so shared screens read the same on both.
+enum MacIgnoredKeyboard { case decimalPad, numberPad, emailAddress, asciiCapable, URL, `default` }
+enum MacIgnoredCapitalization { case never, characters, words, sentences }
+enum MacIgnoredTitleMode { case inline, large, automatic }
+
+extension View {
+  func keyboardType(_ type: MacIgnoredKeyboard) -> some View { self }
+  func textInputAutocapitalization(_ mode: MacIgnoredCapitalization?) -> some View { self }
+  func navigationBarTitleDisplayMode(_ mode: MacIgnoredTitleMode) -> some View { self }
+}
+
+/// Mac stand-ins for iPhone-only services.
+final class WatchSync {
+  static let shared = WatchSync()
+  func activate() {}
+}
+
+@MainActor
+enum ZoneActivityManager {
+  static var isEnabled: Bool { false }
+  static func isFollowing(_ symbol: String) -> Bool { false }
+  static func start(symbol: String, rule: AlertRule, quote: Quote) throws {}
+  static func stop(symbol: String) async {}
+  static func update(holdings: [Holding], quotes: [String: Quote]) async {}
+}
+
+@MainActor
+enum PortfolioActivityManager {
+  static var isFollowing: Bool { false }
+  static func start(_ summary: PortfolioSummary, format: (Double) -> String) throws {}
+  static func stop() async {}
+  static func update(_ summary: PortfolioSummary, format: (Double) -> String) async {}
+}
+#else
+import UIKit
+
+typealias PlatformImage = UIImage
+
+extension Image {
+  init(platformImage: UIImage) { self.init(uiImage: platformImage) }
+}
+#endif

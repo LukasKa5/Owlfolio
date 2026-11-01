@@ -1,3 +1,4 @@
+#if os(iOS)
 import ActivityKit
 import Foundation
 
@@ -44,3 +45,36 @@ enum ZoneActivityManager {
     }
   }
 }
+
+/// The Live Activity that follows the whole portfolio.
+@MainActor
+enum PortfolioActivityManager {
+  static var isFollowing: Bool { !Activity<PortfolioActivityAttributes>.activities.isEmpty }
+
+  private static func state(_ summary: PortfolioSummary, format: (Double) -> String) -> PortfolioActivityAttributes.ContentState {
+    let amount = summary.dayChangeAmount
+    let top = summary.positions.max { abs($0.quote.change) < abs($1.quote.change) }
+    return .init(value: format(summary.totalValue), dayAmount: (amount >= 0 ? "+" : "") + format(amount), dayChange: summary.dayChange,
+                 mover: top.map { "\($0.holding.symbol) \($0.quote.change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))" },
+                 updatedAt: .now)
+  }
+
+  static func start(_ summary: PortfolioSummary, format: (Double) -> String) throws {
+    _ = try Activity.request(attributes: PortfolioActivityAttributes(), content: .init(state: state(summary, format: format), staleDate: .now.addingTimeInterval(3600)))
+  }
+
+  static func stop() async {
+    for activity in Activity<PortfolioActivityAttributes>.activities {
+      await activity.end(nil, dismissalPolicy: .immediate)
+    }
+  }
+
+  static func update(_ summary: PortfolioSummary, format: (Double) -> String) async {
+    guard summary.hasPositions else { return }
+    let content = ActivityContent(state: state(summary, format: format), staleDate: Date.now.addingTimeInterval(3600))
+    for activity in Activity<PortfolioActivityAttributes>.activities {
+      await activity.update(content)
+    }
+  }
+}
+#endif

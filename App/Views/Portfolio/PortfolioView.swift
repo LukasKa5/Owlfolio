@@ -14,6 +14,8 @@ struct PortfolioView: View {
   @State private var allocation: AllocationMode = .holding
   @State private var sort: PositionSort = .value
   @State private var showsCashEditor = false
+  @State private var isFollowingLive = false
+  @State private var showsLivePaywall = false
   @AppStorage(BenchmarkChoice.symbolKey) private var benchmark = "^GSPC"
   @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500"
 
@@ -29,6 +31,7 @@ struct PortfolioView: View {
       VStack(alignment: .leading, spacing: 28) {
         if summary.hasPositions {
           overview(summary)
+          followLiveButton(summary)
           if let profile = InvestorProfile.make(summary: summary, holdings: holdings, quotes: quotes.quotes, flock: flock.portfolios) {
             InvestorProfileCard(profile: profile)
           }
@@ -286,6 +289,36 @@ struct PortfolioView: View {
       }
       .padding(18)
       .cardStyle()
+    }
+  }
+
+  // MARK: Live
+
+  @ViewBuilder
+  private func followLiveButton(_ summary: PortfolioSummary) -> some View {
+    if ZoneActivityManager.isEnabled {
+      let following = isFollowingLive || PortfolioActivityManager.isFollowing
+      Button {
+        guard subscription.isPro else { showsLivePaywall = true; return }
+        Task {
+          if following {
+            await PortfolioActivityManager.stop()
+            isFollowingLive = false
+          } else if (try? PortfolioActivityManager.start(summary, format: quotes.formatBase)) != nil {
+            isFollowingLive = true
+          }
+        }
+      } label: {
+        HStack(spacing: 8) {
+          Label(following ? "Stop Following Live" : "Follow Portfolio Live", systemImage: following ? "stop.circle" : "dot.radiowaves.left.and.right")
+            .font(.subheadline.weight(.semibold))
+          if !subscription.isPro { ProBadge() }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+      }
+      .buttonStyle(.bordered)
+      .tint(Palette.buy)
+      .sheet(isPresented: $showsLivePaywall) { PaywallView() }
     }
   }
 

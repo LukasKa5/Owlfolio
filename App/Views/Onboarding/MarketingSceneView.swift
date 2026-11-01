@@ -87,7 +87,7 @@ struct MarketingSceneView: View {
     }
     .ignoresSafeArea()
     // The Home Screen keeps its real status bar, in white on the wallpaper.
-    .statusBarHidden(scene != "home-widgets" && scene != "profile" && scene != "pro-welcome")
+    .dipwiseStatusBarHidden(scene != "home-widgets" && scene != "profile" && scene != "pro-welcome")
     .preferredColorScheme(scene == "home-widgets" ? .dark : (scene == "profile" ? .light : nil))
     .environment(\.colorScheme, scene == "profile" ? .light : .dark)
     .task {
