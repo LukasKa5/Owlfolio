@@ -221,7 +221,7 @@ struct FlockDetailView: View {
           .tint(Palette.buy)
         }
       }
-      .proLocked(!zoneUnlocked, message: "Watch \(symbol) to unlock its crowd zones for free, or go Pro for every stock")
+      .proLocked(!zoneUnlocked, message: "Watch \(symbol) to unlock its crowd zones for free, or go Pro for every stock", feature: .crowd)
     }
     .padding(18)
     .cardStyle()
@@ -440,7 +440,7 @@ struct FlockDetailView: View {
               }
               .font(.caption.weight(.semibold).monospacedDigit())
             }
-            .proLocked(!isPro, message: "See who's adding and trimming with Pro")
+            .proLocked(!isPro, message: "See who's adding and trimming with Pro", feature: .crowd)
           }
         }
       }
@@ -497,7 +497,7 @@ struct FlockDetailView: View {
               .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .proLocked(!isPro && index >= 1, message: "See every top investor holding \(symbol)", prompt: index == 1)
+            .proLocked(!isPro && index >= 1, message: "See every top investor holding \(symbol)", feature: .investors, prompt: index == 1)
           }
         }
       }
@@ -545,7 +545,7 @@ private struct ReportSection<Content: View>: View {
         if isLocked { ProBadge() }
       }
       content
-        .proLocked(isLocked, message: message)
+        .proLocked(isLocked, message: message, feature: .crowd)
     }
     .padding(18)
     .cardStyle()

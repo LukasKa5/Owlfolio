@@ -77,7 +77,7 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     case .crown: CGRect(x: 420, y: 212, width: 184, height: 1)
     case .graduationCap: CGRect(x: 352, y: 180, width: 320, height: 1)
     case .topHat: CGRect(x: 398, y: 138, width: 228, height: 1)
-    default: flag != nil ? CGRect(x: 732, y: 188, width: 248, height: 470) : nil
+    default: nil
     }
   }
 

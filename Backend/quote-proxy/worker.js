@@ -32,6 +32,8 @@ const TTL = {
   fx: 60 * 60,
 };
 
+import { signUp, logIn, deleteAccount } from "./accounts.js";
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(checkAlerts(env, ctx));
@@ -41,6 +43,9 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/devices" && request.method === "POST") return json(await registerDevice(request, env));
+      if (request.method === "POST" && url.pathname === "/accounts/signup") return await signUp(request, env);
+      if (request.method === "POST" && url.pathname === "/accounts/login") return await logIn(request, env);
+      if (request.method === "DELETE" && url.pathname === "/accounts") return await deleteAccount(request, env);
       switch (url.pathname) {
         case "/quote": return json(await quote(url.searchParams, env, ctx));
         case "/intraday": return json(await intraday(url.searchParams, env, ctx));

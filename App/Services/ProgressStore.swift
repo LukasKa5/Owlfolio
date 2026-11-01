@@ -98,6 +98,8 @@ final class ProgressStore {
   var level: Int { xp / 250 + 1 }
   var levelProgress: Double { Double(xp % 250) / 250 }
   var pointsToNextLevel: Int { 250 - xp % 250 }
+  var xpIntoLevel: Int { xp % 250 }
+  var xpForLevel: Int { 250 }
 
   var levelTitle: String {
     let titles = ["Owlet", "Fledgling", "Night Watcher", "Sharp Eye", "Patient Hunter", "Wise Owl", "Market Sage", "Grand Owl"]

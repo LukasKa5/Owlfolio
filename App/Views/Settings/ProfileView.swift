@@ -15,6 +15,11 @@ struct ProfileView: View {
   @State private var showsSignOut = false
   @State private var showsDelete = false
   @State private var draftName = ""
+  @State private var showsRedeem = false
+  @State private var showsCreate = false
+  @State private var isRestoring = false
+  @State private var restoreMessage: LocalizedStringKey?
+  @State private var deleteError: String?
 
   private var account: AccountStore.Account? { AccountStore.shared.account }
   private var activeAlerts: Int { holdings.reduce(0) { $0 + $1.activeAlerts.count } }
@@ -27,7 +32,7 @@ struct ProfileView: View {
         planCard
         links
         if account != nil { accountActions }
-        Text("Your account is kept only on this iPhone. Dipwise works the same without it.")
+        Text("Dipwise works the same without an account.")
           .font(.footnote)
           .foregroundStyle(.secondary)
           .multilineTextAlignment(.center)
@@ -43,6 +48,13 @@ struct ProfileView: View {
     .sheet(isPresented: $showsPaywall) { PaywallView() }
     .sheet(isPresented: $showsProgress) { ProgressHubView() }
     .manageSubscriptionsSheet(isPresented: $showsManage)
+    .offerCodeRedemption(isPresented: $showsRedeem)
+    .sheet(isPresented: $showsCreate) { CreateAccountView() }
+    .alert("Couldn't delete your account", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
+      Button("OK", role: .cancel) {}
+    } message: {
+      Text(deleteError ?? "")
+    }
     .alert("Your Name", isPresented: $showsRename) {
       TextField("Name", text: $draftName)
       Button("Save") { AccountStore.shared.rename(to: draftName) }
@@ -54,9 +66,30 @@ struct ProfileView: View {
       Text("Your stocks, plans, and alerts stay on this iPhone.")
     }
     .confirmationDialog("Delete your account?", isPresented: $showsDelete, titleVisibility: .visible) {
-      Button("Delete Account", role: .destructive) { AccountStore.shared.signOut() }
+      Button("Delete Account", role: .destructive, action: deleteAccount)
     } message: {
-      Text("Your name, email, and account ID are erased from this iPhone. Your stocks, plans, and alerts stay. A subscription continues until you cancel it in Manage Subscription.")
+      Text("Your name, email, and account are deleted. Your stocks, plans, and alerts stay on this iPhone. A subscription continues until you cancel it in Manage Subscription.")
+    }
+  }
+
+  private func deleteAccount() {
+    Task {
+      do {
+        if account?.provider == .dipwise, let token = account?.token { try await DipwiseAccounts.delete(token: token) }
+        AccountStore.shared.signOut()
+      } catch {
+        deleteError = error.localizedDescription
+      }
+    }
+  }
+
+  private func restore() {
+    isRestoring = true
+    restoreMessage = nil
+    Task {
+      await subscription.restore()
+      isRestoring = false
+      restoreMessage = subscription.isPro ? "Your purchases are restored." : "No purchases found for this Apple Account."
     }
   }
 
@@ -88,7 +121,7 @@ struct ProfileView: View {
           }
         }
         HStack(spacing: 8) {
-          Label(account.provider == .apple ? "Signed in with Apple" : "Signed in with Google",
+          Label(account.provider == .apple ? "Signed in with Apple" : (account.provider == .google ? "Signed in with Google" : "Dipwise account"),
                 systemImage: account.provider == .apple ? "apple.logo" : "person.crop.circle.badge.checkmark")
             .font(.caption.weight(.semibold))
             .foregroundStyle(.white.opacity(0.8))
@@ -108,6 +141,15 @@ struct ProfileView: View {
         }
         SignInButtons(isOnDark: true)
           .frame(maxWidth: 360)
+        Button {
+          showsCreate = true
+        } label: {
+          Text("Use Email Instead")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Brand.mint)
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
       }
     }
     .frame(maxWidth: .infinity)
@@ -147,16 +189,33 @@ struct ProfileView: View {
   // MARK: Plan
 
   private var planCard: some View {
-    Button {
-      if subscription.isPro { showsManage = true } else { showsPaywall = true }
-    } label: {
-      row(subscription.isPro ? "Dipwise Pro" : "Upgrade to Dipwise Pro",
-          detail: subscription.isPro ? "Manage your subscription" : "Every alert, your odds, and the full flock",
-          systemImage: "crown.fill", tint: Palette.amber)
-        .padding(16)
-        .cardStyle()
+    VStack(spacing: 0) {
+      Button {
+        if subscription.isPro { showsManage = true } else { showsPaywall = true }
+      } label: {
+        row(subscription.isPro ? "Dipwise Pro" : "Upgrade to Dipwise Pro",
+            detail: subscription.isPro ? "Manage your subscription" : "Every alert, your odds, and the full flock",
+            systemImage: "crown.fill", tint: Palette.amber)
+          .padding(16)
+      }
+      .buttonStyle(.plain)
+      Divider().padding(.leading, 62)
+      Button(action: restore) {
+        row(isRestoring ? "Restoring…" : "Restore Purchases", detail: restoreMessage, systemImage: "arrow.clockwise", tint: Palette.buy)
+          .padding(16)
+      }
+      .buttonStyle(.plain)
+      .disabled(isRestoring)
+      Divider().padding(.leading, 62)
+      Button {
+        showsRedeem = true
+      } label: {
+        row("Redeem Code", detail: nil, systemImage: "ticket.fill", tint: Palette.buy)
+          .padding(16)
+      }
+      .buttonStyle(.plain)
     }
-    .buttonStyle(.plain)
+    .cardStyle()
   }
 
   // MARK: Links
@@ -166,7 +225,7 @@ struct ProfileView: View {
       Button {
         showsProgress = true
       } label: {
-        row("Progress and Achievements", detail: progress.levelTitle.isEmpty ? nil : LocalizedStringKey(progress.levelTitle),
+        row("Progress and Achievements", detail: "Level \(progress.level): \(progress.xpIntoLevel) / \(progress.xpForLevel) XP",
             systemImage: "flame.fill", tint: Palette.amber)
           .padding(16)
       }
@@ -223,25 +282,26 @@ struct ProfileView: View {
   }
 }
 
-/// The person's initials on the icon's navy, or Dippy until they've signed in.
+/// The person's initials on the icon's navy, or simply Dippy until they've signed in.
 struct ProfileAvatar: View {
   var size: CGFloat
 
   var body: some View {
     let initials = AccountStore.shared.account?.initials ?? ""
-    ZStack {
-      Circle().fill(LinearGradient(colors: [Brand.nightTop, Brand.nightBottom], startPoint: .top, endPoint: .bottom))
+    Group {
       if initials.isEmpty {
         OwlMark()
-          .frame(width: size * 0.6, height: size * 0.68)
+          .frame(width: size * 0.82, height: size * 0.94)
       } else {
         Text(initials)
           .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
           .foregroundStyle(.white)
+          .frame(width: size, height: size)
+          .background(LinearGradient(colors: [Brand.nightTop, Brand.nightBottom], startPoint: .top, endPoint: .bottom), in: .circle)
+          .overlay { Circle().strokeBorder(Brand.mint.opacity(0.7), lineWidth: max(1.5, size * 0.025)) }
       }
     }
     .frame(width: size, height: size)
-    .overlay { Circle().strokeBorder(Brand.mint.opacity(0.7), lineWidth: max(1.5, size * 0.025)) }
     .accessibilityHidden(true)
   }
 }

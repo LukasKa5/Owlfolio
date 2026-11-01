@@ -5,16 +5,29 @@ import SwiftUI
 /// button below the slide says so.
 struct AccountStep: View {
   var onSignedIn: () -> Void
+  @State private var showsEmail = false
 
   var body: some View {
     VStack(spacing: 24) {
       LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.4)
         .frame(width: 130, height: 150)
       StepTitle(title: "One last thing", message: "Sign in if you'd like to. It's optional, and Dipwise works the same without an account.")
-      SignInButtons(isOnDark: true, onSignedIn: onSignedIn)
-        .frame(maxWidth: 380)
-        .padding(.horizontal, 28)
+      VStack(spacing: 4) {
+        SignInButtons(isOnDark: true, onSignedIn: onSignedIn)
+        Button {
+          showsEmail = true
+        } label: {
+          Text("Use Email Instead")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Brand.mint)
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+      }
+      .frame(maxWidth: 380)
+      .padding(.horizontal, 28)
     }
+    .sheet(isPresented: $showsEmail) { CreateAccountView(onDone: onSignedIn) }
   }
 }
 

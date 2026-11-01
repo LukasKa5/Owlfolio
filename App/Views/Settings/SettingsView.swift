@@ -40,7 +40,7 @@ struct SettingsView: View {
       Form {
         Group {
           profileSection
-          subscriptionSection
+          proAdSection
         notificationsSection
         briefSection
         portfolioSection
@@ -66,53 +66,15 @@ struct SettingsView: View {
 
   // MARK: Sections
 
-  private var subscriptionSection: some View {
-    Section {
-      if subscription.isPro {
-        HStack(spacing: 14) {
-          LivelyOwl().frame(width: 40, height: 46)
-          VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-              Text("Dipwise Pro")
-                .font(.headline)
-              ProBadge()
-            }
-            Text("Thanks for supporting Dipwise.")
-              .font(.subheadline)
-              .foregroundStyle(.secondary)
-          }
-        }
-        Button("Manage Subscription") { showsManageSubscription = true }
-      } else {
-        Button {
-          showsPaywall = true
-        } label: {
-          HStack(spacing: 14) {
-            LivelyOwl().frame(width: 40, height: 46)
-            VStack(alignment: .leading, spacing: 2) {
-              Text("Upgrade to Dipwise Pro")
-                .font(.headline)
-                .foregroundStyle(.primary)
-              Text("Unlimited zones, smart alerts, and the full crowd report.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Image(systemName: "chevron.forward")
-              .font(.footnote.weight(.semibold))
-              .foregroundStyle(.tertiary)
-          }
-        }
+  /// Only for people who don't have Pro yet.
+  @ViewBuilder
+  private var proAdSection: some View {
+    if !subscription.isPro {
+      Section {
+        ProAdCard { showsPaywall = true }
+          .listRowBackground(Color.clear)
+          .listRowInsets(EdgeInsets())
       }
-      Button(isRestoring ? "Restoring…" : "Restore Purchases") {
-        isRestoring = true
-        Task {
-          await subscription.restore()
-          isRestoring = false
-        }
-      }
-      .disabled(isRestoring)
-      Button("Redeem Code") { showsRedeemCode = true }
     }
   }
 

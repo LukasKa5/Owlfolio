@@ -17,7 +17,7 @@ struct PeriodPicker: View {
           withAnimation(.snappy) { period = .preset(range) }
         }
         .font(.subheadline.weight(.semibold))
-        .frame(maxWidth: .infinity, minHeight: 32)
+        .frame(maxWidth: .infinity, minHeight: 44)
         .background(isSelected ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
         .foregroundStyle(.primary)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -30,7 +30,7 @@ struct PeriodPicker: View {
           .font(.subheadline.weight(.semibold))
           .lineLimit(1)
           .minimumScaleFactor(0.5)
-          .frame(maxWidth: period.isCustom ? 140 : .infinity, minHeight: 32)
+          .frame(maxWidth: period.isCustom ? 140 : .infinity, minHeight: 44)
           .padding(.horizontal, period.isCustom ? 8 : 0)
           .background(period.isCustom ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
           .foregroundStyle(.primary)

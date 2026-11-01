@@ -38,7 +38,7 @@ struct IncomePlannerView: View {
           projection(plan)
           answer(plan)
         }
-        .proLocked(!subscription.isPro, message: "See when you reach your income goal, and what it takes, with Pro")
+        .proLocked(!subscription.isPro, message: "See when you reach your income goal, and what it takes, with Pro", feature: .income)
         controls(plan)
         Text("A projection, not a promise. Dividends can be cut and prices fall. Growth and yield are your own assumptions.")
           .font(.caption)

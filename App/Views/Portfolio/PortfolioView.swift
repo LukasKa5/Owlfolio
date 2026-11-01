@@ -123,7 +123,7 @@ struct PortfolioView: View {
               .foregroundStyle(.white.opacity(0.6))
           }
         }
-        .proLocked(!subscription.isPro, message: "Compare your portfolio with any ETF, index, or stock with Pro")
+        .proLocked(!subscription.isPro, message: "Compare your portfolio with any ETF, index, or stock with Pro", feature: .compare)
         .task(id: benchmark) { await quotes.refresh(symbols: [benchmark]) }
       }
       .padding(18)
@@ -281,7 +281,7 @@ struct PortfolioView: View {
             }
           }
         }
-        .proLocked(!subscription.isPro, message: "See your dividend calendar and monthly income")
+        .proLocked(!subscription.isPro, message: "See your dividend calendar and monthly income", feature: .dividends)
       }
       .padding(18)
       .cardStyle()
@@ -318,7 +318,7 @@ struct PortfolioView: View {
         }
         .padding(18)
         .cardStyle()
-        .proLocked(!subscription.isPro, message: "See how risky your portfolio really is with Pro")
+        .proLocked(!subscription.isPro, message: "See how risky your portfolio really is with Pro", feature: .risk)
         .task { await quotes.refresh(symbols: ["^GSPC"]) }
       }
     }

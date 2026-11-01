@@ -37,4 +37,21 @@ final class AppFlowUITests: XCTestCase {
     app.buttons["Continue without account"].tap()
     XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 15), "The paywall should follow the intro")
   }
+
+  /// Apple's accessibility audit on the main screens. Issues are logged, so one run shows them all.
+  @MainActor
+  func testAccessibilityAudit() throws {
+    let app = launch(["-hasCompletedOnboarding", "YES", "-demoPortfolio", "-previewPro", "YES"])
+    continueAfterFailure = true
+    for tab in ["Home", "Watchlist", "Alerts", "Flock", "Settings"] {
+      let button = app.tabBars.buttons[tab]
+      XCTAssertTrue(button.waitForExistence(timeout: 15))
+      button.tap()
+      Thread.sleep(forTimeInterval: 2)
+      try app.performAccessibilityAudit { issue in
+        print("AUDIT \(tab): \(issue.auditType.rawValue) \(issue.compactDescription) | \(issue.element?.label ?? "")")
+        return true
+      }
+    }
+  }
 }

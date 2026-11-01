@@ -243,7 +243,7 @@ struct FlockView: View {
               FlowRow(stat: stat)
             }
             .buttonStyle(.plain)
-            .proLocked(!subscription.isPro && index >= 1, message: "See what the flock is buying and selling", prompt: index == 1)
+            .proLocked(!subscription.isPro && index >= 1, message: "See what the flock is buying and selling", feature: .crowd, prompt: index == 1)
             if index < min(flock.flows.count, 6) - 1 {
               Divider().padding(.leading, 62)
             }
@@ -289,7 +289,7 @@ struct FlockView: View {
           RadarCard(item: item)
         }
         .buttonStyle(.plain)
-        .proLocked(!subscription.isPro && index >= freeCount, message: "See every dip the crowd is buying", prompt: index == freeCount)
+        .proLocked(!subscription.isPro && index >= freeCount, message: "See every dip the crowd is buying", feature: .crowd, prompt: index == freeCount)
       }
     }
   }

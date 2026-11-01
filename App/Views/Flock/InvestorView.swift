@@ -111,7 +111,7 @@ struct InvestorView: View {
           }
           .buttonStyle(.plain)
           // The top holding is free to see; the full mix is Pro.
-          .proLocked(!isPro && index >= 1, message: "See every holding with Pro", prompt: index == 1)
+          .proLocked(!isPro && index >= 1, message: "See every holding with Pro", feature: .investors, prompt: index == 1)
         }
       }
     }
@@ -148,7 +148,7 @@ struct InvestorView: View {
           .accessibilityElement(children: .combine)
         }
       }
-      .proLocked(!isPro, message: "See every move and get notified with Pro")
+      .proLocked(!isPro, message: "See every move and get notified with Pro", feature: .investors)
     }
     .padding(18)
     .cardStyle()

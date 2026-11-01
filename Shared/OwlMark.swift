@@ -69,7 +69,8 @@ struct OwlMark: View, Animatable {
       .position(x: size.width / 2, y: size.height - canvasSize.height / 2)
       .allowsHitTesting(false)
     }
-    .aspectRatio(Self.bounds(for: outfit).width / Self.bounds(for: outfit).height, contentMode: .fit)
+    // Always Dippy's own shape, whatever he wears, so changing outfits never moves anything around him.
+    .aspectRatio(Self.bounds.width / Self.bounds.height, contentMode: .fit)
     .accessibilityHidden(true)
   }
 

@@ -1,13 +1,18 @@
 import SwiftUI
 
-/// A country's flag on a little pole that Dippy holds up beside him, drawn flat like the icon with a gentle wave.
-/// Drawn in the owl's icon coordinates (1024 points), off to his right.
+/// A country's flag on a little pole that Dippy holds in the wing he doesn't wave with, drawn flat like the icon with a
+/// gentle wave. Drawn in the owl's icon coordinates (1024 points).
 struct DippyFlag {
   var region: String
 
   private static let flagRect = CGRect(x: 760, y: 236, width: 210, height: 140)
 
-  func draw(in context: inout GraphicsContext) {
+  func draw(in outer: inout GraphicsContext) {
+    // Designed flying to the right of a pole at x 754; here it's mirrored and scaled so the pole's foot is in his wing.
+    var context = outer
+    context.translateBy(x: 330, y: 640)
+    context.scaleBy(x: -0.72, y: 0.72)
+    context.translateBy(x: -754, y: -650)
     let rect = Self.flagRect
     // The pole, from his wing up past the top of the flag, with a gold finial.
     let pole = Path { path in

@@ -5,14 +5,14 @@ import Observation
 import Security
 
 /// The optional account. Dipwise works fully without one. Whoever signs in is remembered in the Keychain on this
-/// iPhone only: nothing is sent to a Dipwise server, and signing out erases it.
+/// iPhone. Apple and Google accounts stay on the device; a Dipwise account also lives on the Dipwise server.
 @MainActor
 @Observable
 final class AccountStore {
   static let shared = AccountStore()
 
   enum Provider: String, Codable {
-    case apple, google
+    case apple, google, dipwise
   }
 
   struct Account: Codable, Equatable {
@@ -20,6 +20,8 @@ final class AccountStore {
     var userID: String
     var name: String?
     var email: String?
+    /// The session for a Dipwise account.
+    var token: String?
   }
 
   private(set) var account: Account? = {
@@ -74,6 +76,59 @@ final class AccountStore {
     var result: AnyObject?
     guard SecItemCopyMatching(item as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
     return try? JSONDecoder().decode(Account.self, from: data)
+  }
+}
+
+/// Dipwise's own email and password accounts, on the quote server.
+enum DipwiseAccounts {
+  enum Action: String { case signUp = "signup", logIn = "login" }
+
+  enum Failure: LocalizedError {
+    case unavailable, emailTaken, wrongCredentials, weakPassword, invalidEmail, tooManyAttempts, other
+
+    var errorDescription: String? {
+      switch self {
+      case .unavailable: String(localized: "Dipwise accounts aren't available yet. You can sign in with Apple instead.")
+      case .emailTaken: String(localized: "There's already an account with this email. Try signing in.")
+      case .wrongCredentials: String(localized: "That email and password don't match.")
+      case .weakPassword: String(localized: "Use at least 8 characters.")
+      case .invalidEmail: String(localized: "That doesn't look like an email address.")
+      case .tooManyAttempts: String(localized: "Too many tries. Please wait 15 minutes.")
+      case .other: String(localized: "Something went wrong. Please try again.")
+      }
+    }
+  }
+
+  static func send(_ action: Action, email: String, password: String, name: String?) async throws -> AccountStore.Account {
+    guard let base = MarketData.proxyURL else { throw Failure.unavailable }
+    var request = URLRequest(url: base.appending(path: "accounts/\(action.rawValue)"))
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = try JSONSerialization.data(withJSONObject: ["email": email, "password": password, "name": name as Any])
+    let (data, _) = try await URLSession.shared.data(for: request)
+    struct Reply: Decodable { var token: String?; var id: String?; var email: String?; var name: String?; var error: String? }
+    let reply = try JSONDecoder().decode(Reply.self, from: data)
+    if let token = reply.token, let id = reply.id {
+      return AccountStore.Account(provider: .dipwise, userID: id, name: reply.name, email: reply.email, token: token)
+    }
+    switch reply.error {
+    case "email_taken": throw Failure.emailTaken
+    case "wrong_credentials": throw Failure.wrongCredentials
+    case "weak_password": throw Failure.weakPassword
+    case "invalid_email": throw Failure.invalidEmail
+    case "too_many_attempts": throw Failure.tooManyAttempts
+    default: throw Failure.other
+    }
+  }
+
+  /// Deletes the account on the server.
+  static func delete(token: String) async throws {
+    guard let base = MarketData.proxyURL else { throw Failure.unavailable }
+    var request = URLRequest(url: base.appending(path: "accounts"))
+    request.httpMethod = "DELETE"
+    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    let (_, response) = try await URLSession.shared.data(for: request)
+    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure.other }
   }
 }
 

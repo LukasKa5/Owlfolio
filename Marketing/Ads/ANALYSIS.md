@@ -84,3 +84,32 @@ Against:
 - Weeks 9 to 12: small Apple Ads test, more of the video format that worked.
 
 Decide at day 90 from three numbers: first-session alert rate, trial start rate, trial-to-paid rate.
+
+## What people pay for, from competitors and reviews
+
+Sources are App Store listings, vendor sites and affiliate reviews, so read them as signals. No source ranks "most wanted" features.
+
+| Use case | Who | Willingness to pay | Dipwise today |
+|---|---|---|---|
+| Automatic broker sync | Everyone with several accounts | High: Stock Events sells it as an extra, Snowball includes it in paid plans | Missing, CSV only |
+| Unlimited stocks and watchlists | Most serious users | High: the most common free limit | Has it, check the free limit |
+| Dividend income tracking | Income investors | High, but often free elsewhere | Has it |
+| Advanced analytics and risk | Engaged investors | Medium to high | Has risk and profile |
+| Real-time prices | Active traders | High, and costly to license | Delayed only, on purpose |
+| Earnings and event alerts | Everyone | Basic version usually free, so it's expected | Missing |
+| Buy zones with odds | Dip buyers | Unproven, and Dipwise's own angle | Has it |
+| Anonymous crowd data | Curious investors | Unproven, needs members first | Built, not live |
+
+Competitor prices are about $3 to $10 a month or $40 to $100 a year, so €6.99 and €49.99 are in range.
+
+**Next, in order:** earnings and dividend-date alerts, because users expect them. Then broker sync. Then a Live Activity while a stock is near a zone, plus Siri and Shortcuts.
+
+## Broker connection
+
+Possible through SnapTrade (read and trade) or Plaid Investments (read only). Both use a hosted sign-in, so Dipwise never sees broker passwords. Third-party listings put SnapTrade at about $1 to $2 per connected user a month; confirm with the vendors. At €3.45 net per payer, that's a large cut, so it should be Pro only, or a paid extra as Stock Events does. It also ends the "never connects to your broker" promise, requires a vendor contract and a server, and coverage outside the US needs checking.
+
+## Featuring
+
+Apple publishes no checklist. Sources cite UI design, user experience, innovation, uniqueness, accessibility and localization, and early use of new iOS features. Nominate 6 to 12 weeks ahead in App Store Connect. Dipwise's best story: an owl that makes investing calmer, and a true iPhone Duo Desk Mode.
+
+Sources: https://developer.apple.com/app-store/getting-featured, https://stockevents.app/pricing, https://snaptrade.com/snaptrade-vs-plaid, https://plaid.com/docs/account/billing

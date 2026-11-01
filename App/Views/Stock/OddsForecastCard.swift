@@ -115,7 +115,7 @@ struct OddsForecastCard: View {
           }
           .compactProLock(!isPro)
         }
-        .proLocked(!isPro && isSell, message: "See your odds of reaching your sell zone with Pro")
+        .proLocked(!isPro && isSell, message: "See your odds of reaching your sell zone with Pro", feature: .odds)
 
         Text("\(odds.lastTriggeredText). Worked out from \(symbol)'s daily moves over the past year, not a prediction.")
           .font(.caption)

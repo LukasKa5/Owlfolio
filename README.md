@@ -34,7 +34,7 @@ Not on the App Store yet.
 **Everything else**
 - Seven widgets, Apple Watch app
 - Desk Mode for iPhone Duo, using the outer display while the phone stands on a desk
-- Paywall with yearly, monthly and lifetime plans, plus a 10-minute Pro preview once a day
+- Paywall with yearly, monthly and lifetime plans, and an interactive demo behind every locked feature
 - Company logos on stock tiles
 
 **App Store material** (in `Marketing/AppStore/`)
@@ -53,7 +53,7 @@ Must do:
 3. **Market data.** `MarketData.proxyURL` is nil, so the app reads Yahoo's unofficial API directly. That isn't licensed for a commercial app. Deploy `Backend/quote-proxy` with a paid data key (15-minute delayed data is enough).
 4. **Push alerts.** Same worker. Create the KV namespace (the id in `wrangler.toml` is a placeholder) and add the APNs secrets. Until then alerts rely on background refresh and won't be instant.
 5. **Pro products.** Create `dipwise.pro.monthly`, `dipwise.pro.yearly` and `dipwise.pro.lifetime` in App Store Connect. Prices: €6.99, €49.99 with a 7-day trial, €149.99.
-6. **Accounts.** The last intro slide offers Sign in with Apple and Google. It's optional and stored only on the phone, there's no backend, so an account doesn't do anything yet. Google needs an OAuth client ID in `GoogleAuth.clientID`; until then release builds hide the button. Decide what an account is for, and keep "No login" in the marketing only while it stays optional.
+6. **Accounts.** Optional sign-in with Apple, Google, or a Dipwise email account (`Backend/quote-proxy/accounts.js`). An account doesn't unlock anything yet. Still needed: deploying the worker, password reset (needs an email service), a Google client ID in `GoogleAuth.clientID`, and revoking Apple sign-in on deletion. Keep "No login" in the marketing only while sign-in stays optional.
 7. **Legal bits.** Host `PrivacyPolicy.md` somewhere public, and replace `support@example.com` in `AppLinks.swift` and the privacy policy.
 8. **Logos.** They come from Parqet's public logo service, with financialmodelingprep.com as backup. Check the terms of both or move to a licensed source.
 

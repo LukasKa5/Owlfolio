@@ -45,6 +45,15 @@ struct MarketingSceneView: View {
         owls
       } else if scene == "pro-welcome" {
         ProWelcomeView {}
+      } else if let feature = LockedFeature(rawValue: scene.replacingOccurrences(of: "tour-", with: "")) {
+        ProFeatureTour(feature: feature)
+      } else if scene == "flag" {
+        ZStack {
+          Palette.canvas
+          LivelyOwl(mood: .calm, greeting: .wave)
+            .environment(\.dippyOutfit, .flagSK)
+            .frame(width: 200, height: 230)
+        }
       } else if scene == "profile" {
         NavigationStack { ProfileView() }
       } else if scene == "home-widgets" {

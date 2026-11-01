@@ -82,7 +82,7 @@ struct ProgressHubView: View {
             .foregroundStyle(.secondary)
         }
         Spacer()
-        Text("\(progress.xp) XP")
+        Text("\(progress.xpIntoLevel) / \(progress.xpForLevel) XP")
           .font(.headline.monospacedDigit())
           .foregroundStyle(Palette.amber)
       }
