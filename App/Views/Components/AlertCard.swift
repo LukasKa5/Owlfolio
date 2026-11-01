@@ -29,6 +29,7 @@ struct AlertCard: View {
               .minimumScaleFactor(0.5)
               .font(.headline)
               .monospacedDigit()
+              .dipwiseFullSize()
             ChangeBadge(change: quote.change)
               .font(.caption)
           }

@@ -57,10 +57,22 @@ struct WatchlistView: View {
         }
         Section {
           ForEach(sorted) { holding in
+            #if os(macOS)
+            // In a Mac list a navigation link only selects its row, so the whole row is a button instead.
+            Button {
+              path.append(holding.symbol)
+            } label: {
+              WatchlistRow(holding: holding, quote: quotes[holding.symbol])
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(Palette.card)
+            #else
             NavigationLink(value: holding.symbol) {
               WatchlistRow(holding: holding, quote: quotes[holding.symbol])
             }
             .listRowBackground(Palette.card)
+            #endif
           }
           .onDelete { offsets in
             let items = offsets.map { sorted[$0] }

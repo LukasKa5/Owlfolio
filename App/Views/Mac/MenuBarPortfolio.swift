@@ -102,12 +102,16 @@ struct MenuBarPortfolio: View {
           NSApp.activate()
           openWindow(id: "main")
         }
+        .buttonStyle(.dipwisePrimary)
         Spacer()
         Button("Quit") { NSApp.terminate(nil) }
       }
     }
     .padding(16)
     .frame(width: 300)
+    // The same navy as the icon, the hero cards and the Live Activity.
+    .background(Brand.nightMiddle)
+    .environment(\.colorScheme, .dark)
     .task { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }
   }
 

@@ -4,7 +4,7 @@
 The content of every window is a real capture of the Mac app. A window snapshot can't record macOS's glass, so the
 sidebar, window frame and menu bar are redrawn here to match. Keep them in line with the app if its sections change.
 
-Only shows what App Store builds have: captures use `-hideFlock`, until the Flock's iCloud backend is live.
+Captures use the demo portfolio and the sample Flock, like the iPhone set.
 
 Usage: python3 compose_mac.py Marketing/ScreenshotStudio/Raw Marketing/AppStore
 """
@@ -18,7 +18,7 @@ import compose as c
 
 W, H = 2880, 1800
 SIDEBAR = 289  # pixels wide in the 2360 x 1600 captures
-SECTIONS = [("Home", "house"), ("Watchlist", "list-bullet"), ("Alerts", "bell"), ("Settings", "gearshape")]
+SECTIONS = [("Home", "house"), ("Watchlist", "list-bullet"), ("Alerts", "bell"), ("Flock", "person-3"), ("Settings", "gearshape")]
 INK = (28, 34, 44)
 
 
@@ -52,7 +52,7 @@ def window(raw, capture, selected, title, width):
         screen.alpha_composite(glyph, (52 - glyph.width // 2, y + 30 - glyph.height // 2))
         draw.text((84, y + 30), name, font=label, fill=tint if name == selected else INK, anchor="lm")
     draw.text((SIDEBAR + 36, 44), title, font=c.font(c.TEXT, 34, "Bold"), fill=INK, anchor="lm")
-    if capture == "home":
+    if capture == "home":  # the real toolbar's Add Stock
         plus = symbol(raw, "plus", 30, (70, 78, 90))
         screen.alpha_composite(plus, (screen.width - 66, 44 - plus.height // 2))
     scale = width / screen.width
@@ -63,8 +63,9 @@ def window(raw, capture, selected, title, width):
 
 
 def write_title(canvas, ox, text, sub, top=110, size=116):
+    """White with *highlighted* words in mint, exactly like the iPhone set."""
     draw = ImageDraw.Draw(canvas)
-    draw.text((ox + W / 2, top), text, font=c.font(c.ROUNDED, size, "Bold"), fill=c.WHITE, anchor="mt")
+    c.title(canvas, ox, W, text, top, size)
     if sub:
         draw.text((ox + W / 2, top + size + 26), sub, font=c.font(c.TEXT, 58, "Medium"), fill=c.SOFT, anchor="mt")
 
@@ -106,11 +107,7 @@ def menu_bar(canvas, ox, raw):
 def panel(raw, width):
     """The menu bar's real panel, on a popover."""
     capture = Image.open(raw / "mac-menu.png").convert("RGBA")
-    box = capture.getchannel("A").getbbox()
-    image = Image.new("RGBA", capture.size, (255, 255, 255, 255))
-    image.alpha_composite(capture)
-    pad = 44
-    image = image.crop((box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad))
+    image = capture.crop(capture.getchannel("A").getbbox())
     image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
     image.putalpha(c.rounded_mask(image.size, 40))
     return image
@@ -127,7 +124,7 @@ def keycap(canvas, x, y, text, label):
 
 
 def build(raw, out):
-    names = ["1-menu-bar", "2-dashboard", "3-plans", "4-earnings", "5-portfolio", "6-keyboard", "7-promise"]
+    names = ["1-menu-bar", "2-dashboard", "3-plans", "4-earnings", "5-flock", "6-portfolio", "7-keyboard", "8-promise"]
     story = c.ForestStory((W, H), len(names), 760)
 
     # 1. What no phone app can do: it's on screen all day.
@@ -135,30 +132,33 @@ def build(raw, out):
     story.place(0, win, 1000, 520)
     ox = story.x(0, 0)
     d = ImageDraw.Draw(story.canvas)
-    d.multiline_text((ox + 130, 130), "Your portfolio.\nAlways on screen.", font=c.font(c.ROUNDED, 138, "Bold"), fill=c.WHITE, spacing=18)
+    head = c.font(c.ROUNDED, 138, "Bold")
+    d.text((ox + 130, 130), "Your portfolio.", font=head, fill=c.WHITE)
+    d.text((ox + 130, 290), "Always on screen.", font=head, fill=c.MINT)
     pop = panel(raw, 840)
     story.place(0, pop, 2190, 74)
     menu_bar(story.canvas, ox, raw)
 
     # 2-5. The window, full size.
-    standard(story, raw, 1, "home", "Home", "Dipwise", "Your money and your plans, side by side.", None, "look-right")
-    standard(story, raw, 2, "alerts", "Alerts", "Alerts", "Set your price. Close the window.", "Dippy keeps watching from the menu bar and tells you when it's time.", "look-down")
-    standard(story, raw, 3, "stock", "Home", "NVDA", "See earnings coming.", "Expected, actual, and what a typical reaction means for your position.", "surprise")
-    standard(story, raw, 4, "portfolio", "Home", "Portfolio", "See what you really made.", "Your return, your risk, and how you compare with the market.", "wink")
+    standard(story, raw, 1, "home", "Home", "Dipwise", "Your money and your plans, *side by side.*", None, "look-right")
+    standard(story, raw, 2, "alerts", "Alerts", "Alerts", "Set your price. *Close the window.*", "Dippy keeps watching from the menu bar and tells you when it's time.", "look-down")
+    standard(story, raw, 3, "stock", "Home", "NVDA", "See *earnings* coming.", "Expected, actual, and what a typical reaction means for your position.", "surprise")
+    standard(story, raw, 4, "flock", "Flock", "Flock", "Is the crowd *scared or greedy?*", "Anonymous investors, their zones, and the market's mood.")
+    standard(story, raw, 5, "portfolio", "Home", "Portfolio", "See what you *really made.*", "Your return, your risk, and how you compare with the market.", "wink")
 
     # 6. Keyboard.
     win = window(raw, "watchlist", "Watchlist", "Watchlist", 2300)
-    story.place(5, win, W / 2, 660)
-    write_title(story.canvas, story.x(5, 0), "Made for your keyboard.", None)
-    ox = story.x(5, 0)
+    story.place(6, win, W / 2, 660)
+    write_title(story.canvas, story.x(6, 0), "Made for your *keyboard.*", None)
+    ox = story.x(6, 0)
     keys = [("⌘N", "Add a stock"), ("⌘R", "Refresh"), ("⌘1", "Home"), ("⌘2", "Watchlist"), ("⌘3", "Alerts")]
     for i, (key, label) in enumerate(keys):
         keycap(story.canvas, ox + 300 + i * 480, 330, key, label)
 
-    # 7. The promise, with Dippy rising from the forest.
-    ox = story.x(6, 0)
+    # 8. The promise, with Dippy rising from the forest.
+    ox = story.x(7, 0)
     d = ImageDraw.Draw(story.canvas)
-    d.text((ox + W / 2, 170), "Your stock-watching owl.", font=c.font(c.ROUNDED, 170, "Bold"), fill=c.WHITE, anchor="mt")
+    c.title(story.canvas, ox, W, "Your stock-watching *owl.*", 170, 170)
     y = 430
     for line in ["No broker login.", "No ads.", "No account needed."]:
         d.text((ox + W / 2, y), line, font=c.font(c.TEXT, 76, "Semibold"), fill=c.SOFT, anchor="mt")

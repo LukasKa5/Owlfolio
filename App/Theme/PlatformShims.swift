@@ -30,6 +30,24 @@ extension SearchFieldPlacement {
 }
 
 extension View {
+  /// A bare icon button: without this the Mac draws a tinted box around it.
+  @ViewBuilder func dipwiseIconButton() -> some View {
+    #if os(macOS)
+    buttonStyle(.plain)
+    #else
+    self
+    #endif
+  }
+
+  /// Keeps a number at full size: the Mac otherwise shrinks text marked as scalable even when there's room.
+  @ViewBuilder func dipwiseFullSize() -> some View {
+    #if os(macOS)
+    fixedSize(horizontal: true, vertical: false)
+    #else
+    self
+    #endif
+  }
+
   @ViewBuilder
   func dipwiseGroupedList() -> some View {
     #if os(iOS)

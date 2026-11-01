@@ -447,6 +447,7 @@ struct DetailRow: View {
         .multilineTextAlignment(.trailing)
         .lineLimit(1)
         .minimumScaleFactor(0.5)
+        .dipwiseFullSize()
     }
     .padding(16)
     .accessibilityElement(children: .combine)

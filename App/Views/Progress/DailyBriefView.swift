@@ -79,6 +79,7 @@ struct DailyBriefView: View {
   private var header: some View {
     HStack(spacing: 14) {
       Button("Close", systemImage: "xmark") { dismiss() }
+        .dipwiseIconButton()
         .labelStyle(.iconOnly)
         .font(.title3)
         .foregroundStyle(.secondary)

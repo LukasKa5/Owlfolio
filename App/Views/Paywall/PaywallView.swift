@@ -56,6 +56,7 @@ struct PaywallView: View {
     .environment(\.colorScheme, .dark)
     .overlay(alignment: .topTrailing) {
       Button("Close", systemImage: "xmark") { dismiss() }
+        .dipwiseIconButton()
         .labelStyle(.iconOnly)
         .font(.headline)
         .foregroundStyle(.white.opacity(0.8))

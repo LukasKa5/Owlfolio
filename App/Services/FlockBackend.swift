@@ -31,19 +31,15 @@ protocol FlockBackend: Sendable {
 
 enum FlockConfiguration {
   /// The iCloud container for flock data. Set this (and the matching iCloud entitlement) once the app has a permanent bundle ID.
-  static let containerID: String? = nil
+  static let containerID: String? = "iCloud.app.bitrig.lukaskaniansky.dipwise"
 
   static func makeBackend() -> FlockBackend? {
-    if let containerID {
-      return CloudKitFlockBackend(containerID: containerID)
-    }
     #if DEBUG
-    // `-hideFlock` matches App Store builds, for screenshot captures.
-    if ProcessInfo.processInfo.arguments.contains("-hideFlock") { return nil }
-    return SampleFlockBackend()
-    #else
-    return nil
+    // Development only: `-sampleFlock` or the demo portfolio fills the Flock with made-up members, for screenshots.
+    let arguments = ProcessInfo.processInfo.arguments
+    if arguments.contains("-sampleFlock") || arguments.contains("-demoPortfolio") { return SampleFlockBackend() }
     #endif
+    return containerID.map { CloudKitFlockBackend(containerID: $0) }
   }
 
   /// A random, anonymous identifier for this install, used only to count unique investors.

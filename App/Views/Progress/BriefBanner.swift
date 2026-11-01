@@ -40,6 +40,13 @@ struct BriefBanner: View {
           .frame(width: 28, height: 28)
           .background(.quaternary.opacity(0.6), in: .circle)
       }
+      #if os(macOS)
+      // Without this the Mac wraps the X in a pop-up button with its own arrow.
+      .menuStyle(.button)
+      .buttonStyle(.plain)
+      .menuIndicator(.hidden)
+      .fixedSize()
+      #endif
       .accessibilityLabel("Hide daily brief")
     }
     .padding(16)

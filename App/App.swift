@@ -115,11 +115,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     // Development only: `-macSnapshot` saves the window to Documents, for checking layouts without screen access.
     if ProcessInfo.processInfo.arguments.contains("-macSnapshot") {
       Task { @MainActor in
-        try? await Task.sleep(for: .seconds(9))
+        try? await Task.sleep(for: .seconds(8))
+        // `-macClick 300,200;500,300` clicks those window points in turn, from the top left, to test what they open.
+        if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-macClick"),
+           let window = NSApp.windows.first(where: { $0.frame.width > 400 }) {
+          for point in ProcessInfo.processInfo.arguments[index + 1].split(separator: ";") {
+            let numbers = point.split(separator: ",").compactMap { Double($0) }
+            let location = NSPoint(x: numbers[0], y: window.frame.height - numbers[1])
+            let click = { (type: NSEvent.EventType) in
+              NSEvent.mouseEvent(with: type, location: location, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                 windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+            }
+            // The release waits in the queue, because lists track the mouse inside the press.
+            if let up = click(.leftMouseUp), let down = click(.leftMouseDown) {
+              NSApp.postEvent(up, atStart: false)
+              window.sendEvent(down)
+            }
+            try? await Task.sleep(for: .seconds(3))
+          }
+        }
+        try? await Task.sleep(for: .seconds(3))
         let folder = URL.documentsDirectory
         let summary = NSApp.windows.map { "\(type(of: $0)) \($0.frame) visible=\($0.isVisible)" }.joined(separator: "\n")
         try? summary.write(to: folder.appending(path: "mac-windows.txt"), atomically: true, encoding: .utf8)
-        guard let window = NSApp.windows.first(where: { $0.contentView != nil && $0.frame.width > 400 }), let view = window.contentView,
+        let main = NSApp.windows.filter { $0.contentView != nil && !$0.className.contains("StatusBar") }.max { $0.frame.height < $1.frame.height }
+        guard let window = main?.attachedSheet ?? main, let view = window.contentView,
               let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
         view.cacheDisplay(in: view.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: folder.appending(path: "mac-snapshot.png"))

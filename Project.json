@@ -42,6 +42,12 @@
           "com.apple.developer.applesignin": [
             "Default"
           ],
+          "com.apple.developer.icloud-container-identifiers": [
+            "iCloud.app.bitrig.lukaskaniansky.dipwise"
+          ],
+          "com.apple.developer.icloud-services": [
+            "CloudKit"
+          ],
           "com.apple.security.app-sandbox": true,
           "com.apple.security.network.client": true,
           "com.apple.security.files.user-selected.read-only": true
