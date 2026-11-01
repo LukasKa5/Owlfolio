@@ -43,18 +43,20 @@ struct HomeView: View {
               }
               .transition(.move(edge: .top).combined(with: .opacity))
             }
-            hero
-            nearTargets
-            dipRadar
-            flockPulse
+            WideColumns(spacing: 32) {
+              hero
+              dipRadar
+            } trailing: {
+              nearTargets
+              flockPulse
+            }
           }
           DisclaimerFooter(lastUpdated: quotes.lastUpdated)
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 32)
-        .frame(maxWidth: 700)
-        .frame(maxWidth: .infinity)
+        .dipwiseContentWidth()
       }
       .background(Palette.canvas)
       .navigationTitle("Dipwise")
@@ -99,6 +101,7 @@ struct HomeView: View {
       .sheet(isPresented: $showsAddPosition) {
         AddPositionSheet { showsAddStock = true }
       }
+      .onChange(of: router.addStockRequests) { showsAddStock = true }
       .task { await flock.loadOverview() }
       .task(id: period) {
         if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }

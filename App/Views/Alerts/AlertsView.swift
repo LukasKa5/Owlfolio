@@ -65,6 +65,15 @@ struct AlertsView: View {
     }
   }
 
+  /// One column on iPhone and iPad, two in a big Mac window.
+  private static var cardColumns: [GridItem] {
+    #if os(macOS)
+    [GridItem(.adaptive(minimum: 470), spacing: 18, alignment: .top)]
+    #else
+    [GridItem(.flexible(), alignment: .top)]
+    #endif
+  }
+
   var body: some View {
     NavigationStack {
       ScrollView {
@@ -84,6 +93,7 @@ struct AlertsView: View {
             EmptyHint(systemImage: "clock.arrow.circlepath", text: filter == .history ? "Alerts that fire will appear here, ready for your Dip Journal." : "No alerts match this filter.")
           }
 
+          LazyVGrid(columns: Self.cardColumns, spacing: 18) {
           ForEach(groups, id: \.holding.id) { group in
             StockAlertsCard(
               holding: group.holding,
@@ -100,11 +110,11 @@ struct AlertsView: View {
               journal: { journalAlert = $0 }
             )
           }
+          }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
-        .frame(maxWidth: 700)
-        .frame(maxWidth: .infinity)
+        .dipwiseContentWidth()
       }
       .swipeActionsContainerIfAvailable()
       .background(Palette.canvas)

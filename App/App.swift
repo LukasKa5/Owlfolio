@@ -25,7 +25,7 @@ struct DipwiseApp: App {
 
   var body: some Scene {
     WindowGroup(id: "main") {
-      RootView()
+      mainContent
         .environment(quotes)
         .environment(subscription)
         .environment(flock)
@@ -34,6 +34,10 @@ struct DipwiseApp: App {
         .task { subscription.start() }
         #if DEBUG
         .task { DemoPortfolio.install(in: Self.container.mainContext) }
+        #endif
+        #if os(macOS)
+        .frame(minWidth: 860, minHeight: 600)
+        .formStyle(.grouped)
         #endif
     }
     .modelContainer(Self.container)
@@ -57,6 +61,7 @@ struct DipwiseApp: App {
     #else
     .defaultSize(width: 1180, height: 800)
     .windowToolbarStyle(.unified)
+    .commands { MacCommands(flockIsAvailable: flock.isAvailable, refresh: refreshNow) }
     #endif
 
     #if os(macOS)
@@ -72,6 +77,7 @@ struct DipwiseApp: App {
     } label: {
       MenuBarLabel()
         .environment(quotes)
+        .environment(flock)
         .modelContainer(Self.container)
     }
     .menuBarExtraStyle(.window)
@@ -79,11 +85,47 @@ struct DipwiseApp: App {
   }
 }
 
+extension DipwiseApp {
+  @ViewBuilder private var mainContent: some View {
+    #if os(macOS) && DEBUG
+    // Development only: `-macMenuSnapshot` shows the menu bar's panel in the window, where a snapshot can see it.
+    if ProcessInfo.processInfo.arguments.contains("-macMenuSnapshot") {
+      MenuBarPortfolio()
+    } else {
+      RootView()
+    }
+    #else
+    RootView()
+    #endif
+  }
+
+  #if os(macOS)
+  private func refreshNow() {
+    Task { await MarketMonitor.refresh(context: Self.container.mainContext, quotes: quotes, flock: flock) }
+  }
+  #endif
+}
+
 #if os(macOS)
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
   func applicationDidFinishLaunching(_ notification: Notification) {
     UNUserNotificationCenter.current().delegate = self
     PushAlerts.register()
+    #if DEBUG
+    // Development only: `-macSnapshot` saves the window to Documents, for checking layouts without screen access.
+    if ProcessInfo.processInfo.arguments.contains("-macSnapshot") {
+      Task { @MainActor in
+        try? await Task.sleep(for: .seconds(9))
+        let folder = URL.documentsDirectory
+        let summary = NSApp.windows.map { "\(type(of: $0)) \($0.frame) visible=\($0.isVisible)" }.joined(separator: "\n")
+        try? summary.write(to: folder.appending(path: "mac-windows.txt"), atomically: true, encoding: .utf8)
+        guard let window = NSApp.windows.first(where: { $0.contentView != nil && $0.frame.width > 400 }), let view = window.contentView,
+              let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: folder.appending(path: "mac-snapshot.png"))
+      }
+    }
+    #endif
   }
 
   func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

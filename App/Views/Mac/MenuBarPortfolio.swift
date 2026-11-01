@@ -8,8 +8,32 @@ struct MenuBarLabel: View {
   @Query private var holdings: [Holding]
   @Environment(QuoteStore.self) private var quotes
   @AppStorage(MenuBarSetting.showsValueKey) private var showsValue = false
+  @Environment(\.openWindow) private var openWindow
+  @Environment(\.modelContext) private var modelContext
+  @Environment(FlockService.self) private var flock
 
   var body: some View {
+    label
+      // Keeps the numbers and alerts current with the window closed. Prices are delayed, so every few minutes is enough.
+      .task {
+        while !Task.isCancelled {
+          await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock)
+          try? await Task.sleep(for: .seconds(300))
+        }
+      }
+      // The label is alive from launch, so it can make sure the app never starts with no window at all.
+      .task {
+        guard !MenuBarSetting.didCheckWindow else { return }
+        MenuBarSetting.didCheckWindow = true
+        try? await Task.sleep(for: .seconds(1))
+        if !NSApp.windows.contains(where: { !($0.className.contains("StatusBar")) && $0.isVisible && $0.frame.width > 400 }) {
+          openWindow(id: "main")
+          NSApp.activate()
+        }
+      }
+  }
+
+  @ViewBuilder private var label: some View {
     let summary = PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
     if summary.hasPositions {
       let change = summary.dayChange.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
@@ -24,6 +48,7 @@ struct MenuBarLabel: View {
 
 enum MenuBarSetting {
   static let showsValueKey = "menuBar.showsValue"
+  @MainActor static var didCheckWindow = false
 }
 
 struct MenuBarPortfolio: View {
@@ -83,12 +108,7 @@ struct MenuBarPortfolio: View {
     }
     .padding(16)
     .frame(width: 300)
-    .task {
-      while !Task.isCancelled {
-        await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock)
-        try? await Task.sleep(for: .seconds(60))
-      }
-    }
+    .task { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }
   }
 
   private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {

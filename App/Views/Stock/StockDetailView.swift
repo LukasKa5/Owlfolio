@@ -97,31 +97,33 @@ struct StockDetailView: View {
     ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
-          header(for: holding)
-          planSection(for: holding)
-          if let quote {
-            // Odds only for zones the price hasn't reached yet.
-            let open = { (alert: PriceAlert?) in alert.flatMap { ($0.distance(for: quote) ?? 0) > 0 ? $0.rule : nil } }
-            if open(holding.buyZone) != nil || open(holding.sellZone) != nil {
-              OddsForecastCard(symbol: symbol, quote: quote, buyZone: open(holding.buyZone), sellZone: open(holding.sellZone), isPro: subscription.isPro)
-                .id("odds")
-              followButton(holding: holding, quote: quote)
+          WideColumns(spacing: 28) {
+            header(for: holding)
+            planSection(for: holding)
+            if let quote {
+              // Odds only for zones the price hasn't reached yet.
+              let open = { (alert: PriceAlert?) in alert.flatMap { ($0.distance(for: quote) ?? 0) > 0 ? $0.rule : nil } }
+              if open(holding.buyZone) != nil || open(holding.sellZone) != nil {
+                OddsForecastCard(symbol: symbol, quote: quote, buyZone: open(holding.buyZone), sellZone: open(holding.sellZone), isPro: subscription.isPro)
+                  .id("odds")
+                followButton(holding: holding, quote: quote)
+              }
             }
+          } trailing: {
+            if let quote, let history = EarningsStore.shared.histories[symbol], history.next() != nil || !history.past.isEmpty {
+              EarningsCard(symbol: symbol, quote: quote, holding: holding, history: history, isPro: subscription.isPro)
+                .id("earnings")
+            }
+            if let quote { keyStats(quote) }
+            if holding.isOwned { positionSection(for: holding) }
+            if let quote, !quote.dividends.isEmpty { dividendSection(quote, holding: holding) }
+            FlockTeaser(symbol: symbol, quote: quote)
           }
-          if let quote, let history = EarningsStore.shared.histories[symbol], history.next() != nil || !history.past.isEmpty {
-            EarningsCard(symbol: symbol, quote: quote, holding: holding, history: history, isPro: subscription.isPro)
-              .id("earnings")
-          }
-          if let quote { keyStats(quote) }
-          if holding.isOwned { positionSection(for: holding) }
-          if let quote, !quote.dividends.isEmpty { dividendSection(quote, holding: holding) }
-          FlockTeaser(symbol: symbol, quote: quote)
           DisclaimerFooter(lastUpdated: quote?.updatedAt)
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
-        .frame(maxWidth: 700)
-        .frame(maxWidth: .infinity)
+        .dipwiseContentWidth()
       }
       .task {
         #if DEBUG

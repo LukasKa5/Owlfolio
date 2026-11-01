@@ -16,6 +16,8 @@ final class Router {
   static let shared = Router()
 
   var selectedTab: AppTab = Router.startTab
+  /// Goes up each time the Mac's File > Add Stock is chosen, so Home opens its sheet.
+  var addStockRequests = 0
 
   /// Development only: `-startTab flock` opens the app on that tab, for checking screens.
   private static var startTab: AppTab {

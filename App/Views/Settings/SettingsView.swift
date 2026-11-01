@@ -123,9 +123,15 @@ struct SettingsView: View {
     } header: {
       Text("Alerts")
     } footer: {
+      #if os(macOS)
+      Text(notificationStatus == .denied
+           ? "Notifications are off, so Dipwise can't tell you when a target is reached."
+           : "Dipwise checks prices every few minutes while it's running, even with the window closed, as long as it's in the menu bar. Quiet delivery won't break through Focus.")
+      #else
       Text(notificationStatus == .denied
            ? "Notifications are off, so Dipwise can't tell you when a target is reached."
            : "Dipwise checks prices in the background several times an hour. iOS decides the exact timing. Quiet delivery won't break through Focus.")
+      #endif
     }
   }
 
@@ -178,6 +184,7 @@ struct SettingsView: View {
       LabeledContent("Cash for buying dips") {
         TextField("0", value: $cash, format: .currency(code: baseCurrency))
           .keyboardType(.decimalPad)
+          .labelsHidden()
           .multilineTextAlignment(.trailing)
       }
       Button("Import from Broker or CSV", systemImage: "tray.and.arrow.down") { showsImport = true }

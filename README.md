@@ -2,7 +2,7 @@
 
 Stock alerts for people who buy dips with a plan. You mark the price range where you'd buy and where you'd sell, and an owl called Dippy tells you when a stock gets there. No account needed, no ads, and it never connects to your broker.
 
-iPhone, iPad, Apple Watch and widgets. English, German, Spanish, French, Italian, Brazilian Portuguese, Japanese and Korean.
+iPhone, iPad, Mac, Apple Watch and widgets. English, German, Spanish, French, Italian, Brazilian Portuguese, Japanese and Korean.
 
 Not on the App Store yet.
 
@@ -37,7 +37,13 @@ Not on the App Store yet.
 - Paywall with yearly, monthly and lifetime plans, and an interactive demo behind every locked feature
 - Company logos on stock tiles
 - Earnings: dates, expected and actual per share, beat rate, typical price reaction, and what it means for your own zones and position
-- Live Activity following a stock to its zone, and Siri shortcuts (closest plan, next earnings; English phrases only)
+- Live Activity following a stock to its zone, or the whole portfolio (Pro), and Siri shortcuts (closest plan, next earnings; English phrases only). The Live Activities update when the app refreshes; updates with the app closed need a server push that isn't built yet
+
+**Mac**
+- Sidebar, two-column Home, stock and Alerts screens, grouped Settings
+- Portfolio in the menu bar, refreshing every 5 minutes and checking alerts while the app runs, with the window closed too
+- Shortcuts: Cmd-N add stock, Cmd-R refresh, Cmd-1 to Cmd-4 for the sections, Cmd-comma for Settings
+- No Mac widgets yet, no background checks when the app is quit, no Mac App Store screenshots yet
 
 **App Store material** (in `Marketing/AppStore/`)
 - Screenshots for iPhone 6.9", 6.5", 6.3", iPhone Duo, iPad 13" and Apple Watch
@@ -80,7 +86,7 @@ Should do:
 ## Project layout
 
 ```
-App/                    iPhone and iPad app
+App/                    iPhone, iPad and Mac app
 Shared/                 Code shared with widgets and watch
 Widget Extension/       iPhone widgets
 Watch/                  Apple Watch app
@@ -94,6 +100,7 @@ The project is built with Bitrig and defined by `Project.json`.
 
 ```
 bitrig build -destination "generic/platform=iOS Simulator"
+bitrig build -destination "generic/platform=macOS"
 bitrig preview -platform iOS
 ```
 
