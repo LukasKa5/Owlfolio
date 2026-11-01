@@ -2398,6 +2398,52 @@
       }
     },
     "%@ · %@": {},
+    "%@ · %@ today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ heute"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ aujourd'hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ oggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ hoje"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · 今日 %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · 오늘 %2$@"
+          }
+        }
+      }
+    },
     "%@ · %@%@": {},
     "%@ · %@%@ today": {
       "localizations": {
@@ -11289,6 +11335,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "최대 하락"
+          }
+        }
+      }
+    },
+    "Biggest move": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Größte Bewegung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mayor movimiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus fort mouvement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maggior movimento"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maior movimento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大の値動き"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가장 큰 변동"
           }
         }
       }
@@ -33709,19 +33801,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Más movidas"
+            "value": "Movimientos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus fortes variations"
+            "value": "Mouvements"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Più mosse"
+            "value": "Movimenti"
           }
         },
         "ja": {
@@ -33733,13 +33825,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "변동 종목"
+            "value": "변동"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maiores variações"
+            "value": "Movimentos"
           }
         }
       }
@@ -34982,6 +35074,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "지금은 사각지대가 없어요"
+          }
+        }
+      }
+    },
+    "No earnings coming up for your stocks.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für deine Aktien stehen keine Zahlen an."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay resultados próximos para tus acciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat à venir pour tes actions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna trimestrale in arrivo per i tuoi titoli."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum resultado em breve para suas ações."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保有銘柄に近日の決算はありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곧 있을 실적 발표가 없어요."
           }
         }
       }
@@ -38206,6 +38344,52 @@
         }
       }
     },
+    "Opens this stock": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet diese Aktie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre esta acción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre cette action"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre questo titolo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre esta ação"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この銘柄を開きます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 종목을 열어요"
+          }
+        }
+      }
+    },
     "Optimistic": {
       "localizations": {
         "de": {
@@ -39490,6 +39674,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desempenho"
+          }
+        }
+      }
+    },
+    "Period": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitraum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Période"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Período"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기간"
           }
         }
       }
@@ -48199,7 +48429,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigen"
+            "value": "Anzeigen"
           }
         },
         "es": {
@@ -48229,7 +48459,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보기"
+            "value": "표시"
           }
         },
         "pt-BR": {
@@ -50536,6 +50766,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ações que você já acompanha terão quantidade e preço médio atualizados. Toque em uma linha para deixá-la de fora."
+          }
+        }
+      }
+    },
+    "Stocks you own show up here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktien, die du besitzt, erscheinen hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí aparecen las acciones que tienes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les actions que tu possèdes apparaissent ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui compaiono i titoli che possiedi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As ações que você tem aparecem aqui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保有銘柄がここに表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보유 종목이 여기에 표시돼요."
           }
         }
       }
@@ -57436,6 +57712,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atualizar"
+          }
+        }
+      }
+    },
+    "Updated %@ · Prices are 15 minutes delayed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiert %@ · Kurse sind 15 Minuten verzögert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado %@ · Precios con 15 minutos de retraso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à jour à %@ · Cours différés de 15 minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornato %@ · Prezzi in ritardo di 15 minuti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizado %@ · Preços com 15 minutos de atraso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に更新 · 価格は15分遅れです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 업데이트 · 가격은 15분 지연돼요."
           }
         }
       }

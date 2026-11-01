@@ -43,6 +43,17 @@ struct MarketingSceneView: View {
     Group {
       if scene == "owls" {
         owls
+      } else if scene == "live-activity" {
+        #if os(iOS)
+        VStack {
+          PortfolioActivityView(state: .init(value: "$122,064.60", dayAmount: "+$554.13", dayChange: 0.0046, mover: "META +2.6%",
+                                             closestPlan: "AMZN 3.6%", nextEarnings: "NVDA Nov 3", updatedAt: .now))
+            .background(Brand.nightMiddle, in: .rect(cornerRadius: 22))
+            .frame(width: 370)
+            .padding(.top, 200)
+          Spacer()
+        }
+        #endif
       } else if scene == "pro-welcome" {
         ProWelcomeView {}
       } else if let feature = LockedFeature(rawValue: scene.replacingOccurrences(of: "tour-", with: "")) {

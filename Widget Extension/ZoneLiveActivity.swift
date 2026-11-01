@@ -124,13 +124,22 @@ struct PortfolioLiveActivity: Widget {
           Text("Portfolio").font(.subheadline.weight(.semibold))
         }
         DynamicIslandExpandedRegion(.trailing) {
-          Text(change).font(.headline.monospacedDigit()).foregroundStyle(tint)
+          OwlMark().frame(width: 30, height: 34)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          HStack(alignment: .firstTextBaseline) {
-            Text(context.state.value).font(.title2.bold().monospacedDigit())
-            Spacer()
-            Text(context.state.dayAmount).font(.subheadline.monospacedDigit()).foregroundStyle(tint)
+          VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+              Text(context.state.value).font(.title2.bold().monospacedDigit())
+              Spacer()
+              Text("\(change) · \(context.state.dayAmount)").font(.subheadline.monospacedDigit()).foregroundStyle(tint)
+            }
+            HStack {
+              if let mover = context.state.mover { Text(mover) }
+              Spacer()
+              if let plan = context.state.closestPlan { Text(plan) }
+            }
+            .font(.caption)
+            .foregroundStyle(.white.opacity(0.8))
           }
         }
       } compactLeading: {
@@ -148,45 +157,3 @@ struct PortfolioLiveActivity: Widget {
   }
 }
 
-private struct PortfolioActivityView: View {
-  var state: PortfolioActivityAttributes.ContentState
-  @Environment(\.activityFamily) private var family
-
-  var body: some View {
-    let tint = state.dayChange >= 0 ? Brand.buy : Brand.sell
-    let change = state.dayChange.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
-    Group {
-      if family == .small {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(state.value).font(.headline.monospacedDigit()).minimumScaleFactor(0.6).lineLimit(1)
-          Text(change).font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(tint)
-        }
-        .padding(8)
-      } else {
-        VStack(alignment: .leading, spacing: 8) {
-          HStack(spacing: 10) {
-            OwlMark().frame(width: 30, height: 34)
-            Text("Portfolio").font(.headline)
-            Spacer()
-            Text(change).font(.headline.monospacedDigit()).foregroundStyle(tint)
-          }
-          HStack(alignment: .firstTextBaseline) {
-            Text(state.value).font(.title.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
-            Spacer()
-            Text(state.dayAmount).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(tint)
-          }
-          HStack {
-            if let mover = state.mover { Text(mover) }
-            Spacer()
-            Text("Prices 15 min delayed · \(state.updatedAt, format: .dateTime.hour().minute())")
-          }
-          .font(.caption)
-          .foregroundStyle(.white.opacity(0.8))
-        }
-        .padding(14)
-      }
-    }
-    .foregroundStyle(.white)
-    .environment(\.colorScheme, .dark)
-  }
-}

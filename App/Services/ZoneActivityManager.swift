@@ -56,7 +56,22 @@ enum PortfolioActivityManager {
     let top = summary.positions.max { abs($0.quote.change) < abs($1.quote.change) }
     return .init(value: format(summary.totalValue), dayAmount: (amount >= 0 ? "+" : "") + format(amount), dayChange: summary.dayChange,
                  mover: top.map { "\($0.holding.symbol) \($0.quote.change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))" },
+                 closestPlan: closestPlan(summary), nextEarnings: nextEarnings(summary),
                  updatedAt: .now)
+  }
+
+  private static func closestPlan(_ summary: PortfolioSummary) -> String? {
+    guard let alert = summary.nearestAlerts.first, let quote = summary.quotes[alert.symbol],
+          let distance = alert.distance(for: quote) else { return nil }
+    return "\(alert.symbol) \(distance == 0 ? String(localized: "Now") : distance.formatted(.percent.precision(.fractionLength(1))))"
+  }
+
+  private static func nextEarnings(_ summary: PortfolioSummary) -> String? {
+    let upcoming = summary.holdings.compactMap { holding in
+      EarningsStore.shared.histories[holding.symbol]?.next().map { (symbol: holding.symbol, date: $0.date) }
+    }
+    guard let next = upcoming.min(by: { $0.date < $1.date }) else { return nil }
+    return "\(next.symbol) \(next.date.formatted(.dateTime.month(.abbreviated).day()))"
   }
 
   static func start(_ summary: PortfolioSummary, format: (Double) -> String) throws {

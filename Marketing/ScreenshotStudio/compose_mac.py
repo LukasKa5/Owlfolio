@@ -108,6 +108,11 @@ def panel(raw, width):
     """The menu bar's real panel, on a popover."""
     capture = Image.open(raw / "mac-menu.png").convert("RGBA")
     image = capture.crop(capture.getchannel("A").getbbox())
+    # The capture's own clock, set to the time on this image's menu bar.
+    draw = ImageDraw.Draw(image)
+    line = image.height - 153
+    draw.rectangle((24, line - 22, image.width - 24, line + 22), fill=image.getpixel((12, line)))
+    draw.text((32, line), "Updated 9:41 AM · Prices are 15 minutes delayed.", font=c.font(c.TEXT, 22, "Medium"), fill=(150, 160, 172), anchor="lm")
     image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
     image.putalpha(c.rounded_mask(image.size, 40))
     return image
