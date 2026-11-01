@@ -27,5 +27,7 @@ enum MarketMonitor {
       await flock.syncPortfolio(holdings: holdings.map { ($0.symbol, $0.shares) }, quotes: quotes.quotes)
     }
     SnapshotPublisher.publish(context: context)
+    await EarningsStore.shared.load(symbols: holdings.map(\.symbol))
+    await ZoneActivityManager.update(holdings: holdings, quotes: quotes.quotes)
   }
 }

@@ -101,7 +101,7 @@ struct WatchlistView: View {
             Text("Add the stocks you own or want to buy. Dippy keeps an eye on them.")
           } actions: {
             Button("Add Stock") { showsAddStock = true }
-              .buttonStyle(.borderedProminent)
+              .buttonStyle(.dipwisePrimary)
           }
         }
       }

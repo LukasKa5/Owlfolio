@@ -1,0 +1,109 @@
+import ActivityKit
+import SwiftUI
+import WidgetKit
+
+/// A stock on its way to a zone, on the Lock Screen, in the Dynamic Island, in StandBy, and on Apple Watch.
+struct ZoneLiveActivity: Widget {
+  var body: some WidgetConfiguration {
+    ActivityConfiguration(for: ZoneActivityAttributes.self) { context in
+      ZoneActivityView(attributes: context.attributes, state: context.state)
+        .activityBackgroundTint(Brand.nightMiddle)
+        .activitySystemActionForegroundColor(Brand.mint)
+        .widgetURL(URL(string: "dipwise://stock/\(context.attributes.symbol)"))
+    } dynamicIsland: { context in
+      let tint = context.attributes.isBuy ? Brand.buy : Brand.sell
+      return DynamicIsland {
+        DynamicIslandExpandedRegion(.leading) {
+          Text(context.attributes.symbol).font(.headline)
+        }
+        DynamicIslandExpandedRegion(.trailing) {
+          Text(context.state.price).font(.headline.monospacedDigit())
+        }
+        DynamicIslandExpandedRegion(.bottom) {
+          ZoneActivityProgress(state: context.state, zone: context.attributes.zone, tint: tint)
+        }
+      } compactLeading: {
+        Text(context.attributes.symbol).font(.caption.weight(.bold))
+      } compactTrailing: {
+        Text(ZoneActivityView.distanceText(context.state))
+          .font(.caption.weight(.bold).monospacedDigit())
+          .foregroundStyle(tint)
+      } minimal: {
+        Text(ZoneActivityView.distanceText(context.state))
+          .font(.caption2.weight(.bold).monospacedDigit())
+          .foregroundStyle(tint)
+          .minimumScaleFactor(0.6)
+      }
+      .widgetURL(URL(string: "dipwise://stock/\(context.attributes.symbol)"))
+      .keylineTint(tint)
+    }
+    .supplementalActivityFamilies([.small, .medium])
+  }
+}
+
+private struct ZoneActivityView: View {
+  var attributes: ZoneActivityAttributes
+  var state: ZoneActivityAttributes.ContentState
+  @Environment(\.activityFamily) private var family
+
+  static func distanceText(_ state: ZoneActivityAttributes.ContentState) -> String {
+    state.distance == 0 ? String(localized: "In zone") : state.distance.formatted(.percent.precision(.fractionLength(1)))
+  }
+
+  var body: some View {
+    let tint = attributes.isBuy ? Brand.buy : Brand.sell
+    Group {
+      if family == .small {
+        VStack(alignment: .leading, spacing: 4) {
+          HStack {
+            Text(attributes.symbol).font(.headline)
+            Spacer()
+            Text(Self.distanceText(state)).font(.headline.monospacedDigit()).foregroundStyle(tint)
+          }
+          Text(state.price).font(.caption.monospacedDigit())
+        }
+        .padding(8)
+      } else {
+        VStack(alignment: .leading, spacing: 10) {
+          HStack(spacing: 10) {
+            OwlMark()
+              .frame(width: 30, height: 34)
+            Text(attributes.symbol).font(.headline)
+            Spacer()
+            Text(state.price).font(.title3.bold().monospacedDigit())
+          }
+          ZoneActivityProgress(state: state, zone: attributes.zone, tint: tint)
+        }
+        .padding(14)
+      }
+    }
+    .foregroundStyle(.white)
+    .environment(\.colorScheme, .dark)
+  }
+}
+
+private struct ZoneActivityProgress: View {
+  var state: ZoneActivityAttributes.ContentState
+  var zone: String
+  var tint: Color
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      GeometryReader { geometry in
+        Capsule().fill(.white.opacity(0.15))
+          .overlay(alignment: .leading) {
+            Capsule().fill(tint).frame(width: max(8, geometry.size.width * state.progress))
+          }
+      }
+      .frame(height: 8)
+      HStack {
+        Text(zone).lineLimit(1).minimumScaleFactor(0.7)
+        Spacer()
+        Text(state.distance == 0 ? String(localized: "In zone") : String(localized: "\(state.distance.formatted(.percent.precision(.fractionLength(1)))) away"))
+          .fontWeight(.semibold)
+          .foregroundStyle(tint)
+      }
+      .font(.caption)
+    }
+  }
+}

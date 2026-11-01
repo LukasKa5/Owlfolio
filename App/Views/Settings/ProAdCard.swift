@@ -27,9 +27,9 @@ struct ProAdCard: View {
         }
         Text("See Dipwise Pro")
           .font(.headline)
-          .foregroundStyle(Brand.owlInk)
+          .foregroundStyle(Palette.onTint)
           .frame(maxWidth: .infinity, minHeight: 48)
-          .background(Brand.mint, in: .capsule)
+          .background(Palette.buy, in: .capsule)
       }
       .padding(18)
       .foregroundStyle(.white)
@@ -45,7 +45,7 @@ struct ProAdCard: View {
                 let y = size.height * (0.42 - 0.14 * sin(p * 5 + t * 0.5) - 0.1 * sin(p * 11 - t * 0.3))
                 if x == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
               }
-              context.stroke(path, with: .color(Brand.mint.opacity(0.22)), lineWidth: 3)
+              context.stroke(path, with: .color(Palette.buy.opacity(0.22)), lineWidth: 3)
             }
           }
         }
@@ -62,7 +62,7 @@ struct ProAdCard: View {
     HStack(spacing: 10) {
       Image(systemName: image)
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(Brand.mint)
+        .foregroundStyle(Palette.buy)
         .frame(width: 22)
         .accessibilityHidden(true)
       Text(title)

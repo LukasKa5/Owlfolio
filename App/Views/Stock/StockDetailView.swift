@@ -24,6 +24,7 @@ struct StockDetailView: View {
     _matches = Query(filter: #Predicate<Holding> { $0.symbol == symbol })
   }
 
+  @State private var isFollowing = false
   private var holding: Holding? { matches.first }
   private var quote: Quote? { quotes[symbol] }
   private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.number.precision(.fractionLength(2))) }
@@ -38,6 +39,29 @@ struct StockDetailView: View {
     }
     guard let quote else { return ([], []) }
     return period.slice(values: quote.closes, dates: quote.dates)
+  }
+
+  @ViewBuilder
+  private func followButton(holding: Holding, quote: Quote) -> some View {
+    if let alert = holding.buyZone ?? holding.sellZone, ZoneActivityManager.isEnabled {
+      let following = isFollowing || ZoneActivityManager.isFollowing(symbol)
+      Button {
+        Task {
+          if following {
+            await ZoneActivityManager.stop(symbol: symbol)
+            isFollowing = false
+          } else if (try? ZoneActivityManager.start(symbol: symbol, rule: alert.rule, quote: quote)) != nil {
+            isFollowing = true
+          }
+        }
+      } label: {
+        Label(following ? "Stop Following on Lock Screen" : "Follow on Lock Screen", systemImage: following ? "bell.slash" : "lock.iphone")
+          .font(.subheadline.weight(.semibold))
+          .frame(maxWidth: .infinity, minHeight: 44)
+      }
+      .buttonStyle(.bordered)
+      .tint(Palette.buy)
+    }
   }
 
   var body: some View {
@@ -81,7 +105,12 @@ struct StockDetailView: View {
             if open(holding.buyZone) != nil || open(holding.sellZone) != nil {
               OddsForecastCard(symbol: symbol, quote: quote, buyZone: open(holding.buyZone), sellZone: open(holding.sellZone), isPro: subscription.isPro)
                 .id("odds")
+              followButton(holding: holding, quote: quote)
             }
+          }
+          if let quote, let history = EarningsStore.shared.histories[symbol], history.next() != nil || !history.past.isEmpty {
+            EarningsCard(symbol: symbol, quote: quote, holding: holding, history: history, isPro: subscription.isPro)
+              .id("earnings")
           }
           if let quote { keyStats(quote) }
           if holding.isOwned { positionSection(for: holding) }
@@ -97,9 +126,10 @@ struct StockDetailView: View {
       .task {
         #if DEBUG
         // Development only: `-scrollToOdds` opens the stock on its Your Odds card, for screenshots.
-        guard ProcessInfo.processInfo.arguments.contains("-scrollToOdds") else { return }
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-scrollToOdds") || arguments.contains("-scrollToEarnings") else { return }
         try? await Task.sleep(for: .seconds(1.5))
-        withAnimation(.smooth) { proxy.scrollTo("odds", anchor: UnitPoint(x: 0.5, y: 0.08)) }
+        withAnimation(.smooth) { proxy.scrollTo(arguments.contains("-scrollToEarnings") ? "earnings" : "odds", anchor: UnitPoint(x: 0.5, y: 0.08)) }
         #endif
       }
     }
@@ -224,7 +254,7 @@ struct StockDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 4)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.dipwisePrimary)
           }
           .padding(20)
           .frame(maxWidth: .infinity)
@@ -472,7 +502,7 @@ private struct PlanRow: View {
       }
       Image(systemName: "chevron.forward")
         .font(.caption.weight(.semibold))
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)

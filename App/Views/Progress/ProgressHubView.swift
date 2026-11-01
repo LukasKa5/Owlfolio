@@ -41,7 +41,7 @@ struct ProgressHubView: View {
       HStack(spacing: 14) {
         Image(systemName: "flame.fill")
           .font(.system(size: 44))
-          .foregroundStyle(progress.streak > 0 ? AnyShapeStyle(Palette.amber.gradient) : AnyShapeStyle(.tertiary))
+          .foregroundStyle(progress.streak > 0 ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.tertiary))
         VStack(alignment: .leading, spacing: 2) {
           Text("\(progress.streak)-day streak")
             .font(.title2.bold())
@@ -63,7 +63,7 @@ struct ProgressHubView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.dipwisePrimary)
       }
     }
     .padding(18)

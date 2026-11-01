@@ -88,8 +88,8 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Brand.buy)
+        .buttonStyle(.dipwisePrimary)
+        .tint(Palette.buy)
         .disabled(!canContinue)
         .phaseAnimator([1.0, 1.06, 1.0], trigger: model.missionCelebration) { view, scale in
           view.scaleEffect(scale)
@@ -127,7 +127,7 @@ struct OnboardingView: View {
       Spacer()
       Button("Skip") { showsPaywall = true }
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(.white.opacity(0.8))
         .opacity(page < 9 ? 1 : 0)
         .disabled(page >= 9)
         .accessibilityHidden(page >= 9)
@@ -203,7 +203,7 @@ struct StepTitle: View {
       if let message {
         Text(message)
           .font(.body)
-          .foregroundStyle(.white.opacity(0.7))
+          .foregroundStyle(.white.opacity(0.8))
           .multilineTextAlignment(.center)
       }
     }
@@ -263,7 +263,7 @@ private struct StyleStep: View {
           .animation(.snappy, value: model.lastStyle)
         Text("Choose all that apply")
           .font(.subheadline)
-          .foregroundStyle(.white.opacity(0.6))
+          .foregroundStyle(.white.opacity(0.8))
       }
       .padding(.top, 16)
 
@@ -292,7 +292,7 @@ private struct StyleStep: View {
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
             .foregroundStyle(isSelected ? Brand.owlInk : .white)
-            .background(isSelected ? AnyShapeStyle(Brand.buy) : AnyShapeStyle(.white.opacity(0.08)), in: .rect(cornerRadius: 18))
+            .background(isSelected ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.white.opacity(0.08)), in: .rect(cornerRadius: 18))
             .overlay {
               RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(isSelected ? 0 : 0.12))
             }
@@ -343,20 +343,20 @@ private struct PickStep: View {
                   Text(quote.change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .lineLimit(1)
-                    .foregroundStyle(quote.change >= 0 ? Brand.buy : Brand.sell)
+                    .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
                 } else {
-                  Text("—").font(.caption).foregroundStyle(.white.opacity(0.5))
+                  Text("—").font(.caption).foregroundStyle(.white.opacity(0.8))
                 }
               }
               Spacer(minLength: 0)
               Image(systemName: isSelected ? "checkmark.circle.fill" : "plus.circle")
                 .font(.title3)
-                .foregroundStyle(isSelected ? Brand.buy : .white.opacity(0.5))
+                .foregroundStyle(isSelected ? Palette.buy : .white.opacity(0.5))
             }
             .padding(12)
             .background(.white.opacity(isSelected ? 0.16 : 0.07), in: .rect(cornerRadius: 16))
             .overlay {
-              RoundedRectangle(cornerRadius: 16).strokeBorder(isSelected ? Brand.buy : .clear, lineWidth: 2)
+              RoundedRectangle(cornerRadius: 16).strokeBorder(isSelected ? Palette.buy : .clear, lineWidth: 2)
             }
             .scaleEffect(isSelected ? 1.03 : 1)
           }
@@ -386,7 +386,7 @@ private struct ScrubStep: View {
         if let selectedIndex, series.values.indices.contains(selectedIndex) {
           Text(series.dates.indices.contains(selectedIndex) ? series.dates[selectedIndex].formatted(date: .abbreviated, time: .omitted) : "")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Brand.buy)
+            .foregroundStyle(Palette.buy)
           Text(quote?.formatted(series.values[selectedIndex]) ?? "")
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -394,7 +394,7 @@ private struct ScrubStep: View {
         } else {
           Text("\(model.focusSymbol ?? "") · slide your finger along the chart")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(.white.opacity(0.8))
           Text(quote.map { $0.formatted($0.price) } ?? "")
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -445,20 +445,20 @@ private struct ZoneStep: View {
           .padding(.horizontal, 16)
         Label("Buy between \(quote.formatted(model.zoneLower)) and \(quote.formatted(model.zoneUpper))", systemImage: "arrow.down.to.line.compact")
           .font(.headline)
-          .foregroundStyle(Brand.buy)
+          .foregroundStyle(Palette.buy)
           .contentTransition(.numericText())
           .onChange(of: model.zoneLower) { model.complete("zone") }
           .onChange(of: model.zoneUpper) { model.complete("zone") }
         if let odds = AlertOdds(rule: AlertRule(kind: .buyZone, lower: model.zoneLower, upper: model.zoneUpper), quote: quote) {
           Label("\(odds.monthChance.formatted(.percent.precision(.fractionLength(0)))) chance it's reached within 30 days", systemImage: "dice.fill")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Brand.amber)
+            .foregroundStyle(Palette.amber)
             .contentTransition(.numericText())
             .animation(.snappy, value: odds.monthChance)
         }
         HStack(spacing: 16) {
-          Label("Green = buy", systemImage: "circle.fill").foregroundStyle(Brand.buy)
-          Label("Red = sell", systemImage: "circle.fill").foregroundStyle(Brand.sell)
+          Label("Green = buy", systemImage: "circle.fill").foregroundStyle(Palette.buy)
+          Label("Red = sell", systemImage: "circle.fill").foregroundStyle(Palette.sell)
         }
         .font(.caption.weight(.semibold))
       }
@@ -518,7 +518,7 @@ private struct FlockStep: View {
       .padding(.horizontal, 20)
       Label("Only price levels are shared, never your name or holdings.", systemImage: "lock.fill")
         .font(.caption)
-        .foregroundStyle(.white.opacity(0.55))
+        .foregroundStyle(.white.opacity(0.8))
         .multilineTextAlignment(.center)
         .padding(.horizontal, 32)
     }
@@ -538,10 +538,10 @@ struct MissionChip: View {
       Image(systemName: isDone ? "checkmark.circle.fill" : "hand.tap.fill")
     }
       .font(.subheadline.weight(.bold))
-      .foregroundStyle(isDone ? Brand.owlInk : Brand.amber)
+      .foregroundStyle(isDone ? Brand.owlInk : Palette.amber)
       .padding(.horizontal, 14)
       .padding(.vertical, 8)
-      .background(isDone ? AnyShapeStyle(Brand.buy) : AnyShapeStyle(Brand.amber.opacity(0.15)), in: .capsule)
+      .background(isDone ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.amber.opacity(0.15)), in: .capsule)
       .animation(.bouncy, value: isDone)
       .accessibilityLabel(isDone ? Text("Done: \(Text(text))") : Text("Try it: \(Text(text))"))
   }
@@ -569,11 +569,11 @@ private struct RevealStep: View {
         if let quote = model.focusQuote {
           Label("\(model.focusSymbol ?? "") buy zone \(quote.formatted(model.zoneLower))–\(quote.formatted(model.zoneUpper))", systemImage: "arrow.down.to.line.compact")
             .font(.headline)
-            .foregroundStyle(Brand.buy)
+            .foregroundStyle(Palette.buy)
         }
         Label("Your streak starts today", systemImage: "flame.fill")
           .font(.headline)
-          .foregroundStyle(Brand.amber)
+          .foregroundStyle(Palette.amber)
       }
       .padding(20)
       .frame(maxWidth: .infinity)

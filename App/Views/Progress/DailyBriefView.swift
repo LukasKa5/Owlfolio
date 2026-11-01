@@ -63,7 +63,7 @@ struct DailyBriefView: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 8)
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.dipwisePrimary)
       .disabled((current == .question && vote == nil) || (current == .mood && !didCheckIn))
       .padding(20)
       .frame(maxWidth: 600)
@@ -285,7 +285,7 @@ struct DailyBriefView: View {
       ZStack {
         Image(systemName: "flame.fill")
           .font(.system(size: 120))
-          .foregroundStyle(Palette.amber.gradient)
+          .foregroundStyle(Palette.amber)
           .symbolEffect(.bounce, value: celebration)
         Text("\(progress.streak)")
           .font(.system(size: 44, weight: .heavy, design: .rounded))

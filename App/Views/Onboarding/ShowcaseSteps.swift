@@ -27,7 +27,7 @@ struct ShowcaseLayout<Hero: View>: View {
       VStack(spacing: 8) {
         Text(eyebrow)
           .font(.caption.weight(.heavy))
-          .foregroundStyle(Brand.buy)
+          .foregroundStyle(Palette.buy)
           .textCase(.uppercase)
           .tracking(1.2)
         StepTitle(title: title, message: message)
@@ -390,7 +390,7 @@ struct WatchShowcaseStep: View {
         .monospacedDigit()
       Text("Dipwise")
         .font(.system(size: 17, weight: .semibold, design: .rounded))
-        .foregroundStyle(Brand.buy)
+        .foregroundStyle(Palette.buy)
     }
     .lineLimit(1)
     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -473,15 +473,15 @@ struct NotifyStep: View {
       let price = (model.zoneLower + model.zoneUpper) / 2
       list.append(Alert(id: "buy", title: "\(symbol) entered your buy zone",
                         message: "Now \(quote.formatted(price)), inside \(quote.formatted(model.zoneLower))–\(quote.formatted(model.zoneUpper)). Your plan: buy 3 shares.",
-                        symbol: "arrow.down.to.line.compact", values: Array(quote.closes.suffix(30)) + [price], color: Brand.buy))
+                        symbol: "arrow.down.to.line.compact", values: Array(quote.closes.suffix(30)) + [price], color: Palette.buy))
     }
     if let sell = statuses.first(where: { $0.target.rule.kind.side == .sell }), let quote = sell.quote {
       list.append(Alert(id: "sell", title: "\(sell.target.symbol) is close to your sell zone",
                         message: "Now \(quote.formatted(quote.price)), just \(distanceText(sell.distance)) away. Ready to take some profit?",
-                        symbol: "arrow.up.to.line.compact", values: Array(quote.closes.suffix(30)), color: Brand.sell))
+                        symbol: "arrow.up.to.line.compact", values: Array(quote.closes.suffix(30)), color: Palette.sell))
     }
     list.append(Alert(id: "brief", title: "Your daily brief is ready",
-                      message: "One minute with Dippy keeps your streak alive.", symbol: "flame.fill", values: [], color: Brand.amber))
+                      message: "One minute with Dippy keeps your streak alive.", symbol: "flame.fill", values: [], color: Palette.amber))
     return list
   }
 

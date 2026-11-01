@@ -77,7 +77,7 @@ struct ImportPortfolioView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.dipwisePrimary)
             if let errorMessage {
               Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote)
@@ -177,7 +177,7 @@ struct ImportPortfolioView: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 8)
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.dipwisePrimary)
       .disabled(included.isEmpty)
       .padding(.horizontal, 20)
       .padding(.vertical, 10)

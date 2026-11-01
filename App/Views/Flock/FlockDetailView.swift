@@ -117,7 +117,7 @@ struct FlockDetailView: View {
       Spacer()
       if holding == nil {
         Button("Watch", systemImage: "binoculars.fill") { showsAddStock = true }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.dipwisePrimary)
           .controlSize(.small)
       } else {
         Menu("Alert me", systemImage: "bell.badge.fill") {
@@ -125,7 +125,7 @@ struct FlockDetailView: View {
             Button(kind.title, systemImage: kind.systemImage) { crowdAlert(kind) }
           }
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.dipwisePrimary)
         .controlSize(.small)
       }
     }
@@ -408,7 +408,7 @@ struct FlockDetailView: View {
         }
         Spacer()
         Image(systemName: "chevron.forward")
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(.secondary)
       }
       .padding(18)
       .cardStyle()
@@ -492,7 +492,7 @@ struct FlockDetailView: View {
                   .foregroundStyle(investor.yearReturn >= 0 ? Palette.gain : Palette.loss)
                 Image(systemName: "chevron.forward")
                   .font(.footnote.weight(.semibold))
-                  .foregroundStyle(.tertiary)
+                  .foregroundStyle(.secondary)
               }
               .contentShape(.rect)
             }

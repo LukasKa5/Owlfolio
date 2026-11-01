@@ -100,7 +100,7 @@ private struct CustomPeriodSheet: View {
       }
       .toolbarBackground(Brand.nightMiddle, for: .navigationBar)
       .environment(\.colorScheme, .dark)
-      .tint(Brand.buy)
+      .tint(Palette.buy)
       .onAppear {
         if case .custom(let span) = period {
           start = span.lowerBound

@@ -81,7 +81,7 @@ struct SignInButtons: View {
       if let errorMessage {
         Text(errorMessage)
           .font(.footnote)
-          .foregroundStyle(Brand.loss)
+          .foregroundStyle(Palette.loss)
           .multilineTextAlignment(.center)
       }
     }

@@ -9,9 +9,9 @@ struct FlockSentimentCard: View {
 
   private func color(for score: Double) -> Color {
     switch score {
-    case ..<40: Brand.sell
-    case ..<60: Brand.amber
-    default: Brand.buy
+    case ..<40: Palette.sell
+    case ..<60: Palette.amber
+    default: Palette.buy
     }
   }
 
@@ -24,16 +24,16 @@ struct FlockSentimentCard: View {
             .font(.headline)
           Text("From \((sentiment.today?.count ?? 0).formatted()) anonymous check-ins today")
             .font(.caption)
-            .foregroundStyle(.white.opacity(0.6))
+            .foregroundStyle(.white.opacity(0.8))
         }
         Spacer()
         if let change = sentiment.weekChange {
           Text("\(change >= 0 ? "+" : "")\(Int(change.rounded())) this week")
             .font(.caption.weight(.bold).monospacedDigit())
-            .foregroundStyle(change >= 0 ? Brand.buy : Brand.sell)
+            .foregroundStyle(change >= 0 ? Palette.buy : Palette.sell)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background((change >= 0 ? Brand.buy : Brand.sell).opacity(0.15), in: .capsule)
+            .background((change >= 0 ? Palette.buy : Palette.sell).opacity(0.15), in: .capsule)
         }
       }
 
@@ -42,14 +42,14 @@ struct FlockSentimentCard: View {
           .frame(width: 128, height: 74)
         VStack(alignment: .leading, spacing: 2) {
           Text(Int(score.rounded()), format: .number)
-            .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
+            .font(.largeTitle.bold().monospacedDigit())
             .foregroundStyle(color(for: score))
           Text(sentiment.label)
             .font(.headline)
           if let mine {
             Label("You: \(mine.feeling.title)", systemImage: mine.feeling.systemImage)
               .font(.caption.weight(.semibold))
-              .foregroundStyle(.white.opacity(0.7))
+              .foregroundStyle(.white.opacity(0.8))
           }
         }
         .fitsNumber(0.7)
@@ -68,6 +68,7 @@ struct FlockSentimentCard: View {
       .chartYAxis(.hidden)
       .chartYScale(domain: 0...100)
       .frame(height: 54)
+      .accessibilityElement(children: .ignore)
       .accessibilityLabel("The flock's mood over the last month")
 
       VStack(alignment: .leading, spacing: 8) {
@@ -117,7 +118,7 @@ struct SentimentGauge: View {
         Path { path in
           path.addArc(center: center, radius: radius, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
         }
-        .stroke(AngularGradient(colors: [Brand.sell, Brand.amber, Brand.buy], center: UnitPoint(x: 0.5, y: 1),
+        .stroke(AngularGradient(colors: [Palette.sell, Palette.amber, Palette.buy], center: UnitPoint(x: 0.5, y: 1),
                                 startAngle: .degrees(180), endAngle: .degrees(360)),
                 style: StrokeStyle(lineWidth: 12, lineCap: .round))
         let angle = Angle.degrees(180 + 180 * score / 100)
@@ -137,11 +138,11 @@ extension FlockFeeling {
   /// From red to green, so every option reads clearly on light and navy backgrounds.
   var tint: Color {
     switch self {
-    case .fearful: Brand.sell
+    case .fearful: Palette.sell
     case .worried: Color(red: 0.96, green: 0.52, blue: 0.24)
     case .calm: Color(red: 0.45, green: 0.55, blue: 0.66)
     case .confident: Color(red: 0.36, green: 0.78, blue: 0.42)
-    case .greedy: Brand.buy
+    case .greedy: Palette.buy
     }
   }
 }
@@ -149,10 +150,10 @@ extension FlockFeeling {
 extension FlockAction {
   var tint: Color {
     switch self {
-    case .buying: Brand.buy
+    case .buying: Palette.buy
     case .holding, .trimming: Color(red: 0.45, green: 0.55, blue: 0.66)
-    case .waiting: Brand.amber
-    case .selling: Brand.sell
+    case .waiting: Palette.amber
+    case .selling: Palette.sell
     }
   }
 }

@@ -113,8 +113,8 @@ struct HelpSheet: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 6)
       }
-      .buttonStyle(.borderedProminent)
-      .tint(Brand.buy)
+      .buttonStyle(.dipwisePrimary)
+      .tint(Palette.buy)
       .foregroundStyle(Brand.owlInk)
       .padding(.horizontal, 22)
       .padding(.bottom, 16)

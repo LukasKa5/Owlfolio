@@ -363,7 +363,7 @@ private struct SelectedAlertRow: View {
     Button("Remove \(kind.title)", systemImage: "xmark.circle.fill", action: remove)
       .labelStyle(.iconOnly)
       .font(.title3)
-      .foregroundStyle(.tertiary)
+      .foregroundStyle(.secondary)
       .buttonStyle(.plain)
   }
   .padding(.vertical, 2)

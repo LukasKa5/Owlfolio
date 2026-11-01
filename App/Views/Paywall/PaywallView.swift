@@ -89,8 +89,8 @@ struct PaywallView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
       }
-      .buttonStyle(.borderedProminent)
-      .tint(Brand.buy)
+      .buttonStyle(.dipwisePrimary)
+      .tint(Palette.buy)
       .foregroundStyle(Brand.owlInk)
       .disabled(selected == nil || isPurchasing)
       .scaleEffect(pulse ? 1.02 : 1)
@@ -99,13 +99,13 @@ struct PaywallView: View {
       if let errorMessage {
         Text(errorMessage)
           .font(.footnote)
-          .foregroundStyle(Brand.loss)
+          .foregroundStyle(Palette.loss)
           .multilineTextAlignment(.center)
       }
 
       Text(finePrint)
         .font(.caption)
-        .foregroundStyle(.white.opacity(0.6))
+        .foregroundStyle(.white.opacity(0.8))
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -133,7 +133,7 @@ struct PaywallView: View {
         .multilineTextAlignment(.center)
       Text("Buy the dips and sell the highs with a plan, without watching charts all day.")
         .font(.headline)
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(.white.opacity(0.8))
         .multilineTextAlignment(.center)
     }
   }
@@ -146,28 +146,28 @@ struct PaywallView: View {
       HStack(spacing: 0) {
         Text("What you get")
           .font(.caption.weight(.bold))
-          .foregroundStyle(.white.opacity(0.6))
+          .foregroundStyle(.white.opacity(0.8))
           .frame(maxWidth: .infinity, alignment: .leading)
         Text("Free")
           .font(.caption.weight(.bold))
-          .foregroundStyle(.white.opacity(0.6))
+          .foregroundStyle(.white.opacity(0.8))
           .frame(width: ProFeature.freeWidth)
         Text("PRO")
           .font(.caption.weight(.heavy))
           .foregroundStyle(Brand.owlInk)
           .padding(.horizontal, 10)
           .padding(.vertical, 3)
-          .background(Brand.amber, in: .capsule)
+          .background(Palette.amber, in: .capsule)
           .frame(width: ProFeature.proWidth)
           .padding(.vertical, 10)
-          .background(Brand.buy.opacity(0.14), in: UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
+          .background(Palette.buy.opacity(0.14), in: UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
       }
       ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
         HStack(spacing: 0) {
           HStack(spacing: 10) {
             Image(systemName: row.systemImage)
               .font(.subheadline.weight(.semibold))
-              .foregroundStyle(Brand.amber)
+              .foregroundStyle(Palette.amber)
               .frame(width: 22)
             Text(row.title)
               .font(.subheadline.weight(.medium))
@@ -180,7 +180,7 @@ struct PaywallView: View {
           ProFeature.cell(row.pro, isPro: true)
             .frame(width: ProFeature.proWidth)
             .frame(maxHeight: .infinity)
-            .background(Brand.buy.opacity(0.14), in: UnevenRoundedRectangle(
+            .background(Palette.buy.opacity(0.14), in: UnevenRoundedRectangle(
               bottomLeadingRadius: index == rows.count - 1 ? 14 : 0,
               bottomTrailingRadius: index == rows.count - 1 ? 14 : 0
             ))
@@ -216,14 +216,14 @@ struct PaywallView: View {
               .font(.subheadline.weight(.bold))
               .foregroundStyle(Brand.owlInk)
               .frame(width: 32, height: 32)
-              .background(index == 0 ? Brand.buy : Brand.amber, in: .circle)
+              .background(index == 0 ? Palette.buy : Palette.amber, in: .circle)
             if index < steps.count - 1 {
               Rectangle().fill(.white.opacity(0.2)).frame(width: 2, height: 28)
             }
           }
           VStack(alignment: .leading, spacing: 2) {
             Text(step.1).font(.headline)
-            Text(step.2).font(.subheadline).foregroundStyle(.white.opacity(0.65))
+            Text(step.2).font(.subheadline).foregroundStyle(.white.opacity(0.8))
           }
           Spacer(minLength: 0)
         }
@@ -250,7 +250,7 @@ struct PaywallView: View {
     } else if products.isEmpty {
       Text("Plans couldn't be loaded. Check your connection and try again.")
         .font(.subheadline)
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(.white.opacity(0.8))
         .multilineTextAlignment(.center)
         .frame(height: 120)
     } else {
@@ -376,12 +376,12 @@ private struct PlanCard: View {
                 .foregroundStyle(Brand.owlInk)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
-                .background(Brand.amber, in: .capsule)
+                .background(Palette.amber, in: .capsule)
             }
           }
           Text(detail)
             .font(.subheadline)
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(.white.opacity(0.8))
         }
         Spacer()
       }
@@ -447,13 +447,13 @@ private struct ProFeature {
     case .text(let text):
       Text(LocalizedStringKey(text))
         .font(.subheadline.weight(isPro ? .bold : .regular))
-        .foregroundStyle(isPro ? AnyShapeStyle(Brand.buy) : AnyShapeStyle(.white.opacity(0.5)))
+        .foregroundStyle(isPro ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.white.opacity(0.5)))
         .lineLimit(1)
         .minimumScaleFactor(0.5)
     case .included:
       Image(systemName: "checkmark.circle.fill")
         .font(.title3)
-        .foregroundStyle(Brand.buy)
+        .foregroundStyle(Palette.buy)
     case .missing:
       Image(systemName: "minus")
         .font(.subheadline.weight(.bold))

@@ -7,10 +7,10 @@ enum Brand {
   static let nightBottom = Color(red: 0.024, green: 0.059, blue: 0.110)
   static let mint = Color(red: 0.184, green: 0.902, blue: 0.627)
   static let amber = Color(red: 1.0, green: 0.698, blue: 0.141)
-  static let loss = Color(red: 1.0, green: 0.388, blue: 0.388)
-  /// Buy and sell colors for widgets and Apple Watch, readable on light and dark backgrounds.
-  static let buy = Color(red: 0.07, green: 0.72, blue: 0.45)
-  static let sell = Color(red: 0.93, green: 0.27, blue: 0.30)
+  static let loss = Color(red: 1.0, green: 0.361, blue: 0.388)
+  /// Buy and sell on navy, for widgets, Apple Watch, and Live Activities. They match the app's Palette on navy exactly.
+  static let buy = mint
+  static let sell = Color(red: 1.0, green: 0.361, blue: 0.388)
   static let owlWhite = Color(red: 0.933, green: 0.953, blue: 0.973)
   static let owlWing = Color(red: 0.776, green: 0.827, blue: 0.882)
   static let owlFeather = Color(red: 0.686, green: 0.753, blue: 0.824)

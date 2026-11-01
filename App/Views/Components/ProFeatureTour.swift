@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What a locked feature does. Each has a small demo that really responds to touch, on example numbers.
 enum LockedFeature: String, Identifiable {
-  case signals, profile, income, compare, dividends, risk, crowd, investors, odds
+  case signals, profile, income, compare, dividends, risk, crowd, investors, odds, earnings
 
   var id: Self { self }
 
@@ -18,6 +18,7 @@ enum LockedFeature: String, Identifiable {
     case .crowd: "See where the crowd is buying"
     case .investors: "See what top investors hold"
     case .odds: "See your odds before you wait"
+    case .earnings: "Know what earnings mean for your plan"
     }
   }
 
@@ -32,6 +33,7 @@ enum LockedFeature: String, Identifiable {
     case .crowd: "Tap a stock."
     case .investors: "Tap an investor."
     case .odds: "Drag to move your buy price."
+    case .earnings: "Drag to see how far a report could reach."
     }
   }
 }
@@ -64,7 +66,7 @@ struct ProFeatureTour: View {
             .background(.white.opacity(0.08), in: .rect(cornerRadius: 24, style: .continuous))
           Label("Example numbers. Pro uses yours.", systemImage: "info.circle")
             .font(.footnote)
-            .foregroundStyle(.white.opacity(0.65))
+            .foregroundStyle(.white.opacity(0.8))
         }
         .padding(.horizontal, 22)
         .padding(.bottom, 16)
@@ -77,9 +79,9 @@ struct ProFeatureTour: View {
         } label: {
           Text("Unlock with Pro")
             .font(.headline)
-            .foregroundStyle(Brand.owlInk)
+            .foregroundStyle(Palette.onTint)
             .frame(maxWidth: 516, minHeight: 54)
-            .background(Brand.mint, in: .capsule)
+            .background(Palette.buy, in: .capsule)
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 22)
@@ -111,13 +113,43 @@ struct ProFeatureTour: View {
     case .crowd: CrowdDemo()
     case .investors: InvestorsDemo()
     case .odds: OddsDemo()
+    case .earnings: EarningsDemo()
     }
   }
 }
 
 // MARK: - Demos
 
-private func bigNumber(_ text: String, color: Color = Brand.mint) -> some View {
+private struct EarningsDemo: View {
+  /// Reactions to the last eight reports.
+  private let moves = [-9.1, 6.2, -4.3, 11.5, -7.8, 3.1, -12.4, 5.6]
+  @State private var away = 6.0
+
+  private var hits: Int { moves.filter { $0 <= -away }.count }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text("Your buy zone is \(Int(away))% below today's price. Past reports that fell this far:")
+        .font(.headline)
+      bigNumber(String(localized: "\(hits) of \(moves.count)"))
+        .animation(.snappy, value: hits)
+      HStack(alignment: .center, spacing: 6) {
+        ForEach(moves.indices, id: \.self) { index in
+          RoundedRectangle(cornerRadius: 4)
+            .fill(moves[index] <= -away ? Palette.buy : .white.opacity(0.2))
+            .frame(height: 12 + abs(moves[index]) * 5)
+            .frame(maxWidth: .infinity)
+        }
+      }
+      .frame(height: 76)
+      .accessibilityHidden(true)
+      Slider(value: $away, in: 2...14) { Text("Distance to your zone") }
+        .tint(Palette.buy)
+    }
+  }
+}
+
+private func bigNumber(_ text: String, color: Color = Palette.buy) -> some View {
   Text(text)
     .font(.system(size: 54, weight: .bold, design: .rounded).monospacedDigit())
     .foregroundStyle(color)
@@ -135,10 +167,10 @@ private struct DemoChoice: View {
     Button(action: action) {
       Text(title)
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(isOn ? Brand.owlInk : .white)
+        .foregroundStyle(isOn ? Palette.onTint : .white)
         .padding(.horizontal, 14)
         .frame(minHeight: 44)
-        .background(isOn ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(0.1)), in: .capsule)
+        .background(isOn ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.white.opacity(0.1)), in: .capsule)
     }
     .buttonStyle(.plain)
     .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -154,13 +186,13 @@ private struct RiskDemo: View {
     VStack(alignment: .leading, spacing: 12) {
       Text("If the market fell \(Int(drop))%, this portfolio would likely lose")
         .font(.headline)
-      bigNumber((portfolio * beta * drop / 100).formatted(.currency(code: "USD").precision(.fractionLength(0))), color: Brand.loss)
+      bigNumber((portfolio * beta * drop / 100).formatted(.currency(code: "USD").precision(.fractionLength(0))), color: Palette.loss)
         .animation(.snappy, value: drop)
       Slider(value: $drop, in: 5...50) { Text("Market fall") }
-        .tint(Brand.mint)
+        .tint(Palette.buy)
       Text("This $50,000 example moves about 1.3× as much as the S&P 500.")
         .font(.footnote)
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(.white.opacity(0.8))
     }
   }
 }
@@ -183,7 +215,7 @@ private struct OddsDemo: View {
           Circle().stroke(.white.opacity(0.12), lineWidth: 12)
           Circle()
             .trim(from: 0, to: odds)
-            .stroke(Brand.mint, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+            .stroke(Palette.buy, style: StrokeStyle(lineWidth: 12, lineCap: .round))
             .rotationEffect(.degrees(-90))
           Text(odds, format: .percent.precision(.fractionLength(0)))
             .font(.title.bold().monospacedDigit())
@@ -196,7 +228,7 @@ private struct OddsDemo: View {
           .fixedSize(horizontal: false, vertical: true)
       }
       Slider(value: $fall, in: 2...30) { Text("Buy price") }
-        .tint(Brand.mint)
+        .tint(Palette.buy)
     }
   }
 }
@@ -219,7 +251,7 @@ private struct IncomeDemo: View {
       bigNumber(String(localized: "\(Int(years.rounded())) years"))
         .animation(.snappy, value: years)
       Slider(value: $monthly, in: 100...3000, step: 100) { Text("Monthly investment") }
-        .tint(Brand.mint)
+        .tint(Palette.buy)
     }
   }
 }
@@ -256,11 +288,11 @@ private struct CompareDemo: View {
       Chart {
         ForEach(Array(series(mine, seed: 0.9).enumerated()), id: \.offset) { index, value in
           LineMark(x: .value("Week", index), y: .value("Return", value), series: .value("Line", "You"))
-            .foregroundStyle(Brand.mint)
+            .foregroundStyle(Palette.buy)
         }
         ForEach(Array(series(benchmark.growth, seed: 0.6).enumerated()), id: \.offset) { index, value in
           LineMark(x: .value("Week", index), y: .value("Return", value), series: .value("Line", "Market"))
-            .foregroundStyle(.white.opacity(0.55))
+            .foregroundStyle(.white.opacity(0.8))
         }
       }
       .chartXAxis(.hidden)
@@ -290,7 +322,7 @@ private struct DividendsDemo: View {
             withAnimation(.snappy) { selected = index }
           } label: {
             RoundedRectangle(cornerRadius: 5)
-              .fill(selected == index ? Brand.mint : .white.opacity(0.22))
+              .fill(selected == index ? Palette.buy : .white.opacity(0.22))
               .frame(height: 18 + amounts[index])
               .frame(maxWidth: .infinity, minHeight: 44, alignment: .bottom)
               .contentShape(.rect)
@@ -325,7 +357,7 @@ private struct ProfileDemo: View {
             GeometryReader { geometry in
               Capsule().fill(.white.opacity(0.12))
                 .overlay(alignment: .leading) {
-                  Capsule().fill(selected == index ? Brand.mint : .white.opacity(0.5))
+                  Capsule().fill(selected == index ? Palette.buy : .white.opacity(0.5))
                     .frame(width: geometry.size.width * traits[index].1)
                 }
             }

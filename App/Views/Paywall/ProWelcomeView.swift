@@ -31,7 +31,7 @@ struct ProWelcomeView: View {
         Brand.nightMiddle
           .opacity(navy)
         Circle()
-          .fill(Brand.buy)
+          .fill(Palette.buy)
           .frame(width: 2 * hypot(size.width, size.height), height: 2 * hypot(size.width, size.height))
           .scaleEffect(fill)
           .position(x: size.width / 2, y: size.height - 80)
@@ -41,15 +41,15 @@ struct ProWelcomeView: View {
           ZStack {
             WelcomeLine()
               .trim(from: 0, to: line)
-              .stroke(Brand.mint, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
-              .shadow(color: Brand.mint.opacity(0.6), radius: 10)
+              .stroke(Palette.buy, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+              .shadow(color: Palette.buy.opacity(0.6), radius: 10)
             GeometryReader { box in
               let w = box.size.width, h = box.size.height
               ZStack {
-                Circle().stroke(Brand.mint.opacity(ping ? 0 : 0.7), lineWidth: 3)
+                Circle().stroke(Palette.buy.opacity(ping ? 0 : 0.7), lineWidth: 3)
                   .frame(width: ping ? 72 : 14, height: ping ? 72 : 14)
                 Circle().fill(.white).frame(width: 12, height: 12)
-                  .overlay { Circle().strokeBorder(Brand.mint, lineWidth: 3) }
+                  .overlay { Circle().strokeBorder(Palette.buy, lineWidth: 3) }
                   .opacity(line > 0.98 ? 1 : 0)
               }
               .position(x: w * 0.94, y: h * 0.08)
@@ -82,9 +82,9 @@ struct ProWelcomeView: View {
               HStack(spacing: 14) {
                 Image(systemName: rows[index].0)
                   .font(.subheadline.weight(.semibold))
-                  .foregroundStyle(Brand.mint)
+                  .foregroundStyle(Palette.buy)
                   .frame(width: 34, height: 34)
-                  .background(Brand.mint.opacity(0.14), in: .circle)
+                  .background(Palette.buy.opacity(0.14), in: .circle)
                   .accessibilityHidden(true)
                 Text(rows[index].1)
                   .font(.body.weight(.medium))
@@ -102,9 +102,9 @@ struct ProWelcomeView: View {
           Button(action: onDone) {
             Text("Continue")
               .font(.headline)
-              .foregroundStyle(Brand.owlInk)
+              .foregroundStyle(Palette.onTint)
               .frame(maxWidth: 516, minHeight: 54)
-              .background(Brand.buy, in: .capsule)
+              .background(Palette.buy, in: .capsule)
           }
           .buttonStyle(.plain)
           .padding(.horizontal, 22)

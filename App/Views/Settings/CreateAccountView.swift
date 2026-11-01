@@ -68,7 +68,7 @@ struct CreateAccountView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 34)
           }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.dipwisePrimary)
           .disabled(!canSubmit)
           .listRowBackground(Color.clear)
           .listRowInsets(EdgeInsets())

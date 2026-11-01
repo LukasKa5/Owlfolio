@@ -112,7 +112,7 @@ struct HeroCard: View {
         if openDetails != nil {
           Image(systemName: "chevron.forward")
             .font(.headline)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .padding(.top, 4)
             .accessibilityHidden(true)
         }

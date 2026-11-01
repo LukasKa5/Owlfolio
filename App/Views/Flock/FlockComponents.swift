@@ -109,7 +109,7 @@ struct FeedRow: View {
       Spacer(minLength: 6)
       Text(event.date, format: .relative(presentation: .numeric, unitsStyle: .narrow))
         .font(.caption)
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
     }
     .accessibilityElement(children: .combine)
   }

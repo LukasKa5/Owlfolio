@@ -77,7 +77,7 @@ struct StockSetupView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.dipwisePrimary)
         .disabled(quote == nil)
         Text("Choose a buy zone, a sell zone, or smart alerts. You can skip this.")
           .font(.caption)

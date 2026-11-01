@@ -99,7 +99,7 @@ struct InvestorProfileView: View {
           Text("Wild")
         }
         .font(.caption)
-        .foregroundStyle(.white.opacity(0.6))
+        .foregroundStyle(.white.opacity(0.8))
       }
       .accessibilityElement(children: .combine)
     }
@@ -265,9 +265,9 @@ struct RiskMeter: View {
 
   private func color(_ step: Int) -> Color {
     switch step {
-    case ...2: Brand.buy
-    case 3...4: Brand.amber
-    default: Brand.sell
+    case ...2: Palette.buy
+    case 3...4: Palette.amber
+    default: Palette.sell
     }
   }
 
@@ -331,7 +331,7 @@ private struct PercentileBar: View {
       GeometryReader { geometry in
         ZStack(alignment: .leading) {
           Capsule().fill(.quaternary)
-          Capsule().fill(color.gradient).frame(width: max(8, geometry.size.width * value))
+          Capsule().fill(color).frame(width: max(8, geometry.size.width * value))
           Circle().fill(.white).overlay { Circle().strokeBorder(color, lineWidth: 3) }
             .frame(width: 18, height: 18)
             .offset(x: max(0, geometry.size.width * value - 9))
@@ -368,7 +368,7 @@ struct InvestorProfileCard: View {
           Spacer(minLength: 4)
           Image(systemName: "chevron.forward")
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
         }
         RiskMeter(score: profile.riskScore, track: Color.secondary.opacity(0.18))
       }
@@ -396,7 +396,7 @@ private struct TraitRow: View {
       GeometryReader { geometry in
         ZStack(alignment: .leading) {
           Capsule().fill(.quaternary)
-          Capsule().fill(Palette.green.gradient).frame(width: max(8, geometry.size.width * Double(trait.score) / 100))
+          Capsule().fill(Palette.green).frame(width: max(8, geometry.size.width * Double(trait.score) / 100))
           if let average = trait.flockAverage {
             Capsule()
               .fill(.primary)

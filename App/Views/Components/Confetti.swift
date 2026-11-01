@@ -16,7 +16,7 @@ struct Confetti: View {
 
   private static let pieces: [Piece] = {
     var generator = SystemRandomNumberGenerator()
-    let colors: [Color] = [Brand.buy, Brand.amber, Brand.sell, .white, Brand.mint, .yellow]
+    let colors: [Color] = [Palette.buy, Palette.amber, Palette.sell, .white, Brand.mint, .yellow]
     return (0..<90).map { _ in
       Piece(
         x: Double.random(in: 0.2...0.8, using: &generator),
@@ -68,7 +68,7 @@ struct XPToast: View {
       .foregroundStyle(Brand.owlInk)
       .padding(.horizontal, 14)
       .padding(.vertical, 8)
-      .background(Brand.amber, in: .capsule)
+      .background(Palette.amber, in: .capsule)
       .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
   }
 }

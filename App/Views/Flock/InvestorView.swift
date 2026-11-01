@@ -60,7 +60,7 @@ struct InvestorView: View {
       Button(isFollowing ? "Following" : "Follow", systemImage: isFollowing ? "checkmark" : "bell.badge") {
         if isPro { flock.toggleFollow(investor.id) } else { showsPaywall = true }
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.dipwisePrimary)
       .tint(isFollowing ? .secondary : Palette.green)
       .controlSize(.small)
       .sensoryFeedback(.selection, trigger: isFollowing)
@@ -98,7 +98,7 @@ struct InvestorView: View {
               GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                   Capsule().fill(.quaternary)
-                  Capsule().fill(Palette.green.gradient)
+                  Capsule().fill(Palette.green)
                     .frame(width: max(6, geometry.size.width * position.weight / max(investor.portfolio.positions.first?.weight ?? 1, 0.01)))
                 }
               }

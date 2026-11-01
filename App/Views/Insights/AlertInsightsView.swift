@@ -289,7 +289,7 @@ struct AlertInsightsView: View {
     InsightSection(title: "Alerts fired", subtitle: "Last 12 weeks", systemImage: "chart.bar.fill", isLocked: !isPro, message: "See your alert activity over time") {
       Chart(insights.weeklyFired, id: \.week) { item in
         BarMark(x: .value("Week", item.week, unit: .weekOfYear), y: .value("Fired", item.count))
-          .foregroundStyle(Palette.amber.gradient)
+          .foregroundStyle(Palette.amber)
           .cornerRadius(4)
       }
       .chartXAxis {

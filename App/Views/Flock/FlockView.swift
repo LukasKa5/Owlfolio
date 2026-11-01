@@ -138,18 +138,18 @@ struct FlockView: View {
           Spacer()
           Text(bullish ? "Optimistic" : "Cautious")
             .font(.subheadline.weight(.bold))
-            .foregroundStyle(bullish ? Brand.buy : Brand.sell)
+            .foregroundStyle(bullish ? Palette.buy : Palette.sell)
         }
         GeometryReader { geometry in
           HStack(spacing: 3) {
-            Capsule().fill(Brand.buy).frame(width: max(6, (geometry.size.width - 3) * overview.mood.bullShare))
-            Capsule().fill(Brand.sell)
+            Capsule().fill(Palette.buy).frame(width: max(6, (geometry.size.width - 3) * overview.mood.bullShare))
+            Capsule().fill(Palette.sell)
           }
         }
         .frame(height: 10)
         Text("\(overview.mood.bullShare.formatted(.percent.precision(.fractionLength(0)))) expect stocks they vote on to rise over the next 30 days")
           .font(.caption)
-          .foregroundStyle(.white.opacity(0.65))
+          .foregroundStyle(.white.opacity(0.8))
       }
       .accessibilityElement(children: .combine)
       if !flock.radar.isEmpty {
@@ -167,7 +167,7 @@ struct FlockView: View {
                 .padding(.leading, 5)
                 .padding(.trailing, 10)
                 .padding(.vertical, 5)
-                .background(Brand.buy.opacity(0.2), in: .capsule)
+                .background(Palette.buy.opacity(0.2), in: .capsule)
               }
               .buttonStyle(.plain)
             }
@@ -369,7 +369,7 @@ struct FlockView: View {
             Spacer()
             Image(systemName: "chevron.forward")
               .font(.footnote.weight(.semibold))
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(.secondary)
           }
           .padding(14)
           .contentShape(.rect)
@@ -426,7 +426,7 @@ private struct TrendingRow: View {
       }
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
     }
     .padding(16)
     .contentShape(.rect)

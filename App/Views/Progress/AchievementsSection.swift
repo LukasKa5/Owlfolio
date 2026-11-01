@@ -85,7 +85,7 @@ struct AchievementsSection: View {
           } else {
             ZStack {
               Circle()
-                .fill(item.isUnlocked ? AnyShapeStyle(Palette.amber.gradient) : AnyShapeStyle(.quaternary))
+                .fill(item.isUnlocked ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.quaternary))
               Image(systemName: item.systemImage)
                 .font(.title2)
                 .foregroundStyle(item.isUnlocked ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
@@ -207,7 +207,7 @@ private struct AchievementDetail: View {
               .stroke(Palette.amber, style: StrokeStyle(lineWidth: 6, lineCap: .round))
               .rotationEffect(.degrees(-90))
             Circle()
-              .fill(achievement.isUnlocked ? AnyShapeStyle(Palette.amber.gradient) : AnyShapeStyle(.quaternary))
+              .fill(achievement.isUnlocked ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.quaternary))
               .padding(10)
             Image(systemName: achievement.systemImage)
               .font(.system(size: 38))
@@ -256,7 +256,7 @@ private struct AchievementDetail: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.dipwisePrimary)
             .padding(.horizontal, 28)
           } else if reward.requiresPro {
             Button {
@@ -267,7 +267,7 @@ private struct AchievementDetail: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.dipwisePrimary)
             .padding(.horizontal, 28)
           }
         }

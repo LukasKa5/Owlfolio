@@ -122,7 +122,7 @@ private struct SymbolRow: View {
       } else {
         Text([match.type, match.exchange].filter { !$0.isEmpty }.joined(separator: " · "))
           .font(.caption)
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(.secondary)
       }
     }
     .contentShape(.rect)

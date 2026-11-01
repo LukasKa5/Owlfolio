@@ -13,13 +13,13 @@ struct FirstPositionCard: View {
         VStack(alignment: .leading, spacing: 6) {
           Text(greeting)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(.white.opacity(0.8))
           Text("Add your first stock to your portfolio")
             .font(.title2.bold())
             .fixedSize(horizontal: false, vertical: true)
           Text("Enter the shares you own and Dippy tracks your value, returns, and dividends.")
             .font(.subheadline)
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(.white.opacity(0.8))
             .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -34,7 +34,7 @@ struct FirstPositionCard: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 6)
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.dipwisePrimary)
       .tint(Palette.buy)
       .foregroundStyle(Brand.owlInk)
 

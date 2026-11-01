@@ -109,7 +109,7 @@ struct ProfileView: View {
                 .font(.title2.bold())
               Image(systemName: "pencil")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.white.opacity(0.8))
             }
           }
           .buttonStyle(.plain)
@@ -117,7 +117,7 @@ struct ProfileView: View {
           if let email = account.email {
             Text(email)
               .font(.subheadline)
-              .foregroundStyle(.white.opacity(0.7))
+              .foregroundStyle(.white.opacity(0.8))
           }
         }
         HStack(spacing: 8) {
@@ -136,7 +136,7 @@ struct ProfileView: View {
             .font(.title2.bold())
           Text("Sign in if you'd like to. Everything works without an account.")
             .font(.subheadline)
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(.white.opacity(0.8))
             .multilineTextAlignment(.center)
         }
         SignInButtons(isOnDark: true)
@@ -262,7 +262,7 @@ struct ProfileView: View {
       Spacer(minLength: 8)
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
     }
     .contentShape(.rect)
   }
@@ -297,7 +297,7 @@ struct ProfileAvatar: View {
           .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
           .foregroundStyle(.white)
           .frame(width: size, height: size)
-          .background(LinearGradient(colors: [Brand.nightTop, Brand.nightBottom], startPoint: .top, endPoint: .bottom), in: .circle)
+          .background(Brand.nightMiddle, in: .circle)
           .overlay { Circle().strokeBorder(Brand.mint.opacity(0.7), lineWidth: max(1.5, size * 0.025)) }
       }
     }

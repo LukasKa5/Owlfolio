@@ -63,7 +63,7 @@ struct IncomePlannerView: View {
         Circle().stroke(.white.opacity(0.12), lineWidth: 12)
         Circle()
           .trim(from: 0, to: plan.progress)
-          .stroke(Brand.amber, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+          .stroke(Palette.amber, style: StrokeStyle(lineWidth: 12, lineCap: .round))
           .rotationEffect(.degrees(-90))
         Text(plan.progress, format: .percent.precision(.fractionLength(0)))
           .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
@@ -75,13 +75,13 @@ struct IncomePlannerView: View {
       VStack(alignment: .leading, spacing: 4) {
         Text("Passive income today")
           .font(.subheadline.weight(.semibold))
-          .foregroundStyle(.white.opacity(0.7))
+          .foregroundStyle(.white.opacity(0.8))
         Text("\(money(plan.currentPerMonth)) a month")
           .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
           .fitsNumber()
         Text("Goal: \(money(goal)) a month")
           .font(.subheadline.weight(.semibold))
-          .foregroundStyle(Brand.amber)
+          .foregroundStyle(Palette.amber)
           .fitsNumber()
       }
       Spacer(minLength: 0)
@@ -101,16 +101,16 @@ struct IncomePlannerView: View {
       Chart {
         ForEach(years) { year in
           BarMark(x: .value("Year", String(year.year)), y: .value("Per month", year.perMonth))
-            .foregroundStyle(year.year == reached ? Brand.amber : Palette.green.opacity(year.perMonth >= goal ? 1 : 0.55))
+            .foregroundStyle(year.year == reached ? Palette.amber : Palette.green.opacity(year.perMonth >= goal ? 1 : 0.55))
             .cornerRadius(3)
         }
         RuleMark(y: .value("Goal", goal))
-          .foregroundStyle(Brand.amber)
+          .foregroundStyle(Palette.amber)
           .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
           .annotation(position: .top, alignment: .leading) {
             Text("Goal \(money(goal))")
               .font(.caption2.weight(.bold))
-              .foregroundStyle(Brand.amber)
+              .foregroundStyle(Palette.amber)
           }
       }
       .chartXAxis {
@@ -131,9 +131,9 @@ struct IncomePlannerView: View {
       HStack(alignment: .top, spacing: 12) {
         Image(systemName: "flag.checkered")
           .font(.headline)
-          .foregroundStyle(Brand.amber)
+          .foregroundStyle(Palette.amber)
           .frame(width: 36, height: 36)
-          .background(Brand.amber.opacity(0.15), in: .circle)
+          .background(Palette.amber.opacity(0.15), in: .circle)
         VStack(alignment: .leading, spacing: 4) {
           if let year = plan.yearReached {
             Text("At \(money(monthly)) a month, you reach \(money(goal)) a month in \(String(year)).")
@@ -159,7 +159,7 @@ struct IncomePlannerView: View {
             .font(.subheadline.weight(.semibold))
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.dipwisePrimary)
       }
     }
     .padding(16)
@@ -234,7 +234,7 @@ struct IncomeGoalCard: View {
           EmptyView()
         }
         .gaugeStyle(.accessoryCircularCapacity)
-        .tint(Brand.amber)
+        .tint(Palette.amber)
         .scaleEffect(0.9)
         VStack(alignment: .leading, spacing: 2) {
           Text("Passive income goal")
@@ -247,7 +247,7 @@ struct IncomeGoalCard: View {
         Spacer(minLength: 4)
         Image(systemName: "chevron.forward")
           .font(.footnote.weight(.semibold))
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(.secondary)
       }
       .padding(16)
       .cardStyle()

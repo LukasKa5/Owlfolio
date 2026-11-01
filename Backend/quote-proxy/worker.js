@@ -48,6 +48,7 @@ export default {
       if (request.method === "DELETE" && url.pathname === "/accounts") return await deleteAccount(request, env);
       switch (url.pathname) {
         case "/quote": return json(await quote(url.searchParams, env, ctx));
+        case "/earnings": return json(await earnings(url.searchParams, env, ctx), TTL.fx);
         case "/intraday": return json(await intraday(url.searchParams, env, ctx));
         case "/search": return json(await search(url.searchParams, env, ctx), TTL.search);
         case "/fx": return json(await fx(url.searchParams, env, ctx), TTL.fx);
@@ -117,6 +118,22 @@ async function quote(params, env, ctx) {
     volumes,
     updatedAt: Math.floor(Date.now() / 1000),
     delay: appliedDelay,
+  };
+}
+
+// Expected and actual earnings per share. Check that the data plan includes this endpoint.
+async function earnings(params, env, ctx) {
+  const symbol = params.get("symbol");
+  if (!symbol) throw new Error("symbol required");
+  const data = await vendor("earnings", { symbol: toVendor(symbol), outputsize: 12 }, TTL.fx, env, ctx);
+  const number = (value) => (value === null || value === undefined || value === "" ? null : Number(value));
+  return {
+    reports: (data.earnings || []).map((row) => ({
+      date: `${row.date}T12:00:00Z`,
+      time: row.time || null,
+      estimate: number(row.eps_estimate),
+      actual: number(row.eps_actual),
+    })),
   };
 }
 

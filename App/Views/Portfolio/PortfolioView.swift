@@ -35,6 +35,7 @@ struct PortfolioView: View {
           performance(summary)
           allocationSection(summary)
           riskSection(summary)
+          earningsSection(summary)
           dividends(summary)
           positions(summary)
           movers(summary)
@@ -108,7 +109,7 @@ struct PortfolioView: View {
           HStack {
             Text("Compare")
               .font(.subheadline.weight(.semibold))
-              .foregroundStyle(.white.opacity(0.7))
+              .foregroundStyle(.white.opacity(0.8))
             Spacer()
             BenchmarkMenu()
               .tint(Brand.mint)
@@ -120,7 +121,7 @@ struct PortfolioView: View {
           } else {
             Text("Loading \(benchmarkName)…")
               .font(.caption)
-              .foregroundStyle(.white.opacity(0.6))
+              .foregroundStyle(.white.opacity(0.8))
           }
         }
         .proLocked(!subscription.isPro, message: "Compare your portfolio with any ETF, index, or stock with Pro", feature: .compare)
@@ -235,7 +236,7 @@ struct PortfolioView: View {
         VStack(alignment: .leading, spacing: 18) {
           Chart(summary.monthlyDividends, id: \.month) { item in
             BarMark(x: .value("Month", item.month, unit: .month), y: .value("Income", item.amount))
-              .foregroundStyle(Palette.amber.gradient)
+              .foregroundStyle(Palette.amber)
               .cornerRadius(4)
           }
           .chartXAxis {
@@ -285,6 +286,17 @@ struct PortfolioView: View {
       }
       .padding(18)
       .cardStyle()
+    }
+  }
+
+  // MARK: Earnings
+
+  @ViewBuilder
+  private func earningsSection(_ summary: PortfolioSummary) -> some View {
+    let outlook = EarningsOutlook.make(positions: summary.positions.map { ($0.holding.symbol, $0.value, $0.weight, $0.quote) },
+                                       histories: EarningsStore.shared.histories)
+    if !outlook.items.isEmpty {
+      EarningsOutlookCard(outlook: outlook, isPro: subscription.isPro, money: money)
     }
   }
 
@@ -558,7 +570,7 @@ private struct MarketComparisonRow: View {
     HStack(spacing: 12) {
       Image(systemName: isAhead ? "trophy.fill" : "tortoise.fill")
         .font(.headline)
-        .foregroundStyle(isAhead ? Brand.amber : .white.opacity(0.7))
+        .foregroundStyle(isAhead ? Palette.amber : .white.opacity(0.7))
         .frame(width: 36, height: 36)
         .background(.white.opacity(0.1), in: .circle)
       VStack(alignment: .leading, spacing: 2) {
@@ -566,12 +578,12 @@ private struct MarketComparisonRow: View {
           .font(.subheadline.weight(.semibold))
         Text("You \(comparison.portfolio.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))) · \(name) \(comparison.market.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))")
           .font(.caption.monospacedDigit())
-          .foregroundStyle(.white.opacity(0.7))
+          .foregroundStyle(.white.opacity(0.8))
       }
       Spacer(minLength: 4)
       Text(comparison.difference.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))
         .font(.headline.monospacedDigit())
-        .foregroundStyle(isAhead ? Brand.buy : Brand.sell)
+        .foregroundStyle(isAhead ? Palette.buy : Palette.sell)
     }
     .padding(12)
     .background(.white.opacity(0.08), in: .rect(cornerRadius: 16, style: .continuous))

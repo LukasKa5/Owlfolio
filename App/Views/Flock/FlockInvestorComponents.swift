@@ -9,7 +9,7 @@ struct InvestorAvatar: View {
     OwlMark()
       .frame(width: size * 0.62)
       .frame(width: size, height: size)
-      .background(Color(hue: investor.hue, saturation: 0.45, brightness: 0.55).gradient, in: .circle)
+      .background(Color(hue: investor.hue, saturation: 0.45, brightness: 0.55), in: .circle)
       .accessibilityHidden(true)
   }
 }
@@ -100,7 +100,7 @@ struct OwnershipRow: View {
         GeometryReader { geometry in
           ZStack(alignment: .leading) {
             Capsule().fill(.quaternary)
-            Capsule().fill(Palette.green.gradient).frame(width: max(6, geometry.size.width * stat.share))
+            Capsule().fill(Palette.green).frame(width: max(6, geometry.size.width * stat.share))
           }
         }
         .frame(height: 6)
@@ -110,7 +110,7 @@ struct OwnershipRow: View {
       }
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
     }
     .padding(14)
     .contentShape(.rect)
@@ -174,7 +174,7 @@ struct SharePortfolioCard: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 6)
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.dipwisePrimary)
     }
     .padding(18)
     .cardStyle()

@@ -65,7 +65,7 @@ struct OddsForecastCard: View {
                   .foregroundStyle(side == option ? Brand.owlInk : .white.opacity(0.75))
                   .frame(maxWidth: .infinity)
                   .padding(.vertical, 7)
-                  .background(side == option ? AnyShapeStyle(option == .buy ? Brand.buy : Brand.sell) : AnyShapeStyle(.clear), in: .capsule)
+                  .background(side == option ? AnyShapeStyle(option == .buy ? Palette.buy : Palette.sell) : AnyShapeStyle(.clear), in: .capsule)
                   .contentShape(.capsule)
               }
               .buttonStyle(.plain)
@@ -119,7 +119,7 @@ struct OddsForecastCard: View {
 
         Text("\(odds.lastTriggeredText). Worked out from \(symbol)'s daily moves over the past year, not a prediction.")
           .font(.caption)
-          .foregroundStyle(.white.opacity(0.6))
+          .foregroundStyle(.white.opacity(0.8))
           .fixedSize(horizontal: false, vertical: true)
       }
       .padding(18)
@@ -171,7 +171,7 @@ private struct OddsFact: View {
     VStack(alignment: .leading, spacing: 4) {
       Label(title, systemImage: systemImage)
         .font(.caption.weight(.semibold))
-        .foregroundStyle(.white.opacity(0.6))
+        .foregroundStyle(.white.opacity(0.8))
       Text(value)
         .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
         .lineLimit(1)
@@ -263,7 +263,7 @@ private struct OddsCone: View {
         .annotation(position: .top, alignment: .center, spacing: 2) {
           Text("Today")
             .font(.caption2.weight(.bold))
-            .foregroundStyle(.white.opacity(0.6))
+            .foregroundStyle(.white.opacity(0.8))
         }
       PointMark(x: .value("Day", today), y: .value("Price", price))
         .foregroundStyle(.white)
@@ -300,7 +300,7 @@ private struct OddsRing: View {
       VStack(alignment: .leading, spacing: 1) {
         Text("Chance")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.white.opacity(0.6))
+          .foregroundStyle(.white.opacity(0.8))
         Text(title)
           .font(.subheadline.weight(.bold))
           .lineLimit(2)
@@ -339,7 +339,7 @@ private struct CompactProLock: ViewModifier {
               .foregroundStyle(Brand.owlInk)
               .padding(.horizontal, 10)
               .padding(.vertical, 6)
-              .background(Brand.amber, in: .capsule)
+              .background(Palette.amber, in: .capsule)
           }
           .buttonStyle(.plain)
         }

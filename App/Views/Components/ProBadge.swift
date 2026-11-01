@@ -7,7 +7,7 @@ struct ProBadge: View {
       .foregroundStyle(Brand.owlInk)
       .padding(.horizontal, 7)
       .padding(.vertical, 3)
-      .background(Brand.amber, in: .capsule)
+      .background(Palette.amber, in: .capsule)
       .accessibilityLabel("Dipwise Pro")
   }
 }

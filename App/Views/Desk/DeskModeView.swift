@@ -90,7 +90,7 @@ struct DeskModeView: View {
     }
     .foregroundStyle(.white)
     .background {
-      LinearGradient(colors: [Brand.nightTop, Brand.nightMiddle, Brand.nightBottom], startPoint: .top, endPoint: .bottom)
+      Brand.nightMiddle
         .ignoresSafeArea()
     }
     .modifier(CameraReader(camera: $camera))
@@ -131,7 +131,7 @@ struct DeskModeView: View {
         .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
         .fitsNumber(0.7)
       HStack(spacing: 5) {
-        Circle().fill(isOpen ? Brand.buy : .white.opacity(0.4)).frame(width: 7, height: 7)
+        Circle().fill(isOpen ? Palette.buy : .white.opacity(0.4)).frame(width: 7, height: 7)
         Text(isOpen ? "Closes in \(countdown)" : "Opens in \(countdown)")
           .fitsNumber(0.5)
       }
@@ -144,9 +144,9 @@ struct DeskModeView: View {
       ForEach(Self.indexes, id: \.symbol) { index in
         if let quote = quotes[index.symbol] {
           HStack(spacing: 4) {
-            Text(index.name).foregroundStyle(.white.opacity(0.7))
+            Text(index.name).foregroundStyle(.white.opacity(0.8))
             Text(quote.change.formatted(.percent.precision(.fractionLength(2)).sign(strategy: .always())))
-              .foregroundStyle(quote.change >= 0 ? Brand.buy : Brand.sell)
+              .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
           }
           .font(.footnote.weight(.bold).monospacedDigit())
           .fitsNumber(0.6)
@@ -158,7 +158,7 @@ struct DeskModeView: View {
       Button("Close Desk Mode", systemImage: "xmark") { dismiss() }
         .labelStyle(.iconOnly)
         .font(.caption.weight(.bold))
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(.white.opacity(0.8))
         .frame(width: 28, height: 28)
         .background(.white.opacity(0.1), in: .circle)
     }
@@ -182,10 +182,10 @@ struct DeskModeView: View {
         .contentTransition(.numericText())
       Text("\(changeText(summary.dayChange)) · \(isUp ? "+" : "")\(quotes.formatBase(summary.dayChangeAmount)) today")
         .font(.headline.monospacedDigit())
-        .foregroundStyle(isUp ? Brand.buy : Brand.sell)
+        .foregroundStyle(isUp ? Palette.buy : Palette.sell)
         .fitsNumber()
       InteractiveChart(values: history.values, dates: history.dates,
-                       lineColor: (history.values.last ?? 0) >= (history.values.first ?? 0) ? Brand.buy : Brand.sell,
+                       lineColor: (history.values.last ?? 0) >= (history.values.first ?? 0) ? Palette.buy : Palette.sell,
                        gridColor: .white.opacity(0.08), owlSize: 28, selectedIndex: $selectedIndex)
         .frame(maxHeight: .infinity)
         .padding(.top, 4)
@@ -285,7 +285,7 @@ struct DeskModeView: View {
     if plans.isEmpty {
       Text("Set a buy zone and Dippy will watch it here.")
         .font(.subheadline)
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(.white.opacity(0.8))
     } else {
       VStack(spacing: 6) {
         ForEach(plans.prefix(3)) { status in
@@ -324,14 +324,14 @@ struct DeskModeView: View {
     return VStack(alignment: .leading, spacing: 7) {
       HStack(spacing: 10) {
         if let sentiment = flock.sentiment {
-          SentimentGauge(score: sentiment.score, color: sentiment.score >= 60 ? Brand.buy : (sentiment.score < 40 ? Brand.sell : Brand.amber))
+          SentimentGauge(score: sentiment.score, color: sentiment.score >= 60 ? Palette.buy : (sentiment.score < 40 ? Palette.sell : Palette.amber))
             .frame(width: 70, height: 40)
           VStack(alignment: .leading, spacing: 0) {
             Text("\(Int(sentiment.score.rounded())) · \(sentiment.label)")
               .font(.subheadline.weight(.bold))
             Text("Flock Fear & Greed")
               .font(.caption2)
-              .foregroundStyle(.white.opacity(0.6))
+              .foregroundStyle(.white.opacity(0.8))
           }
           .fitsNumber(0.7)
         } else {
@@ -342,7 +342,7 @@ struct DeskModeView: View {
       }
       Text("In the crowd's buy zone")
         .font(.caption.weight(.bold))
-        .foregroundStyle(.white.opacity(0.6))
+        .foregroundStyle(.white.opacity(0.8))
       ForEach(flock.radar.prefix(3)) { item in
         Button {
           isTouched = true
@@ -355,10 +355,10 @@ struct DeskModeView: View {
             Spacer(minLength: 4)
             Text("\(item.watchers) waiting")
               .font(.caption2)
-              .foregroundStyle(.white.opacity(0.6))
+              .foregroundStyle(.white.opacity(0.8))
             Text("\(item.conviction)%")
               .font(.caption.weight(.bold).monospacedDigit())
-              .foregroundStyle(Brand.buy)
+              .foregroundStyle(Palette.buy)
           }
           .frame(maxHeight: .infinity)
           .contentShape(.rect)
@@ -381,7 +381,7 @@ struct DeskModeView: View {
           Text(symbol).font(.subheadline.bold())
           Text(quote.formatted(quote.price))
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(.white.opacity(0.8))
             .fitsNumber()
         }
         Spacer(minLength: 4)
@@ -408,7 +408,7 @@ struct DeskModeView: View {
       if let report, report.hasEnoughData {
         Label("Flock: \(report.convictionLabel) · \(report.watcherCount) watching", systemImage: "person.3.fill")
           .font(.caption2.weight(.semibold))
-          .foregroundStyle(.white.opacity(0.7))
+          .foregroundStyle(.white.opacity(0.8))
           .fitsNumber(0.6)
       }
     }
@@ -431,10 +431,10 @@ struct DeskModeView: View {
               Text(quote.symbol).font(.subheadline.weight(.bold))
               Text(quote.formatted(quote.price))
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(.white.opacity(0.8))
               Text(changeText(quote.change))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(quote.change >= 0 ? Brand.buy : Brand.sell)
+                .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
             }
           }
         }
@@ -486,7 +486,7 @@ struct DeskModeView: View {
   /// Green for up and red for down, stronger with the size of the move, up to 3%.
   private static func heat(_ change: Double) -> Color {
     let strength = min(abs(change) / 0.03, 1)
-    return (change >= 0 ? Brand.buy : Brand.sell).opacity(0.22 + 0.6 * strength)
+    return (change >= 0 ? Palette.buy : Palette.sell).opacity(0.22 + 0.6 * strength)
   }
 }
 

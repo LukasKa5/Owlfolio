@@ -106,7 +106,7 @@ struct MarketingRenders: View {
   /// The watch app's stock chart card, as it looks before the Crown is turned.
   private func chartCard(_ quote: Quote) -> some View {
     let values = Array(quote.closes.suffix(21))
-    let color = (values.last ?? 0) >= (values.first ?? 0) ? Brand.buy : Brand.sell
+    let color = (values.last ?? 0) >= (values.first ?? 0) ? Palette.buy : Palette.sell
     let low = values.min() ?? 0
     let high = values.max() ?? 1
     let pad = max((high - low) * 0.1, high * 0.001)
@@ -120,7 +120,7 @@ struct MarketingRenders: View {
         .monospacedDigit()
       Text("\(changeText(quote.change)) today")
         .font(.system(size: 12, weight: .semibold).monospacedDigit())
-        .foregroundStyle(quote.change >= 0 ? Brand.buy : Brand.sell)
+        .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
       Chart(Array(values.enumerated()), id: \.offset) { offset, value in
         AreaMark(x: .value("Day", offset), yStart: .value("Floor", low - pad), yEnd: .value("Price", value))
           .foregroundStyle(LinearGradient(colors: [color.opacity(0.25), color.opacity(0)], startPoint: .top, endPoint: .bottom))

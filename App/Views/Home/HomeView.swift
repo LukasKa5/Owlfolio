@@ -283,7 +283,7 @@ private struct WelcomeCard: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 6)
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.dipwisePrimary)
       Button("Import from Broker or CSV", systemImage: "tray.and.arrow.down", action: importPortfolio)
         .font(.subheadline.weight(.semibold))
     }
@@ -337,7 +337,7 @@ struct HoldingRow: View {
       }
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)

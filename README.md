@@ -36,6 +36,8 @@ Not on the App Store yet.
 - Desk Mode for iPhone Duo, using the outer display while the phone stands on a desk
 - Paywall with yearly, monthly and lifetime plans, and an interactive demo behind every locked feature
 - Company logos on stock tiles
+- Earnings: dates, expected and actual per share, beat rate, typical price reaction, and what it means for your own zones and position
+- Live Activity following a stock to its zone, and Siri shortcuts (closest plan, next earnings; English phrases only)
 
 **App Store material** (in `Marketing/AppStore/`)
 - Screenshots for iPhone 6.9", 6.5", 6.3", iPhone Duo, iPad 13" and Apple Watch
@@ -51,6 +53,7 @@ Must do:
 1. **App Store Connect record.** The connected record uses the bundle ID `app.bitrig.new.b4536f9a-42fb-4a06-a480-36c5362c8e18`, the app builds as `app.bitrig.lukaskaniansky.dipwise`. They have to match. There may also be a duplicate Dipwise record to clean up, which could be why the plain name "Dipwise" was refused in German.
 2. **Flock.** `FlockConfiguration.containerID` is still nil, so release builds hide the Flock. Set the container, add the iCloud entitlement and deploy `CloudKitSchema.ckdb`. The screenshots show the Flock, so App Review will reject them if this isn't done. Crowd views also need enough members before they show anything real, so launch needs a plan for the first weeks.
 3. **Market data.** `MarketData.proxyURL` is nil, so the app reads Yahoo's unofficial API directly. That isn't licensed for a commercial app. Deploy `Backend/quote-proxy` with a paid data key (15-minute delayed data is enough).
+4. **Earnings data.** `/earnings` in the worker needs the data plan to include Twelve Data's earnings endpoint, and it hasn't been run live. Without the server, release builds show no earnings; debug builds show examples.
 4. **Push alerts.** Same worker. Create the KV namespace (the id in `wrangler.toml` is a placeholder) and add the APNs secrets. Until then alerts rely on background refresh and won't be instant.
 5. **Pro products.** Create `dipwise.pro.monthly`, `dipwise.pro.yearly` and `dipwise.pro.lifetime` in App Store Connect. Prices: €6.99, €49.99 with a 7-day trial, €149.99.
 6. **Accounts.** Optional sign-in with Apple, Google, or a Dipwise email account (`Backend/quote-proxy/accounts.js`). An account doesn't unlock anything yet. Still needed: deploying the worker, password reset (needs an email service), a Google client ID in `GoogleAuth.clientID`, and revoking Apple sign-in on deletion. Keep "No login" in the marketing only while sign-in stays optional.

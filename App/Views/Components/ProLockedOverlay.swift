@@ -25,7 +25,7 @@ struct ProLockedModifier: ViewModifier {
               .font(.subheadline.weight(.semibold))
               .multilineTextAlignment(.center)
             Button("See How It Works") { tour = feature }
-              .buttonStyle(.borderedProminent)
+              .buttonStyle(.dipwisePrimary)
           }
           .padding(20)
           .frame(maxWidth: 300)

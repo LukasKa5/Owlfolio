@@ -223,7 +223,7 @@ private struct StockAlertsCard: View {
             }
             Image(systemName: "chevron.forward")
               .font(.footnote.weight(.bold))
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(.secondary)
           }
           if let quote {
             // Straight on the card, one color throughout.
@@ -268,6 +268,7 @@ private struct StockAlertsCard: View {
           .frame(maxWidth: .infinity)
       }
       .buttonStyle(.bordered)
+      .tint(Palette.buy)
       .padding(12)
     }
     .cardStyle(cornerRadius: 26)

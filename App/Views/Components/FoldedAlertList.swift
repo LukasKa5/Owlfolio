@@ -88,7 +88,7 @@ struct FoldedAlertList<Row: View>: View {
         }
         Image(systemName: "chevron.down")
           .font(.caption.weight(.bold))
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(.secondary)
           .rotationEffect(.degrees(isOpen ? 0 : -90))
       }
       .padding(.horizontal, 16)

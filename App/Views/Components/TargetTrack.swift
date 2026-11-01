@@ -14,7 +14,7 @@ struct TargetTrack: View {
           .fill(.quaternary)
           .frame(height: 8)
         Capsule()
-          .fill(LinearGradient(colors: [tint.opacity(0.35), tint], startPoint: .leading, endPoint: .trailing))
+          .fill(tint)
           .frame(width: max(8, width * (isReached ? 1 : progress) + 11), height: 8)
         if !isReached {
           Circle()
