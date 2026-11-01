@@ -72,9 +72,9 @@ Dipwise is not a broker, doesn't execute trades, and doesn't give investment adv
 
 | Product | ID | Price | Notes |
 |---|---|---|---|
-| Monthly | dipwise.pro.monthly | €4.99 / $4.99 | |
-| Yearly | dipwise.pro.yearly | €39.99 / $39.99 | 7-day free trial; shown first, "save 33%" |
-| Lifetime | dipwise.pro.lifetime | €119.99 / $119.99 | Non-consumable; priced high so it anchors, not replaces, the yearly plan |
+| Monthly | dipwise.pro.monthly | €6.99 / $6.99 | |
+| Yearly | dipwise.pro.yearly | €49.99 / $49.99 | 7-day free trial; shown first, "save about 40%" |
+| Lifetime | dipwise.pro.lifetime | €149.99 / $149.99 | Non-consumable; priced high so it anchors, not replaces, the yearly plan |
 
 Set the base territory to Germany for euro prices (or the U.S. for dollar prices) and let App Store Connect equalize the rest. All three IDs are already wired into the app.
 

@@ -13,6 +13,8 @@ let output = URL(fileURLWithPath: arguments[2])
 let fps = Int32(arguments[3]) ?? 30
 let isPreview = arguments.count > 4 && arguments[4] == "preview"
 let isSocial = arguments.count > 4 && arguments[4] == "social"
+let soundtrack = arguments.count > 5 ? URL(fileURLWithPath: arguments[5]) : nil
+let addsAudio = isPreview || soundtrack != nil
 
 let frames = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
     .filter { $0.pathExtension == "png" }
@@ -27,7 +29,7 @@ let first = image(at: frames[0])
 let width = first.width, height = first.height
 try? FileManager.default.removeItem(at: output)
 
-let videoOutput = isPreview ? output.deletingPathExtension().appendingPathExtension("video.mov") : output
+let videoOutput = addsAudio ? output.deletingPathExtension().appendingPathExtension("video.mov") : output
 try? FileManager.default.removeItem(at: videoOutput)
 let writer = try AVAssetWriter(outputURL: videoOutput, fileType: .mov)
 let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -81,12 +83,12 @@ guard writer.status == .completed else {
 }
 
 // App previews need a stereo AAC track, even a silent one, and nothing else about the picture changes.
-if isPreview {
+if addsAudio {
   let seconds = Double(frames.count) / Double(fps)
-  let audioURL = output.deletingPathExtension().appendingPathExtension("silence.m4a")
-  try? FileManager.default.removeItem(at: audioURL)
+  let audioURL = soundtrack ?? output.deletingPathExtension().appendingPathExtension("silence.m4a")
+  if soundtrack == nil { try? FileManager.default.removeItem(at: audioURL) }
   let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 256_000]
-  do {
+  if soundtrack == nil {
     let file = try AVAudioFile(forWriting: audioURL, settings: settings)
     let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(48_000))!
     buffer.frameLength = buffer.frameCapacity
@@ -110,6 +112,6 @@ if isPreview {
   }
   merged.wait()
   try? FileManager.default.removeItem(at: videoOutput)
-  try? FileManager.default.removeItem(at: audioURL)
+  if soundtrack == nil { try? FileManager.default.removeItem(at: audioURL) }
 }
 print("wrote \(output.path)")
