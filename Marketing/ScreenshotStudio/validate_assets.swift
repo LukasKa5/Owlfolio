@@ -18,6 +18,7 @@ let imageSizes: [String: [(Int, Int)]] = [
     "iPhone-Duo-2007x2853": [(2007, 2853)],
     "iPhone-Duo-1398x2034": [(1398, 2034)],
     "iPad-13": [(2064, 2752)],
+    "Mac-2880x1800": [(2880, 1800)],
     "AppleWatch-Series-11": [(416, 496)],
 ]
 

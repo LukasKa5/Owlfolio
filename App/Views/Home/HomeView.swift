@@ -103,6 +103,15 @@ struct HomeView: View {
       }
       .onChange(of: router.addStockRequests) { showsAddStock = true }
       .task { await flock.loadOverview() }
+      #if DEBUG && os(macOS)
+      // Development only: a Mac window isn't ready to navigate at launch, so `-startTab portfolio` opens it a moment later.
+      .task {
+        guard ProcessInfo.processInfo.arguments.contains("portfolio") else { return }
+        router.showsPortfolio = false
+        try? await Task.sleep(for: .seconds(2))
+        router.showsPortfolio = true
+      }
+      #endif
       .task(id: period) {
         if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
       }
