@@ -967,7 +967,7 @@ def app_callout(canvas, text, x, y, tip_x, unit=1.0):
     label_font = font(ROUNDED, 52 * unit, "Bold")
     w = round(draw.textlength(text, font=label_font) + 96 * unit)
     h = round(112 * unit)
-    green = (24, 184, 115)
+    green = (6, 125, 85)
     layer = Image.new("RGBA", (w, h + round(36 * unit)), (0, 0, 0, 0))
     ld = ImageDraw.Draw(layer)
     ld.rounded_rectangle((0, 0, w - 1, h - 1), radius=h // 2, fill=green + (255,))
