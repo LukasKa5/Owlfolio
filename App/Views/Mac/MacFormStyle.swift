@@ -36,6 +36,7 @@ struct DipwiseMacFormStyle: FormStyle {
       .frame(maxWidth: 680)
       .frame(maxWidth: .infinity)
     }
+    .buttonStyle(.plain)
     .toggleStyle(MacRowToggleStyle())
     .labeledContentStyle(MacRowLabeledStyle())
   }
@@ -63,6 +64,7 @@ private struct MacRowLabeledStyle: LabeledContentStyle {
       configuration.label
       Spacer(minLength: 12)
       configuration.content
+        .frame(maxWidth: 200, alignment: .trailing)
     }
   }
 }

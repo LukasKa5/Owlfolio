@@ -342,10 +342,9 @@ struct HoldingRow: View {
         VStack(alignment: .trailing, spacing: 2) {
           Text(holding.isOwned ? quote.formatted(holding.value(at: quote.price)) : quote.formatted(quote.price))
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .dipwiseScale(0.5)
             .font(.headline)
             .monospacedDigit()
-            .dipwiseFullSize()
           ChangeBadge(change: quote.change)
             .font(.caption)
         }

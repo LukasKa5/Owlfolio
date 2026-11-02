@@ -90,7 +90,7 @@ struct HeroCard: View {
             Text(format(selection.value))
               .font(.system(size: valueSize, weight: .bold, design: .rounded))
               .monospacedDigit()
-              .minimumScaleFactor(0.5)
+              .dipwiseScale(0.5)
               .lineLimit(1)
             if let last = values.last, selection.value > 0 {
               ChangeBadge(change: last / selection.value - 1, caption: "since then", positiveColor: Palette.gain, negativeColor: Palette.loss)
@@ -101,7 +101,7 @@ struct HeroCard: View {
             Text(value)
               .font(.system(size: valueSize, weight: .bold, design: .rounded))
               .monospacedDigit()
-              .minimumScaleFactor(0.5)
+              .dipwiseScale(0.5)
               .lineLimit(1)
               .contentTransition(.numericText())
             if let change {
@@ -147,12 +147,12 @@ struct HeroStatTile: View {
       Text(stat.value)
         .font(.title3.bold())
         .lineLimit(1)
-        .minimumScaleFactor(0.5)
+        .dipwiseScale(0.5)
         .contentTransition(.numericText())
       Text(LocalizedStringKey(stat.label))
         .font(.caption.weight(.semibold))
         .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        .dipwiseScale(0.8)
     }
     .frame(maxWidth: .infinity, minHeight: 74, maxHeight: .infinity, alignment: .topLeading)
     .padding(14)

@@ -159,7 +159,7 @@ private func bigNumber(_ text: String, color: Color = Palette.buy) -> some View 
     .foregroundStyle(color)
     .contentTransition(.numericText())
     .lineLimit(1)
-    .minimumScaleFactor(0.5)
+    .dipwiseScale(0.5)
 }
 
 private struct DemoChoice: View {

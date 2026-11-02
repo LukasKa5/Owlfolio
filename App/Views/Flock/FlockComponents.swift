@@ -56,7 +56,7 @@ struct RadarCard: View {
           Text(item.symbol).font(.headline)
           Text(format(item.price))
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .dipwiseScale(0.5)
             .font(.subheadline.monospacedDigit())
             .foregroundStyle(Palette.secondaryText)
         }
@@ -71,7 +71,7 @@ struct RadarCard: View {
           .font(.caption)
           .foregroundStyle(Palette.secondaryText)
           .lineLimit(1)
-          .minimumScaleFactor(0.8)
+          .dipwiseScale(0.8)
       }
     }
     .padding(16)

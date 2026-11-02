@@ -30,7 +30,7 @@ struct TickerBadge: View {
         Text(symbol.prefix(symbol.count > 4 ? 1 : 2))
           .font(.system(size: size * 0.36, weight: .heavy, design: .rounded))
           .foregroundStyle(.white)
-          .minimumScaleFactor(0.5)
+          .dipwiseScale(0.5)
           .frame(width: size, height: size)
           .background(Color(hue: hue, saturation: 0.62, brightness: 0.72), in: .rect(cornerRadius: size * 0.28, style: .continuous))
       }

@@ -40,7 +40,7 @@ struct BenchmarkMenu: View {
       HStack(spacing: 4) {
         Text("vs \(name)")
           .lineLimit(1)
-          .minimumScaleFactor(0.7)
+          .dipwiseScale(0.7)
         Image(systemName: "chevron.up.chevron.down")
           .font(.caption2.weight(.bold))
       }

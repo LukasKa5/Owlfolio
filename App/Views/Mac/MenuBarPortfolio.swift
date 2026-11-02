@@ -108,7 +108,7 @@ struct MenuBarPortfolio: View {
           Text(quotes.formatBase(summary.totalValue))
             .font(.system(.title, design: .rounded, weight: .bold).monospacedDigit())
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .dipwiseScale(0.7)
           Text("\(summary.dayChange.formatted(.percent.precision(.fractionLength(2)).sign(strategy: .always()))) today")
             .font(.subheadline.weight(.semibold).monospacedDigit())
             .foregroundStyle(summary.dayChange >= 0 ? Palette.buy : Palette.sell)
@@ -135,7 +135,7 @@ struct MenuBarPortfolio: View {
           Text(item.title)
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .dipwiseScale(0.8)
             .foregroundStyle(section == item ? AnyShapeStyle(.white) : AnyShapeStyle(Palette.secondaryText))
             .frame(maxWidth: .infinity, minHeight: 36)
             .background {

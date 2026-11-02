@@ -38,7 +38,7 @@ struct AddPositionSheet: View {
                     Text(quote.formatted(quote.price))
                       .font(.subheadline.weight(.semibold).monospacedDigit())
                       .lineLimit(1)
-                      .minimumScaleFactor(0.5)
+                      .dipwiseScale(0.5)
                       .fixedSize()
                   }
                 }
@@ -62,7 +62,7 @@ struct AddPositionSheet: View {
                     Text(quote.formatted(quote.price))
                       .font(.subheadline.weight(.semibold).monospacedDigit())
                       .lineLimit(1)
-                      .minimumScaleFactor(0.5)
+                      .dipwiseScale(0.5)
                       .fixedSize()
                   }
                 }

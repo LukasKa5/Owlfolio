@@ -81,7 +81,7 @@ struct FlockSentimentCard: View {
               .font(.caption.weight(.semibold))
               .frame(width: 150, alignment: .leading)
               .lineLimit(1)
-              .minimumScaleFactor(0.7)
+              .dipwiseScale(0.7)
             GeometryReader { geometry in
               Capsule().fill(.white.opacity(0.1))
                 .overlay(alignment: .leading) {

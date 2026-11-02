@@ -226,7 +226,7 @@ private struct StockAlertsCard: View {
               VStack(alignment: .trailing, spacing: 2) {
                 Text(quote.formatted(quote.price))
                   .lineLimit(1)
-                  .minimumScaleFactor(0.5)
+                  .dipwiseScale(0.5)
                   .font(.title3.bold().monospacedDigit())
                 ChangeBadge(change: quote.change)
               }

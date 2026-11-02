@@ -26,11 +26,10 @@ struct AlertCard: View {
           VStack(alignment: .trailing, spacing: 2) {
             Text(quote.formatted(quote.price))
               .lineLimit(1)
-              .minimumScaleFactor(0.5)
+              .dipwiseScale(0.5)
               .font(.headline)
               .monospacedDigit()
-              .dipwiseFullSize()
-            ChangeBadge(change: quote.change)
+              ChangeBadge(change: quote.change)
               .font(.caption)
           }
         }
@@ -42,7 +41,7 @@ struct AlertCard: View {
         Label(alert.summary(for: quote), systemImage: alert.kind.systemImage)
           .foregroundStyle(tint)
           .lineLimit(1)
-          .minimumScaleFactor(0.8)
+          .dipwiseScale(0.8)
         Spacer()
         status
       }

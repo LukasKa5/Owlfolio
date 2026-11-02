@@ -159,7 +159,7 @@ struct AlertInsightsView: View {
               .font(.caption.weight(.semibold))
               .foregroundStyle(Palette.secondaryText)
               .lineLimit(1)
-              .minimumScaleFactor(0.8)
+              .dipwiseScale(0.8)
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(12)

@@ -20,7 +20,7 @@ struct StatTile: View {
         .font(.caption.weight(.medium))
         .foregroundStyle(Palette.secondaryText)
         .lineLimit(2, reservesSpace: true)
-        .minimumScaleFactor(0.8)
+        .dipwiseScale(0.8)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(16)

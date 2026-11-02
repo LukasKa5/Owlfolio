@@ -30,6 +30,15 @@ extension SearchFieldPlacement {
 }
 
 extension View {
+  /// Text that shrinks to fit on iPhone and iPad. The Mac has the room, and it shrinks such text even when it fits.
+  @ViewBuilder func dipwiseScale(_ factor: CGFloat) -> some View {
+    #if os(macOS)
+    self
+    #else
+    minimumScaleFactor(factor)
+    #endif
+  }
+
   /// Gives a sheet a size that suits a Mac window. iPhone and iPad sheets size themselves.
   @ViewBuilder func dipwiseMacSheet(width: CGFloat = 520, height: CGFloat = 640) -> some View {
     #if os(macOS)
@@ -63,15 +72,6 @@ extension View {
   @ViewBuilder func dipwiseIconButton() -> some View {
     #if os(macOS)
     buttonStyle(.plain)
-    #else
-    self
-    #endif
-  }
-
-  /// Keeps a number at full size: the Mac otherwise shrinks text marked as scalable even when there's room.
-  @ViewBuilder func dipwiseFullSize() -> some View {
-    #if os(macOS)
-    fixedSize(horizontal: true, vertical: false)
     #else
     self
     #endif

@@ -581,7 +581,7 @@ struct NotifyStep: View {
               Text(alert.title)
                 .font(.system(size: 15, weight: .semibold, design: .default))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .dipwiseScale(0.8)
               Spacer(minLength: 4)
               Text("now")
                 .font(.system(size: 13, design: .default))

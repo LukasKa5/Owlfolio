@@ -139,7 +139,7 @@ struct DailyBriefView: View {
                 Text(holding.symbol).font(.headline)
                 Text(quote.formatted(quote.price))
                   .lineLimit(1)
-                  .minimumScaleFactor(0.5)
+                  .dipwiseScale(0.5)
                   .font(.subheadline.monospacedDigit())
                   .foregroundStyle(Palette.secondaryText)
               }
@@ -189,7 +189,7 @@ struct DailyBriefView: View {
                 Text(option.title)
                   .font(.caption.weight(.semibold))
                   .lineLimit(1)
-                  .minimumScaleFactor(0.6)
+                  .dipwiseScale(0.6)
               }
               .frame(maxWidth: .infinity)
               .padding(.vertical, 12)

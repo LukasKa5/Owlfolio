@@ -46,7 +46,7 @@ struct ProAdCard: View {
                 .rotationEffect(.degrees(-90))
               Text(insight.chance.formatted(.percent.precision(.fractionLength(0))))
                 .font(.subheadline.bold().monospacedDigit())
-                .minimumScaleFactor(0.7)
+                .dipwiseScale(0.7)
                 .lineLimit(1)
                 .padding(8)
             }

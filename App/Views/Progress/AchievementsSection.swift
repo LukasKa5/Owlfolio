@@ -107,7 +107,7 @@ struct AchievementsSection: View {
           .font(.caption.weight(.semibold))
           .multilineTextAlignment(.center)
           .lineLimit(2, reservesSpace: true)
-          .minimumScaleFactor(0.8)
+          .dipwiseScale(0.8)
         if item.isUnlocked {
           Text(isWorn ? "Wearing" : (reward == nil ? "Unlocked" : "Tap to wear"))
             .font(.caption2.weight(.bold))
@@ -155,7 +155,7 @@ struct AchievementsSection: View {
               Text(flag.title)
                 .font(.caption2.weight(.semibold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .dipwiseScale(0.7)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
