@@ -7,8 +7,7 @@ struct SettingsView: View {
   @AppStorage("appearanceMode") private var appearance: AppearanceMode = .system
   @AppStorage(AlertSettings.headsUpEnabledKey) private var headsUpEnabled = true
   @AppStorage(AlertSettings.headsUpThresholdKey) private var headsUpThreshold = 0.03
-  @AppStorage(AlertSettings.shareWithFlockKey) private var shareWithFlock = true
-  @AppStorage(AlertSettings.sharePortfolioKey) private var sharePortfolio = false
+  @AppStorage(AlertSettings.shareWithFlockKey) private var shareWithFlock = false
   @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
   @AppStorage(AlertSettings.baseCurrencyKey) private var baseCurrency = AlertSettings.defaultBaseCurrency
   @AppStorage(AlertSettings.cashBalanceKey) private var cash = 0.0
@@ -35,6 +34,9 @@ struct SettingsView: View {
     return "\(info?["CFBundleShortVersionString"] as? String ?? "1.0") (\(info?["CFBundleVersion"] as? String ?? "1"))"
   }
 
+  @AppStorage(AppLanguage.key) private var language = ""
+  @State private var showsLanguageNote = false
+
   var body: some View {
     NavigationStack {
       Form {
@@ -56,8 +58,18 @@ struct SettingsView: View {
       }
       .dipwiseListStyle()
       .navigationTitle("Settings")
-      .sheet(isPresented: $showsPaywall) { PaywallView() }
-      .sheet(isPresented: $showsImport) { ImportPortfolioView() }
+      .alert("Language changed", isPresented: $showsLanguageNote) {
+        #if os(macOS)
+        Button("Quit Dipwise") { NSApp.terminate(nil) }
+        Button("Later", role: .cancel) {}
+        #else
+        Button("OK", role: .cancel) {}
+        #endif
+      } message: {
+        Text("Dipwise switches the next time you open it.")
+      }
+      .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+      .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
       .dipwiseManageSubscriptions(isPresented: $showsManageSubscription)
       .offerCodeRedemption(isPresented: $showsRedeemCode)
       .task { notificationStatus = await NotificationManager.authorizationStatus() }
@@ -104,13 +116,22 @@ struct SettingsView: View {
         }
       }
       Toggle(isOn: $headsUpEnabled) {
-        Label("Heads-up when close", systemImage: "waveform.path.ecg")
+        Label {
+          VStack(alignment: .leading, spacing: 2) {
+            Text("Early warning")
+            Text("A nudge when a stock is within \(headsUpThreshold.formatted(.percent.precision(.fractionLength(0)))) of your plan, before it gets there.")
+              .font(.caption)
+              .foregroundStyle(Palette.secondaryText)
+          }
+        } icon: {
+          Image(systemName: "waveform.path.ecg")
+        }
       }
       Toggle(isOn: $quietAlerts) {
         Label("Deliver quietly", systemImage: "moon")
       }
       if subscription.isPro && headsUpEnabled {
-        Picker("Heads-up distance", selection: $headsUpThreshold) {
+        Picker("Warn me within", selection: $headsUpThreshold) {
           Text("2%").tag(0.02)
           Text("3%").tag(0.03)
           Text("5%").tag(0.05)
@@ -194,26 +215,31 @@ struct SettingsView: View {
   private var flockSection: some View {
     Section {
       Toggle(isOn: $shareWithFlock) {
-        Label("Share my alerts anonymously", systemImage: "person.3")
+        Label("Share anonymously with the flock", systemImage: "person.3")
       }
       .onChange(of: shareWithFlock) { _, isOn in
-        if !isOn { withdrawAllFromFlock() }
-      }
-      Toggle(isOn: $sharePortfolio) {
-        Label("Share my portfolio mix anonymously", systemImage: "chart.pie")
-      }
-      .onChange(of: sharePortfolio) { _, isOn in
-        if !isOn { Task { await flock.withdrawPortfolio() } }
+        if !isOn {
+          withdrawAllFromFlock()
+          Task { await flock.withdrawPortfolio() }
+        }
       }
     } header: {
       Text("The Flock")
     } footer: {
-      Text("Alerts share only the ticker, alert type, and target price. Your portfolio mix shares only what percentage each stock is, plus when you add or trim. Never amounts, prices paid, your name, or notes. Turning either off removes that data from the flock.")
+      Text("Shares your alert levels and what percentage each stock is of your portfolio, never your name or amounts.")
     }
   }
 
   private var appearanceSection: some View {
     Section("Appearance") {
+      Picker("Language", selection: $language) {
+        Text("System").tag("")
+        ForEach(AppLanguage.all, id: \.code) { Text(verbatim: $0.name).tag($0.code) }
+      }
+      .onChange(of: language) { _, code in
+        AppLanguage.apply(code)
+        showsLanguageNote = true
+      }
       Picker("Theme", selection: $appearance) {
         ForEach(AppearanceMode.allCases) { mode in
           Label(mode.title, systemImage: mode.systemImage).tag(mode)
@@ -252,7 +278,7 @@ struct SettingsView: View {
             Text(AccountStore.shared.account?.email ?? String(localized: "Sign in, your progress, and your plan"))
               .font(.subheadline)
               .foregroundStyle(Palette.secondaryText)
-              .lineLimit(1)
+              .lineLimit(3)
           }
         }
         .padding(.vertical, 4)

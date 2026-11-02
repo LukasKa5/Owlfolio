@@ -93,7 +93,7 @@ struct AddPositionSheet: View {
           Button("Cancel") { dismiss() }
         }
       }
-      .sheet(isPresented: $showsImport, onDismiss: {
+      .dipwiseSheet(isPresented: $showsImport, onDismiss: {
         if holdings.contains(where: \.isOwned) { dismiss() }
       }) {
         ImportPortfolioView()

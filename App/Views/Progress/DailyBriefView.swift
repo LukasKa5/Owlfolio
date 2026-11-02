@@ -270,7 +270,7 @@ struct DailyBriefView: View {
       VStack(alignment: .leading, spacing: 10) {
         Label(tip.title, systemImage: "lightbulb.fill")
           .font(.title3.bold())
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
         Text(tip.body)
           .font(.body)
           .fixedSize(horizontal: false, vertical: true)
@@ -286,7 +286,7 @@ struct DailyBriefView: View {
       ZStack {
         Image(systemName: "flame.fill")
           .font(.system(size: 120))
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
           .symbolEffect(.bounce, value: celebration)
         Text("\(progress.streak)")
           .font(.system(size: 44, weight: .heavy, design: .rounded))

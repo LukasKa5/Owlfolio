@@ -6,7 +6,7 @@ import WidgetKit
 extension View {
   /// Widgets use the same solid navy as the app's hero cards and icon.
   func dipwiseWidgetBackground() -> some View {
-    containerBackground(for: .widget) { Brand.panelNavy }
+    containerBackground(for: .widget) { Brand.nightMiddle }
   }
 }
 
@@ -49,7 +49,7 @@ struct WidgetTitle: View {
   var body: some View {
     Text(text)
       .font(.caption.weight(.bold))
-      .foregroundStyle(.white.opacity(0.65))
+      .foregroundStyle(.white.opacity(0.8))
       .lineLimit(1)
       .minimumScaleFactor(0.5)
   }

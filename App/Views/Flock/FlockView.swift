@@ -18,7 +18,7 @@ struct FlockView: View {
   @State private var query = ""
   @State private var results: [SymbolMatch] = []
   @State private var showsPaywall = false
-  @AppStorage(AlertSettings.sharePortfolioKey) private var sharesPortfolio = false
+  @AppStorage(AlertSettings.shareWithFlockKey) private var sharesPortfolio = false
   @Environment(\.modelContext) private var modelContext
 
   var body: some View {
@@ -54,7 +54,7 @@ struct FlockView: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
-        .frame(maxWidth: 700)
+        .dipwiseReadableColumn()
         .frame(maxWidth: .infinity)
       }
       .background(Palette.canvas)
@@ -78,7 +78,7 @@ struct FlockView: View {
       .navigationDestination(for: String.self) { symbol in
         FlockDetailView(symbol: symbol)
       }
-      .sheet(isPresented: $showsPaywall) { PaywallView() }
+      .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     }
   }
 
@@ -407,7 +407,7 @@ private struct TrendingRow: View {
           if item.weekChange > 0.25 {
             Label("Surging", systemImage: "flame.fill")
               .font(.caption2.bold())
-              .foregroundStyle(Palette.amber)
+              .foregroundStyle(Palette.amberText)
           }
           Spacer()
           Text("\(item.alertsThisWeek)")

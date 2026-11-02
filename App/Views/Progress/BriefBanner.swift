@@ -23,7 +23,7 @@ struct BriefBanner: View {
           Spacer(minLength: 0)
           Image(systemName: "play.circle.fill")
             .font(.title)
-            .foregroundStyle(Palette.amber)
+            .foregroundStyle(Palette.amberText)
             .symbolEffect(.pulse)
         }
         .contentShape(.rect)

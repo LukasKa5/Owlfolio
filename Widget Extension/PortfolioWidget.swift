@@ -14,7 +14,7 @@ struct PortfolioWidget: Widget {
     .configurationDisplayName("Portfolio")
     .description("Your portfolio's value, today's move, and its last month. The large size adds your closest buy zone and today's movers.")
     #if os(iOS)
-    .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
+    .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     #endif
   }
 }
@@ -120,7 +120,7 @@ struct PortfolioWidgetView: View {
           if let month = portfolio.historyChange {
             Text("\(changeText(month)) this month")
               .font(.caption2.weight(.semibold).monospacedDigit())
-              .foregroundStyle(.white.opacity(0.6))
+              .foregroundStyle(.white.opacity(0.8))
               .lineLimit(1)
               .minimumScaleFactor(0.5)
           }
@@ -151,7 +151,7 @@ struct PortfolioWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
           Text("Today's movers")
             .font(.caption.weight(.bold))
-            .foregroundStyle(.white.opacity(0.6))
+            .foregroundStyle(.white.opacity(0.8))
           ForEach(entry.movers, id: \.symbol) { quote in
             HStack(spacing: 8) {
               WidgetBadge(symbol: quote.symbol, size: 22)
@@ -161,7 +161,7 @@ struct PortfolioWidgetView: View {
               Spacer(minLength: 4)
               Text(compactPrice(quote.price, currency: quote.currency))
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(.white.opacity(0.8))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
               WidgetChangePill(change: quote.change)
@@ -193,7 +193,7 @@ struct PortfolioWidgetView: View {
       Text("Add what you own in Dipwise to see your portfolio here.")
         .font(.caption.weight(.semibold))
         .multilineTextAlignment(.center)
-        .foregroundStyle(.white.opacity(0.75))
+        .foregroundStyle(.white.opacity(0.8))
     }
   }
 
@@ -267,7 +267,7 @@ struct DistanceLabel: View {
         .minimumScaleFactor(0.5)
       Text(isIn ? "Now" : "to go")
         .font(.caption2.weight(.medium))
-        .foregroundStyle(.white.opacity(0.55))
+        .foregroundStyle(.white.opacity(0.8))
     }
     .fixedSize()
   }

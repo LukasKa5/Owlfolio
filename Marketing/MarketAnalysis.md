@@ -62,6 +62,23 @@ Why it should work:
 
 Watch once it's live: install to trial, trial to paid, and rating. If trials drop below about 4% of onboarded users, try 7 alerts before moving anything else behind Pro. Don't tighten free features people already have, because that's what turns reviews bad.
 
+## Lessons from successful indie apps (November 2026)
+
+The target of **2,000 paying users** needs about 50,000–100,000 installs at 2–4% install-to-paid, and is about €7,000 a month after Apple's cut, before VAT and yearly-plan churn. These are estimates; Dipwise has no real data yet. Most of the sources below are secondary, and the figures disagree with each other.
+
+- **Most apps don't get there.** One guide reports that only 3.5% of subscription apps reach $10K a month, and that the median indie iOS app earns under $500. Distribution matters as much as design.
+- **Price like a quality product.** A tracker lists Flighty at $59.99 a year; another article reports Structured at $12 a year with a generous free tier. Dipwise's €49.99 sits with apps that sell seriousness. Keep it, and don't compete on price.
+- **Lead with yearly.** One source reports 44% of yearly subscribers staying over 12 months, against 17% of monthly. The paywall already defaults to yearly.
+- **The paywall in onboarding earns its place.** RevenueCat summaries report that about a third to a half of conversions happen on day 0. Keep it after the demo, always closable. Hard paywalls are reported to convert far better (about 11% against 2%), but they would cost the reviews and free word of mouth this plan relies on.
+- **Trial length is worth testing.** RevenueCat's 17,000-app study found yearly-plan renewals keep rising up to 17–32 day trials. Launch with 7 days, then test 14 once there's traffic. There's no finance-specific data here.
+- **Ask for ratings after success.** Apple's guidance is to ask after real engagement, and the system shows the prompt at most three times a year. Never filter who gets asked by asking "are you happy?" first. Dipwise asks once, after the first alert fires.
+- **Answer every review** in the first months, especially bad ones. This is common advice, not a measured result.
+- **Turn on Family Sharing** for the yearly and lifetime plans in App Store Connect. It's an easy thing to offer and suits households investing together.
+
+**Featuring:** it's editorial and can't be guaranteed. Reported criteria are design, originality, accessibility, localization and use of new Apple technology. Submit the nomination form in App Store Connect (Featuring) about three months ahead of launch, tied to a story: "the stock tracker that lets you stop watching stocks", on iPhone Duo, Mac, Apple Watch, Live Activities and a Control Center button. Dippy and the iPhone Duo Desk Mode are the original parts. Test on older iPhones first.
+
+Sources: [theswiftk.it.com](https://theswiftk.it.com/blog/zero-to-10k-mrr-indie-ios-app), [recurdash.com](https://recurdash.com/subscription-pricing/flighty), [appopportunity.com](https://appopportunity.com/blog/indie-app-revenue-models-2026), [RevenueCat State of Subscription Apps](https://www.revenuecat.com/state-of-subscription-apps), [RevenueCat on trial length](https://www.revenuecat.com/blog/growth/free-trial-length), [theapplaunchpad.com](https://theapplaunchpad.com/blog/how-to-get-featured-on-the-app-store), [TechCrunch on nominations](https://techcrunch.com/2024/06/13/apple-gives-developers-a-way-to-nominate-their-apps-for-editorial-consideration-on-the-app-store), [Apple HIG on ratings](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/ratings-and-reviews)
+
 ## What's in Pro (≈€5 a month)
 
 | Feature | Why people pay |

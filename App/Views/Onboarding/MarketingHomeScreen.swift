@@ -20,33 +20,22 @@ struct MarketingHomeScreen: View {
       if isReady {
         let targets = TargetSnapshotStore.loadTargets()
         let statuses = TargetStatus.sorted(targets: targets, quotes: quotes.quotes)
-        let flock = FlockWidgetEntry(date: .now, snapshot: flockSnapshot)
         VStack(spacing: 0) {
           tile("Dipwise", size: Self.medium) {
             PortfolioWidgetView(entry: PortfolioProvider.entry(quotes: quotes.quotes), previewFamily: .systemMedium)
           }
           Spacer(minLength: 10)
+          tile("Dipwise", size: Self.medium) {
+            PlansWidgetView(entry: PlansEntry(date: .now, statuses: statuses), previewFamily: .systemMedium)
+          }
+          Spacer(minLength: 10)
           HStack(spacing: 24) {
+            tile("Dipwise", size: Self.small) {
+              StockPlanWidgetView(entry: StockPlanEntry(date: .now, symbol: "NVDA", quote: quotes["NVDA"], targets: statuses.map(\.target).filter { $0.symbol == "NVDA" }),
+                                  previewFamily: .systemSmall)
+            }
             tile("Dipwise", size: Self.small) {
               PlansWidgetView(entry: PlansEntry(date: .now, statuses: statuses), previewFamily: .systemSmall)
-            }
-            tile("Dipwise", size: Self.small) {
-              FlockZonesWidgetView(entry: flock, previewFamily: .systemSmall)
-            }
-          }
-          Spacer(minLength: 10)
-          tile("Dipwise", size: Self.medium) {
-            FlockMoodWidgetView(entry: flock, previewFamily: .systemMedium)
-          }
-          Spacer(minLength: 10)
-          HStack(spacing: 24) {
-            tile("Dipwise", size: Self.small) {
-              MarketWidgetView(entry: MarketEntry(date: marketMoment, market: quotes[Benchmark.symbol] ?? MarketProvider.sampleMarket, plans: targets.count),
-                               previewFamily: .systemSmall, previewIsOpen: true)
-            }
-            tile("Dipwise", size: Self.small) {
-              StockPlanWidgetView(entry: StockPlanEntry(date: .now, symbol: "NVDA", quote: quotes["NVDA"], targets: targets.filter { $0.symbol == "NVDA" }),
-                                  previewFamily: .systemSmall)
             }
           }
           Spacer(minLength: 10)

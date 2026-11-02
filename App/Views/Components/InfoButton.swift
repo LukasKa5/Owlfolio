@@ -18,14 +18,13 @@ struct InfoButton: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel("What is \(topic.title)?")
-    .sheet(isPresented: $isPresented) {
-      HelpSheet(topic: topic, isNavy: isOnNavyCard)
+    .dipwiseSheet(isPresented: $isPresented) {
+      HelpSheet(topic: topic, isNavy: true)
         .dipwiseMacClose { isPresented = false }
         .dipwiseMacSheet(width: 480, height: 600)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
-        .presentationBackground { HelpSheet.background(isNavy: isOnNavyCard) }
     }
   }
 }
@@ -59,7 +58,7 @@ struct HelpSheet: View {
             Text("Dippy explains")
               .font(.caption.weight(.bold))
               .textCase(.uppercase)
-              .foregroundStyle(Palette.amber)
+              .foregroundStyle(Palette.amberText)
             Text(topic.title)
               .font(.title2.bold())
               .multilineTextAlignment(.center)
@@ -89,7 +88,7 @@ struct HelpSheet: View {
           if let example = topic.example {
             HStack(alignment: .top, spacing: 12) {
               Image(systemName: "lightbulb.fill")
-                .foregroundStyle(Palette.amber)
+                .foregroundStyle(Palette.amberText)
               VStack(alignment: .leading, spacing: 4) {
                 Text("For example")
                   .font(.caption.weight(.bold))

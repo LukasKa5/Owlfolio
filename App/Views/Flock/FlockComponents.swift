@@ -137,7 +137,7 @@ struct FlockHistogram: View {
         }
       ForEach(userLevels, id: \.self) { level in
         RuleMark(x: .value("Distance", level / report.currentPrice - 1))
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
           .lineStyle(StrokeStyle(lineWidth: 2, dash: [3, 3]))
           .annotation(position: .top) {
             Image(systemName: "person.fill")

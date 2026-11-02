@@ -69,21 +69,21 @@ struct FlockDetailView: View {
       }
       .padding(.horizontal, 20)
       .padding(.bottom, 32)
-      .frame(maxWidth: 700)
+      .dipwiseReadableColumn()
       .frame(maxWidth: .infinity)
     }
     .background(Palette.canvas)
     .navigationTitle("Crowd Report")
     .navigationBarTitleDisplayMode(.inline)
-    .sheet(isPresented: $showsAddStock) {
+    .dipwiseSheet(isPresented: $showsAddStock) {
       NavigationStack {
         StockSetupView(match: SymbolMatch(symbol: symbol, name: quote?.name ?? symbol, exchange: "", type: "")) { _ in
           showsAddStock = false
         }
       }
     }
-    .sheet(isPresented: $showsPaywall) { PaywallView() }
-    .sheet(item: $suggestion) { request in
+    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(item: $suggestion) { request in
       PlanBuilderView(holding: request.holding, suggestion: request.suggestion)
     }
     .task {
@@ -265,7 +265,7 @@ struct FlockDetailView: View {
         if let crowded = report.crowdedLevel {
           Label("Most crowded level: \(format(crowded))", systemImage: "scope")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Palette.amber)
+            .foregroundStyle(Palette.amberText)
         }
         ForEach(holding?.activeAlerts ?? []) { alert in
           if let level = alert.rule.referencePrice, let patience = report.patience(of: level, side: alert.kind.side) {

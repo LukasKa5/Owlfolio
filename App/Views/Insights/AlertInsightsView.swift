@@ -31,14 +31,14 @@ struct AlertInsightsView: View {
           .foregroundStyle(Palette.secondaryText)
       }
       .padding(20)
-      .frame(maxWidth: 700)
+      .dipwiseReadableColumn()
       .frame(maxWidth: .infinity)
     }
     .background(Palette.canvas)
     .navigationTitle("Insights")
     .navigationBarTitleDisplayMode(.inline)
-    .sheet(item: $planHolding) { PlanBuilderView(holding: $0) }
-    .sheet(item: $signalRequest) { request in
+    .dipwiseSheet(item: $planHolding) { PlanBuilderView(holding: $0) }
+    .dipwiseSheet(item: $signalRequest) { request in
       PlanBuilderView(holding: request.holding, suggestion: request.suggestion)
     }
   }
@@ -289,7 +289,7 @@ struct AlertInsightsView: View {
     InsightSection(title: "Alerts fired", subtitle: "Last 12 weeks", systemImage: "chart.bar.fill", isLocked: !isPro, message: "See your alert activity over time") {
       Chart(insights.weeklyFired, id: \.week) { item in
         BarMark(x: .value("Week", item.week, unit: .weekOfYear), y: .value("Fired", item.count))
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
           .cornerRadius(4)
       }
       .chartXAxis {

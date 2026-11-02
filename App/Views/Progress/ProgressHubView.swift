@@ -22,7 +22,7 @@ struct ProgressHubView: View {
           journalSection
         }
         .padding(20)
-        .frame(maxWidth: 700)
+        .dipwiseReadableColumn()
         .frame(maxWidth: .infinity)
       }
       .background(Palette.canvas)
@@ -84,7 +84,7 @@ struct ProgressHubView: View {
         Spacer()
         Text("\(progress.xpIntoLevel) / \(progress.xpForLevel) XP")
           .font(.headline.monospacedDigit())
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
       }
       ProgressView(value: progress.levelProgress)
         .tint(Palette.amber)
@@ -159,7 +159,7 @@ private struct WeekStrip: View {
             .foregroundStyle(Palette.secondaryText)
           Group {
             if progress.wasCheckedIn(on: day) {
-              Image(systemName: "flame.fill").foregroundStyle(Palette.amber)
+              Image(systemName: "flame.fill").foregroundStyle(Palette.amberText)
             } else {
               Image(systemName: "circle").foregroundStyle(.quaternary)
             }

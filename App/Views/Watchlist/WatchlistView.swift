@@ -76,7 +76,7 @@ struct WatchlistView: View {
         }
       }
       .navigationDestination(for: String.self) { StockDetailView(symbol: $0) }
-      .sheet(isPresented: $showsAddStock) {
+      .dipwiseSheet(isPresented: $showsAddStock) {
         AddStockView { symbol in path = [symbol] }
       }
     }
@@ -197,16 +197,20 @@ private struct WatchlistRow: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      HStack(spacing: 12) {
-        TickerBadge(symbol: holding.symbol, size: 44)
-        VStack(alignment: .leading, spacing: 2) {
-          Text(holding.symbol)
-            .font(.headline)
-            .lineLimit(1)
-          Text(holding.isOwned ? "\(holding.shares.formatted()) shares" : holding.name)
-            .font(.subheadline)
-            .foregroundStyle(Palette.secondaryText)
-            .lineLimit(1)
+      // At the largest text sizes the price moves under the name, so neither gets cut off.
+      let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+      layout {
+        HStack(spacing: 12) {
+          TickerBadge(symbol: holding.symbol, size: 44)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(holding.symbol)
+              .font(.headline)
+              .lineLimit(1)
+            Text(holding.isOwned ? "\(holding.shares.formatted()) shares" : holding.name)
+              .font(.subheadline)
+              .foregroundStyle(Palette.secondaryText)
+              .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+          }
         }
         Spacer(minLength: 4)
         if let quote {
@@ -224,7 +228,7 @@ private struct WatchlistRow: View {
               .font(.caption.weight(.bold).monospacedDigit())
               .lineLimit(1)
               .minimumScaleFactor(0.5)
-              .foregroundStyle(.white)
+              .foregroundStyle(Palette.onTint)
               .padding(.horizontal, 8)
               .padding(.vertical, 3)
               .background(quote.change >= 0 ? Palette.gain : Palette.loss, in: .capsule)

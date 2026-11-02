@@ -540,8 +540,8 @@ struct NotifyStep: View {
       }
       VStack(spacing: 0) {
         PhoneStatusBar(showsTime: false)
-        // In the screenshot, Face ID has just unlocked the phone, so the full alerts show.
-        Image(systemName: showsScreenOnly ? "lock.open.fill" : "lock.fill")
+        // Face ID has just unlocked the phone, so the full alerts show.
+        Image(systemName: "lock.open.fill")
           .font(.system(size: 15, weight: .semibold))
           .foregroundStyle(.white.opacity(0.85))
         Text(lockDate, format: .dateTime.weekday(.wide).day().month(.wide))
@@ -643,22 +643,15 @@ struct NotifyStep: View {
   /// Alerts arrive one by one, newest on top, then the screen clears and it starts again.
   private func play() async {
     let alerts = alerts
-    if reduceMotion {
+    // The first one is there as soon as the page opens; the others land on top and stay.
+    guard !reduceMotion, let newest = alerts.last else {
       visible = alerts
       return
     }
-    while !Task.isCancelled {
-      for alert in alerts.reversed() where !visible.contains(alert) {
-        try? await Task.sleep(for: .seconds(1.2))
-        withAnimation(.spring(duration: 0.55, bounce: 0.25)) { visible.insert(alert, at: 0) }
-      }
-      // Stays put while someone is reading an expanded alert.
-      try? await Task.sleep(for: .seconds(4))
-      while expanded != nil && !Task.isCancelled {
-        try? await Task.sleep(for: .seconds(1))
-      }
-      withAnimation(.smooth(duration: 0.5)) { visible = [] }
-      try? await Task.sleep(for: .seconds(0.8))
+    visible = [newest]
+    for alert in alerts.dropLast().reversed() {
+      try? await Task.sleep(for: .seconds(1))
+      withAnimation(.spring(duration: 0.55, bounce: 0.25)) { visible.insert(alert, at: 0) }
     }
   }
 }

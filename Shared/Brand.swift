@@ -3,9 +3,8 @@ import SwiftUI
 /// Fixed "night watch" brand colors shared by the app, widgets, and watch.
 enum Brand {
   static let nightTop = Color(red: 0.086, green: 0.251, blue: 0.353)
-  static let nightMiddle = Color(red: 0.047, green: 0.141, blue: 0.220)
-  /// The navy widgets and Live Activities sit on: the same blue the Mac menu bar panel shows.
-  static let panelNavy = Color(red: 0.071, green: 0.141, blue: 0.216)
+  /// The one Dipwise navy: cards, sheets, the Mac panel, widgets and Live Activities all sit on it.
+  static let nightMiddle = Color(red: 0.071, green: 0.188, blue: 0.290)
   static let nightBottom = Color(red: 0.024, green: 0.059, blue: 0.110)
   static let mint = Color(red: 0.184, green: 0.902, blue: 0.627)
   static let amber = Color(red: 1.0, green: 0.698, blue: 0.141)

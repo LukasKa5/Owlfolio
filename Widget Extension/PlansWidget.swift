@@ -13,7 +13,7 @@ struct PlansWidget: Widget {
     .configurationDisplayName("Your Plans")
     .description("Every buy and sell zone, closest first, with the zone and today's price spelled out.")
     #if os(iOS)
-    .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline])
+    .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
     #endif
   }
 }
@@ -137,7 +137,7 @@ struct PlansWidgetView: View {
           .minimumScaleFactor(0.5)
         Text(compactSummary(status))
           .font(.caption2.weight(.medium))
-          .foregroundStyle(.white.opacity(0.6))
+          .foregroundStyle(.white.opacity(0.8))
           .lineLimit(1)
           .minimumScaleFactor(0.5)
         Spacer(minLength: 4)
@@ -146,7 +146,7 @@ struct PlansWidgetView: View {
           if let quote = status.quote {
             Text(compactPrice(quote.price, currency: quote.currency))
               .font(.caption2.weight(.semibold).monospacedDigit())
-              .foregroundStyle(.white.opacity(0.7))
+              .foregroundStyle(.white.opacity(0.8))
               .lineLimit(1)
               .minimumScaleFactor(0.5)
           }
@@ -245,7 +245,7 @@ struct PlansWidgetView: View {
             if let quote = status.quote {
               Text("Now \(compactPrice(quote.price, currency: quote.currency))")
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.white.opacity(0.65))
+                .foregroundStyle(.white.opacity(0.8))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             }
@@ -272,7 +272,7 @@ struct PlansWidgetView: View {
       Text("Set a buy zone in Dipwise and Dippy will watch it.")
         .font(.caption.weight(.semibold))
         .multilineTextAlignment(.center)
-        .foregroundStyle(.white.opacity(0.75))
+        .foregroundStyle(.white.opacity(0.8))
     }
   }
 

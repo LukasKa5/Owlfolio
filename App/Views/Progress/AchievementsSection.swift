@@ -34,8 +34,8 @@ struct AchievementsSection: View {
       flags
     }
     .sensoryFeedback(.success, trigger: cheers)
-    .sheet(isPresented: $showsPaywall) { PaywallView() }
-    .sheet(item: $selected) { item in
+    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(item: $selected) { item in
       AchievementDetail(achievement: item, equipped: $equipped, onWear: wear)
         .dipwiseMacClose { selected = nil }
         .dipwiseMacSheet(width: 460, height: 620)
@@ -224,7 +224,7 @@ private struct AchievementDetail: View {
             .font(.title2.bold())
           Text(achievement.detail)
             .font(.headline)
-            .foregroundStyle(Palette.amber)
+            .foregroundStyle(Palette.amberText)
             .multilineTextAlignment(.center)
           if let reward {
             Text("Reward: the \(reward.title)")
@@ -278,6 +278,6 @@ private struct AchievementDetail: View {
       .padding(.bottom, 24)
     }
     .background(Palette.canvas)
-    .sheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
   }
 }

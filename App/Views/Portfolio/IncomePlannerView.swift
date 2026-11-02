@@ -46,7 +46,7 @@ struct IncomePlannerView: View {
       }
       .padding(.horizontal, 20)
       .padding(.bottom, 32)
-      .frame(maxWidth: 700)
+      .dipwiseReadableColumn()
       .frame(maxWidth: .infinity)
     }
     .background(Palette.canvas)
@@ -81,7 +81,7 @@ struct IncomePlannerView: View {
           .fitsNumber()
         Text("Goal: \(money(goal)) a month")
           .font(.subheadline.weight(.semibold))
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
           .fitsNumber()
       }
       Spacer(minLength: 0)
@@ -105,12 +105,12 @@ struct IncomePlannerView: View {
             .cornerRadius(3)
         }
         RuleMark(y: .value("Goal", goal))
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
           .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
           .annotation(position: .top, alignment: .leading) {
             Text("Goal \(money(goal))")
               .font(.caption2.weight(.bold))
-              .foregroundStyle(Palette.amber)
+              .foregroundStyle(Palette.amberText)
           }
       }
       .chartXAxis {
@@ -131,7 +131,7 @@ struct IncomePlannerView: View {
       HStack(alignment: .top, spacing: 12) {
         Image(systemName: "flag.checkered")
           .font(.headline)
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
           .frame(width: 36, height: 36)
           .background(Palette.amber.opacity(0.15), in: .circle)
         VStack(alignment: .leading, spacing: 4) {

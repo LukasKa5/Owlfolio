@@ -24,7 +24,7 @@ struct StockDetailView: View {
     _matches = Query(filter: #Predicate<Holding> { $0.symbol == symbol })
   }
 
-  @State private var isFollowing = false
+  @State private var isFollowing: Bool?
   private var holding: Holding? { matches.first }
   private var quote: Quote? { quotes[symbol] }
   private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.number.precision(.fractionLength(2))) }
@@ -44,7 +44,7 @@ struct StockDetailView: View {
   @ViewBuilder
   private func followButton(holding: Holding, quote: Quote) -> some View {
     if let alert = holding.buyZone ?? holding.sellZone, ZoneActivityManager.isEnabled {
-      let following = isFollowing || ZoneActivityManager.isFollowing(symbol)
+      let following = isFollowing ?? ZoneActivityManager.isFollowing(symbol)
       Button {
         Task {
           if following {
@@ -75,14 +75,14 @@ struct StockDetailView: View {
     .background(Palette.canvas)
     .navigationTitle(symbol)
     .navigationBarTitleDisplayMode(.inline)
-    .sheet(isPresented: $showsPositionEditor) {
+    .dipwiseSheet(isPresented: $showsPositionEditor) {
       if let holding { PositionEditorView(holding: holding) }
     }
-    .sheet(isPresented: $showsPlanBuilder) {
+    .dipwiseSheet(isPresented: $showsPlanBuilder) {
       if let holding { PlanBuilderView(holding: holding) }
     }
-    .sheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quote) }
-    .sheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quote) }
+    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     .task(id: period) {
       if period.isIntraday { await quotes.loadIntraday(symbols: [symbol]) }
       guard period.needsLongHistory(earliestDaily: quote?.dates.first), fiveYearQuote == nil else { return }
@@ -477,7 +477,7 @@ private struct PlanRow: View {
         HStack(spacing: 6) {
           if let odds, showsOdds, distance != 0 {
             Label(odds.headline, systemImage: "dice")
-              .foregroundStyle(Palette.amber)
+              .foregroundStyle(Palette.amberText)
           }
           if alert.budget > 0, let quote {
             Text("Budget \(quote.formatted(alert.budget))")

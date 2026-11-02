@@ -32,7 +32,7 @@ Not on the App Store yet.
 - 13 achievements, each with an outfit for Dippy. Pro members also get a flag for one of 15 countries
 
 **Everything else**
-- Seven widgets, Apple Watch app
+- Three widgets (Portfolio, Your Plans, Stock Plan), a Control Center button, Apple Watch app
 - Desk Mode for iPhone Duo, using the outer display while the phone stands on a desk
 - Paywall with yearly, monthly and lifetime plans, and an interactive demo behind every locked feature
 - Company logos on stock tiles
@@ -57,7 +57,7 @@ Not on the App Store yet.
 Must do:
 
 1. **App Store Connect record.** The connected record uses the bundle ID `app.bitrig.new.b4536f9a-42fb-4a06-a480-36c5362c8e18`, the app builds as `app.bitrig.lukaskaniansky.dipwise`. They have to match. There may also be a duplicate Dipwise record to clean up, which could be why the plain name "Dipwise" was refused in German.
-2. **Flock.** Connected to the iCloud container `iCloud.app.bitrig.lukaskaniansky.dipwise` and the schema is in Development. Still needed: deploy the schema to Production in the CloudKit Console, or App Store and TestFlight builds can't use it. Crowd views need enough real members before they show anything, so launch needs a plan for the first weeks. `-sampleFlock` or `-demoPortfolio` show made-up members in debug builds.
+2. **Flock.** Connected to the iCloud container `iCloud.app.bitrig.lukaskaniansky.dipwise` and the schema is in Development. Still needed: deploy the schema to Production in the CloudKit Console, or App Store and TestFlight builds can't use it. Crowd views need enough real members before they show anything, so launch needs a plan for the first weeks. Sharing is one switch, asked for in the intro. `-sampleFlock` or `-demoPortfolio` show made-up members in debug builds.
 3. **Market data.** `MarketData.proxyURL` is nil, so the app reads Yahoo's unofficial API directly. That isn't licensed for a commercial app. Deploy `Backend/quote-proxy` with a paid data key (15-minute delayed data is enough).
 4. **Earnings data.** `/earnings` in the worker needs the data plan to include Twelve Data's earnings endpoint, and it hasn't been run live. Without the server, release builds show no earnings; debug builds show examples.
 4. **Push alerts.** Same worker. Create the KV namespace (the id in `wrangler.toml` is a placeholder) and add the APNs secrets. Until then alerts rely on background refresh and won't be instant.

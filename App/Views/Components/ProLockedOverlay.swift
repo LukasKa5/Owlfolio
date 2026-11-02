@@ -19,7 +19,7 @@ struct ProLockedModifier: ViewModifier {
           VStack(spacing: 12) {
             Image(systemName: "lock.fill")
               .font(.title2)
-              .foregroundStyle(Palette.amber)
+              .foregroundStyle(Palette.amberText)
               .accessibilityHidden(true)
             Text(message)
               .font(.subheadline.weight(.semibold))
@@ -32,7 +32,7 @@ struct ProLockedModifier: ViewModifier {
           .background(.regularMaterial, in: .rect(cornerRadius: 24))
         }
       }
-      .sheet(item: $tour) { ProFeatureTour(feature: $0) }
+      .dipwiseSheet(item: $tour) { ProFeatureTour(feature: $0) }
   }
 }
 

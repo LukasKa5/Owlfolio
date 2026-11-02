@@ -258,7 +258,7 @@ private struct ImportRow: View {
             if isUpdate {
               Text("Update")
                 .font(.caption2.weight(.bold))
-                .foregroundStyle(Palette.amber)
+                .foregroundStyle(Palette.amberText)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(Palette.amber.opacity(0.15), in: .capsule)

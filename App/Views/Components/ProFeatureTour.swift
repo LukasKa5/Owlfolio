@@ -56,7 +56,7 @@ struct ProFeatureTour: View {
               .multilineTextAlignment(.center)
             Text(feature.hint)
               .font(.body)
-              .foregroundStyle(.white.opacity(0.75))
+              .foregroundStyle(.white.opacity(0.8))
               .multilineTextAlignment(.center)
           }
           .padding(.top, 8)
@@ -100,7 +100,7 @@ struct ProFeatureTour: View {
     .dipwiseMacClose { dismiss() }
     .dipwiseMacSheet(width: 600, height: 720)
     .environment(\.colorScheme, .dark)
-    .sheet(isPresented: $showsPaywall, onDismiss: {
+    .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
       if subscription.isPro { dismiss() }
     }) { PaywallView() }
   }

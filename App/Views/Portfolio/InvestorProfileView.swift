@@ -41,7 +41,7 @@ struct InvestorProfileView: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
-        .frame(maxWidth: 700)
+        .dipwiseReadableColumn()
         .frame(maxWidth: .infinity)
       } else {
         ContentUnavailableView("Add What You Own", systemImage: "person.text.rectangle",
@@ -80,7 +80,7 @@ struct InvestorProfileView: View {
           .font(.headline)
         Text(profile.style.detail)
           .font(.subheadline)
-          .foregroundStyle(.white.opacity(0.75))
+          .foregroundStyle(.white.opacity(0.8))
           .fixedSize(horizontal: false, vertical: true)
       }
       VStack(alignment: .leading, spacing: 10) {

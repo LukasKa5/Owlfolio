@@ -153,7 +153,7 @@ struct WidgetOwl: View {
       if asleep {
         Text("z")
           .font(.system(size: size * 0.35, weight: .heavy, design: .rounded))
-          .foregroundStyle(.white.opacity(0.7))
+          .foregroundStyle(.white.opacity(0.8))
           .offset(x: size * 0.25, y: -size * 0.2)
       }
     }

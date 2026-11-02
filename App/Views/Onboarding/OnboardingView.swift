@@ -106,7 +106,7 @@ struct OnboardingView: View {
     .foregroundStyle(.white)
     .environment(\.colorScheme, .dark)
     .task { await model.loadQuotes() }
-    .sheet(isPresented: $showsPaywall, onDismiss: {
+    .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
       SnapshotPublisher.publish(context: modelContext)
       onFinish()
     }) {
@@ -452,7 +452,7 @@ private struct ZoneStep: View {
         if let odds = AlertOdds(rule: AlertRule(kind: .buyZone, lower: model.zoneLower, upper: model.zoneUpper), quote: quote) {
           Label("\(odds.monthChance.formatted(.percent.precision(.fractionLength(0)))) chance it's reached within 30 days", systemImage: "dice.fill")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Palette.amber)
+            .foregroundStyle(Palette.amberText)
             .contentTransition(.numericText())
             .animation(.snappy, value: odds.monthChance)
         }
@@ -469,6 +469,7 @@ private struct ZoneStep: View {
 
 private struct FlockStep: View {
   @Bindable var model: OnboardingModel
+  @AppStorage(AlertSettings.shareWithFlockKey) private var sharesWithFlock = false
   @State private var flights = 0
 
   private var votes: FlockVotes {
@@ -516,11 +517,21 @@ private struct FlockStep: View {
         model.complete("flock")
       }
       .padding(.horizontal, 20)
-      Label("Only price levels are shared, never your name or holdings.", systemImage: "lock.fill")
-        .font(.caption)
-        .foregroundStyle(.white.opacity(0.8))
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 32)
+      // Sharing is the user's call, and this is where it's made: on by default, in plain view, one tap to turn off.
+      VStack(alignment: .leading, spacing: 4) {
+        Toggle("Share anonymously with the flock", isOn: $sharesWithFlock)
+          .font(.subheadline.weight(.semibold))
+          .tint(Palette.buy)
+        Text("Your alert levels and portfolio percentages, never your name or amounts.")
+          .font(.caption)
+          .foregroundStyle(.white.opacity(0.8))
+      }
+      .padding(14)
+      .background(.white.opacity(0.07), in: .rect(cornerRadius: 16))
+      .padding(.horizontal, 20)
+      .onAppear {
+        if UserDefaults.standard.object(forKey: AlertSettings.shareWithFlockKey) == nil { sharesWithFlock = true }
+      }
     }
     .padding(.vertical, 8)
   }
@@ -573,7 +584,7 @@ private struct RevealStep: View {
         }
         Label("Your streak starts today", systemImage: "flame.fill")
           .font(.headline)
-          .foregroundStyle(Palette.amber)
+          .foregroundStyle(Palette.amberText)
       }
       .padding(20)
       .frame(maxWidth: .infinity)

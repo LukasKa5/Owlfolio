@@ -14,7 +14,8 @@ struct PortfolioView: View {
   @State private var allocation: AllocationMode = .holding
   @State private var sort: PositionSort = .value
   @State private var showsCashEditor = false
-  @State private var isFollowingLive = false
+  /// Nil until the user acts; then it decides, because ended activities linger in the system's list.
+  @State private var isFollowingLive: Bool?
   @State private var showsLivePaywall = false
   @AppStorage(BenchmarkChoice.symbolKey) private var benchmark = "^GSPC"
   @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500"
@@ -66,7 +67,7 @@ struct PortfolioView: View {
     }
     .navigationTitle("Portfolio")
     .navigationBarTitleDisplayMode(.inline)
-    .sheet(isPresented: $showsCashEditor) {
+    .dipwiseSheet(isPresented: $showsCashEditor) {
       CashEditorView(cash: $cash, currency: quotes.baseCurrency)
         .presentationDetents([.height(260)])
     }
@@ -209,7 +210,7 @@ struct PortfolioView: View {
         if let biggest = summary.biggestPosition, biggest.weight > 0.35 {
           Label("\(biggest.holding.symbol) is \(biggest.weight.formatted(.percent.precision(.fractionLength(0)))) of your portfolio. Consider whether that concentration fits your plan.", systemImage: "exclamationmark.triangle.fill")
             .font(.footnote)
-            .foregroundStyle(Palette.amber)
+            .foregroundStyle(Palette.amberText)
         }
       }
       .padding(18)
@@ -241,7 +242,7 @@ struct PortfolioView: View {
         VStack(alignment: .leading, spacing: 18) {
           Chart(summary.monthlyDividends, id: \.month) { item in
             BarMark(x: .value("Month", item.month, unit: .month), y: .value("Income", item.amount))
-              .foregroundStyle(Palette.amber)
+              .foregroundStyle(Palette.amberText)
               .cornerRadius(4)
           }
           .chartXAxis {
@@ -299,7 +300,7 @@ struct PortfolioView: View {
   @ViewBuilder
   private func followLiveButton(_ summary: PortfolioSummary) -> some View {
     if ZoneActivityManager.isEnabled {
-      let following = isFollowingLive || PortfolioActivityManager.isFollowing
+      let following = isFollowingLive ?? PortfolioActivityManager.isFollowing
       Button {
         guard subscription.isPro else { showsLivePaywall = true; return }
         Task {
@@ -320,7 +321,7 @@ struct PortfolioView: View {
       }
       .buttonStyle(.bordered)
       .tint(Palette.buy)
-      .sheet(isPresented: $showsLivePaywall) { PaywallView() }
+      .dipwiseSheet(isPresented: $showsLivePaywall) { PaywallView() }
     }
   }
 

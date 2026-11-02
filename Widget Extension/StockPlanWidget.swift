@@ -128,7 +128,7 @@ struct StockPlanWidgetView: View {
           WidgetOwl(size: 44)
           Text("Choose a stock")
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.75))
+            .foregroundStyle(.white.opacity(0.8))
         }
       }
     }
@@ -150,7 +150,7 @@ struct StockPlanWidgetView: View {
               .minimumScaleFactor(0.5)
             Text(quote.name)
               .font(.caption2)
-              .foregroundStyle(.white.opacity(0.6))
+              .foregroundStyle(.white.opacity(0.8))
               .lineLimit(1)
           }
         }
@@ -201,7 +201,7 @@ struct StockPlanWidgetView: View {
       } else {
         Text("No plan yet")
           .font(.caption2)
-          .foregroundStyle(.white.opacity(0.6))
+          .foregroundStyle(.white.opacity(0.8))
       }
       Spacer(minLength: 0)
       if family == .systemMedium {
@@ -248,11 +248,11 @@ private struct WidgetZoneScale: View {
       }
       .frame(height: 22)
       HStack {
-        Text(format(low)).font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.6))
+        Text(format(low)).font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.8))
         Spacer()
         Text("Now \(format(price))").font(.caption2.weight(.semibold))
         Spacer()
-        Text(format(high)).font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.6))
+        Text(format(high)).font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.8))
       }
     }
   }

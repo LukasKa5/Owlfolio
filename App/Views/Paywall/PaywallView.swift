@@ -39,8 +39,8 @@ struct PaywallView: View {
           Button("Privacy") { showsPrivacy = true }
         }
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.white.opacity(0.75))
-        .sheet(isPresented: $showsPrivacy) {
+        .foregroundStyle(.white.opacity(0.8))
+        .dipwiseSheet(isPresented: $showsPrivacy) {
           NavigationStack { PrivacyPolicyView() }
         }
       }
@@ -169,7 +169,7 @@ struct PaywallView: View {
           HStack(spacing: 10) {
             Image(systemName: row.systemImage)
               .font(.subheadline.weight(.semibold))
-              .foregroundStyle(Palette.amber)
+              .foregroundStyle(Palette.amberText)
               .frame(width: 22)
             Text(row.title)
               .font(.subheadline.weight(.medium))
@@ -277,7 +277,7 @@ struct PaywallView: View {
     VStack(spacing: 12) {
       Label("Test mode: nothing is charged", systemImage: "hammer.fill")
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Palette.amber)
+        .foregroundStyle(Palette.amberText)
       ForEach([("Yearly", "€49.99 with a 7-day free trial"), ("Monthly", "€6.99"), ("Lifetime", "€149.99 once")], id: \.0) { plan in
         Button {
           subscription.previewPro = true
@@ -494,7 +494,7 @@ private struct ProFeature {
     case .missing:
       Image(systemName: "minus")
         .font(.subheadline.weight(.bold))
-        .foregroundStyle(.white.opacity(0.3))
+        .foregroundStyle(.white.opacity(0.8))
     }
   }
 }

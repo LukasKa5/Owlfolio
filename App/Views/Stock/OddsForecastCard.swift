@@ -154,7 +154,7 @@ private struct OddsLegend: View {
       RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 14, height: 10)
       Text(title)
         .font(.caption.weight(.semibold))
-        .foregroundStyle(.white.opacity(0.75))
+        .foregroundStyle(.white.opacity(0.8))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
     }
@@ -258,7 +258,7 @@ private struct OddsCone: View {
           .interpolationMethod(.monotone)
       }
       RuleMark(x: .value("Today", today))
-        .foregroundStyle(.white.opacity(0.35))
+        .foregroundStyle(.white.opacity(0.8))
         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
         .annotation(position: .top, alignment: .center, spacing: 2) {
           Text("Today")
@@ -343,7 +343,7 @@ private struct CompactProLock: ViewModifier {
           }
           .buttonStyle(.plain)
         }
-        .sheet(isPresented: $showsPaywall) { PaywallView() }
+        .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     } else {
       content
     }

@@ -37,10 +37,19 @@ struct WideColumns<Leading: View, Trailing: View>: View {
 }
 
 extension View {
+  /// A readable column, kept clear of the Mac's title bar.
+  @ViewBuilder func dipwiseReadableColumn() -> some View {
+    #if os(macOS)
+    frame(maxWidth: 700).padding(.top, 14)
+    #else
+    frame(maxWidth: 700)
+    #endif
+  }
+
   /// The width of a screen's content: a readable column on iPhone and iPad, room for two columns on the Mac.
   func dipwiseContentWidth() -> some View {
     #if os(macOS)
-    frame(maxWidth: 1280).frame(maxWidth: .infinity)
+    frame(maxWidth: 1280).frame(maxWidth: .infinity).padding(.top, 14)
     #else
     frame(maxWidth: 700).frame(maxWidth: .infinity)
     #endif

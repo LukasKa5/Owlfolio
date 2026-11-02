@@ -20,6 +20,8 @@ enum Palette {
   static let amber = Color("BrandAmber")
   /// Secondary text that stays readable: at least 4.5:1 on the canvas, cards and navy.
   static let secondaryText = Color("SecondaryText")
+  /// Amber for text and icons: darker on light surfaces, so it stays readable.
+  static let amberText = Color("AmberText")
   static let canvas = Color("CanvasBackground")
   static let card = Color("CardBackground")
   /// Text on a filled button: white on the deep green of light screens, ink on the mint of navy ones.

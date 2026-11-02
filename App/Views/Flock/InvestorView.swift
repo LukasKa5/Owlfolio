@@ -25,7 +25,7 @@ struct InvestorView: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
-        .frame(maxWidth: 700)
+        .dipwiseReadableColumn()
         .frame(maxWidth: .infinity)
       } else {
         ContentUnavailableView("Investor Not Found", systemImage: "person.crop.circle.badge.questionmark",
@@ -35,7 +35,7 @@ struct InvestorView: View {
     .background(Palette.canvas)
     .navigationTitle(flock.investor(id)?.nickname ?? "Investor")
     .navigationBarTitleDisplayMode(.inline)
-    .sheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
   }
 
   private func header(_ investor: FlockInvestor) -> some View {

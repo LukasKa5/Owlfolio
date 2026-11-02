@@ -6,7 +6,7 @@ final class AppPreviewTour: XCTestCase {
   private func film(_ name: String, _ arguments: [String], settle: TimeInterval = 7, _ scene: (XCUIApplication) -> Void) throws {
     try XCTSkipUnless(ProcessInfo.processInfo.environment["DIPWISE_VIDEO"] != nil)
     let app = XCUIApplication()
-    app.launchArguments = ["-hasCompletedOnboarding", "YES", "-demoPortfolio", "-previewPro", "YES", "-sharePortfolioWithFlock", "YES",
+    app.launchArguments = ["-hasCompletedOnboarding", "YES", "-demoPortfolio", "-previewPro", "YES", "-shareWithFlock", "YES",
                            "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-marketingDate", "2026-10-13"] + arguments
     app.launch()
     Thread.sleep(forTimeInterval: settle)

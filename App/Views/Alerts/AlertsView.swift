@@ -137,9 +137,9 @@ struct AlertsView: View {
       }
       .refreshable { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }
       .navigationDestination(for: String.self) { StockDetailView(symbol: $0) }
-      .sheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quotes[alert.symbol]) }
-      .sheet(item: $planHolding) { holding in PlanBuilderView(holding: holding) }
-      .sheet(isPresented: $showsPaywall) { PaywallView() }
+      .dipwiseSheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quotes[alert.symbol]) }
+      .dipwiseSheet(item: $planHolding) { holding in PlanBuilderView(holding: holding) }
+      .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     }
   }
 
@@ -345,7 +345,7 @@ private struct AlertRow: View {
           if showsOdds, let quote, let odds = AlertOdds(rule: alert.rule, quote: quote), (distance ?? 1) > 0 {
             Label(odds.headline, systemImage: "dice")
               .font(.caption)
-              .foregroundStyle(Palette.amber)
+              .foregroundStyle(Palette.amberText)
           }
         } else if let price = alert.triggeredPrice {
           HStack(spacing: 6) {

@@ -113,7 +113,7 @@ struct MarketingRenders: View {
     return VStack(alignment: .leading, spacing: 3) {
       Text(quote.name)
         .font(.system(size: 12, weight: .semibold))
-        .foregroundStyle(.white.opacity(0.65))
+        .foregroundStyle(.white.opacity(0.8))
         .lineLimit(1)
       Text(quote.formatted(quote.price))
         .font(.system(size: 26, weight: .bold, design: .rounded))
