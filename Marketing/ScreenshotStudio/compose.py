@@ -1162,8 +1162,7 @@ def iphone_story(raw, raw_dir):
     # 1 · The header's line, moon and all, then the app itself.
     story.title(0, "Meet *Dippy*.", 150, 170)
     moonlit_line(story.canvas, "He watches your st{o}cks.", x(0, W / 2), 0, "en", 84, W * 0.9, 1, middle=400, natural=True)
-    promises(story.canvas, x(0, W / 2), 560, ["No login", "No ads", "Any broker"], unit=0.86)
-    page(0, None, raw("iphone-home"), "wave", top=900, height=1900)
+    page(0, None, raw("iphone-home"), "wave", top=780, height=2020)
 
     # 2 · Drag the zone: a finger on the handle and a hint in the app's own green.
     at, _ = page(1, "Show me where\nyou'd *buy*.", raw("iphone-plan"), "look-down", owl_side=-1)
@@ -1203,7 +1202,8 @@ def iphone_story(raw, raw_dir):
 
     # 10 · Asleep under the moon, rising from the bottom edge like on the header.
     story.title(8, "Sleep well.\n*I'm on watch.*", 170)
-    full_moon(story.canvas, x(8, W - 260), 760, 92)
+    promises(story.canvas, x(8, W / 2), 590, ["No login", "No ads", "Any broker"], unit=0.86)
+    full_moon(story.canvas, x(8, W - 260), 900, 92)
     sleeper = owl_image(raw_dir, "sleep", 1150)
     sleeper_top = round(H - sleeper.height * 0.72)
     paste_clipped(story.canvas, sleeper, round(x(8, W / 2 - sleeper.width / 2)), sleeper_top)
@@ -1308,14 +1308,14 @@ def ipad_story(raw, raw_dir):
         perch(story.canvas, raw_dir, pose, x(index, W / 2 + owl_side * (device.width / 2 - 260)), top + 10, owl_height)
 
     moonlit_line(story.canvas, "Meet *Dippy*. He watches your st{o}cks.", x(0, W / 2), 0, "en", 130, W * 0.9, 1, middle=260, natural=True)
-    promises(story.canvas, x(0, W / 2), 470, ["No login", "No ads", "Any broker"], unit=1.15)
-    page(0, None, raw("ipad-home"), "wave", top=900, height=1760)
+    page(0, None, raw("ipad-home"), "wave", top=760, height=1900)
     page(1, "Show me where\nyou'd *buy*.", raw("ipad-stock"), "look-down", owl_side=-1)
     page(2, "I'll show your\n*odds* first.", raw("ipad-odds"), "look-left")
     alert = banner_on(raw("ipad-alerts"), icon, 1160, 90, ALERT_TITLE, ALERT_BODY)
     page(3, "Get alerted the\n*moment it dips*.", alert, "wings")
     full_moon(story.canvas, x(4, 300), 640, 100)
     page(4, "Sleep well.\n*I'm on watch.*", raw("ipad-night"), "sleep", time="10:42 PM")
+    promises(story.canvas, x(4, W / 2 - 170), 575, ["No login", "No ads", "Any broker"], unit=0.8)
     # Just off the top of his head, rising up and away, the same as on iPhone.
     sleepy_zs(story.canvas, x(4, W / 2 + 560), 690)
 

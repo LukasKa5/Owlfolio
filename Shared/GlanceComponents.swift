@@ -1,3 +1,6 @@
+#if canImport(UIKit)
+import UIKit
+#endif
 import SwiftUI
 
 // Small pieces shared by the widgets, Apple Watch, and the app's previews of them, so they always look the same.
@@ -68,6 +71,28 @@ struct WidgetBadge: View {
   }
 
   var body: some View {
+    #if canImport(UIKit) && !os(watchOS)
+    if let image = UIImage(contentsOfFile: LogoFile.url(for: symbol).path), let cgImage = image.cgImage {
+      let opaque = LogoFile.hasOpaqueCorners(cgImage)
+      ZStack {
+        RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+          .fill(!opaque && LogoFile.isMostlyLight(cgImage) ? Brand.nightMiddle : .white)
+        Image(uiImage: image)
+          .resizable()
+          .scaledToFit()
+          .padding(opaque ? 0 : size * 0.16)
+          .clipShape(.rect(cornerRadius: size * 0.28, style: .continuous))
+      }
+      .frame(width: size, height: size)
+    } else {
+      monogram
+    }
+    #else
+    monogram
+    #endif
+  }
+
+  private var monogram: some View {
     Text(symbol.prefix(symbol.count > 4 ? 1 : 2))
       .font(.system(size: size * 0.38, weight: .heavy, design: .rounded))
       .foregroundStyle(.white)

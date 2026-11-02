@@ -40,7 +40,7 @@ struct AlertsView: View {
     case .active: alert.isActive
     case .buy: alert.isActive && alert.kind.side == .buy
     case .sell: alert.isActive && alert.kind.side == .sell
-    case .smart: alert.isActive && alert.kind.requiresPro
+    case .smart: alert.isActive && alert.kind.isSmart
     }
   }
 

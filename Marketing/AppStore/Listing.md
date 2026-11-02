@@ -59,7 +59,7 @@ A ONE-MINUTE DAILY HABIT
 • Streaks and achievements that unlock outfits for Dippy, worn everywhere he appears
 
 DIPWISE PRO
-Free includes 3 price alerts. Pro unlocks unlimited alerts, all 28 smart alerts with your own thresholds, odds for buy and sell zones, Your Profile, the passive income planner, comparisons with any ETF, heads-up alerts before a zone, and the dividend calendar.
+Free includes 10 price alerts, 4 smart alerts, heads-ups, widgets, Apple Watch and the Mac app. Pro unlocks unlimited alerts, all 28 smart alerts with your own thresholds, odds for buy and sell zones, Your Profile, the passive income planner, comparisons with any ETF, heads-up alerts before a zone, and the dividend calendar.
 
 Payment is charged to your Apple Account at confirmation of purchase. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel any time in your App Store account settings.
 

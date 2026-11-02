@@ -1,4 +1,5 @@
 import SwiftData
+import StoreKit
 import SwiftUI
 
 struct RootView: View {
@@ -10,6 +11,7 @@ struct RootView: View {
   @Environment(Router.self) private var router
   @Environment(FlockService.self) private var flock
   @State private var showsSplash = true
+  @Environment(\.requestReview) private var requestReview
 
   var body: some View {
     #if DEBUG
@@ -50,6 +52,10 @@ struct RootView: View {
     .task(id: scenePhase) {
       // Keep prices fresh while the app is open.
       guard scenePhase == .active else { return }
+      if hasCompletedOnboarding && ReviewMoment.isDue(in: modelContext) {
+        try? await Task.sleep(for: .seconds(3))
+        requestReview()
+      }
       while !Task.isCancelled {
         await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock)
         try? await Task.sleep(for: .seconds(60))

@@ -62,17 +62,12 @@ actor StockLogoStore {
 
   private var memory: [String: StockLogo] = [:]
   private var missing: Set<String> = []
-  private let folder: URL = {
-    let url = URL.cachesDirectory.appending(path: "LogoTiles", directoryHint: .isDirectory)
-    try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-    return url
-  }()
 
   func logo(for symbol: String) async -> StockLogo? {
     let key = symbol.uppercased()
     if let cached = memory[key] { return cached }
     if missing.contains(key) || key.hasPrefix("^") { return nil }
-    let file = folder.appending(path: "\(key).png")
+    let file = LogoFile.url(for: key)
     var data = try? Data(contentsOf: file)
     // Square, icon-like tiles first, so every logo looks the same; a plain logo second.
     let sources = ["https://assets.parqet.com/logos/symbol/\(key)?format=png&size=256",
@@ -88,40 +83,9 @@ actor StockLogoStore {
       missing.insert(key)
       return nil
     }
-    let opaque = Self.hasOpaqueCorners(image)
-    let logo = StockLogo(image: image, isLight: !opaque && Self.isMostlyLight(image), hasBackground: opaque)
+    let opaque = image.cgImage.map(LogoFile.hasOpaqueCorners) ?? false
+    let logo = StockLogo(image: image, isLight: !opaque && (image.cgImage.map(LogoFile.isMostlyLight) ?? false), hasBackground: opaque)
     memory[key] = logo
     return logo
-  }
-
-  /// True when all four corners are solid, meaning the logo brings its own background.
-  private static func hasOpaqueCorners(_ image: PlatformImage) -> Bool {
-    guard let cgImage = image.cgImage else { return false }
-    let side = 8
-    var pixels = [UInt8](repeating: 0, count: side * side * 4)
-    guard let context = CGContext(data: &pixels, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-    context.draw(cgImage, in: CGRect(x: 0, y: 0, width: side, height: side))
-    let corners = [0, side - 1, side * (side - 1), side * side - 1]
-    return corners.allSatisfy { pixels[$0 * 4 + 3] > 240 }
-  }
-
-  /// True when the logo's visible pixels are nearly all light, like Amazon's white smile.
-  private static func isMostlyLight(_ image: PlatformImage) -> Bool {
-    guard let cgImage = image.cgImage else { return false }
-    let side = 24
-    var pixels = [UInt8](repeating: 0, count: side * side * 4)
-    guard let context = CGContext(data: &pixels, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-    context.draw(cgImage, in: CGRect(x: 0, y: 0, width: side, height: side))
-    var visible = 0.0, light = 0.0
-    for index in stride(from: 0, to: pixels.count, by: 4) {
-      let alpha = Double(pixels[index + 3]) / 255
-      guard alpha > 0.5 else { continue }
-      let luminance = (0.299 * Double(pixels[index]) + 0.587 * Double(pixels[index + 1]) + 0.114 * Double(pixels[index + 2])) / 255 / alpha
-      visible += 1
-      if luminance > 0.88 { light += 1 }
-    }
-    return visible > 0 && light / visible > 0.7
   }
 }

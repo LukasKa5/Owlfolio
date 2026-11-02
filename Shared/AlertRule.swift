@@ -200,7 +200,11 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
   }
 
   /// Smart alerts are part of Dipwise Pro.
-  var requiresPro: Bool { category != .zones }
+  /// Anything beyond a buy or sell zone.
+  var isSmart: Bool { category != .zones }
+  /// The everyday protections stay free: a big drop, a big day, a stop loss, and a profit target.
+  /// Technical signals, crowd alerts and the rest are Pro.
+  var requiresPro: Bool { isSmart && ![.dropFromHigh, .dailyMove, .stopLoss, .profitTarget].contains(self) }
 
   static var smart: [AlertKind] { allCases.filter { $0.category != .zones } }
   /// Smart alerts that work from prices alone, which is what widgets, the watch, and counts in copy refer to.

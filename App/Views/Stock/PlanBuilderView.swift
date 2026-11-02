@@ -69,7 +69,7 @@ struct PlanBuilderForm: View {
 
   private var needsPro: Bool {
     guard !subscription.isPro else { return false }
-    return !draft.smart.isEmpty || AlertLimits.activeAlertCount(in: modelContext) + newAlertCount > FreeTier.maxActiveAlerts
+    return draft.smart.contains(where: \.requiresPro) || AlertLimits.activeAlertCount(in: modelContext) + newAlertCount > FreeTier.maxActiveAlerts
   }
 
   var body: some View {

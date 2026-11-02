@@ -29,7 +29,7 @@ final class Holding {
   /// The one sell plan for this stock: a sell zone or an exact sell price.
   var sellZone: PriceAlert? { activeAlerts.first { $0.kind == .sellZone || $0.kind == .priceAbove } }
   /// Smart alerts beyond the buy and sell plan.
-  var smartAlerts: [PriceAlert] { activeAlerts.filter { $0.kind.requiresPro } }
+  var smartAlerts: [PriceAlert] { activeAlerts.filter { $0.kind.isSmart } }
 
   var isOwned: Bool { shares > 0 }
 

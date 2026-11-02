@@ -25,7 +25,7 @@ struct Achievement: Identifiable {
   @MainActor
   static func all(progress: ProgressStore, holdings: [Holding], quotes: [String: Quote]) -> [Achievement] {
     let alerts = holdings.flatMap { $0.alerts ?? [] }
-    let smartKinds = Set(alerts.filter { $0.kind.requiresPro }.map(\.kind)).count
+    let smartKinds = Set(alerts.filter { $0.kind.isSmart }.map(\.kind)).count
     let hasFullPlan = holdings.contains { $0.buyZone != nil && $0.sellZone != nil }
     let caughtDip = alerts.contains { $0.kind.side == .buy && $0.triggeredAt != nil }
     let oldestActiveDays = alerts.filter(\.isActive).map { Date.now.timeIntervalSince($0.createdAt) / 86_400 }.max() ?? 0

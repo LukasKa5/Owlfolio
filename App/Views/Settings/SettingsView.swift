@@ -104,12 +104,8 @@ struct SettingsView: View {
         }
       }
       Toggle(isOn: $headsUpEnabled) {
-        HStack(spacing: 6) {
-          Label("Heads-up when close", systemImage: "waveform.path.ecg")
-          if !subscription.isPro { ProBadge() }
-        }
+        Label("Heads-up when close", systemImage: "waveform.path.ecg")
       }
-      .disabled(!subscription.isPro)
       Toggle(isOn: $quietAlerts) {
         Label("Deliver quietly", systemImage: "moon")
       }

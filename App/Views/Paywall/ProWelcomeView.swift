@@ -22,6 +22,9 @@ struct ProWelcomeView: View {
     ("bell.badge.fill", "Every smart alert, on every stock"),
     ("chart.line.uptrend.xyaxis", "Your odds and your portfolio's risk"),
     ("person.3.fill", "The full flock report"),
+    ("flag.checkered", "Your portfolio vs any ETF or index"),
+    ("leaf.circle.fill", "Passive income planner"),
+    ("sparkles", "And much more"),
   ]
 
   var body: some View {
@@ -61,8 +64,8 @@ struct ProWelcomeView: View {
                 .position(x: w * 0.42, y: h * 0.8 - 54)
             }
           }
-          .frame(height: 210)
-          .padding(.bottom, 30)
+          .frame(height: size.height < 760 ? 120 : 190)
+          .padding(.bottom, size.height < 760 ? 10 : 24)
           .accessibilityHidden(true)
 
           VStack(spacing: 8) {
@@ -77,13 +80,13 @@ struct ProWelcomeView: View {
           .opacity(titleIn ? 1 : 0)
           .offset(y: titleIn ? 0 : 12)
 
-          VStack(alignment: .leading, spacing: 14) {
+          VStack(alignment: .leading, spacing: 10) {
             ForEach(rows.indices, id: \.self) { index in
               HStack(spacing: 14) {
                 Image(systemName: rows[index].0)
                   .font(.subheadline.weight(.semibold))
                   .foregroundStyle(Palette.buy)
-                  .frame(width: 34, height: 34)
+                  .frame(width: 32, height: 32)
                   .background(Palette.buy.opacity(0.14), in: .circle)
                   .accessibilityHidden(true)
                 Text(rows[index].1)
@@ -96,7 +99,7 @@ struct ProWelcomeView: View {
             }
           }
           .frame(maxWidth: 340, alignment: .leading)
-          .padding(.top, 26)
+          .padding(.top, 20)
           .padding(.horizontal, 24)
           Spacer(minLength: 12)
           Button(action: onDone) {

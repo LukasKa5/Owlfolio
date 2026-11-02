@@ -39,17 +39,40 @@ So the target is realistic only with sustained installs: about 15,000–30,000 a
 3. **Dippy.** A memorable mascot drives word of mouth and retention (Duolingo is the model), and the streak and daily brief create a habit.
 4. **Apple-native depth.** Widgets, Apple Watch, and complications are things getquin and Delta do poorly.
 
+## Free and Pro: the plan for 5,000 paying users
+
+5,000 payers needs about **125,000–250,000 installs** at the 2–4% install-to-paid rate above, so roughly 7,000–14,000 installs a month for 18 months, and more to replace churn. Installs come mostly from search, featuring and ratings, so free users' reviews are part of the revenue plan. At about €42 a year after Apple's cut, and before VAT, 5,000 yearly subscribers is roughly €17,500 a month. Treat all of this as an estimate: Dipwise has no real conversion data yet.
+
+**The rule: free does the job people came for. Pro answers the next question.**
+
+| Free, so people recommend it | Pro, so serious investors pay |
+|---|---|
+| Unlimited watchlist, 10 alerts (was 3) | Unlimited alerts |
+| Buy and sell zones, heads-up when close (was Pro) | Your own heads-up distance |
+| 4 everyday smart alerts: big drop, big day, stop loss, profit target (was none) | 24 technical and crowd alerts, with thresholds |
+| Portfolio, CSV import, widgets, Apple Watch, Mac app and menu bar | Portfolio vs any index, risk, income planner, dividend calendar |
+| Earnings dates, 30-day odds, a Live Activity for one stock | All odds, what earnings mean for you, the whole portfolio live |
+| Flock mood and crowd zones on stocks you watch | Full crowd report, top investors, follow their moves |
+
+Why it should work:
+- The old limit of 3 alerts meant one and a half stocks. That's the kind of limit that earns one-star reviews, and it stopped people before they built a habit.
+- People pay after they've come to rely on something. Ten alerts lets the habit form, and alert number eleven arrives when they already trust Dippy.
+- Every lock is a moment with a live demo behind it rather than a wall.
+- The rating prompt now appears once, after the first alert fires, the moment the app has just proved itself. It never appears during setup.
+
+Watch once it's live: install to trial, trial to paid, and rating. If trials drop below about 4% of onboarded users, try 7 alerts before moving anything else behind Pro. Don't tighten free features people already have, because that's what turns reviews bad.
+
 ## What's in Pro (≈€5 a month)
 
 | Feature | Why people pay |
 |---|---|
-| Unlimited buy and sell zones (free: 3) | The core habit; the limit is felt in week one |
-| 27 smart alerts (RSI, MACD, golden cross, trailing stops…) | Replaces paid tools like TradingView alerts |
+| Unlimited alerts (free: 10) | Five stocks with a buy and sell zone is plenty to love the app; serious investors outgrow it |
+| 24 more smart alerts (RSI, MACD, golden cross, trailing stops…) | Replaces paid tools like TradingView alerts |
 | Odds for every plan | Unique; nobody else shows the chance a level is reached |
 | Top investors, their portfolios and moves, follow with notifications | eToro's most valuable feature, broker-independent |
 | What the flock owns, buys, and sells; what it does on dips | Crowd data people currently pay $50–60 a year for (insider and Congress trackers) |
 | Your portfolio vs the S&P 500 | The question every investor asks; Pro in Delta and Parqet |
-| Heads-up before a zone, dividend calendar | Strong for dividend investors, a huge segment |
+| Dividend calendar, heads-up distance | Strong for dividend investors, a huge segment |
 
 ## Pricing
 

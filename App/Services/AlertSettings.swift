@@ -66,5 +66,6 @@ enum AlertSettings {
 }
 
 enum FreeTier {
-  static let maxActiveAlerts = 3
+  /// Enough for five stocks with a buy and a sell zone: plenty to love the app, and where a serious investor outgrows it.
+  static let maxActiveAlerts = 10
 }

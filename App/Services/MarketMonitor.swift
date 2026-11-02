@@ -9,7 +9,7 @@ enum MarketMonitor {
     await quotes.refresh(symbols: holdings.map(\.symbol))
 
     let alerts = holdings.flatMap { $0.alerts ?? [] }
-    let headsUp = AlertSettings.isPro && AlertSettings.headsUpEnabled ? AlertSettings.headsUpThreshold : nil
+    let headsUp = AlertSettings.headsUpEnabled ? AlertSettings.headsUpThreshold : nil
     let crowdSymbols = alerts.filter { $0.isActive && $0.kind.needsCrowd }.map(\.symbol)
     let crowd = await flock?.crowdFacts(for: crowdSymbols, quotes: quotes.quotes) ?? [:]
     let events = AlertEngine.evaluate(alerts, quotes: quotes.quotes, headsUpThreshold: headsUp, crowd: crowd)
