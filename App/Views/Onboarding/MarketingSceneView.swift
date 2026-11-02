@@ -62,7 +62,7 @@ struct MarketingSceneView: View {
         ProFeatureTour(feature: feature)
       } else if scene == "flag" {
         ZStack {
-          Palette.canvas
+          Rectangle().fill(Palette.canvas)
           LivelyOwl(mood: .calm, greeting: .wave)
             .environment(\.dippyOutfit, .flagSK)
             .frame(width: 200, height: 230)

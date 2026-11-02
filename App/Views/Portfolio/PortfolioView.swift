@@ -67,7 +67,7 @@ struct PortfolioView: View {
     }
     .navigationTitle("Portfolio")
     .navigationBarTitleDisplayMode(.inline)
-    .sheet(isPresented: $showsCashEditor) {
+    .dipwiseSheet(isPresented: $showsCashEditor) {
       CashEditorView(cash: $cash, currency: quotes.baseCurrency)
         .presentationDetents([.height(260)])
     }
@@ -321,7 +321,7 @@ struct PortfolioView: View {
       }
       .buttonStyle(.bordered)
       .tint(Palette.buy)
-      .sheet(isPresented: $showsLivePaywall) { PaywallView() }
+      .dipwiseSheet(isPresented: $showsLivePaywall) { PaywallView() }
     }
   }
 

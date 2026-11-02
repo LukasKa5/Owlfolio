@@ -78,7 +78,7 @@ struct HomeView: View {
           Button("Add Stock", systemImage: "plus") { showsAddStock = true }
         }
       }
-      .sheet(isPresented: $showsProgress) { ProgressHubView() }
+      .dipwiseSheet(isPresented: $showsProgress) { ProgressHubView() }
       .navigationDestination(isPresented: $showsIncome) { IncomePlannerView() }
       .dipwiseCover(isPresented: $showsDesk) { DeskModeView() }
       .onFoldableChange { isFoldable = $0 || HomeView.forcesFoldable }
@@ -92,13 +92,13 @@ struct HomeView: View {
       .navigationDestination(isPresented: $router.showsProfile) {
         InvestorProfileView()
       }
-      .sheet(isPresented: $showsAddStock) {
+      .dipwiseSheet(isPresented: $showsAddStock) {
         AddStockView { symbol in
           router.homePath = [symbol]
         }
       }
-      .sheet(isPresented: $showsImport) { ImportPortfolioView() }
-      .sheet(isPresented: $showsAddPosition) {
+      .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
+      .dipwiseSheet(isPresented: $showsAddPosition) {
         AddPositionSheet { showsAddStock = true }
       }
       .onChange(of: router.addStockRequests) { showsAddStock = true }
@@ -415,7 +415,7 @@ struct DisclaimerFooter: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.tint)
-        .sheet(isPresented: $showsPaywall) { PaywallView() }
+        .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
       }
       Text("Market data may be delayed. Dipwise is not a broker and doesn't give investment advice.")
     }

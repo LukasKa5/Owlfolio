@@ -48,6 +48,12 @@ struct RootView: View {
     .tint(Palette.green)
     .fontDesign(.rounded)
     .preferredColorScheme(appearance.colorScheme)
+    #if os(macOS)
+    // A Mac sheet's title and button bars come from its window, which only follows the app's appearance.
+    .onChange(of: appearance, initial: true) { _, mode in
+      NSApp.appearance = mode.colorScheme.map { NSAppearance(named: $0 == .dark ? .darkAqua : .aqua) } ?? nil
+    }
+    #endif
     .onOpenURL { router.handle(url: $0) }
     .task(id: scenePhase) {
       // Keep prices fresh while the app is open.

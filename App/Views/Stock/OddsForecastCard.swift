@@ -343,7 +343,7 @@ private struct CompactProLock: ViewModifier {
           }
           .buttonStyle(.plain)
         }
-        .sheet(isPresented: $showsPaywall) { PaywallView() }
+        .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     } else {
       content
     }

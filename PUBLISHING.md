@@ -1,0 +1,47 @@
+# Publishing Dipwise
+
+Everything here needs your accounts, your money or your decision. In this order.
+
+## 1. Decide the App Store record (start here)
+
+App Store Connect already has a record named Dipwise with the bundle ID `app.dipwise`, connected to a different Bitrig project. This project builds as `app.bitrig.lukaskaniansky.dipwise`, and its `appStoreConnect/app.json` still names an old placeholder.
+
+Pick one record, then tell Claude which so it can connect this project and line up the bundle IDs, iCloud container and App Group. Changing the bundle ID later means a new app with no reviews, so settle this first.
+
+## 2. Things that must exist before review
+
+| What | Where | Why it blocks |
+|---|---|---|
+| Support email | `App/Services/AppLinks.swift`, `Marketing/AppStore/PrivacyPolicy.md` (now `support@example.com`) | Apple requires working support contact |
+| Public privacy policy page | Any website, using `Marketing/AppStore/PrivacyPolicy.md` | Required URL in App Store Connect |
+| App Privacy answers | App Store Connect > App Privacy | Required; cover the Flock's anonymous data and accounts |
+| Paid Apple Developer Program, paid apps agreement, tax and bank | App Store Connect > Business | Needed to sell Pro |
+| Pro products: `dipwise.pro.monthly` €6.99, `dipwise.pro.yearly` €49.99 with 7-day trial, `dipwise.pro.lifetime` €149.99 | App Store Connect | Submit with the first build, each with a paywall review screenshot |
+| Licensed market data | Deploy `Backend/quote-proxy` with a paid data key, then set `MarketData.proxyURL` | Yahoo's unofficial API isn't licensed for a commercial app |
+| Flock in Production | CloudKit Console > Deploy Schema Changes | TestFlight and App Store builds can't use the Flock without it |
+
+## 3. Needed for what the screenshots and listing promise
+
+- **Instant alerts:** in the same worker, create the KV namespace (the id in `wrangler.toml` is a placeholder) and add the APNs secrets. Until then alerts depend on background refresh, so check the "the moment it dips" wording against how it really behaves.
+- **Earnings:** the data plan must include Twelve Data's earnings endpoint, and `/earnings` has never run live. Without it, release builds show no earnings, so remove the earnings screenshot.
+- **Accounts:** deploy the worker, add password reset (needs an email service), set `GoogleAuth.clientID`, and revoke Apple sign-in on deletion. If any of this slips, hide email and Google sign-in for launch.
+- **Logos:** check the terms of Parqet's logo service and financialmodelingprep.com, or move to a licensed source.
+- **Flock's first weeks:** the Flock screenshots use sample members and the real Flock starts empty. Decide how you'll seed it, or lead with other features until it has members.
+
+## 4. Test on real devices
+
+- iPhone: notifications, Live Activity on the Lock Screen and Dynamic Island, widgets on the Home Screen, Control Center button.
+- Apple Watch: app and complications.
+- iPhone Duo, if you can get one: closed, open and Desk Mode.
+- Mac: sidebar, menu bar panel, sheets, sign-in, in both light and dark.
+- Real purchases: a TestFlight build with a Sandbox account, including restore, on iPhone and Mac.
+
+## 5. Upload
+
+1. Archive and upload the build, then fill in the listing from `Marketing/AppStore/Listing.md`.
+2. Upload screenshots from `Marketing/AppStore/`: iPhone, iPhone Duo, iPad, Watch and `Mac-2880x1800/`. Run `swift Marketing/ScreenshotStudio/validate_assets.swift Marketing/AppStore` first.
+3. Add a demo note for App Review: the app works with no account.
+4. Submit with the three Pro products attached.
+5. Write to Apple's featuring team through App Store Connect, at least 2 weeks before launch: Mac menu bar, iPhone Duo Desk Mode, Live Activities, Watch, accessibility.
+
+Apple's device frames in the store images are used under the Apple Design Resources license. Follow Apple's marketing guidelines: https://developer.apple.com/app-store/marketing/guidelines/

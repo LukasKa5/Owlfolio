@@ -27,7 +27,7 @@ struct AccountStep: View {
       .frame(maxWidth: 380)
       .padding(.horizontal, 28)
     }
-    .sheet(isPresented: $showsEmail) { CreateAccountView(onDone: onSignedIn) }
+    .dipwiseSheet(isPresented: $showsEmail) { CreateAccountView(onDone: onSignedIn) }
   }
 }
 
@@ -48,6 +48,17 @@ struct SignInButtons: View {
 
   var body: some View {
     VStack(spacing: 12) {
+      #if os(macOS)
+      // Apple's own button draws small and boxy on the Mac, so both buttons are drawn alike here.
+      Button(action: signInWithApple) {
+        providerLabel("Sign in with Apple") {
+          Image(systemName: "apple.logo")
+            .font(.system(size: 19, weight: .medium))
+            .foregroundStyle(.black)
+        }
+      }
+      .buttonStyle(.plain)
+      #else
       SignInWithAppleButton(.signIn) { request in
         request.requestedScopes = [.fullName, .email]
       } onCompletion: { result in
@@ -64,17 +75,12 @@ struct SignInButtons: View {
       .signInWithAppleButtonStyle(isOnDark ? .white : .black)
       .frame(height: 52)
       .clipShape(.capsule)
+      #endif
       if showsGoogle {
         Button(action: signInWithGoogle) {
-          HStack(spacing: 10) {
+          providerLabel("Sign in with Google") {
             GoogleMark().frame(width: 20, height: 20)
-            Text("Sign in with Google")
-              .font(.system(size: 19, weight: .medium))
-              .foregroundStyle(.black)
           }
-          .frame(maxWidth: .infinity, minHeight: 52)
-          .background(.white, in: .capsule)
-          .overlay { Capsule().strokeBorder(.black.opacity(isOnDark ? 0 : 0.15)) }
         }
         .buttonStyle(.plain)
       }
@@ -86,6 +92,40 @@ struct SignInButtons: View {
       }
     }
   }
+
+  private func providerLabel<Mark: View>(_ title: LocalizedStringKey, @ViewBuilder mark: () -> Mark) -> some View {
+    HStack(spacing: 10) {
+      mark()
+      Text(title)
+        .font(.system(size: 19, weight: .medium))
+        .foregroundStyle(.black)
+    }
+    .frame(maxWidth: .infinity, minHeight: 52)
+    .background(.white, in: .capsule)
+    .overlay { Capsule().strokeBorder(.black.opacity(isOnDark ? 0 : 0.15)) }
+    .contentShape(.capsule)
+  }
+
+  #if os(macOS)
+  private func signInWithApple() {
+    let request = ASAuthorizationAppleIDProvider().createRequest()
+    request.requestedScopes = [.fullName, .email]
+    let controller = ASAuthorizationController(authorizationRequests: [request])
+    let delegate = AppleSignInDelegate { result in
+      switch result {
+      case .success(let credential):
+        AccountStore.shared.signIn(with: credential)
+        onSignedIn()
+      case .failure(let error):
+        show(error)
+      }
+    }
+    AppleSignInDelegate.current = delegate
+    controller.delegate = delegate
+    controller.presentationContextProvider = delegate
+    controller.performRequests()
+  }
+  #endif
 
   private func signInWithGoogle() {
     #if os(iOS)
@@ -128,3 +168,27 @@ private struct GoogleMark: View {
     .accessibilityHidden(true)
   }
 }
+
+#if os(macOS)
+/// Carries one Sign in with Apple request made from the Mac's own button.
+private final class AppleSignInDelegate: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+  @MainActor static var current: AppleSignInDelegate?
+  private let completion: (Result<ASAuthorizationAppleIDCredential, Error>) -> Void
+
+  init(completion: @escaping (Result<ASAuthorizationAppleIDCredential, Error>) -> Void) {
+    self.completion = completion
+  }
+
+  func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+    if let credential = authorization.credential as? ASAuthorizationAppleIDCredential { completion(.success(credential)) }
+  }
+
+  func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+    completion(.failure(error))
+  }
+
+  func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+    NSApp.keyWindow ?? ASPresentationAnchor()
+  }
+}
+#endif

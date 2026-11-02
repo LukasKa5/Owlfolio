@@ -30,6 +30,15 @@ extension SearchFieldPlacement {
 }
 
 extension View {
+  /// A sheet that's navy in dark mode and unchanged in light mode.
+  func dipwiseSheet<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View {
+    sheet(isPresented: isPresented, onDismiss: onDismiss) { content().modifier(SheetSurface()) }
+  }
+
+  func dipwiseSheet<Item: Identifiable, Content: View>(item: Binding<Item?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (Item) -> Content) -> some View {
+    sheet(item: item, onDismiss: onDismiss) { content($0).modifier(SheetSurface()) }
+  }
+
   /// Text that shrinks to fit on iPhone and iPad. The Mac has the room, and it shrinks such text even when it fits.
   @ViewBuilder func dipwiseScale(_ factor: CGFloat) -> some View {
     #if os(macOS)
@@ -90,7 +99,7 @@ extension View {
     #if os(iOS)
     fullScreenCover(isPresented: isPresented, onDismiss: onDismiss, content: content)
     #else
-    sheet(isPresented: isPresented, onDismiss: onDismiss, content: content)
+    dipwiseSheet(isPresented: isPresented, onDismiss: onDismiss, content: content)
     #endif
   }
 
@@ -184,3 +193,35 @@ extension Image {
   init(platformImage: UIImage) { self.init(uiImage: platformImage) }
 }
 #endif
+
+extension EnvironmentValues {
+  /// True inside a sheet, where the canvas turns navy in dark mode.
+  @Entry var isSheetSurface = false
+}
+
+private struct SheetSurface: ViewModifier {
+  @Environment(\.colorScheme) private var colorScheme
+
+  func body(content: Content) -> some View {
+    if colorScheme == .dark {
+      content
+        .environment(\.isSheetSurface, true)
+        .presentationBackground(Color("SheetBackground"))
+        #if os(macOS)
+        // A Mac sheet's title and button bars are part of its window.
+        .containerBackground(Color("SheetBackground"), for: .window)
+        .toolbarBackground(Color("SheetBackground"), for: .windowToolbar)
+        #endif
+    } else {
+      content
+        .environment(\.isSheetSurface, true)
+    }
+  }
+}
+
+/// The background behind cards: near-black in dark mode, navy when that's inside a sheet.
+struct DipwiseCanvas: ShapeStyle {
+  func resolve(in environment: EnvironmentValues) -> Color {
+    environment.isSheetSurface && environment.colorScheme == .dark ? Color("SheetBackground") : Color("CanvasBackground")
+  }
+}

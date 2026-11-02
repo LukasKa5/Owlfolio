@@ -76,7 +76,7 @@ struct WatchlistView: View {
         }
       }
       .navigationDestination(for: String.self) { StockDetailView(symbol: $0) }
-      .sheet(isPresented: $showsAddStock) {
+      .dipwiseSheet(isPresented: $showsAddStock) {
         AddStockView { symbol in path = [symbol] }
       }
     }

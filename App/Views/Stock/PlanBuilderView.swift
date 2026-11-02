@@ -240,7 +240,7 @@ struct PlanBuilderForm: View {
       }
     }
     .navigationBarBackButtonHidden(isNewStock)
-    .sheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     .onAppear {
       guard !didLoad else { return }
       didLoad = true

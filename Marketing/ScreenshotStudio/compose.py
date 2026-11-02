@@ -1216,31 +1216,15 @@ def iphone_story(raw, raw_dir):
 
 # MARK: - iPhone Duo
 
-def inner_display(screen, height, crease=True):
-    """iPhone Duo open flat: the inner display in a slim dark frame with an aluminum edge, and the crease of the hinge
-    just catching the light down the middle."""
-    frame = round(height * 0.012)
-    k = height / screen.height
-    w, h = round(screen.width * k), round(height)
-    device = Image.new("RGBA", (w + frame * 2, h + frame * 2), (0, 0, 0, 0))
-    d = ImageDraw.Draw(device)
-    r = round(h * 0.045)
-    d.rounded_rectangle((0, 0, device.width - 1, device.height - 1), radius=r + frame, fill=(14, 14, 16, 255), outline=(170, 176, 182, 255), width=max(3, frame // 3))
-    image = screen.convert("RGB").resize((w, h), Image.LANCZOS)
-    device.paste(image, (frame, frame), rounded_mask((w, h), r))
-    if crease:
-        fold = Image.new("RGBA", device.size, (0, 0, 0, 0))
-        ImageDraw.Draw(fold).rectangle((device.width // 2 - 2, frame, device.width // 2 + 2, device.height - frame), fill=(0, 0, 0, 16))
-        device.alpha_composite(fold)
-    return device
-
-
 def duo_story(raw, raw_dir):
     """The iPhone Duo set, eight images: Desk Mode standing on its edge, the inner display, and the everyday screens."""
     W, H = 2007, 2853
     k = W / 1320
     story = ForestStory((W, H), 8, 1500)
     bezel = Bezel("iphone-duo-outer-landscape", upside_down=True)
+    # Apple's own frames, open and closed, at their true sizes against each other.
+    inner = Bezel("iphone-duo-inner-portrait")
+    outer = Bezel("iphone-duo-outer-portrait")
     x = story.x
     caption = font(ROUNDED, 74, "Semibold")
 
@@ -1273,7 +1257,8 @@ def duo_story(raw, raw_dir):
     ]:
         story.title(index, text, 180, 190)
         line(index, sub, 610)
-        story.place(index, inner_display(raw(name), 2040), W / 2, 760)
+        device, _ = inner.device(raw(name), 2130)
+        story.place(index, device, W / 2, 760)
 
     # The everyday screens, on the outer display, closed in the hand.
     for index, text, sub, name in [
@@ -1283,7 +1268,8 @@ def duo_story(raw, raw_dir):
     ]:
         story.title(index, text, 180, 190)
         line(index, sub, 610)
-        story.place(index, inner_display(raw(name), 2040, crease=False), W / 2, 760)
+        device, _ = outer.device(raw(name), 1760)
+        story.place(index, device, W / 2, 800)
 
     return story.frames(["01-built-for-duo", "02-plans-and-flock", "03-inner-display", "04-buy-zone", "05-odds", "06-alert", "07-smart-alerts", "08-flock"]), story.canvas
 

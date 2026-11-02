@@ -37,8 +37,8 @@ struct AlertInsightsView: View {
     .background(Palette.canvas)
     .navigationTitle("Insights")
     .navigationBarTitleDisplayMode(.inline)
-    .sheet(item: $planHolding) { PlanBuilderView(holding: $0) }
-    .sheet(item: $signalRequest) { request in
+    .dipwiseSheet(item: $planHolding) { PlanBuilderView(holding: $0) }
+    .dipwiseSheet(item: $signalRequest) { request in
       PlanBuilderView(holding: request.holding, suggestion: request.suggestion)
     }
   }

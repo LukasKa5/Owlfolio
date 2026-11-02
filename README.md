@@ -54,6 +54,8 @@ Not on the App Store yet.
 
 ## What's left before launch
 
+The ordered checklist is in `PUBLISHING.md`.
+
 Must do:
 
 1. **App Store Connect record.** The connected record uses the bundle ID `app.bitrig.new.b4536f9a-42fb-4a06-a480-36c5362c8e18`, the app builds as `app.bitrig.lukaskaniansky.dipwise`. They have to match. There may also be a duplicate Dipwise record to clean up, which could be why the plain name "Dipwise" was refused in German.
@@ -72,7 +74,7 @@ Should do:
 - Go through every screen in every language. Recent strings were translated without a native speaker reading them.
 - Screen-by-screen check of Dippy with outfits on, the latest layout fix hasn't been looked at everywhere.
 - In the App Store images only the header, videos and search images are localized. Screenshots are English, with English app screens.
-- iPad screenshots use older captures than the iPhone set.
+- iPad and iPhone Duo screenshots use older captures than the iPhone set.
 - The odds and Fear & Greed screenshots are drawn by hand from demo numbers. Keep them in line with the real screens if those change.
 
 ## Ideas for after launch
