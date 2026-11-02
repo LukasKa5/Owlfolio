@@ -1216,6 +1216,23 @@ def iphone_story(raw, raw_dir):
 
 # MARK: - iPhone Duo
 
+def duo_lock_screen(raw):
+    """The lock screen as the outer display shows it: the camera has the corner, so the status sits in the edge column
+    beneath it, exactly where the app screens show it, instead of under the camera."""
+    screen = raw("duo-outer-lock").convert("RGB")
+    # The wallpaper blended across where the icons were, column by column, so no patch shows.
+    pixels = screen.load()
+    for x in range(1040, 1310):
+        above, below = pixels[x, 54], pixels[x, 126]
+        for y in range(55, 126):
+            t = (y - 54) / 72
+            pixels[x, y] = tuple(round(a * (1 - t) + b * t) for a, b in zip(above, below))
+    status = raw("duo-outer-plan").convert("L").crop((1160, 320, 1335, 450))
+    ink = status.point(lambda v: 255 if v < 110 else (0 if v > 200 else round((200 - v) * 255 / 90)))
+    screen.paste((255, 255, 255), (1160, 320), ink)
+    return screen
+
+
 def duo_story(raw, raw_dir):
     """The iPhone Duo set, eight images: Desk Mode standing on its edge, the inner display, and the everyday screens."""
     W, H = 2007, 2853
@@ -1268,7 +1285,7 @@ def duo_story(raw, raw_dir):
     ]:
         story.title(index, text, 180, 190)
         line(index, sub, 610)
-        device, _ = outer.device(raw(name), 1760)
+        device, _ = outer.device(duo_lock_screen(raw) if name == "duo-outer-lock" else raw(name), 1760)
         story.place(index, device, W / 2, 800)
 
     return story.frames(["01-built-for-duo", "02-plans-and-flock", "03-inner-display", "04-buy-zone", "05-odds", "06-alert", "07-smart-alerts", "08-flock"]), story.canvas
