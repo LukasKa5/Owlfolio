@@ -93,7 +93,7 @@ struct MarketingHomeScreen: View {
         .environment(\.colorScheme, .dark)
         .padding(16)
         .frame(width: size.width, height: size.height)
-        .background(Brand.nightMiddle, in: .rect(cornerRadius: 24, style: .continuous))
+        .background(Brand.widgetNavy, in: .rect(cornerRadius: 24, style: .continuous))
         .overlay {
           RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 1)
         }

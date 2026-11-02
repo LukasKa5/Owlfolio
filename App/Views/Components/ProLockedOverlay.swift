@@ -32,7 +32,7 @@ struct ProLockedModifier: ViewModifier {
           .background(.regularMaterial, in: .rect(cornerRadius: 24))
         }
       }
-      .dipwiseSheet(item: $tour) { ProFeatureTour(feature: $0) }
+      .sheet(item: $tour) { ProFeatureTour(feature: $0) }
   }
 }
 

@@ -78,7 +78,7 @@ struct FlockView: View {
       .navigationDestination(for: String.self) { symbol in
         FlockDetailView(symbol: symbol)
       }
-      .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+      .sheet(isPresented: $showsPaywall) { PaywallView() }
     }
   }
 

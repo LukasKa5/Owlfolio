@@ -30,15 +30,6 @@ extension SearchFieldPlacement {
 }
 
 extension View {
-  /// Every sheet in Dipwise is the same navy, whatever the system appearance.
-  func dipwiseSheet<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View {
-    sheet(isPresented: isPresented, onDismiss: onDismiss) { content().modifier(NavySheet()) }
-  }
-
-  func dipwiseSheet<Item: Identifiable, Content: View>(item: Binding<Item?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (Item) -> Content) -> some View {
-    sheet(item: item, onDismiss: onDismiss) { content($0).modifier(NavySheet()) }
-  }
-
   /// Gives a sheet a size that suits a Mac window. iPhone and iPad sheets size themselves.
   @ViewBuilder func dipwiseMacSheet(width: CGFloat = 520, height: CGFloat = 640) -> some View {
     #if os(macOS)
@@ -97,13 +88,9 @@ extension View {
 
   func dipwiseCover<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View {
     #if os(iOS)
-    fullScreenCover(isPresented: isPresented, onDismiss: onDismiss) {
-      content()
-        .environment(\.colorScheme, .dark)
-        .background(Brand.nightMiddle.ignoresSafeArea())
-    }
+    fullScreenCover(isPresented: isPresented, onDismiss: onDismiss, content: content)
     #else
-    dipwiseSheet(isPresented: isPresented, onDismiss: onDismiss, content: content)
+    sheet(isPresented: isPresented, onDismiss: onDismiss, content: content)
     #endif
   }
 
@@ -197,17 +184,3 @@ extension Image {
   init(platformImage: UIImage) { self.init(uiImage: platformImage) }
 }
 #endif
-
-/// The look shared by every sheet.
-private struct NavySheet: ViewModifier {
-  func body(content: Content) -> some View {
-    content
-      .environment(\.colorScheme, .dark)
-      .presentationBackground(Brand.nightMiddle)
-      #if os(macOS)
-      // A Mac sheet's title and button bars come from its window, which needs telling too.
-      .preferredColorScheme(.dark)
-      .toolbarBackground(Brand.nightMiddle, for: .windowToolbar)
-      #endif
-  }
-}

@@ -68,8 +68,8 @@ struct SettingsView: View {
       } message: {
         Text("Dipwise switches the next time you open it.")
       }
-      .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
-      .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
+      .sheet(isPresented: $showsPaywall) { PaywallView() }
+      .sheet(isPresented: $showsImport) { ImportPortfolioView() }
       .dipwiseManageSubscriptions(isPresented: $showsManageSubscription)
       .offerCodeRedemption(isPresented: $showsRedeemCode)
       .task { notificationStatus = await NotificationManager.authorizationStatus() }

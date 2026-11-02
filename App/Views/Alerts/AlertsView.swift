@@ -137,9 +137,9 @@ struct AlertsView: View {
       }
       .refreshable { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }
       .navigationDestination(for: String.self) { StockDetailView(symbol: $0) }
-      .dipwiseSheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quotes[alert.symbol]) }
-      .dipwiseSheet(item: $planHolding) { holding in PlanBuilderView(holding: holding) }
-      .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+      .sheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quotes[alert.symbol]) }
+      .sheet(item: $planHolding) { holding in PlanBuilderView(holding: holding) }
+      .sheet(isPresented: $showsPaywall) { PaywallView() }
     }
   }
 

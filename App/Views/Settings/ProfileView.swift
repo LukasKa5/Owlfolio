@@ -45,11 +45,11 @@ struct ProfileView: View {
     .background(Palette.canvas)
     .navigationTitle("Profile")
     .navigationBarTitleDisplayMode(.inline)
-    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
-    .dipwiseSheet(isPresented: $showsProgress) { ProgressHubView() }
+    .sheet(isPresented: $showsPaywall) { PaywallView() }
+    .sheet(isPresented: $showsProgress) { ProgressHubView() }
     .dipwiseManageSubscriptions(isPresented: $showsManage)
     .offerCodeRedemption(isPresented: $showsRedeem)
-    .dipwiseSheet(isPresented: $showsCreate) { CreateAccountView() }
+    .sheet(isPresented: $showsCreate) { CreateAccountView() }
     .alert("Couldn't delete your account", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
       Button("OK", role: .cancel) {}
     } message: {

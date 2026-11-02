@@ -40,7 +40,7 @@ struct PaywallView: View {
         }
         .font(.footnote.weight(.semibold))
         .foregroundStyle(.white.opacity(0.8))
-        .dipwiseSheet(isPresented: $showsPrivacy) {
+        .sheet(isPresented: $showsPrivacy) {
           NavigationStack { PrivacyPolicyView() }
         }
       }

@@ -46,7 +46,7 @@ struct BenchmarkMenu: View {
       }
       .font(.subheadline.weight(.semibold))
     }
-    .dipwiseSheet(isPresented: $showsSearch) {
+    .sheet(isPresented: $showsSearch) {
       BenchmarkSearch { match in
         symbol = match.symbol
         name = match.name

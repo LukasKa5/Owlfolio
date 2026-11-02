@@ -252,7 +252,7 @@ struct WidgetShowcaseStep: View {
       content()
         .padding(16)
         .frame(width: width, height: Metrics.small)
-        .background(Brand.nightMiddle)
+        .background(Brand.widgetNavy)
         .clipShape(.rect(cornerRadius: 24, style: .continuous))
         .allowsHitTesting(false)
         .overlay {

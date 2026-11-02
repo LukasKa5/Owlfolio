@@ -35,7 +35,7 @@ struct InvestorView: View {
     .background(Palette.canvas)
     .navigationTitle(flock.investor(id)?.nickname ?? "Investor")
     .navigationBarTitleDisplayMode(.inline)
-    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .sheet(isPresented: $showsPaywall) { PaywallView() }
   }
 
   private func header(_ investor: FlockInvestor) -> some View {

@@ -106,7 +106,7 @@ struct OnboardingView: View {
     .foregroundStyle(.white)
     .environment(\.colorScheme, .dark)
     .task { await model.loadQuotes() }
-    .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
+    .sheet(isPresented: $showsPaywall, onDismiss: {
       SnapshotPublisher.publish(context: modelContext)
       onFinish()
     }) {

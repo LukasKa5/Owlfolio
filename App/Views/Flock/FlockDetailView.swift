@@ -75,15 +75,15 @@ struct FlockDetailView: View {
     .background(Palette.canvas)
     .navigationTitle("Crowd Report")
     .navigationBarTitleDisplayMode(.inline)
-    .dipwiseSheet(isPresented: $showsAddStock) {
+    .sheet(isPresented: $showsAddStock) {
       NavigationStack {
         StockSetupView(match: SymbolMatch(symbol: symbol, name: quote?.name ?? symbol, exchange: "", type: "")) { _ in
           showsAddStock = false
         }
       }
     }
-    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
-    .dipwiseSheet(item: $suggestion) { request in
+    .sheet(isPresented: $showsPaywall) { PaywallView() }
+    .sheet(item: $suggestion) { request in
       PlanBuilderView(holding: request.holding, suggestion: request.suggestion)
     }
     .task {

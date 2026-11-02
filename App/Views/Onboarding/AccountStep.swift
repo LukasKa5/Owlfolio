@@ -27,7 +27,7 @@ struct AccountStep: View {
       .frame(maxWidth: 380)
       .padding(.horizontal, 28)
     }
-    .dipwiseSheet(isPresented: $showsEmail) { CreateAccountView(onDone: onSignedIn) }
+    .sheet(isPresented: $showsEmail) { CreateAccountView(onDone: onSignedIn) }
   }
 }
 

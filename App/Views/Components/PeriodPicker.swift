@@ -41,7 +41,7 @@ struct PeriodPicker: View {
     .padding(3)
     .background(.quaternary.opacity(0.5), in: .capsule)
     .sensoryFeedback(.selection, trigger: period)
-    .dipwiseSheet(isPresented: $showsCustom) {
+    .sheet(isPresented: $showsCustom) {
       CustomPeriodSheet(period: $period, earliest: earliest)
         .presentationDetents([.medium, .large])
         .presentationBackground(Brand.nightMiddle)

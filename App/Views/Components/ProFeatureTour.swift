@@ -100,7 +100,7 @@ struct ProFeatureTour: View {
     .dipwiseMacClose { dismiss() }
     .dipwiseMacSheet(width: 600, height: 720)
     .environment(\.colorScheme, .dark)
-    .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
+    .sheet(isPresented: $showsPaywall, onDismiss: {
       if subscription.isPro { dismiss() }
     }) { PaywallView() }
   }

@@ -75,14 +75,14 @@ struct StockDetailView: View {
     .background(Palette.canvas)
     .navigationTitle(symbol)
     .navigationBarTitleDisplayMode(.inline)
-    .dipwiseSheet(isPresented: $showsPositionEditor) {
+    .sheet(isPresented: $showsPositionEditor) {
       if let holding { PositionEditorView(holding: holding) }
     }
-    .dipwiseSheet(isPresented: $showsPlanBuilder) {
+    .sheet(isPresented: $showsPlanBuilder) {
       if let holding { PlanBuilderView(holding: holding) }
     }
-    .dipwiseSheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quote) }
-    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .sheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quote) }
+    .sheet(isPresented: $showsPaywall) { PaywallView() }
     .task(id: period) {
       if period.isIntraday { await quotes.loadIntraday(symbols: [symbol]) }
       guard period.needsLongHistory(earliestDaily: quote?.dates.first), fiveYearQuote == nil else { return }

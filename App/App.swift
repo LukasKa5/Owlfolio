@@ -37,7 +37,7 @@ struct DipwiseApp: App {
         #endif
         #if os(macOS)
         .frame(minWidth: 860, minHeight: 600)
-        .formStyle(.grouped)
+        .formStyle(.dipwise)
         #endif
     }
     .modelContainer(Self.container)
