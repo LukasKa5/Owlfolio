@@ -48,7 +48,7 @@ struct FlockView: View {
             if flock.overview.isSample {
               Label("Sample data shown until Flock sync is connected.", systemImage: "info.circle")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
             }
           }
         }
@@ -276,7 +276,7 @@ struct FlockView: View {
     HStack {
       Text("Stocks trading inside the range where most investors plan to buy.")
         .font(.subheadline)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
       Spacer()
       InfoButton(topic: .radar)
     }
@@ -364,12 +364,12 @@ struct FlockView: View {
             TickerBadge(symbol: match.symbol, size: 38)
             VStack(alignment: .leading, spacing: 2) {
               Text(match.symbol).font(.headline)
-              Text(match.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+              Text(match.name).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
             }
             Spacer()
             Image(systemName: "chevron.forward")
               .font(.footnote.weight(.semibold))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
           .padding(14)
           .contentShape(.rect)
@@ -399,7 +399,7 @@ private struct TrendingRow: View {
     HStack(spacing: 14) {
       Text("\(rank)")
         .font(.headline.monospacedDigit())
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .frame(width: 26)
       VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 6) {
@@ -426,7 +426,7 @@ private struct TrendingRow: View {
       }
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .padding(16)
     .contentShape(.rect)
@@ -456,11 +456,11 @@ private struct FlockSnapshotCard: View {
         BuySellBar(buyShare: report.buyShare)
         Text("\(report.watcherCount) investors")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       } else {
         Text(report == nil ? "Loading…" : "Not enough data yet")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
     }
     .padding(16)

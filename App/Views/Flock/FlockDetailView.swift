@@ -58,7 +58,7 @@ struct FlockDetailView: View {
             if report.isSample {
               Label("Sample data shown until Flock sync is connected.", systemImage: "info.circle")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
             }
           } else {
             EmptyHint(systemImage: "person.3", text: "Not enough investors are watching \(symbol) yet. Your alerts help build the flock.")
@@ -120,9 +120,11 @@ struct FlockDetailView: View {
           .buttonStyle(.dipwisePrimary)
           .controlSize(.small)
       } else {
-        Menu("Alert me", systemImage: "bell.badge.fill") {
-          ForEach([AlertKind.crowdBuyZone, .crowdBuying, .topInvestorBuys]) { kind in
-            Button(kind.title, systemImage: kind.systemImage) { crowdAlert(kind) }
+        // These are the stock's normal alerts: they show up in Alerts and in its plan, and switching one here switches it there.
+        let active = crowdKinds.filter { isWatching($0) }.count
+        Menu(active == 0 ? "Alert me" : "Alerts on", systemImage: active == 0 ? "bell.badge.fill" : "bell.fill") {
+          ForEach(crowdKinds) { kind in
+            Toggle(kind.title, systemImage: kind.systemImage, isOn: Binding { isWatching(kind) } set: { _ in crowdAlert(kind) })
           }
         }
         .buttonStyle(.dipwisePrimary)
@@ -142,7 +144,7 @@ struct FlockDetailView: View {
         Spacer()
         Label("From real alerts", systemImage: "person.3.fill")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
         InfoButton(topic: .conviction)
       }
       HStack(spacing: 18) {
@@ -153,7 +155,7 @@ struct FlockDetailView: View {
             .foregroundStyle(report.conviction >= 55 ? Palette.buy : (report.conviction < 45 ? Palette.sell : .primary))
           Text(report.convictionBlurb)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
         }
       }
@@ -175,7 +177,7 @@ struct FlockDetailView: View {
         Spacer()
         Label("Anonymous", systemImage: "eye.slash.fill")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
         InfoButton(topic: .crowdZone)
       }
       VStack(alignment: .leading, spacing: 14) {
@@ -212,7 +214,8 @@ struct FlockDetailView: View {
           Button {
             copyZone(zone, kind: .buyZone)
           } label: {
-            Label("Use the crowd's buy zone", systemImage: "square.on.square")
+            // There's only ever one buy zone per stock, so this moves the user's own rather than adding a second alert.
+            Label(holding?.buyZone == nil ? "Use the crowd's buy zone" : "Move my buy zone to the crowd's", systemImage: "square.on.square")
               .font(.subheadline.weight(.semibold))
               .frame(maxWidth: .infinity)
               .padding(.vertical, 8)
@@ -231,7 +234,7 @@ struct FlockDetailView: View {
     HStack {
       Text("Median \(format(median)) · Average \(format(average))")
         .font(.caption.monospacedDigit())
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
       Spacer()
       InfoButton(topic: .medianAverage)
     }
@@ -249,7 +252,7 @@ struct FlockDetailView: View {
         .font(.subheadline.monospacedDigit())
       Text("· \(count)")
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .accessibilityElement(children: .combine)
   }
@@ -268,7 +271,7 @@ struct FlockDetailView: View {
           if let level = alert.rule.referencePrice, let patience = report.patience(of: level, side: alert.kind.side) {
             Label("Your \(alert.kind.title.lowercased()) is more patient than \(patience.formatted(.percent.precision(.fractionLength(0)))) of investors", systemImage: "person.fill")
               .font(.footnote)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
         }
       }
@@ -288,7 +291,7 @@ struct FlockDetailView: View {
           .frame(height: 60)
         Text("New alerts per week, last 8 weeks")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
     }
   }
@@ -306,7 +309,7 @@ struct FlockDetailView: View {
           }
           Text("Based on buy alerts that fired in the last 6 months, compared with today's price. Past results don't predict the future.")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
       }
     }
@@ -333,7 +336,7 @@ struct FlockDetailView: View {
             .frame(height: 16)
             Text("\(item.count)")
               .font(.caption.monospacedDigit())
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
               .frame(width: 34, alignment: .trailing)
           }
           .accessibilityElement(children: .combine)
@@ -376,7 +379,7 @@ struct FlockDetailView: View {
                   Text(item.symbol).font(.subheadline.weight(.bold))
                   Text(item.overlap, format: .percent.precision(.fractionLength(0)))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 7)
@@ -404,11 +407,11 @@ struct FlockDetailView: View {
             .font(.headline)
           Text("Every stock, every chart, the live feed, and track records.")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         Spacer()
         Image(systemName: "chevron.forward")
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       .padding(18)
       .cardStyle()
@@ -454,7 +457,7 @@ struct FlockDetailView: View {
       VStack(alignment: .leading, spacing: 12) {
         Text("\(symbol) dropped 8% or more from a recent high \(dips.dips) \(dips.dips == 1 ? "time" : "times") in the past year.")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
         HStack(spacing: 10) {
           MiniStat(title: "bought the dip", value: dips.boughtShare.formatted(.percent.precision(.fractionLength(0))), color: Palette.buy)
@@ -484,7 +487,7 @@ struct FlockDetailView: View {
                     .font(.subheadline.weight(.semibold))
                   Text("\((investor.portfolio.weight(of: symbol) ?? 0).formatted(.percent.precision(.fractionLength(0)))) of their portfolio")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                 }
                 Spacer()
                 Text(investor.yearReturn, format: .percent.precision(.fractionLength(0)).sign(strategy: .always()))
@@ -492,7 +495,7 @@ struct FlockDetailView: View {
                   .foregroundStyle(investor.yearReturn >= 0 ? Palette.gain : Palette.loss)
                 Image(systemName: "chevron.forward")
                   .font(.footnote.weight(.semibold))
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
               }
               .contentShape(.rect)
             }
@@ -506,14 +509,38 @@ struct FlockDetailView: View {
 
   // MARK: Actions
 
-  /// Opens the stock's plan with a Flock alert already picked.
+  /// A buy zone taken from the crowd is the stock's one buy zone, so the separate "crowd's buy zone" alert only appears
+  /// for people who already have it.
+  private var crowdKinds: [AlertKind] {
+    (isWatching(.crowdBuyZone) ? [.crowdBuyZone] : []) + [.crowdBuying, .topInvestorBuys]
+  }
+
+  private func isWatching(_ kind: AlertKind) -> Bool {
+    holding?.activeAlerts.contains { $0.kind == kind } ?? false
+  }
+
+  /// Turns a crowd alert on or off straight from the report, as one of the stock's normal alerts.
   private func crowdAlert(_ kind: AlertKind) {
     guard let holding else { return }
-    guard isPro else {
-      showsPaywall = true
-      return
+    if let existing = holding.activeAlerts.first(where: { $0.kind == kind }) {
+      Task { await flock.withdraw(existing) }
+      modelContext.delete(existing)
+      ToastCenter.shared.show("Alert removed", systemImage: "bell.slash")
+    } else {
+      guard isPro else {
+        showsPaywall = true
+        return
+      }
+      let price = quote?.price ?? 0
+      let alert = PriceAlert(rule: AlertRule.defaults(for: kind, price: price, cost: holding.averageCost), priceAtCreation: price)
+      alert.holding = holding
+      if let quote { alert.prime(with: quote) }
+      modelContext.insert(alert)
+      Task { await flock.share(alert) }
+      ToastCenter.shared.show("Dippy is watching \(holding.symbol)", systemImage: "binoculars.fill")
     }
-    suggestion = PlanRequest(holding: holding, suggestion: AlertRule.defaults(for: kind, price: quote?.price ?? 0, cost: holding.averageCost))
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
   }
 
   private func copyZone(_ zone: ClosedRange<Double>, kind: AlertKind) {
@@ -566,7 +593,7 @@ struct MiniStat: View {
         .minimumScaleFactor(0.5)
       Text(title)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .lineLimit(1)
     }
     .frame(maxWidth: .infinity)

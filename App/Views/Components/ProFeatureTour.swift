@@ -89,13 +89,16 @@ struct ProFeatureTour: View {
       }
       .foregroundStyle(.white)
       .background(Brand.nightMiddle.ignoresSafeArea())
+      #if os(iOS)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Close", systemImage: "xmark") { dismiss() }
-            .dipwiseIconButton()
         }
       }
+      #endif
     }
+    .dipwiseMacClose { dismiss() }
+    .dipwiseMacSheet(width: 600, height: 720)
     .environment(\.colorScheme, .dark)
     .sheet(isPresented: $showsPaywall, onDismiss: {
       if subscription.isPro { dismiss() }

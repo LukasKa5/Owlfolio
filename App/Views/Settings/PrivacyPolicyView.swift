@@ -16,7 +16,7 @@ struct PrivacyPolicyView: View {
         section("Not advice", "Dipwise is not a broker and does not give investment advice. Odds, crowd statistics, and signals are information, not recommendations.")
         Text("Questions? Contact us from Settings → Contact Support.")
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       .padding(20)
       .frame(maxWidth: 700, alignment: .leading)
@@ -31,7 +31,7 @@ struct PrivacyPolicyView: View {
       Text(title)
         .font(.title3.bold())
       Text(body)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .fixedSize(horizontal: false, vertical: true)
     }
   }

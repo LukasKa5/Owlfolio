@@ -28,7 +28,7 @@ struct AlertInsightsView: View {
         gaps(insights)
         Text("Odds are estimates from each stock's past year of price moves. They aren't predictions or investment advice.")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       .padding(20)
       .frame(maxWidth: 700)
@@ -61,7 +61,7 @@ struct AlertInsightsView: View {
         HStack(spacing: 2) {
           Text("Plan health")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
           InfoButton(topic: .planHealth)
         }
         Text(insights.healthLabel)
@@ -69,7 +69,7 @@ struct AlertInsightsView: View {
           .fixedSize(horizontal: false, vertical: true)
         Text("Every stock needs a buy zone, a sell zone, and protection.")
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,12 +124,12 @@ struct AlertInsightsView: View {
           .font(.subheadline.weight(.semibold))
         Text(signal.detail)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       Spacer()
       if hasAlert {
         Image(systemName: "bell.fill")
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .accessibilityLabel("Alert already set")
       } else if let holding, let quote = quotes[signal.symbol] {
         Button("Alert me") {
@@ -157,7 +157,7 @@ struct AlertInsightsView: View {
               .foregroundStyle(count > 0 ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
             Text(category.title)
               .font(.caption.weight(.semibold))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
               .lineLimit(1)
               .minimumScaleFactor(0.8)
           }
@@ -184,7 +184,7 @@ struct AlertInsightsView: View {
       if insights.mostLikely.isEmpty {
         Text("Set a few alerts to see their odds.")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       } else {
         VStack(spacing: 14) {
           ForEach(insights.mostLikely.prefix(6)) { item in
@@ -209,7 +209,7 @@ struct AlertInsightsView: View {
                   .frame(height: 6)
                   Text(item.odds.lastTriggeredText)
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                 }
                 Text(item.odds.monthChance, format: .percent.precision(.fractionLength(0)))
                   .font(.headline.monospacedDigit())
@@ -230,7 +230,7 @@ struct AlertInsightsView: View {
       if insights.buyOutcomes.isEmpty && insights.sellOutcomes.isEmpty {
         Text("When your alerts fire, Dippy tracks what the price did next.")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       } else {
         VStack(alignment: .leading, spacing: 14) {
           HStack(spacing: 12) {
@@ -247,7 +247,7 @@ struct AlertInsightsView: View {
               Text(outcome.alert.symbol).font(.subheadline.bold())
               Text(outcome.alert.triggeredAt.map { "fired \($0.formatted(.relative(presentation: .named)))" } ?? "")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
               Spacer()
               ChangeBadge(change: outcome.change)
             }
@@ -268,7 +268,7 @@ struct AlertInsightsView: View {
               Text(outcome.alert.symbol).font(.subheadline.bold())
               Text(outcome.alert.summary(for: quotes[outcome.alert.symbol]))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
               Spacer()
               Text("up \(outcome.change.formatted(.percent.precision(.fractionLength(1))))")
@@ -279,7 +279,7 @@ struct AlertInsightsView: View {
           }
           Text("Consider adding a budget to your buy zones so you're ready next time.")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
       }
     }
@@ -315,7 +315,7 @@ struct AlertInsightsView: View {
                 Text(gap.holding.symbol).font(.subheadline.bold())
                 Text("No \(gap.missing) yet")
                   .font(.caption)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
               }
               Spacer()
               Button("Add") { planHolding = gap.holding }
@@ -350,7 +350,7 @@ private struct InsightSection<Content: View>: View {
             .font(.headline)
           Text(subtitle)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         Spacer()
         if isLocked { ProBadge() }

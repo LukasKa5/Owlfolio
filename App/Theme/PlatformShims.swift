@@ -30,6 +30,35 @@ extension SearchFieldPlacement {
 }
 
 extension View {
+  /// Gives a sheet a size that suits a Mac window. iPhone and iPad sheets size themselves.
+  @ViewBuilder func dipwiseMacSheet(width: CGFloat = 520, height: CGFloat = 640) -> some View {
+    #if os(macOS)
+    frame(minWidth: width, idealWidth: width, minHeight: height, idealHeight: height)
+    #else
+    self
+    #endif
+  }
+
+  /// Macs have no swipe to dismiss, so sheets without a toolbar get a close button there, and the Esc key.
+  @ViewBuilder func dipwiseMacClose(_ close: @escaping () -> Void) -> some View {
+    #if os(macOS)
+    overlay(alignment: .topTrailing) {
+      Button("Close", systemImage: "xmark", action: close)
+        .labelStyle(.iconOnly)
+        .font(.headline)
+        .foregroundStyle(Palette.secondaryText)
+        .frame(width: 36, height: 36)
+        .background(.quaternary, in: .circle)
+        .contentShape(.circle)
+        .buttonStyle(.plain)
+        .keyboardShortcut(.cancelAction)
+        .padding(12)
+    }
+    #else
+    self
+    #endif
+  }
+
   /// A bare icon button: without this the Mac draws a tinted box around it.
   @ViewBuilder func dipwiseIconButton() -> some View {
     #if os(macOS)

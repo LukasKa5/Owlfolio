@@ -47,49 +47,7 @@ struct WatchlistView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      List {
-        if !holdings.isEmpty {
-          Section {
-            summary
-              .listRowBackground(Color.clear)
-              .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-          }
-        }
-        Section {
-          ForEach(sorted) { holding in
-            #if os(macOS)
-            // In a Mac list a navigation link only selects its row, so the whole row is a button instead.
-            Button {
-              path.append(holding.symbol)
-            } label: {
-              WatchlistRow(holding: holding, quote: quotes[holding.symbol])
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(Palette.card)
-            #else
-            NavigationLink(value: holding.symbol) {
-              WatchlistRow(holding: holding, quote: quotes[holding.symbol])
-            }
-            .listRowBackground(Palette.card)
-            #endif
-          }
-          .onDelete { offsets in
-            let items = offsets.map { sorted[$0] }
-            for holding in items {
-              for alert in holding.alerts ?? [] {
-                Task { await flock.withdraw(alert) }
-              }
-              modelContext.delete(holding)
-            }
-            try? modelContext.save()
-            SnapshotPublisher.publish(context: modelContext)
-          }
-        }
-      }
-      .dipwiseGroupedList()
-      .scrollContentBackground(.hidden)
-      .background(Palette.canvas)
+      content
       .navigationTitle("Watchlist")
       .searchable(text: $search, prompt: "Search your stocks")
       .refreshable { await quotes.refresh(symbols: holdings.map(\.symbol)) }
@@ -124,6 +82,79 @@ struct WatchlistView: View {
     }
   }
 
+  @ViewBuilder
+  private var content: some View {
+    #if os(macOS)
+    // Cards on the same canvas as every other screen. A Mac list would draw its own bands and lines.
+    ScrollView {
+      VStack(alignment: .leading, spacing: 18) {
+        if !holdings.isEmpty { summary }
+        if !sorted.isEmpty {
+          VStack(spacing: 0) {
+            ForEach(sorted) { holding in
+              Button {
+                path.append(holding.symbol)
+              } label: {
+                WatchlistRow(holding: holding, quote: quotes[holding.symbol])
+                  .padding(.horizontal, 16)
+                  .padding(.vertical, 12)
+                  .contentShape(.rect)
+              }
+              .buttonStyle(.plain)
+              .contextMenu {
+                Button("Remove from Watchlist", systemImage: "trash", role: .destructive) { remove([holding]) }
+              }
+              if holding.id != sorted.last?.id {
+                Divider().padding(.leading, 72)
+              }
+            }
+          }
+          .cardStyle()
+        }
+      }
+      .padding(.horizontal, 20)
+      .padding(.top, 8)
+      .padding(.bottom, 32)
+      .frame(maxWidth: 900)
+      .frame(maxWidth: .infinity)
+    }
+    .background(Palette.canvas)
+    #else
+    List {
+      if !holdings.isEmpty {
+        Section {
+          summary
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+        }
+      }
+      Section {
+        ForEach(sorted) { holding in
+          NavigationLink(value: holding.symbol) {
+            WatchlistRow(holding: holding, quote: quotes[holding.symbol])
+          }
+          .listRowBackground(Palette.card)
+        }
+        .onDelete { offsets in remove(offsets.map { sorted[$0] }) }
+      }
+    }
+    .dipwiseGroupedList()
+    .scrollContentBackground(.hidden)
+    .background(Palette.canvas)
+    #endif
+  }
+
+  private func remove(_ items: [Holding]) {
+    for holding in items {
+      for alert in holding.alerts ?? [] {
+        Task { await flock.withdraw(alert) }
+      }
+      modelContext.delete(holding)
+    }
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
+  }
+
   private var summary: some View {
     let changes = holdings.compactMap { quotes[$0.symbol]?.change }
     let up = changes.filter { $0 > 0 }.count
@@ -147,7 +178,7 @@ private struct SummaryPill: View {
         .foregroundStyle(color)
       Text(label)
         .font(.caption.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .lineLimit(1)
     .minimumScaleFactor(0.5)
@@ -174,7 +205,7 @@ private struct WatchlistRow: View {
             .lineLimit(1)
           Text(holding.isOwned ? "\(holding.shares.formatted()) shares" : holding.name)
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .lineLimit(1)
         }
         Spacer(minLength: 4)

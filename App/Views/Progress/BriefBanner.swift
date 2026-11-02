@@ -18,7 +18,7 @@ struct BriefBanner: View {
               .font(.headline)
             Text(streak > 0 ? "1 minute · keep your \(streak)-day streak" : "1 minute · start a streak today")
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
           Spacer(minLength: 0)
           Image(systemName: "play.circle.fill")
@@ -36,7 +36,7 @@ struct BriefBanner: View {
       } label: {
         Image(systemName: "xmark")
           .font(.footnote.weight(.bold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .frame(width: 28, height: 28)
           .background(.quaternary.opacity(0.6), in: .circle)
       }

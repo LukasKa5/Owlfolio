@@ -246,7 +246,7 @@ struct StockDetailView: View {
               .font(.headline)
             Text("Pick a buy zone, a sell zone, and as many smart alerts as you like.")
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
               .multilineTextAlignment(.center)
             Button {
               showsPlanBuilder = true
@@ -305,7 +305,7 @@ struct StockDetailView: View {
                   if let triggeredAt = alert.triggeredAt, let price = alert.triggeredPrice {
                     Text("Fired \(triggeredAt.formatted(.relative(presentation: .named))) at \(format(price))")
                       .font(.caption)
-                      .foregroundStyle(.secondary)
+                      .foregroundStyle(Palette.secondaryText)
                   }
                 }
                 Spacer()
@@ -370,7 +370,7 @@ struct StockDetailView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
               ChangeBadge(change: gain)
             }
             .padding(16)
@@ -443,7 +443,7 @@ struct DetailRow: View {
       Spacer(minLength: 12)
       Text(value)
         .monospacedDigit()
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .multilineTextAlignment(.trailing)
         .lineLimit(1)
         .minimumScaleFactor(0.5)
@@ -481,10 +481,10 @@ private struct PlanRow: View {
           }
           if alert.budget > 0, let quote {
             Text("Budget \(quote.formatted(alert.budget))")
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
           if alert.repeats {
-            Image(systemName: "repeat").foregroundStyle(.secondary)
+            Image(systemName: "repeat").foregroundStyle(Palette.secondaryText)
           }
         }
         .font(.caption)
@@ -501,11 +501,11 @@ private struct PlanRow: View {
           .foregroundStyle(distance == 0 || (distance ?? 1) < 0.035 ? tint : .primary)
         Text(distance == 0 ? "active" : "away")
           .font(.caption2)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       Image(systemName: "chevron.forward")
         .font(.caption.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)

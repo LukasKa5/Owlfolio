@@ -122,6 +122,8 @@ Scripts/xcode.sh test   # runs them in the terminal
 
 Run the script again after `Project.json` changes. The generated project is git-ignored. Local purchases use `StoreKit/Dipwise.storekit`.
 
+Mac debug builds offer test purchases in the paywall when the store can't load, without charging; Settings > Developer turns Pro off again.
+
 Debug builds accept launch arguments for screenshots, such as `-demoPortfolio`, `-previewPro YES`, `-startTab flock`, `-openStock NVDA` and `-marketingScene lock`. There's a full list in `Marketing/AppStore/Listing.md`.
 
 The API key and the APNs key belong in Cloudflare secrets only, never in the app.

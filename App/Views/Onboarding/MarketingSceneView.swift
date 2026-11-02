@@ -43,6 +43,8 @@ struct MarketingSceneView: View {
     Group {
       if scene == "owls" {
         owls
+      } else if scene == "crowd" {
+        NavigationStack { FlockDetailView(symbol: "NVDA") }
       } else if scene == "live-activity" {
         #if os(iOS)
         VStack {

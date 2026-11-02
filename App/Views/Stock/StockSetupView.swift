@@ -40,7 +40,7 @@ struct StockSetupView: View {
               } else {
                 Text("Loading price…")
                   .font(.subheadline)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
               }
             }
           }
@@ -81,7 +81,7 @@ struct StockSetupView: View {
         .disabled(quote == nil)
         Text("Choose a buy zone, a sell zone, or smart alerts. You can skip this.")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .multilineTextAlignment(.center)
       }
       .padding(.horizontal, 20)

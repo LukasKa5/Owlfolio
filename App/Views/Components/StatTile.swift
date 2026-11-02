@@ -18,7 +18,7 @@ struct StatTile: View {
       // Two lines reserved for every label, so every tile in a grid is exactly the same size.
       Text(title)
         .font(.caption.weight(.medium))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .lineLimit(2, reservesSpace: true)
         .minimumScaleFactor(0.8)
     }

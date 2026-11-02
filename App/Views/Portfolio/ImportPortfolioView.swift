@@ -67,7 +67,7 @@ struct ImportPortfolioView: View {
               .multilineTextAlignment(.center)
             Text("Export your positions or trade history from your broker as a CSV file. Dippy finds the tickers, shares, and average cost for you.")
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
               .multilineTextAlignment(.center)
             Button {
               showsFilePicker = true
@@ -96,7 +96,7 @@ struct ImportPortfolioView: View {
             DisclosureGroup(broker.name) {
               Text(broker.steps)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             }
           }
@@ -116,7 +116,7 @@ struct ImportPortfolioView: View {
         .font(.headline)
       Text("Dippy is matching each position with live prices.")
         .font(.subheadline)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
@@ -150,7 +150,7 @@ struct ImportPortfolioView: View {
                   if !position.name.isEmpty {
                     Text(position.name)
                       .font(.caption)
-                      .foregroundStyle(.secondary)
+                      .foregroundStyle(Palette.secondaryText)
                       .lineLimit(1)
                   }
                 }
@@ -267,7 +267,7 @@ private struct ImportRow: View {
           if !position.name.isEmpty {
             Text(position.name)
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
               .lineLimit(1)
           }
         }
@@ -279,7 +279,7 @@ private struct ImportRow: View {
           if position.averageCost > 0 {
             Text("avg \(position.averageCost.formatted(.number.precision(.fractionLength(2))))")
               .font(.caption.monospacedDigit())
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
         }
         .lineLimit(1)

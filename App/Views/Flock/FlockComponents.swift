@@ -28,7 +28,7 @@ struct ConvictionGauge: View {
         if diameter > 60 {
           Text("/ 100")
             .font(.system(size: diameter * 0.12, weight: .bold, design: .rounded))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
       }
     }
@@ -58,7 +58,7 @@ struct RadarCard: View {
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .font(.subheadline.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         Spacer()
         ConvictionGauge(score: item.conviction, diameter: 42)
@@ -69,7 +69,7 @@ struct RadarCard: View {
           .foregroundStyle(Palette.buy)
         Text("\(format(item.buyZone.lowerBound))–\(format(item.buyZone.upperBound)) · \(item.watchers) investors")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .lineLimit(1)
           .minimumScaleFactor(0.8)
       }
@@ -109,7 +109,7 @@ struct FeedRow: View {
       Spacer(minLength: 6)
       Text(event.date, format: .relative(presentation: .numeric, unitsStyle: .narrow))
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .accessibilityElement(children: .combine)
   }
@@ -133,7 +133,7 @@ struct FlockHistogram: View {
       RuleMark(x: .value("Distance", 0))
         .foregroundStyle(.primary.opacity(0.6))
         .annotation(position: .top) {
-          Text("Now").font(.caption2.bold()).foregroundStyle(.secondary)
+          Text("Now").font(.caption2.bold()).foregroundStyle(Palette.secondaryText)
         }
       ForEach(userLevels, id: \.self) { level in
         RuleMark(x: .value("Distance", level / report.currentPrice - 1))
@@ -194,7 +194,7 @@ struct VoteCard: View {
               .foregroundStyle(Palette.green)
             Spacer()
             Text("\(votes.total.formatted()) votes this week")
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
             Spacer()
             Label("\((1 - votes.bullShare).formatted(.percent.precision(.fractionLength(0)))) down", systemImage: "arrow.down.right")
               .foregroundStyle(Palette.loss)
@@ -202,7 +202,7 @@ struct VoteCard: View {
           .font(.caption.weight(.semibold))
           Text("You voted \(userVote ? "up" : "down"). Tap to change.")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         .transition(.opacity.combined(with: .scale(scale: 0.95)))
       }
@@ -272,7 +272,7 @@ struct FlockTeaser: View {
                   .font(.headline)
                 Text("\(report.watcherCount) investors · \(report.alertsThisWeek) new alerts this week")
                   .font(.subheadline)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
               }
               Spacer()
             }

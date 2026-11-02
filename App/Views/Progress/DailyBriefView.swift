@@ -82,7 +82,7 @@ struct DailyBriefView: View {
         .dipwiseIconButton()
         .labelStyle(.iconOnly)
         .font(.title3)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
       GeometryReader { geometry in
         ZStack(alignment: .leading) {
           Capsule().fill(.quaternary)
@@ -141,7 +141,7 @@ struct DailyBriefView: View {
                   .lineLimit(1)
                   .minimumScaleFactor(0.5)
                   .font(.subheadline.monospacedDigit())
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
               }
               Spacer()
               ChangeBadge(change: quote.change)
@@ -231,7 +231,7 @@ struct DailyBriefView: View {
         }
         Label("Anonymous. Only your answer counts, never who you are.", systemImage: "lock.fill")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       } else if let sentiment = flock.sentiment {
         FlockSentimentCard(sentiment: sentiment, mine: flock.myCheckIn)
           .transition(.scale(scale: 0.95).combined(with: .opacity))
@@ -299,7 +299,7 @@ struct DailyBriefView: View {
         Text(progress.streak == 1 ? "Streak started!" : "\(progress.streak)-day streak!")
           .font(.largeTitle.bold())
         Text("Come back tomorrow to keep it going.")
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       XPToast(points: ProgressStore.Event.brief.points)
       VStack(alignment: .leading, spacing: 8) {
@@ -309,7 +309,7 @@ struct DailyBriefView: View {
           Spacer()
           Text("\(progress.pointsToNextLevel) XP to go")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         ProgressView(value: progress.levelProgress)
           .tint(Palette.amber)

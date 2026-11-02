@@ -29,7 +29,7 @@ struct InvestorCard: View {
             .lineLimit(1)
           Text("#\(rank) in the flock")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
       }
       VStack(alignment: .leading, spacing: 2) {
@@ -38,7 +38,7 @@ struct InvestorCard: View {
           .foregroundStyle(investor.yearReturn >= 0 ? Palette.gain : Palette.loss)
         Text("past 12 months")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       HStack(spacing: 6) {
         ForEach(investor.portfolio.positions.prefix(3), id: \.symbol) { position in
@@ -87,7 +87,7 @@ struct OwnershipRow: View {
     HStack(spacing: 12) {
       Text("\(rank)")
         .font(.subheadline.weight(.semibold).monospacedDigit())
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .frame(width: 22)
       TickerBadge(symbol: stat.symbol, size: 36)
       VStack(alignment: .leading, spacing: 5) {
@@ -106,11 +106,11 @@ struct OwnershipRow: View {
         .frame(height: 6)
         Text("Typically \(stat.averageWeight, format: .percent.precision(.fractionLength(0))) of their portfolio")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .padding(14)
     .contentShape(.rect)
@@ -164,7 +164,7 @@ struct SharePortfolioCard: View {
             .font(.headline)
           Text("The flock only works because members share. Dippy sends the percentages of your portfolio, never amounts, prices paid, or who you are.")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
         }
       }

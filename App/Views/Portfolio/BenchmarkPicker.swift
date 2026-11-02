@@ -81,7 +81,7 @@ private struct BenchmarkSearch: View {
               Text(match.symbol).font(.headline)
               Text(match.name)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
             }
           }

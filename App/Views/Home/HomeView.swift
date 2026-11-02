@@ -12,7 +12,7 @@ struct HomeView: View {
   @State private var showsIncome = Router.startSheet == "income"
   @AppStorage(AlertSettings.showsBriefKey) private var showsBrief = true
   @AppStorage(AlertSettings.briefHiddenDayKey) private var briefHiddenDay = ""
-  @State private var showsAddStock = false
+  @State private var showsAddStock = Router.startSheet == "add"
   @State private var showsAddPosition = false
   @State private var showsImport = false
   @State private var showsDesk = false
@@ -132,11 +132,15 @@ struct HomeView: View {
     if summary.hasPositions {
       let history = summary.history(period: period)
       let format: (Double) -> String = { quotes.formatBase($0) }
+      // The line under the total follows the chosen period: today's change on 1D, that period's return otherwise.
+      let periodReturn = period == .preset(.day) ? nil : history.values.first.flatMap { first in
+        first > 0 ? history.values.last.map { $0 / first - 1 } : nil
+      }
       HeroCard(
         title: greeting,
         value: format(summary.totalValue),
-        change: summary.dayChange,
-        changeCaption: "today",
+        change: periodReturn ?? summary.dayChange,
+        changeCaption: periodReturn == nil ? "today" : (period.isCustom ? String(localized: "in period") : String(localized: "over \(period.title)")),
         values: history.values,
         dates: history.dates,
         stats: [
@@ -286,7 +290,7 @@ private struct WelcomeCard: View {
           .font(.title2.bold())
         Text("Add the stocks you own or want to buy, set buy and sell zones, and Dipwise will tell you when it's time.")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .multilineTextAlignment(.center)
       }
       Button(action: addStock) {
@@ -312,7 +316,7 @@ struct EmptyHint: View {
   var body: some View {
     Label(text, systemImage: systemImage)
       .font(.subheadline)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(Palette.secondaryText)
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(18)
       .cardStyle()
@@ -331,7 +335,7 @@ struct HoldingRow: View {
           .font(.headline)
         Text(holding.isOwned ? "\(holding.shares.formatted()) shares" : "Watching")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       Spacer()
       if let quote {
@@ -350,7 +354,7 @@ struct HoldingRow: View {
       }
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
@@ -379,7 +383,7 @@ struct TrendingChip: View {
         }
         Text("\(item.alertsThisWeek) alerts this week")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
         BuySellBar(buyShare: item.buyShare)
       }
       .frame(width: 130, alignment: .leading)
@@ -417,7 +421,7 @@ struct DisclaimerFooter: View {
       Text("Market data may be delayed. Dipwise is not a broker and doesn't give investment advice.")
     }
     .font(.caption)
-    .foregroundStyle(.secondary)
+    .foregroundStyle(Palette.secondaryText)
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

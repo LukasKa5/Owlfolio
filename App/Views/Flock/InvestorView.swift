@@ -21,7 +21,7 @@ struct InvestorView: View {
           moves(investor)
           Text("Investors are anonymous members who chose to share their portfolio mix. Results are for today's holdings over the past 12 months and aren't advice.")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
@@ -50,7 +50,7 @@ struct InvestorView: View {
             .foregroundStyle(investor.yearReturn >= 0 ? Palette.gain : Palette.loss)
           Text("past 12 months")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
       }
       Spacer(minLength: 0)
@@ -130,7 +130,7 @@ struct InvestorView: View {
       if investor.moves.isEmpty {
         Text("No moves yet.")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       VStack(spacing: 12) {
         ForEach(investor.moves.prefix(12)) { move in
@@ -143,7 +143,7 @@ struct InvestorView: View {
             Spacer()
             Text(move.date, format: .relative(presentation: .named))
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
           .accessibilityElement(children: .combine)
         }

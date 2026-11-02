@@ -18,7 +18,7 @@ struct AlertCard: View {
             .font(.headline)
           Text(alert.holding?.name ?? "")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .lineLimit(1)
         }
         Spacer()
@@ -57,14 +57,14 @@ struct AlertCard: View {
       if let shares = alert.plannedShares, let quote {
         Text("Plan: invest \(quote.formatted(alert.budget)) ≈ \(shares, format: .number.precision(.fractionLength(0...2))) shares")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
 
       if !alert.note.isEmpty {
         Text("\u{201C}\(alert.note)\u{201D}")
           .font(.footnote)
           .italic()
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .lineLimit(2)
       }
     }
@@ -80,7 +80,7 @@ struct AlertCard: View {
   private var status: some View {
     if !alert.isActive {
       Text(alert.isExpired ? "Expired" : "Reached")
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     } else if distance == 0 {
       Text("Active now")
         .font(.caption.bold())
@@ -97,7 +97,7 @@ struct AlertCard: View {
         .background(tint.opacity(0.15), in: .capsule)
     } else if let distance {
       Text("\(distance, format: .percent.precision(.fractionLength(1))) away")
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
   }
 }

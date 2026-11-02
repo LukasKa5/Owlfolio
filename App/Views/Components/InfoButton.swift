@@ -12,7 +12,7 @@ struct InfoButton: View {
     } label: {
       Image(systemName: "questionmark.circle.fill")
         .font(.subheadline)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .frame(minWidth: 28, minHeight: 28)
         .contentShape(.rect)
     }
@@ -20,6 +20,8 @@ struct InfoButton: View {
     .accessibilityLabel("What is \(topic.title)?")
     .sheet(isPresented: $isPresented) {
       HelpSheet(topic: topic, isNavy: isOnNavyCard)
+        .dipwiseMacClose { isPresented = false }
+        .dipwiseMacSheet(width: 480, height: 600)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
@@ -91,7 +93,7 @@ struct HelpSheet: View {
               VStack(alignment: .leading, spacing: 4) {
                 Text("For example")
                   .font(.caption.weight(.bold))
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
                 Text(example)
                   .font(.callout)
                   .fixedSize(horizontal: false, vertical: true)
@@ -150,7 +152,7 @@ struct AlertKindExplanation: View {
           .font(.subheadline.weight(.semibold))
         Text(kind.explanation)
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
       }
       Spacer(minLength: 0)

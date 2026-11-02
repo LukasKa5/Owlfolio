@@ -18,6 +18,8 @@ enum Palette {
   static let green = buy
   /// The owl's accent: highlights, streaks, and "almost there".
   static let amber = Color("BrandAmber")
+  /// Secondary text that stays readable: at least 4.5:1 on the canvas, cards and navy.
+  static let secondaryText = Color("SecondaryText")
   static let canvas = Color("CanvasBackground")
   static let card = Color("CardBackground")
   /// Text on a filled button: white on the deep green of light screens, ink on the mint of navy ones.

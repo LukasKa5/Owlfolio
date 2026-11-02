@@ -33,7 +33,7 @@ struct PositionForm: View {
                 .font(.headline)
               Text(holding.name)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
             }
           }

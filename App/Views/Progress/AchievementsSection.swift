@@ -37,6 +37,8 @@ struct AchievementsSection: View {
     .sheet(isPresented: $showsPaywall) { PaywallView() }
     .sheet(item: $selected) { item in
       AchievementDetail(achievement: item, equipped: $equipped, onWear: wear)
+        .dipwiseMacClose { selected = nil }
+        .dipwiseMacSheet(width: 460, height: 620)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }
@@ -55,7 +57,7 @@ struct AchievementsSection: View {
           .font(.headline)
         Text("Unlock an achievement to earn its outfit. Dippy wears it in the app, on widgets, and on your wrist.")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
         if equipped != .none {
           Button("Take It Off") { wear(.none) }
@@ -227,12 +229,12 @@ private struct AchievementDetail: View {
           if let reward {
             Text("Reward: the \(reward.title)")
               .font(.subheadline.weight(.semibold))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
         }
         Text(achievement.explanation)
           .font(.body)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
           .padding(.horizontal, 28)

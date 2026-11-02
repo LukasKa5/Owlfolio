@@ -37,7 +37,7 @@ struct InvestorProfileView: View {
           if flock.isAvailable { following }
           Text("Brokers build a profile like this from every trade you make. Dipwise works it out on your iPhone, so you can see it too. In the flock you're only ever an owl and a number. It's information, not advice.")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
@@ -144,7 +144,7 @@ struct InvestorProfileView: View {
                 .font(.subheadline.weight(.semibold))
               Text(spot.detail)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
             }
             .fixedSize(horizontal: false, vertical: true)
           }
@@ -246,7 +246,7 @@ struct InvestorProfileView: View {
                         value: Double(behavior.contrarianDays) / Double(behavior.comparedDays), color: Palette.green)
           Text("Days you were greedy while the flock was fearful, or the other way round. Buying when others are afraid is how dips pay off.")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
@@ -304,7 +304,7 @@ private struct HabitTile: View {
         .font(.subheadline.weight(.semibold))
       Text(caption)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
     }
@@ -326,7 +326,7 @@ private struct PercentileBar: View {
       HStack {
         Text(title).font(.subheadline.weight(.semibold))
         Spacer()
-        Text(detail).font(.caption).foregroundStyle(.secondary)
+        Text(detail).font(.caption).foregroundStyle(Palette.secondaryText)
       }
       GeometryReader { geometry in
         ZStack(alignment: .leading) {
@@ -363,12 +363,12 @@ struct InvestorProfileCard: View {
               .font(.headline)
             Text("\(profile.style.title) · Risk \(profile.riskScore) of 7")
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
           Spacer(minLength: 4)
           Image(systemName: "chevron.forward")
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         RiskMeter(score: profile.riskScore, track: Color.secondary.opacity(0.18))
       }
@@ -414,7 +414,7 @@ private struct TraitRow: View {
         }
       }
       .font(.caption)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(Palette.secondaryText)
     }
     .accessibilityElement(children: .combine)
   }

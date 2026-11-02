@@ -62,6 +62,7 @@ struct PaywallView: View {
         .foregroundStyle(.white.opacity(0.8))
         .frame(width: 36, height: 36)
         .background(.white.opacity(0.12), in: .circle)
+        .keyboardShortcut(.cancelAction)
         .padding()
     }
     .overlay {
@@ -249,11 +250,15 @@ struct PaywallView: View {
     if isLoading {
       ProgressView().tint(.white).frame(height: 160)
     } else if products.isEmpty {
+      #if DEBUG
+      testPlans
+      #else
       Text("Plans couldn't be loaded. Check your connection and try again.")
         .font(.subheadline)
         .foregroundStyle(.white.opacity(0.8))
         .multilineTextAlignment(.center)
         .frame(height: 120)
+      #endif
     } else {
       VStack(spacing: 12) {
         ForEach(products) { product in
@@ -264,6 +269,37 @@ struct PaywallView: View {
       }
     }
   }
+
+  #if DEBUG
+  /// Development only: when the store can't load, such as in a Mac build run outside Xcode, this walks the purchase
+  /// through to the welcome and unlocks Pro, without charging anything. Settings > Developer turns it off again.
+  private var testPlans: some View {
+    VStack(spacing: 12) {
+      Label("Test mode: nothing is charged", systemImage: "hammer.fill")
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Palette.amber)
+      ForEach([("Yearly", "€49.99 with a 7-day free trial"), ("Monthly", "€6.99"), ("Lifetime", "€149.99 once")], id: \.0) { plan in
+        Button {
+          subscription.previewPro = true
+          withAnimation(.smooth) { didPurchase = true }
+        } label: {
+          HStack {
+            VStack(alignment: .leading, spacing: 2) {
+              Text(verbatim: plan.0).font(.headline)
+              Text(verbatim: plan.1).font(.subheadline).foregroundStyle(.white.opacity(0.8))
+            }
+            Spacer()
+            Text(verbatim: "Test Buy").font(.subheadline.weight(.bold)).foregroundStyle(Brand.mint)
+          }
+          .padding(14)
+          .background(.white.opacity(0.08), in: .rect(cornerRadius: 16))
+          .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+      }
+    }
+  }
+  #endif
 
   private func badge(for product: Product) -> String? {
     guard product.id == SubscriptionManager.yearlyID,

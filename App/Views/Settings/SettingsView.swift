@@ -85,7 +85,7 @@ struct SettingsView: View {
         Spacer()
         switch notificationStatus {
         case .authorized, .provisional, .ephemeral:
-          Text("On").foregroundStyle(.secondary)
+          Text("On").foregroundStyle(Palette.secondaryText)
         case .denied:
           Button("Turn On in Settings") {
             #if os(iOS)
@@ -255,7 +255,7 @@ struct SettingsView: View {
               .font(.headline)
             Text(AccountStore.shared.account?.email ?? String(localized: "Sign in, your progress, and your plan"))
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
               .lineLimit(1)
           }
         }

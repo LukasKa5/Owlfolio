@@ -47,7 +47,7 @@ struct ProgressHubView: View {
             .font(.title2.bold())
           Text("Longest: \(progress.longestStreak) days")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         Spacer()
         InfoButton(topic: .streak)
@@ -79,7 +79,7 @@ struct ProgressHubView: View {
             .font(.headline)
           Text(progress.levelTitle)
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         Spacer()
         Text("\(progress.xpIntoLevel) / \(progress.xpForLevel) XP")
@@ -90,7 +90,7 @@ struct ProgressHubView: View {
         .tint(Palette.amber)
       Text("Earn XP by doing your daily brief, setting plans, voting, and logging decisions.")
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .padding(18)
     .cardStyle()
@@ -121,14 +121,14 @@ struct ProgressHubView: View {
                   .font(.headline)
                 Text(alert.summary(for: quotes[alert.symbol]))
                   .font(.caption)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
               }
               Spacer()
               if alert.journalPrice > 0, let quote = quotes[alert.symbol] {
                 VStack(alignment: .trailing, spacing: 2) {
                   Text("at \(quote.formatted(alert.journalPrice))")
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                   ChangeBadge(change: quote.price / alert.journalPrice - 1)
                     .font(.caption)
                 }
@@ -156,7 +156,7 @@ private struct WeekStrip: View {
         VStack(spacing: 6) {
           Text(day, format: .dateTime.weekday(.narrow))
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
           Group {
             if progress.wasCheckedIn(on: day) {
               Image(systemName: "flame.fill").foregroundStyle(Palette.amber)

@@ -83,7 +83,7 @@ struct ZoneTrack: View {
           .minimumScaleFactor(0.5)
       }
       .font(.caption2.monospacedDigit())
-      .foregroundStyle(.secondary)
+      .foregroundStyle(Palette.secondaryText)
     }
     .accessibilityElement()
     .accessibilityLabel("Price zones")
@@ -103,7 +103,7 @@ struct ZoneLegend: View {
       }
     }
     .font(.caption2.weight(.semibold))
-    .foregroundStyle(.secondary)
+    .foregroundStyle(Palette.secondaryText)
   }
 
   private func legend(color: Color, text: String, dashed: Bool) -> some View {

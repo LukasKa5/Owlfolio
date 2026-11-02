@@ -34,7 +34,7 @@ struct ProfileView: View {
         if account != nil { accountActions }
         Text("Dipwise works the same without an account.")
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .multilineTextAlignment(.center)
           .padding(.horizontal, 12)
       }
@@ -176,7 +176,7 @@ struct ProfileView: View {
         .minimumScaleFactor(0.6)
       Text(title)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
     }
@@ -256,13 +256,13 @@ struct ProfileView: View {
         if let detail {
           Text(detail)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
       }
       Spacer(minLength: 8)
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .contentShape(.rect)
   }

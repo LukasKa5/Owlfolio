@@ -17,6 +17,7 @@ struct HeroCard: View {
   var status: DippyStatus?
 
   @State private var selectedIndex: Int?
+  @ScaledMetric(relativeTo: .largeTitle) private var valueSize = 40.0
 
   private var isIntraday: Bool {
     guard let first = dates.first, let last = dates.last else { return false }
@@ -87,7 +88,7 @@ struct HeroCard: View {
               .font(.subheadline.weight(.semibold))
               .foregroundStyle(.tint)
             Text(format(selection.value))
-              .font(.system(size: 40, weight: .bold, design: .rounded))
+              .font(.system(size: valueSize, weight: .bold, design: .rounded))
               .monospacedDigit()
               .minimumScaleFactor(0.5)
               .lineLimit(1)
@@ -98,7 +99,7 @@ struct HeroCard: View {
             Text(title)
               .font(.subheadline.weight(.semibold))
             Text(value)
-              .font(.system(size: 40, weight: .bold, design: .rounded))
+              .font(.system(size: valueSize, weight: .bold, design: .rounded))
               .monospacedDigit()
               .minimumScaleFactor(0.5)
               .lineLimit(1)
@@ -112,7 +113,7 @@ struct HeroCard: View {
         if openDetails != nil {
           Image(systemName: "chevron.forward")
             .font(.headline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .padding(.top, 4)
             .accessibilityHidden(true)
         }

@@ -218,7 +218,7 @@ private struct StockAlertsCard: View {
                 .font(.title3.bold())
               Text(holding.name)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
             }
             Spacer()
@@ -233,7 +233,7 @@ private struct StockAlertsCard: View {
             }
             Image(systemName: "chevron.forward")
               .font(.footnote.weight(.bold))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
           if let quote {
             // Straight on the card, one color throughout.
@@ -251,7 +251,7 @@ private struct StockAlertsCard: View {
       if alerts.isEmpty {
         Text("No alerts yet for \(holding.symbol).")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .padding(.horizontal, 18)
           .padding(.vertical, 12)
       }
@@ -353,7 +353,7 @@ private struct AlertRow: View {
             if let quote { ChangeBadge(change: quote.price / price - 1, caption: "since") }
           }
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           Text(alert.journalAction.map { "You \($0.title.lowercased())" } ?? "Tap to log what you did")
             .font(.caption.weight(.semibold))
             .foregroundStyle(alert.journalAction == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(Palette.amber))
@@ -367,7 +367,7 @@ private struct AlertRow: View {
       } else if let triggeredAt = alert.triggeredAt {
         Text(triggeredAt, format: .relative(presentation: .named))
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
     }
     .padding(.horizontal, 16)
@@ -389,7 +389,7 @@ private struct FreePlanUsage: View {
         Spacer()
         Text("\(min(used, FreeTier.maxActiveAlerts)) of \(FreeTier.maxActiveAlerts) alerts")
           .font(.subheadline.monospacedDigit())
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       ProgressView(value: Double(min(used, FreeTier.maxActiveAlerts)), total: Double(FreeTier.maxActiveAlerts))
         .tint(Palette.amber)

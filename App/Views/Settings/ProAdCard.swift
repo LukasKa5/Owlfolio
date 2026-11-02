@@ -1,14 +1,30 @@
+import SwiftData
 import SwiftUI
 
-/// Settings' invitation to Pro, for people who don't have it: the icon's night, its line drifting behind Dippy, and
-/// three things they'd get. The whole card is one button.
+/// Settings' invitation to Pro, for people who don't have it. Instead of a promise it shows something true about the
+/// user's own plan: the chance of it happening, the kind of answer Pro is full of. The whole card is one button.
 struct ProAdCard: View {
   var action: () -> Void
+  @Query private var holdings: [Holding]
+  @Environment(QuoteStore.self) private var quotes
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var ringProgress = 0.0
+
+  /// The user's closest plan and its odds, when there's enough history to work them out.
+  private var insight: (symbol: String, chance: Double)? {
+    holdings.flatMap(\.activeAlerts)
+      .compactMap { alert -> (symbol: String, chance: Double, distance: Double)? in
+        guard let quote = quotes[alert.symbol], let distance = alert.distance(for: quote), distance > 0,
+              let odds = AlertOdds(rule: alert.rule, quote: quote) else { return nil }
+        return (alert.symbol, odds.monthChance, distance)
+      }
+      .min { $0.distance < $1.distance }
+      .map { ($0.symbol, $0.chance) }
+  }
 
   var body: some View {
     Button(action: action) {
-      VStack(alignment: .leading, spacing: 14) {
+      VStack(alignment: .leading, spacing: 16) {
         HStack(alignment: .top) {
           VStack(alignment: .leading, spacing: 6) {
             ProBadge()
@@ -19,6 +35,38 @@ struct ProAdCard: View {
           Spacer(minLength: 8)
           LivelyOwl(mood: .calm)
             .frame(width: 66, height: 76)
+        }
+        if let insight {
+          HStack(spacing: 14) {
+            ZStack {
+              Circle().stroke(.white.opacity(0.14), lineWidth: 6)
+              Circle()
+                .trim(from: 0, to: ringProgress * insight.chance)
+                .stroke(Palette.buy, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+              Text(insight.chance.formatted(.percent.precision(.fractionLength(0))))
+                .font(.subheadline.bold().monospacedDigit())
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+                .padding(8)
+            }
+            .frame(width: 60, height: 60)
+            .accessibilityHidden(true)
+            Text("That's the chance \(insight.symbol) reaches your plan within 30 days. Pro shows you this for every alert.")
+              .font(.subheadline.weight(.medium))
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          .padding(12)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .background(.white.opacity(0.08), in: .rect(cornerRadius: 18, style: .continuous))
+          .accessibilityElement(children: .combine)
+          .onAppear {
+            if reduceMotion {
+              ringProgress = 1
+            } else {
+              withAnimation(.smooth(duration: 1.1).delay(0.2)) { ringProgress = 1 }
+            }
+          }
         }
         VStack(alignment: .leading, spacing: 8) {
           row("bell.badge.fill", "Every smart alert, on every stock")
@@ -33,23 +81,7 @@ struct ProAdCard: View {
       }
       .padding(18)
       .foregroundStyle(.white)
-      .background {
-        ZStack {
-          Brand.nightMiddle
-          TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
-            Canvas { context, size in
-              let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-              var path = Path()
-              for x in stride(from: 0, through: size.width, by: 6) {
-                let p = x / size.width
-                let y = size.height * (0.42 - 0.14 * sin(p * 5 + t * 0.5) - 0.1 * sin(p * 11 - t * 0.3))
-                if x == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
-              }
-              context.stroke(path, with: .color(Palette.buy.opacity(0.22)), lineWidth: 3)
-            }
-          }
-        }
-      }
+      .background(Brand.nightMiddle)
       .clipShape(.rect(cornerRadius: 26, style: .continuous))
       .contentShape(.rect(cornerRadius: 26))
     }

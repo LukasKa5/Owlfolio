@@ -10,6 +10,7 @@ struct AddStockView: View {
   @State private var results: [SymbolMatch] = []
   @State private var isSearching = false
   @State private var searchFailed = false
+  @State private var path: [SymbolMatch] = []
 
   private static let popular: [SymbolMatch] = [
     SymbolMatch(symbol: "AAPL", name: "Apple Inc.", exchange: "NASDAQ", type: "Equity"),
@@ -23,7 +24,7 @@ struct AddStockView: View {
   ]
 
   var body: some View {
-    NavigationStack {
+    NavigationStack(path: $path) {
       List {
         Group {
         if query.isEmpty {
@@ -44,7 +45,19 @@ struct AddStockView: View {
       .overlay {
         if isSearching && results.isEmpty { ProgressView() }
       }
+      #if os(macOS)
+      // In the sheet's content rather than its toolbar, where it would stay on the next step too.
+      .safeAreaInset(edge: .top, spacing: 0) {
+        TextField("Company or ticker", text: $query)
+          .textFieldStyle(.roundedBorder)
+          .controlSize(.large)
+          .padding(.horizontal, 16)
+          .padding(.top, 8)
+          .padding(.bottom, 4)
+      }
+      #else
       .searchable(text: $query, placement: .dipwiseDrawer, prompt: "Company or ticker")
+      #endif
       .navigationTitle("Add Stock")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -60,6 +73,7 @@ struct AddStockView: View {
       }
       .task(id: query) { await search() }
     }
+    .dipwiseMacSheet()
   }
 
   @ViewBuilder
@@ -74,9 +88,19 @@ struct AddStockView: View {
       }
       .buttonStyle(.plain)
     } else {
+      #if os(macOS)
+      // In a Mac list a navigation link only selects its row.
+      Button {
+        path.append(match)
+      } label: {
+        SymbolRow(match: match, isAdded: false)
+      }
+      .buttonStyle(.plain)
+      #else
       NavigationLink(value: match) {
         SymbolRow(match: match, isAdded: false)
       }
+      #endif
     }
   }
 
@@ -111,18 +135,18 @@ private struct SymbolRow: View {
           .font(.headline)
         Text(match.name)
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .lineLimit(1)
       }
       Spacer()
       if isAdded {
         Text("Added")
           .font(.caption.bold())
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       } else {
         Text([match.type, match.exchange].filter { !$0.isEmpty }.joined(separator: " · "))
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
     }
     .contentShape(.rect)

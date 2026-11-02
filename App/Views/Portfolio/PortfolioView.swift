@@ -30,19 +30,22 @@ struct PortfolioView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if summary.hasPositions {
-          overview(summary)
-          followLiveButton(summary)
-          if let profile = InvestorProfile.make(summary: summary, holdings: holdings, quotes: quotes.quotes, flock: flock.portfolios) {
-            InvestorProfileCard(profile: profile)
+          WideColumns(spacing: 28) {
+            overview(summary)
+            followLiveButton(summary)
+            positions(summary)
+          } trailing: {
+            performance(summary)
+            if let profile = InvestorProfile.make(summary: summary, holdings: holdings, quotes: quotes.quotes, flock: flock.portfolios) {
+              InvestorProfileCard(profile: profile)
+            }
+            allocationSection(summary)
+            riskSection(summary)
+            earningsSection(summary)
+            dividends(summary)
+            movers(summary)
+            buyingPower(summary)
           }
-          performance(summary)
-          allocationSection(summary)
-          riskSection(summary)
-          earningsSection(summary)
-          dividends(summary)
-          positions(summary)
-          movers(summary)
-          buyingPower(summary)
         } else {
           ContentUnavailableView(
             "No Positions Yet",
@@ -55,8 +58,7 @@ struct PortfolioView: View {
       }
       .padding(.horizontal, 20)
       .padding(.bottom, 32)
-      .frame(maxWidth: 700)
-      .frame(maxWidth: .infinity)
+      .dipwiseContentWidth()
     }
     .background(Palette.canvas)
     .task(id: period) {
@@ -99,7 +101,7 @@ struct PortfolioView: View {
               .font(.title2.bold().monospacedDigit())
             Text(history.dates.indices.contains(selected) ? history.dates[selected].formatted(date: .abbreviated, time: .omitted) : "")
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           } else if let first = history.values.first, let last = history.values.last, first > 0 {
             ChangeBadge(change: last / first - 1, caption: period.isCustom ? "in period" : "over \(period.title)", positiveColor: Palette.gain, negativeColor: Palette.loss)
           }
@@ -183,7 +185,7 @@ struct PortfolioView: View {
                 .font(.title2.bold())
               Text(allocation.rawValue.lowercased())
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
             }
           }
           .frame(width: 140, height: 140)
@@ -198,7 +200,7 @@ struct PortfolioView: View {
                 Spacer(minLength: 4)
                 Text(slice.share, format: .percent.precision(.fractionLength(0)))
                   .font(.subheadline.monospacedDigit())
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
               }
             }
           }
@@ -264,7 +266,7 @@ struct PortfolioView: View {
           if upcoming.isEmpty {
             Text("None of your positions paid dividends in the last year.")
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           } else {
             VStack(spacing: 10) {
               ForEach(Array(upcoming)) { payment in
@@ -275,7 +277,7 @@ struct PortfolioView: View {
                   Spacer()
                   Text(payment.date, format: .dateTime.day().month(.abbreviated))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                   Text(money(payment.amount))
                     .font(.subheadline.weight(.semibold).monospacedDigit())
                     .frame(minWidth: 80, alignment: .trailing)
@@ -435,12 +437,12 @@ struct PortfolioView: View {
       VStack(alignment: .leading, spacing: 12) {
         HStack {
           VStack(alignment: .leading, spacing: 4) {
-            Text("Cash").font(.caption).foregroundStyle(.secondary)
+            Text("Cash").font(.caption).foregroundStyle(Palette.secondaryText)
             Text(money(cash)).font(.title3.bold().monospacedDigit())
           }
           Spacer()
           VStack(alignment: .trailing, spacing: 4) {
-            Text("Planned in buy alerts").font(.caption).foregroundStyle(.secondary)
+            Text("Planned in buy alerts").font(.caption).foregroundStyle(Palette.secondaryText)
             Text(money(summary.plannedBuys)).font(.title3.bold().monospacedDigit()).foregroundStyle(Palette.buy)
           }
         }
@@ -451,11 +453,11 @@ struct PortfolioView: View {
                ? "You have enough cash for every planned buy."
                : "You're \(money(summary.plannedBuys - cash)) short of funding every planned buy.")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         } else {
           Text("Add a budget to a buy zone to plan how much you'll invest when it triggers.")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
       }
       .padding(18)
@@ -476,7 +478,7 @@ private struct DividendFigure: View {
         .minimumScaleFactor(0.5)
       Text(title)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .combine)
@@ -495,7 +497,7 @@ private struct PositionRow: View {
           Text(position.holding.symbol).font(.headline)
           Text("\(position.holding.shares.formatted()) × \(position.quote.formatted(position.quote.price))")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         Spacer()
         VStack(alignment: .trailing, spacing: 2) {
@@ -534,7 +536,7 @@ private struct MoverTile: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(title)
         .font(.caption.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
       HStack {
         TickerBadge(symbol: position.holding.symbol, size: 32)
         Text(position.holding.symbol).font(.headline)

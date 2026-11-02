@@ -75,7 +75,7 @@ struct FoldedAlertList<Row: View>: View {
             .font(.subheadline.weight(.semibold))
           Text("\(list.count) \(list.count == 1 ? "alert" : "alerts")")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         Spacer(minLength: 8)
         if let nearest {
@@ -88,7 +88,7 @@ struct FoldedAlertList<Row: View>: View {
         }
         Image(systemName: "chevron.down")
           .font(.caption.weight(.bold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .rotationEffect(.degrees(isOpen ? 0 : -90))
       }
       .padding(.horizontal, 16)

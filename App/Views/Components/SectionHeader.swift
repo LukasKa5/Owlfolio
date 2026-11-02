@@ -14,7 +14,7 @@ struct SectionHeader<Trailing: View>: View {
         if let subtitle {
           Text(subtitle)
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
       }
       Spacer()

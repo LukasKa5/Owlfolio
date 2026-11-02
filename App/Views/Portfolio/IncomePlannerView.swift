@@ -42,7 +42,7 @@ struct IncomePlannerView: View {
         controls(plan)
         Text("A projection, not a promise. Dividends can be cut and prices fall. Growth and yield are your own assumptions.")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       .padding(.horizontal, 20)
       .padding(.bottom, 32)
@@ -146,7 +146,7 @@ struct IncomePlannerView: View {
             Text(needed == 0 ? "You'll reach it by \(String(targetYear)) without adding more."
                              : "To get there by \(String(targetYear)), invest \(money(needed)) a month.")
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
           }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -202,7 +202,7 @@ struct IncomePlannerView: View {
           }
           Text("What you own today keeps its \(plan.yield.formatted(.percent.precision(.fractionLength(1)))) yield. New money goes into dividend payers.")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         .padding(16)
         Divider().padding(.leading, 16)
@@ -241,13 +241,13 @@ struct IncomeGoalCard: View {
             .font(.headline)
           Text("\(currentPerMonth.formatted(.currency(code: currency).precision(.fractionLength(0)))) of \(goal.formatted(.currency(code: currency).precision(.fractionLength(0)))) a month")
             .font(.subheadline.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .fitsNumber()
         }
         Spacer(minLength: 4)
         Image(systemName: "chevron.forward")
           .font(.footnote.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       .padding(16)
       .cardStyle()

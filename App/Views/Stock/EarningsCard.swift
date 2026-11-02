@@ -25,7 +25,7 @@ struct EarningsCard: View {
         .proLocked(!isPro, message: "See how \(symbol) reacts to earnings, and what it means for your plan", feature: .earnings)
         Text("Past reactions don't predict the next one.")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
       }
       .padding(18)
       .cardStyle()
@@ -40,7 +40,7 @@ struct EarningsCard: View {
         VStack(alignment: .leading, spacing: 3) {
           Text("Next report")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
           Text(next.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
             .font(.title3.bold())
           Text(days == 0 ? "Today" : (days == 1 ? "Tomorrow" : "In \(days) days"))
@@ -52,7 +52,7 @@ struct EarningsCard: View {
           VStack(alignment: .trailing, spacing: 3) {
             Text("Expected per share")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
             Text(quote.formatted(estimate))
               .font(.title3.bold().monospacedDigit())
           }
@@ -94,7 +94,7 @@ struct EarningsCard: View {
   private func legend(_ color: Color, _ title: LocalizedStringKey) -> some View {
     HStack(spacing: 5) {
       Circle().fill(color).frame(width: 8, height: 8)
-      Text(title).font(.caption).foregroundStyle(.secondary)
+      Text(title).font(.caption).foregroundStyle(Palette.secondaryText)
     }
   }
 
@@ -165,12 +165,12 @@ struct EarningsOutlookCard: View {
                 Text(item.symbol).font(.headline)
                 Text(item.report.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
                   .font(.subheadline)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
               }
               Spacer()
               Text(item.weight, format: .percent.precision(.fractionLength(0)))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
             }
             .contentShape(.rect)
           }

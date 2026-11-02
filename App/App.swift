@@ -118,8 +118,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         try? await Task.sleep(for: .seconds(8))
         // `-macClick 300,200;500,300` clicks those window points in turn, from the top left, to test what they open.
         if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-macClick"),
-           let window = NSApp.windows.first(where: { $0.frame.width > 400 }) {
+           let main = NSApp.windows.first(where: { $0.frame.width > 400 && !$0.className.contains("StatusBar") }) {
           for point in ProcessInfo.processInfo.arguments[index + 1].split(separator: ";") {
+            let window = main.attachedSheet ?? main
             let numbers = point.split(separator: ",").compactMap { Double($0) }
             let location = NSPoint(x: numbers[0], y: window.frame.height - numbers[1])
             let click = { (type: NSEvent.EventType) in

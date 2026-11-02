@@ -86,7 +86,7 @@ struct PlanBuilderForm: View {
                   .font(.headline)
                 Text("Now tell him what to look for. Pick a zone, any smart alerts, or skip for now.")
                   .font(.subheadline)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.secondaryText)
                   .fixedSize(horizontal: false, vertical: true)
               }
             }
@@ -130,7 +130,7 @@ struct PlanBuilderForm: View {
                     .font(.headline)
                   Text("A buy zone\(holding.isOwned ? ", a sell zone" : ""), and \(recommended.count) smart alerts dip buyers rely on, in one tap.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -348,7 +348,7 @@ private struct SelectedAlertRow: View {
         .font(.subheadline.weight(.semibold))
       Text(kind.explanation)
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .fixedSize(horizontal: false, vertical: true)
       if let threshold, let tuning = kind.tuning {
         Stepper(value: threshold, in: tuning.range, step: tuning.step) {
@@ -363,7 +363,7 @@ private struct SelectedAlertRow: View {
     Button("Remove \(kind.title)", systemImage: "xmark.circle.fill", action: remove)
       .labelStyle(.iconOnly)
       .font(.title3)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(Palette.secondaryText)
       .buttonStyle(.plain)
   }
   .padding(.vertical, 2)
