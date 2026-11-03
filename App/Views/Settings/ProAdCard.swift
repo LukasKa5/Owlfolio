@@ -15,11 +15,17 @@ struct ProAdCard: View {
 
   private var slides: [ProSlide] {
     let summary = PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
+    let money = { (value: Double) in value.formatted(.currency(code: quotes.baseCurrency).precision(.fractionLength(0))) }
     var slides: [ProSlide] = []
     if let odds = closestOdds { slides.append(.odds(symbol: odds.symbol, chance: odds.chance)) }
-    if summary.hasPositions { slides.append(.crash(loss: (summary.totalValue * 0.2).formatted(.currency(code: quotes.baseCurrency).precision(.fractionLength(0))))) }
+    if summary.hasPositions { slides.append(.crash(loss: money(summary.totalValue * 0.2))) }
+    if let next = nextEarnings(summary) {
+      slides.append(.earnings(symbol: next.symbol, date: next.date, swing: next.swing.map(money)))
+    }
+    if summary.annualDividendIncome > 0 { slides.append(.income(yearly: money(summary.annualDividendIncome))) }
     slides.append(.alerts)
     slides.append(.market)
+    slides.append(.investors)
     return slides
   }
 
@@ -35,94 +41,105 @@ struct ProAdCard: View {
       .map { ($0.symbol, $0.chance) }
   }
 
+  /// The next report among the stocks the user owns, and what a typical reaction would mean in money.
+  private func nextEarnings(_ summary: PortfolioSummary) -> (symbol: String, date: Date, swing: Double?)? {
+    summary.positions.compactMap { position -> (symbol: String, date: Date, swing: Double?)? in
+      guard let history = EarningsStore.shared.histories[position.holding.symbol], let next = history.next(),
+            next.date < .now.addingTimeInterval(45 * 86_400) else { return nil }
+      return (position.holding.symbol, next.date, history.typicalMove(quote: position.quote).map { $0 * position.value })
+    }
+    .min { $0.date < $1.date }
+  }
+
   var body: some View {
     let slides = slides
-    let current = slides[min(page, slides.count - 1)]
-    Button(action: action) {
-      VStack(alignment: .leading, spacing: 18) {
-        HStack(alignment: .top) {
-          VStack(alignment: .leading, spacing: 6) {
-            ProBadge()
-            Text("Let Dippy watch everything")
-              .font(.title2.bold())
-              .fixedSize(horizontal: false, vertical: true)
+    let index = min(page, slides.count - 1)
+    VStack(alignment: .leading, spacing: 16) {
+      HStack(alignment: .top) {
+        VStack(alignment: .leading, spacing: 6) {
+          ProBadge()
+          Text("Let Dippy watch everything")
+            .font(.title2.bold())
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        Spacer(minLength: 8)
+        LivelyOwl(mood: .calm)
+          .frame(width: 62, height: 72)
+      }
+
+      // A fixed height, so turning a page never changes the card's size and the list around it stays still.
+      ZStack(alignment: .topLeading) {
+        ForEach(slides.indices, id: \.self) { item in
+          if item == index {
+            slides[item].view(isShown: shown)
+              .transition(.opacity.combined(with: .offset(x: 14)))
           }
-          Spacer(minLength: 8)
-          LivelyOwl(mood: .calm)
-            .frame(width: 62, height: 72)
         }
+      }
+      .frame(maxWidth: .infinity, minHeight: 168, maxHeight: 168, alignment: .topLeading)
+      .padding(16)
+      .background(.white.opacity(0.07), in: .rect(cornerRadius: 20, style: .continuous))
+      .contentShape(.rect(cornerRadius: 20))
+      .onTapGesture(perform: action)
+      .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
+        guard abs(value.translation.width) > abs(value.translation.height) * 1.5 else { return }
+        go(to: index + (value.translation.width < 0 ? 1 : -1), of: slides.count)
+      })
+      .accessibilityElement(children: .combine)
+      .accessibilityAddTraits(.isButton)
+      .accessibilityHint("Shows Dipwise Pro")
 
-        ZStack(alignment: .topLeading) {
-          current.view(isShown: shown)
-            .id(page)
-            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                    removal: .move(edge: .leading).combined(with: .opacity)))
-        }
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
-        .padding(16)
-        .background(.white.opacity(0.07), in: .rect(cornerRadius: 20, style: .continuous))
-        .clipShape(.rect(cornerRadius: 20, style: .continuous))
-        .gesture(DragGesture(minimumDistance: 20).onEnded { value in
-          if value.translation.width < -30 { go(to: page + 1, of: slides.count) }
-          if value.translation.width > 30 { go(to: page - 1, of: slides.count) }
-        })
-        .accessibilityElement(children: .combine)
-
-        HStack(spacing: 8) {
-          ForEach(slides.indices, id: \.self) { index in
-            Button {
-              go(to: index, of: slides.count)
-            } label: {
-              Capsule()
-                .fill(index == page ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.white.opacity(0.25)))
-                .frame(width: index == page ? 22 : 8, height: 8)
-                .frame(minWidth: 24, minHeight: 24)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(slides[index].name)
+      HStack(spacing: 4) {
+        ForEach(slides.indices, id: \.self) { item in
+          Button {
+            go(to: item, of: slides.count)
+          } label: {
+            Capsule()
+              .fill(item == index ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.white.opacity(0.3)))
+              .frame(width: item == index ? 22 : 8, height: 8)
+              .frame(width: 30, height: 30)
+              .contentShape(.rect)
           }
-          Spacer()
+          .buttonStyle(.plain)
+          .accessibilityLabel(slides[item].name)
+          .accessibilityAddTraits(item == index ? .isSelected : [])
         }
+      }
+      .frame(maxWidth: .infinity)
 
-        VStack(spacing: 8) {
+      VStack(spacing: 8) {
+        Button(action: action) {
           Text("See Dipwise Pro")
             .font(.headline)
             .foregroundStyle(Palette.onTint)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(Palette.buy, in: .capsule)
-          Text("7 days free on the yearly plan. Cancel anytime.")
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(.white.opacity(0.8))
+            .contentShape(.capsule)
         }
+        .buttonStyle(.plain)
+        Text("7 days free on the yearly plan. Cancel anytime.")
+          .font(.footnote.weight(.medium))
+          .foregroundStyle(.white.opacity(0.8))
       }
-      .padding(20)
-      .foregroundStyle(.white)
-      .background {
-        ZStack(alignment: .topTrailing) {
-          Brand.nightMiddle
-          // The icon's moon, quietly in the corner.
-          RadialGradient(colors: [Palette.buy.opacity(0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 260)
-        }
-      }
-      .clipShape(.rect(cornerRadius: 28, style: .continuous))
-      .contentShape(.rect(cornerRadius: 28))
     }
-    .buttonStyle(.plain)
+    .padding(20)
+    .foregroundStyle(.white)
+    .background(Brand.nightMiddle, in: .rect(cornerRadius: 28, style: .continuous))
     .environment(\.colorScheme, .dark)
-    .accessibilityHint("Shows Dipwise Pro")
-    .onAppear { withAnimation(.smooth(duration: 1).delay(0.2)) { shown = true } }
+    .onAppear { withAnimation(.smooth(duration: 0.9).delay(0.2)) { shown = true } }
     .task(id: page) {
       guard !reduceMotion else { return }
       try? await Task.sleep(for: .seconds(5))
-      go(to: page + 1, of: slides.count)
+      go(to: index + 1, of: slides.count)
     }
   }
 
-  private func go(to index: Int, of count: Int) {
-    shown = false
-    withAnimation(.smooth(duration: 0.45)) { page = (index + count) % count }
-    withAnimation(.smooth(duration: 1).delay(0.35)) { shown = true }
+  private func go(to target: Int, of count: Int) {
+    var instant = Transaction()
+    instant.disablesAnimations = true
+    withTransaction(instant) { shown = false }
+    withAnimation(.smooth(duration: 0.4)) { page = (target + count) % count }
+    withAnimation(.smooth(duration: 0.9).delay(0.25)) { shown = true }
   }
 }
 
@@ -130,8 +147,11 @@ struct ProAdCard: View {
 private enum ProSlide {
   case odds(symbol: String, chance: Double)
   case crash(loss: String)
+  case earnings(symbol: String, date: Date, swing: String?)
+  case income(yearly: String)
   case alerts
   case market
+  case investors
 
   var name: LocalizedStringKey {
     switch self {
@@ -139,6 +159,9 @@ private enum ProSlide {
     case .crash: "Crash test"
     case .alerts: "Smart alerts"
     case .market: "You vs the market"
+    case .earnings: "Earnings outlook"
+    case .income: "Dividend calendar"
+    case .investors: "Top investors"
     }
   }
 
@@ -196,6 +219,55 @@ private enum ProSlide {
               .offset(y: isShown ? 0 : 8)
               .animation(.smooth.delay(Double(index) * 0.06), value: isShown)
           }
+        }
+      }
+    case .earnings(let symbol, let date, let swing):
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Earnings outlook").font(.caption.weight(.bold)).foregroundStyle(Palette.amber)
+        Text("\(symbol) reports \(date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))").font(.headline)
+        if let swing {
+          Text(swing)
+            .font(.system(.title, design: .rounded, weight: .bold).monospacedDigit())
+            .foregroundStyle(Palette.amber)
+            .opacity(isShown ? 1 : 0)
+          Text("is how much a typical reaction moves your position. Pro shows every past report and whether this one could reach your plan.")
+            .font(.footnote).foregroundStyle(.white.opacity(0.8))
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+          Text("Pro shows every past report, the typical reaction, and whether this one could reach your plan.")
+            .font(.subheadline).foregroundStyle(.white.opacity(0.8))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      }
+    case .income(let yearly):
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Dividend calendar").font(.caption.weight(.bold)).foregroundStyle(Palette.buy)
+        Text("Your stocks pay you about").font(.headline)
+        Text("\(yearly) a year")
+          .font(.system(.title, design: .rounded, weight: .bold).monospacedDigit())
+          .foregroundStyle(Palette.buy)
+          .opacity(isShown ? 1 : 0)
+        Text("Pro puts every payment on a calendar and shows the year your dividends reach your income goal.")
+          .font(.footnote).foregroundStyle(.white.opacity(0.8))
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    case .investors:
+      VStack(alignment: .leading, spacing: 8) {
+        HStack {
+          Text("Top investors").font(.caption.weight(.bold)).foregroundStyle(Palette.amber)
+          Spacer()
+          Text("Example").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.7))
+        }
+        Text("See what the flock's best investors hold").font(.headline)
+        ForEach(Array([("1", "+41%"), ("2", "+36%"), ("3", "+33%")].enumerated()), id: \.offset) { offset, row in
+          HStack(spacing: 10) {
+            Image(systemName: "trophy.fill").foregroundStyle(offset == 0 ? Palette.amber : .white.opacity(0.6))
+            Text("Investor #\(row.0)").font(.subheadline.weight(.semibold))
+            Spacer()
+            Text(row.1).font(.subheadline.weight(.bold).monospacedDigit()).foregroundStyle(Palette.buy)
+          }
+          .opacity(isShown ? 1 : 0)
+          .animation(.smooth.delay(Double(offset) * 0.08), value: isShown)
         }
       }
     case .market:

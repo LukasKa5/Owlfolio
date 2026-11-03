@@ -205,6 +205,7 @@ struct HomeView: View {
         ForEach(alerts) { alert in
           NavigationLink(value: alert.symbol) {
             AlertCard(alert: alert, quote: quotes[alert.symbol])
+              .dipwiseHoverLift()
           }
           .buttonStyle(.plain)
         }
@@ -227,6 +228,7 @@ struct HomeView: View {
                 FlockDetailView(symbol: item.symbol)
               } label: {
                 RadarCard(item: item)
+                  .dipwiseHoverLift()
                   .frame(width: 220)
               }
               .buttonStyle(.plain)

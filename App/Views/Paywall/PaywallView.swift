@@ -18,6 +18,7 @@ struct PaywallView: View {
   private var selected: Product? { products.first { $0.id == selectedID } }
 
   @State private var showsPrivacy = false
+  @State private var showsManage = false
 
   var body: some View {
     ScrollView {
@@ -50,7 +51,10 @@ struct PaywallView: View {
       .frame(maxWidth: .infinity)
     }
     .scrollIndicators(.hidden)
-    .safeAreaInset(edge: .bottom, spacing: 0) { purchaseBar }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      if subscription.activeProductID == nil { purchaseBar }
+    }
+    .dipwiseManageSubscriptions(isPresented: $showsManage)
     .foregroundStyle(.white)
     .background(Brand.nightMiddle.ignoresSafeArea())
     .environment(\.colorScheme, .dark)
@@ -65,6 +69,7 @@ struct PaywallView: View {
         .keyboardShortcut(.cancelAction)
         .padding()
     }
+    .dipwiseNavySheet()
     .overlay {
       if didPurchase {
         ProWelcomeView { dismiss() }
@@ -247,7 +252,9 @@ struct PaywallView: View {
 
   @ViewBuilder
   private var plans: some View {
-    if isLoading {
+    if let owned = subscription.activeProductID {
+      ownedPlan(owned)
+    } else if isLoading {
       ProgressView().tint(.white).frame(height: 160)
     } else if products.isEmpty {
       #if DEBUG
@@ -268,6 +275,34 @@ struct PaywallView: View {
         }
       }
     }
+  }
+
+  /// Someone who already has Pro sees their plan and where to change it, never a second purchase.
+  private func ownedPlan(_ id: String) -> some View {
+    let name: LocalizedStringKey = switch id {
+    case SubscriptionManager.yearlyID: "Yearly"
+    case SubscriptionManager.monthlyID: "Monthly"
+    default: "Lifetime"
+    }
+    return VStack(spacing: 14) {
+      Image(systemName: "checkmark.seal.fill")
+        .font(.system(size: 44))
+        .foregroundStyle(Palette.buy)
+        .accessibilityHidden(true)
+      Text("You already have Dipwise Pro").font(.title3.bold())
+      Text(name).font(.headline).foregroundStyle(Palette.buy)
+      if id != SubscriptionManager.lifetimeID {
+        Text("To switch between monthly and yearly, change your plan in your Apple Account. You won't be charged twice.")
+          .font(.subheadline)
+          .foregroundStyle(.white.opacity(0.8))
+          .multilineTextAlignment(.center)
+        Button("Manage Subscription") { showsManage = true }
+          .buttonStyle(.dipwisePrimary)
+      }
+    }
+    .padding(20)
+    .frame(maxWidth: .infinity)
+    .background(.white.opacity(0.06), in: .rect(cornerRadius: 22))
   }
 
   #if DEBUG

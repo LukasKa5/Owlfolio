@@ -37,7 +37,8 @@ struct FlockView: View {
             topInvestors
             owned
             buyingAndSelling
-            if !sharesPortfolio {
+            // Asked once in the intro. Only people who never got that question see the invitation here.
+            if !sharesPortfolio && UserDefaults.standard.object(forKey: AlertSettings.shareWithFlockKey) == nil {
               SharePortfolioCard {
                 sharesPortfolio = true
                 Task { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }

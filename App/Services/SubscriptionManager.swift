@@ -12,6 +12,8 @@ final class SubscriptionManager {
   static let productIDs = [yearlyID, monthlyID, lifetimeID]
 
   private(set) var hasActiveSubscription = AlertSettings.isPro
+  /// The plan the user already has, so the paywall never sells them a second one.
+  private(set) var activeProductID: String?
   #if DEBUG
   /// Lets you try Pro features in the simulator, where sandbox purchases can't complete.
   var previewPro = UserDefaults.standard.bool(forKey: "previewPro") {
@@ -46,15 +48,17 @@ final class SubscriptionManager {
   }
 
   func refreshEntitlements() async {
-    var active = false
+    var active: String?
     for await result in Transaction.currentEntitlements {
       if case .verified(let transaction) = result,
          Self.productIDs.contains(transaction.productID),
          transaction.revocationDate == nil {
-        active = true
+        // Lifetime wins over a subscription bought before it.
+        if active != Self.lifetimeID { active = transaction.productID }
       }
     }
-    hasActiveSubscription = active
+    activeProductID = active
+    hasActiveSubscription = active != nil
     cacheProState()
   }
 

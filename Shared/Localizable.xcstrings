@@ -189,6 +189,52 @@
         }
       }
     },
+    "%@ a year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ im Jahr"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al año"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par an"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ all'anno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ por ano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연 %@"
+          }
+        }
+      }
+    },
     "%@ above": {
       "localizations": {
         "de": {
@@ -2071,6 +2117,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@가 매도 구간에 도달했어요"
+          }
+        }
+      }
+    },
+    "%@ reports %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ berichtet am %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ presenta resultados el %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ publie ses résultats le %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pubblica i conti il %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ divulga resultados em %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@の決算は%2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 실적 발표: %2$@"
           }
         }
       }
@@ -30386,6 +30478,52 @@
         }
       }
     },
+    "Investor #%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Investor #%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inversor n.º %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Investisseur nº %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Investitore n. %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Investidor nº %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "投資家 #%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "투자자 #%@"
+          }
+        }
+      }
+    },
     "Investor Not Found": {
       "localizations": {
         "de": {
@@ -32222,6 +32360,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nível %lld · %@"
+          }
+        }
+      }
+    },
+    "Lifetime": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lebenslang"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De por vida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À vie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A vita"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitalício"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切り"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평생"
           }
         }
       }
@@ -35212,6 +35396,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mês"
+          }
+        }
+      }
+    },
+    "Monthly": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatlich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensuel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensile"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간"
           }
         }
       }
@@ -44094,6 +44324,98 @@
         }
       }
     },
+    "Pro puts every payment on a calendar and shows the year your dividends reach your income goal.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro zeigt jede Zahlung im Kalender und das Jahr, in dem deine Dividenden dein Einkommensziel erreichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro pone cada pago en un calendario y muestra el año en que tus dividendos alcanzan tu meta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro place chaque versement sur un calendrier et montre l'année où tes dividendes atteignent ton objectif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro mette ogni pagamento in un calendario e mostra l'anno in cui i dividendi raggiungono il tuo obiettivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pro coloca cada pagamento num calendário e mostra o ano em que seus dividendos atingem sua meta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proは支払いをカレンダーに並べ、配当が収入目標に届く年を示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro는 모든 지급을 달력에 표시하고 배당이 소득 목표에 닿는 해를 보여줘요."
+          }
+        }
+      }
+    },
+    "Pro shows every past report, the typical reaction, and whether this one could reach your plan.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro zeigt jeden früheren Bericht, die typische Reaktion und ob dieser deinen Plan erreichen könnte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro muestra cada informe anterior, la reacción típica y si este podría alcanzar tu plan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro montre chaque publication passée, la réaction typique et si celle-ci pourrait atteindre ton plan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro mostra ogni trimestrale passata, la reazione tipica e se questa potrebbe raggiungere il tuo piano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pro mostra cada resultado anterior, a reação típica e se este pode chegar ao seu plano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proは過去の決算、典型的な反応、今回がプランに届くかを示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro는 지난 실적, 일반적인 반응, 이번 발표가 플랜에 닿을지 보여줘요."
+          }
+        }
+      }
+    },
     "Pro works this out for every alert.": {
       "localizations": {
         "de": {
@@ -48558,6 +48880,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veja o que o bando compra e vende"
+          }
+        }
+      }
+    },
+    "See what the flock's best investors hold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh, was die besten Investoren der Crowd halten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira qué tienen los mejores inversores de la multitud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vois ce que détiennent les meilleurs investisseurs de la foule"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda cosa possiedono i migliori investitori della folla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja o que os melhores investidores da multidão têm"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "みんなのトップ投資家の保有銘柄を見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크라우드 최고 투자자의 보유 종목 보기"
           }
         }
       }
@@ -58544,6 +58912,52 @@
         }
       }
     },
+    "To switch between monthly and yearly, change your plan in your Apple Account. You won't be charged twice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um zwischen monatlich und jährlich zu wechseln, ändere dein Abo in deinem Apple Account. Du zahlst nicht doppelt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cambiar entre mensual y anual, cambia tu plan en tu cuenta de Apple. No se te cobrará dos veces."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour passer du mensuel à l'annuel, change ton abonnement dans ton compte Apple. Tu ne paieras pas deux fois."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per passare da mensile ad annuale, cambia piano nel tuo Account Apple. Non pagherai due volte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para trocar entre mensal e anual, mude o plano na sua Conta Apple. Você não será cobrado duas vezes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額と年額の切り替えはAppleアカウントで行えます。二重に請求されることはありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간과 연간 사이 변경은 Apple 계정에서 할 수 있어요. 두 번 청구되지 않아요."
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "de": {
@@ -64938,6 +65352,52 @@
         }
       }
     },
+    "Yearly": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jährlich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年額"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연간"
+          }
+        }
+      }
+    },
     "Yearly growth": {
       "localizations": {
         "de": {
@@ -65256,6 +65716,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Você %@ · S&P 500 %@"
+          }
+        }
+      }
+    },
+    "You already have Dipwise Pro": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast Dipwise Pro bereits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya tienes Dipwise Pro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as déjà Dipwise Pro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai già Dipwise Pro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você já tem o Dipwise Pro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでにDipwise Proをお持ちです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 Dipwise Pro를 사용 중이에요"
           }
         }
       }
@@ -68756,6 +69262,52 @@
         }
       }
     },
+    "Your stocks pay you about": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Aktien zahlen dir etwa"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus acciones te pagan unos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes actions te versent environ"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi titoli ti pagano circa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas ações pagam cerca de"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの銘柄の配当はおよそ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 종목이 주는 배당은 약"
+          }
+        }
+      }
+    },
     "Your stocks reporting in the next two weeks": {
       "localizations": {
         "de": {
@@ -69948,6 +70500,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "disparado %@"
+          }
+        }
+      }
+    },
+    "is how much a typical reaction moves your position. Pro shows every past report and whether this one could reach your plan.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bewegt eine typische Reaktion deine Position. Pro zeigt jeden früheren Bericht und ob dieser deinen Plan erreichen könnte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "es lo que mueve tu posición una reacción típica. Pro muestra cada informe anterior y si este podría alcanzar tu plan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "c'est ce qu'une réaction typique fait bouger ta position. Pro montre chaque publication passée et si celle-ci pourrait atteindre ton plan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "è quanto una reazione tipica muove la tua posizione. Pro mostra ogni trimestrale passata e se questa potrebbe raggiungere il tuo piano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "é quanto uma reação típica move sua posição. O Pro mostra cada resultado anterior e se este pode chegar ao seu plano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "が典型的な反応で動くあなたのポジションの金額です。Proは過去の決算すべてと、今回がプランに届くかを示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가 일반적인 반응으로 움직이는 내 포지션 금액이에요. Pro는 지난 모든 실적과 이번 발표가 플랜에 닿을지 보여줘요."
           }
         }
       }

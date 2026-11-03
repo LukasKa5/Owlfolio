@@ -109,6 +109,7 @@ struct AlertsView: View {
               rearm: rearm,
               journal: { journalAlert = $0 }
             )
+            .dipwiseHoverLift(cornerRadius: 26)
           }
           }
         }

@@ -99,6 +99,7 @@ struct WatchlistView: View {
                   .padding(.horizontal, 16)
                   .padding(.vertical, 12)
                   .contentShape(.rect)
+                  .modifier(RowHover())
               }
               .buttonStyle(.plain)
               .contextMenu {
@@ -244,3 +245,16 @@ private struct WatchlistRow: View {
     .accessibilityElement(children: .combine)
   }
 }
+
+#if os(macOS)
+/// A Mac list row that lights up under the pointer.
+private struct RowHover: ViewModifier {
+  @State private var isHovered = false
+
+  func body(content: Content) -> some View {
+    content
+      .background(Palette.buy.opacity(isHovered ? 0.08 : 0))
+      .onHover { hovering in withAnimation(.snappy(duration: 0.18)) { isHovered = hovering } }
+  }
+}
+#endif

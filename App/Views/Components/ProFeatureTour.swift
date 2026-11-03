@@ -52,36 +52,9 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     }
   }
 
-  /// The question a user has, and how Pro answers it.
-  var question: LocalizedStringKey {
-    switch self {
-    case .signals: "Is something happening with my stocks right now?"
-    case .profile: "Am I actually a good investor?"
-    case .income: "When can my portfolio pay my bills?"
-    case .compare: "Would an index fund have done better?"
-    case .dividends: "When does my next payout arrive?"
-    case .risk: "How bad would a crash be for me?"
-    case .crowd: "Where are other investors waiting to buy?"
-    case .investors: "What are the best investors doing?"
-    case .odds: "Is my buy price realistic?"
-    case .earnings: "Could the next report hit my plan?"
-    }
-  }
 
-  var answer: LocalizedStringKey {
-    switch self {
-    case .signals: "Dippy checks every stock you watch for the signals traders pay for, and tells you in plain words."
-    case .profile: "Your habits scored against thousands of anonymous investors, with the blind spots brokers watch for."
-    case .income: "Set a monthly goal. Pro shows the year you get there and how much to invest each month."
-    case .compare: "Your real return against the S&P 500, the Nasdaq, or any ETF, over any period."
-    case .dividends: "Every payment on one calendar, with dates and amounts for the year ahead."
-    case .risk: "What a fall would cost in money, adjusted for how your stocks really move, and where you're most exposed."
-    case .crowd: "Where the flock's buy and sell zones sit for any stock, and how well buying the dip worked."
-    case .investors: "The flock's best performers over 12 months, what they hold, and a nudge when they buy."
-    case .odds: "From a year of real price moves: the chance your price is reached in 30 and 90 days, and the wait."
-    case .earnings: "Every past reaction, how far the next one could go, and what that means in money for you."
-    }
-  }
+
+
 
   var benefits: [(symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey)] {
     switch self {
@@ -149,7 +122,10 @@ struct ProFeatureTour: View {
     NavigationStack {
       ScrollView {
         VStack(spacing: 20) {
-          VStack(spacing: 8) {
+          VStack(spacing: 10) {
+            LivelyOwl(mood: .calm)
+              .frame(width: 78, height: 90)
+              .accessibilityHidden(true)
             ProBadge()
             Text(feature.title)
               .font(.title.bold())
@@ -169,11 +145,11 @@ struct ProFeatureTour: View {
             .font(.footnote)
             .foregroundStyle(.white.opacity(0.8))
           benefits
-          question
           moreInPro
         }
-        .padding(.horizontal, 22)
-        .padding(.bottom, 16)
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+        .padding(.bottom, 24)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
       }
@@ -206,6 +182,7 @@ struct ProFeatureTour: View {
       #endif
     }
     .dipwiseMacClose { dismiss() }
+    .dipwiseNavySheet()
     .dipwiseMacSheet(width: 600, height: 720)
     .environment(\.colorScheme, .dark)
     .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
@@ -235,21 +212,6 @@ struct ProFeatureTour: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  /// The question it answers, in Dippy's words.
-  private var question: some View {
-    HStack(alignment: .top, spacing: 12) {
-      OwlMark().frame(width: 44, height: 50).accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 4) {
-        Text(feature.question).font(.headline)
-        Text(feature.answer).font(.subheadline).foregroundStyle(.white.opacity(0.8))
-          .fixedSize(horizontal: false, vertical: true)
-      }
-    }
-    .padding(16)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(.white.opacity(0.06), in: .rect(cornerRadius: 20, style: .continuous))
   }
 
   /// Every other demo, one tap away.

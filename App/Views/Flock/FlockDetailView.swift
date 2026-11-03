@@ -122,10 +122,9 @@ struct FlockDetailView: View {
       } else {
         // These are the stock's normal alerts: they show up in Alerts and in its plan, and switching one here switches it there.
         let active = crowdKinds.filter { isWatching($0) }.count
-        Menu(active == 0 ? "Alert me" : "Alerts on", systemImage: active == 0 ? "bell.badge.fill" : "bell.fill") {
-          ForEach(crowdKinds) { kind in
-            Toggle(kind.title, systemImage: kind.systemImage, isOn: Binding { isWatching(kind) } set: { _ in crowdAlert(kind) })
-          }
+        // Opens the stock's own alerts, where crowd alerts sit next to its zones, so there's one place to set them.
+        Button(active == 0 ? "Alert me" : "Alerts on", systemImage: active == 0 ? "bell.badge.fill" : "bell.fill") {
+          if let holding { suggestion = PlanRequest(holding: holding, suggestion: nil) }
         }
         .buttonStyle(.dipwisePrimary)
         .controlSize(.small)

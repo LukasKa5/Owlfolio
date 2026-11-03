@@ -23,6 +23,7 @@ struct InfoButton: View {
     .accessibilityLabel("What is \(topic.title)?")
     .dipwiseSheet(isPresented: $isPresented) {
       HelpSheet(topic: topic, isNavy: isNavy)
+        .dipwiseNavySheet(isNavy)
         .dipwiseMacClose { isPresented = false }
         .dipwiseMacSheet(width: 480, height: 600)
         .presentationDetents([.large])

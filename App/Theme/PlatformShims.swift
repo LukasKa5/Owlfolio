@@ -211,6 +211,7 @@ private struct SheetSurface: ViewModifier {
         // A Mac sheet's title and button bars are part of its window.
         .containerBackground(Color("SheetBackground"), for: .window)
         .toolbarBackground(Color("SheetBackground"), for: .windowToolbar)
+        .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
         #endif
     } else {
       content
@@ -239,3 +240,45 @@ extension View {
       .listRowInsets(EdgeInsets())
   }
 }
+
+extension View {
+  /// On the Mac, a card that opens something lifts a little under the pointer, so the app feels alive to the mouse.
+  @ViewBuilder func dipwiseHoverLift(cornerRadius: CGFloat = 24) -> some View {
+    #if os(macOS)
+    modifier(HoverLift(cornerRadius: cornerRadius))
+    #else
+    self
+    #endif
+  }
+
+  /// Sheets that are always navy, like the Pro demos and the paywall. On the Mac their window bars match too.
+  @ViewBuilder func dipwiseNavySheet(_ isNavy: Bool = true) -> some View {
+    #if os(macOS)
+    if isNavy {
+    self
+      .preferredColorScheme(.dark)
+      .containerBackground(Brand.nightMiddle, for: .window)
+      .toolbarBackground(Brand.nightMiddle, for: .windowToolbar)
+      .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
+    } else {
+      self
+    }
+    #else
+    self
+    #endif
+  }
+}
+
+#if os(macOS)
+private struct HoverLift: ViewModifier {
+  var cornerRadius: CGFloat
+  @State private var isHovered = false
+
+  func body(content: Content) -> some View {
+    content
+      .scaleEffect(isHovered ? 1.012 : 1)
+      .shadow(color: .black.opacity(isHovered ? 0.14 : 0), radius: isHovered ? 14 : 0, y: isHovered ? 6 : 0)
+      .onHover { hovering in withAnimation(.snappy(duration: 0.22)) { isHovered = hovering } }
+  }
+}
+#endif

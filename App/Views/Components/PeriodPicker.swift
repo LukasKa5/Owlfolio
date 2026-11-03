@@ -45,6 +45,7 @@ struct PeriodPicker: View {
       CustomPeriodSheet(period: $period, earliest: earliest)
         .presentationDetents([.medium, .large])
         .presentationBackground(Brand.nightMiddle)
+        .dipwiseNavySheet()
     }
   }
 }
