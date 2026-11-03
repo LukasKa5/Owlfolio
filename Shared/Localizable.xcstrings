@@ -11385,6 +11385,52 @@
         }
       }
     },
+    "Big portfolio days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Große Portfoliotage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días de grandes movimientos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grosses journées du portefeuille"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giornate forti del portafoglio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias de grande movimento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポートフォリオが大きく動いた日"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포트폴리오 큰 변동일"
+          }
+        }
+      }
+    },
     "Big winners give back gains when nobody's watching. A trailing stop or a sell zone locks in part of the profit.": {
       "localizations": {
         "de": {
@@ -53346,6 +53392,98 @@
         }
       }
     },
+    "That's %@. Dippy's keeping an eye on your sell zones.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das sind %@. Dippy behält deine Verkaufszonen im Blick."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son %@. Dippy vigila tus zonas de venta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soit %@. Dippy surveille tes zones de vente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono %@. Dippy tiene d'occhio le zone di vendita."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@. Dippy está de olho nas suas zonas de venda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@です。Dippyが売りゾーンを見ています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@예요. Dippy가 매도 구간을 지켜보고 있어요."
+          }
+        }
+      }
+    },
+    "That's %@. Stick to the plan: Dippy is watching your buy zones.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das sind %@. Bleib bei deinem Plan: Dippy beobachtet deine Kaufzonen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son %@. Sigue tu plan: Dippy vigila tus zonas de compra."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soit %@. Garde le cap : Dippy surveille tes zones d'achat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono %@. Segui il piano: Dippy osserva le zone d'acquisto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@. Siga o plano: Dippy está de olho nas zonas de compra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@です。プラン通りに。Dippyが買いゾーンを見ています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@예요. 플랜대로 가세요. Dippy가 매수 구간을 보고 있어요."
+          }
+        }
+      }
+    },
     "That's the chance %@ reaches your plan within 30 days. Pro shows you this for every alert.": {
       "localizations": {
         "de": {
@@ -61718,6 +61856,52 @@
         }
       }
     },
+    "When your whole portfolio moves 3% or more in a day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn sich dein ganzes Portfolio an einem Tag um 3 % oder mehr bewegt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando toda tu cartera se mueve un 3 % o más en un día."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand tout ton portefeuille bouge de 3 % ou plus en une journée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando l'intero portafoglio si muove del 3% o più in un giorno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando toda a carteira se move 3% ou mais em um dia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポートフォリオ全体が1日で3%以上動いたとき。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포트폴리오 전체가 하루에 3% 이상 움직일 때."
+          }
+        }
+      }
+    },
     "Where alerts cluster": {
       "localizations": {
         "de": {
@@ -65532,6 +65716,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "같은 기간의 포트폴리오와 비교 대상"
+          }
+        }
+      }
+    },
+    "Your portfolio is down %@ today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Portfolio ist heute %@ im Minus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cartera baja %@ hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton portefeuille est en baisse de %@ aujourd'hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo portafoglio è in ribasso del %@ oggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua carteira está %@ hoje"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のポートフォリオは%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 포트폴리오가 %@ 내렸어요"
+          }
+        }
+      }
+    },
+    "Your portfolio is up %@ today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Portfolio ist heute %@ im Plus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cartera sube %@ hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton portefeuille est en hausse de %@ aujourd'hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo portafoglio è in rialzo del %@ oggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua carteira está %@ hoje"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のポートフォリオは%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 포트폴리오가 %@ 올랐어요"
           }
         }
       }

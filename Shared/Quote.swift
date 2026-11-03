@@ -24,9 +24,14 @@ struct Quote: Codable, Hashable {
   /// How late this price is, when it isn't real-time.
   var delay: TimeInterval?
 
+  /// Today's change. On a new trading day it's 0% until the session's first price arrives, never yesterday's move.
   var change: Double {
-    previousClose == 0 ? 0 : price / previousClose - 1
+    guard previousClose != 0, !isAwaitingSession else { return 0 }
+    return price / previousClose - 1
   }
+
+  /// Today is a trading day and its session hasn't started yet.
+  var isAwaitingSession: Bool { MarketClock.isAwaitingSession(lastSession: dates.last) }
 
   var high52: Double { closes.max() ?? price }
   var low52: Double { closes.min() ?? price }

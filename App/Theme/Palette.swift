@@ -44,4 +44,13 @@ extension TradeSide {
     case .watch: Palette.amber
     }
   }
+
+  /// The same color for text on light surfaces: amber darkens so words stay readable.
+  var textColor: Color {
+    switch self {
+    case .buy: Palette.buy
+    case .sell: Palette.sell
+    case .watch: Palette.amberText
+    }
+  }
 }

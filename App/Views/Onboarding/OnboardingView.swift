@@ -488,28 +488,6 @@ private struct FlockStep: View {
       }
       StepTitle(title: "Meet the flock", message: "Every Dipwise investor, anonymous. See where the crowd plans to buy and sell.")
 
-      if let quote = model.focusQuote {
-        VStack(alignment: .leading, spacing: 10) {
-          Text("\(model.focusSymbol ?? "") · what the crowd plans")
-            .font(.subheadline.weight(.semibold))
-          ZoneTrack(
-            price: quote.price,
-            bands: [
-              ZoneTrack.Band(range: (quote.price * 0.86)...(quote.price * 0.93), side: .buy, isCrowd: true),
-              ZoneTrack.Band(range: (quote.price * 1.12)...(quote.price * 1.2), side: .sell, isCrowd: true),
-              ZoneTrack.Band(range: model.zoneLower...max(model.zoneLower, model.zoneUpper), side: .buy, isCrowd: false),
-            ],
-            low: nil,
-            high: nil,
-            format: { quote.formatted($0) }
-          )
-          ZoneLegend()
-        }
-        .padding(14)
-        .background(.white.opacity(0.07), in: .rect(cornerRadius: 20))
-        .padding(.horizontal, 20)
-      }
-
       MissionChip(text: "Vote with the flock", isDone: model.completedMissions.contains("flock"))
       VoteCard(symbol: model.focusSymbol ?? "NVDA", votes: votes, userVote: model.vote) { bullish in
         model.vote = bullish

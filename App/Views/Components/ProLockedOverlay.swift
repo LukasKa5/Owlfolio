@@ -19,7 +19,7 @@ struct ProLockedModifier: ViewModifier {
           VStack(spacing: 12) {
             Image(systemName: "lock.fill")
               .font(.title2)
-              .foregroundStyle(Palette.amberText)
+              .foregroundStyle(Palette.amber)
               .accessibilityHidden(true)
             Text(message)
               .font(.subheadline.weight(.semibold))

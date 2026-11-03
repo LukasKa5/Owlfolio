@@ -22,6 +22,13 @@ extension View {
       .background(Palette.canvas)
   }
 
+  /// A form section's title in the app's own header style: bold and full strength, not a faint list label.
+  func dipwiseSectionTitle() -> some View {
+    font(.headline)
+      .foregroundStyle(.primary)
+      .textCase(nil)
+  }
+
   /// Use on list sections so rows match the app's cards.
   func dipwiseRows() -> some View {
     listRowBackground(Palette.card)

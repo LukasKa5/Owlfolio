@@ -107,7 +107,7 @@ struct PlanBuilderForm: View {
             .padding(.vertical, 6)
             ZoneLegend(showsCrowd: flock.reports[holding.symbol]?.buyZone != nil)
           } header: {
-            Text("Preview")
+            Text("Preview").dipwiseSectionTitle()
           }
         }
 
@@ -187,7 +187,7 @@ struct PlanBuilderForm: View {
               .foregroundStyle(Palette.sell)
           }
         } header: {
-          Text("Sell")
+          Text("Sell").dipwiseSectionTitle()
         } footer: {
           Text("Drag the red handles to where you'd take profit.")
         }
@@ -206,7 +206,7 @@ struct PlanBuilderForm: View {
             }
           } header: {
             HStack {
-              Text(category.title)
+              Text(category.title).dipwiseSectionTitle()
               Spacer()
               InfoButton(topic: .category(category))
             }
@@ -396,7 +396,7 @@ struct SmartChips: View {
         .font(.subheadline.weight(.semibold))
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .foregroundStyle(isOn ? .white : kind.side.color)
+        .foregroundStyle(isOn ? .white : kind.side.textColor)
         .background(isOn ? AnyShapeStyle(kind.side.color) : AnyShapeStyle(kind.side.color.opacity(0.12)), in: .capsule)
       }
       .buttonStyle(.plain)

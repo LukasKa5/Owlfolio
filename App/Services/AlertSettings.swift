@@ -3,6 +3,7 @@ import Foundation
 /// User preferences, read from UserDefaults so background refreshes can use them too.
 enum AlertSettings {
   static let headsUpEnabledKey = "headsUpEnabled"
+  static let bigDaysKey = "alerts.bigPortfolioDays"
   static let headsUpThresholdKey = "headsUpThreshold"
   static let shareWithFlockKey = "shareWithFlock"
   static let isProKey = "isProCached"
@@ -29,6 +30,11 @@ enum AlertSettings {
 
   static var headsUpEnabled: Bool {
     UserDefaults.standard.object(forKey: headsUpEnabledKey) as? Bool ?? true
+  }
+
+  /// A notification when the whole portfolio moves 3% or more in a day, up or down.
+  static var bigDaysEnabled: Bool {
+    UserDefaults.standard.object(forKey: bigDaysKey) as? Bool ?? true
   }
 
   static var headsUpThreshold: Double {

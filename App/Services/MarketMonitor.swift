@@ -27,6 +27,10 @@ enum MarketMonitor {
       await flock.syncPortfolio(holdings: holdings.map { ($0.symbol, $0.shares) }, quotes: quotes.quotes)
     }
     SnapshotPublisher.publish(context: context)
+    let summary = PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
+    if AlertSettings.bigDaysEnabled, summary.hasPositions, abs(summary.dayChange) >= 0.03 {
+      await NotificationManager.postBigDay(change: summary.dayChange, amount: quotes.formatBase(abs(summary.dayChangeAmount)))
+    }
     await EarningsStore.shared.load(symbols: holdings.map(\.symbol))
     await ZoneActivityManager.update(holdings: holdings, quotes: quotes.quotes)
     await PortfolioActivityManager.update(PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase),

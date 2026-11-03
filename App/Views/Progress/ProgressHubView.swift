@@ -159,7 +159,7 @@ private struct WeekStrip: View {
             .foregroundStyle(Palette.secondaryText)
           Group {
             if progress.wasCheckedIn(on: day) {
-              Image(systemName: "flame.fill").foregroundStyle(Palette.amberText)
+              Image(systemName: "flame.fill").foregroundStyle(Palette.amber)
             } else {
               Image(systemName: "circle").foregroundStyle(.quaternary)
             }

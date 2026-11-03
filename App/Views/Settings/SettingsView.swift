@@ -7,6 +7,7 @@ struct SettingsView: View {
   @AppStorage("appearanceMode") private var appearance: AppearanceMode = .system
   @AppStorage(AlertSettings.headsUpEnabledKey) private var headsUpEnabled = true
   @AppStorage(AlertSettings.headsUpThresholdKey) private var headsUpThreshold = 0.03
+  @AppStorage(AlertSettings.bigDaysKey) private var bigDays = true
   @AppStorage(AlertSettings.shareWithFlockKey) private var shareWithFlock = false
   @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
   @AppStorage(AlertSettings.baseCurrencyKey) private var baseCurrency = AlertSettings.defaultBaseCurrency
@@ -125,6 +126,18 @@ struct SettingsView: View {
           }
         } icon: {
           Image(systemName: "waveform.path.ecg")
+        }
+      }
+      Toggle(isOn: $bigDays) {
+        Label {
+          VStack(alignment: .leading, spacing: 2) {
+            Text("Big portfolio days")
+            Text("When your whole portfolio moves 3% or more in a day.")
+              .font(.caption)
+              .foregroundStyle(Palette.secondaryText)
+          }
+        } icon: {
+          Image(systemName: "chart.line.uptrend.xyaxis")
         }
       }
       Toggle(isOn: $quietAlerts) {

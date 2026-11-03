@@ -78,6 +78,21 @@ enum NotificationManager {
     }
   }
 
+  /// Once a day at most: the whole portfolio moved 3% or more.
+  static func postBigDay(change: Double, amount: String) async {
+    let day = Date.now.formatted(.iso8601.year().month().day())
+    guard UserDefaults.standard.string(forKey: "alerts.bigDayPosted") != day else { return }
+    UserDefaults.standard.set(day, forKey: "alerts.bigDayPosted")
+    let content = UNMutableNotificationContent()
+    let percent = change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
+    content.title = change >= 0 ? String(localized: "Your portfolio is up \(percent) today") : String(localized: "Your portfolio is down \(percent) today")
+    content.body = change >= 0 ? String(localized: "That's \(amount). Dippy's keeping an eye on your sell zones.")
+                               : String(localized: "That's \(amount). Stick to the plan: Dippy is watching your buy zones.")
+    content.sound = .default
+    content.userInfo = ["url": "dipwise://portfolio"]
+    try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "bigday-\(day)", content: content, trigger: nil))
+  }
+
   /// Tells the user a flock investor they follow added to or trimmed a position.
   static func post(followed moves: [FlockMove]) async {
     for move in moves.prefix(5) {

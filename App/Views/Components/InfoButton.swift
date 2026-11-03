@@ -4,6 +4,9 @@ import SwiftUI
 struct InfoButton: View {
   var topic: HelpTopic
   @Environment(\.isOnNavyCard) private var isOnNavyCard
+  @Environment(\.colorScheme) private var colorScheme
+  /// Navy from a navy card, and always in dark mode, so no sheet is ever white there.
+  private var isNavy: Bool { isOnNavyCard || colorScheme == .dark }
   @State private var isPresented = false
 
   var body: some View {
@@ -19,13 +22,13 @@ struct InfoButton: View {
     .buttonStyle(.plain)
     .accessibilityLabel("What is \(topic.title)?")
     .dipwiseSheet(isPresented: $isPresented) {
-      HelpSheet(topic: topic, isNavy: isOnNavyCard)
+      HelpSheet(topic: topic, isNavy: isNavy)
         .dipwiseMacClose { isPresented = false }
         .dipwiseMacSheet(width: 480, height: 600)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
-        .presentationBackground { HelpSheet.background(isNavy: isOnNavyCard) }
+        .presentationBackground { HelpSheet.background(isNavy: isNavy) }
     }
   }
 }

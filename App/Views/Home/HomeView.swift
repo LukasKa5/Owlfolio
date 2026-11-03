@@ -122,6 +122,14 @@ struct HomeView: View {
     DayPeriod(date: .now).greeting
   }
 
+  /// The 1D chart before today's open, or if today's prices haven't loaded: a flat line at today's value, not
+  /// yesterday's session and not an empty card.
+  static func withFallback(_ history: (values: [Double], dates: [Date]), value: Double, isToday: Bool, awaiting: Bool) -> (values: [Double], dates: [Date]) {
+    guard isToday, awaiting || history.values.count < 2, value > 0 else { return history }
+    let start = Calendar.current.startOfDay(for: .now)
+    return ([value, value], [start, .now])
+  }
+
   private static var today: String { Date.now.formatted(.iso8601.year().month().day()) }
 
   // MARK: Sections
@@ -130,7 +138,8 @@ struct HomeView: View {
   private var hero: some View {
     let summary = summary
     if summary.hasPositions {
-      let history = summary.history(period: period)
+      let history = Self.withFallback(summary.history(period: period), value: summary.totalValue, isToday: period == .preset(.day),
+                                      awaiting: summary.positions.contains { $0.quote.isAwaitingSession })
       let format: (Double) -> String = { quotes.formatBase($0) }
       // The line under the total follows the chosen period: today's change on 1D, that period's return otherwise.
       let periodReturn = period == .preset(.day) ? nil : history.values.first.flatMap { first in

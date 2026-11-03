@@ -908,7 +908,7 @@ class ForestStory:
         self.W, self.H = size
         self.unit = self.W / 1320
         W, H = self.W * count, self.H
-        canvas = vertical_gradient((W, H), [(0, (6, 16, 30)), (0.5, (14, 40, 62)), (0.78, (26, 72, 96)), (1, (10, 28, 44))])
+        canvas = vertical_gradient((W, H), [(0, NIGHT_TOP), (0.5, NIGHT_MIDDLE), (0.78, (18, 50, 74)), (1, (10, 28, 44))])
         lines = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ld = ImageDraw.Draw(lines)
         for y in range(round(H * 0.06), H, round(130 * self.unit)):
@@ -1584,7 +1584,7 @@ def forest(size, clearing, eyes=False, moon=True, moon_at=None, drop=0.0, front_
     W, H = size
     u = H / 1080
     cx = W / 2
-    canvas = vertical_gradient((W, H), [(0, (10, 26, 44)), (0.45, (20, 58, 82)), (0.72, (30, 80, 104)), (1, (10, 28, 44))])
+    canvas = vertical_gradient((W, H), [(0, NIGHT_TOP), (0.45, NIGHT_MIDDLE), (0.72, (18, 50, 74)), (1, (10, 28, 44))])
     if not sky:
         canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         moon = False

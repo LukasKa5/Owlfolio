@@ -79,6 +79,29 @@ The target of **2,000 paying users** needs about 50,000–100,000 installs at 2�
 
 Sources: [theswiftk.it.com](https://theswiftk.it.com/blog/zero-to-10k-mrr-indie-ios-app), [recurdash.com](https://recurdash.com/subscription-pricing/flighty), [appopportunity.com](https://appopportunity.com/blog/indie-app-revenue-models-2026), [RevenueCat State of Subscription Apps](https://www.revenuecat.com/state-of-subscription-apps), [RevenueCat on trial length](https://www.revenuecat.com/blog/growth/free-trial-length), [theapplaunchpad.com](https://theapplaunchpad.com/blog/how-to-get-featured-on-the-app-store), [TechCrunch on nominations](https://techcrunch.com/2024/06/13/apple-gives-developers-a-way-to-nominate-their-apps-for-editorial-consideration-on-the-app-store), [Apple HIG on ratings](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/ratings-and-reviews)
 
+## What to add next (November 2026)
+
+### Easy with Marketstack data, and worth money
+Marketstack offers end-of-day and intraday prices, dividends, splits, ticker search and exchanges. I found no sector or earnings data, and that's secondhand, so check its documentation. All of these come from prices Dipwise already has:
+- **Big portfolio days (built, free):** a notification when the whole portfolio moves 3% or more in a day. It's the alert people miss most in plain watchlists.
+- **Weekly report card (Pro):** each Friday, a shareable card with your week against the S&P 500, your best and worst stock, and plans that came closer. It builds the habit and spreads by word of mouth.
+- **Dividend calendar push (free, with a Pro full calendar):** "MSFT pays you about $14 on Thursday." It turns an existing feature into a reason to open the app.
+- **Split alerts and adjusted plans (free):** when a stock splits, Dippy moves your zones to match and says so. Other apps leave alerts at prices that no longer make sense.
+- **Drawdown guard (Pro):** "Your portfolio is 10% below its high." It works from the history Dipwise already calculates.
+- **Best day to have bought (Pro):** for each plan, the lowest price since you added it and whether your zone caught it. It reports honestly on your own discipline.
+
+### What users ask for
+Searching found reviews rather than real Reddit threads, so treat this as a light signal. Reviewers ask for alerts first, then home-screen widgets, then alerts on portfolio value. Dipwise has all three. It's still missing news per stock and insider and filing alerts, which need other data sources.
+
+### Broker connections
+- **SnapTrade:** one API for many brokers, mostly US and Canadian. It's billed per connected user: one directory lists $1 per user a month, and commercial plans for established companies start at $500 a month. Trading 212 appears in its list. I couldn't confirm Interactive Brokers, Trade Republic, Scalable Capital or Swissquote.
+- **Germany and Austria:** Trade Republic has no open API. One aggregator, Powens, reportedly reads it. brokerize offers an API for German online brokers, but its broker list isn't public.
+- **Switzerland:** I found nothing for Swissquote.
+- **My advice:** don't connect brokers at launch. It adds cost, reviews of how you handle account data, and support load, and the CSV import already covers most brokers. Revisit when about 500 users ask for it, starting with SnapTrade for US users.
+
+### Unrot and other apps that grew fast
+Unrot (rated 4.7 from about 30,000 ratings) opens with a story people recognize, not a feature list. Its mascot does things, progress is visible, and the paywall comes at the end of onboarding, the screen where one source says over 80% of purchases happen. Dipwise already follows this pattern with Dippy, missions and the paywall at the end of the intro. The one thing worth taking: open the intro with the feeling ("You sold too early. Again."), then Dippy, then features.
+
 ## What's in Pro (≈€5 a month)
 
 | Feature | Why people pay |

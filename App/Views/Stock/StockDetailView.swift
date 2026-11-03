@@ -31,7 +31,8 @@ struct StockDetailView: View {
 
   private var series: (values: [Double], dates: [Date]) {
     if period.isIntraday {
-      return quotes.intraday[symbol].map { ($0.values, $0.dates) } ?? ([], [])
+      let today = quotes.intraday[symbol].map { ($0.values, $0.dates) } ?? ([], [])
+      return HomeView.withFallback(today, value: quote?.price ?? 0, isToday: period == .preset(.day), awaiting: quote?.isAwaitingSession ?? false)
     }
     if period.needsLongHistory(earliestDaily: quote?.dates.first) {
       guard let long = fiveYearQuote else { return ([], []) }
@@ -175,6 +176,9 @@ struct StockDetailView: View {
           if let selection, series.values[selection] > 0 {
             ChangeBadge(change: quote.price / series.values[selection] - 1, caption: "since then", positiveColor: Palette.gain, negativeColor: Palette.loss)
           } else if let first = series.values.first, let last = series.values.last, first > 0 {
+            if period == .preset(.day) {
+              ChangeBadge(change: quote.change, caption: "today", positiveColor: Palette.gain, negativeColor: Palette.loss)
+            } else {
             ViewThatFits(in: .horizontal) {
               HStack(spacing: 12) {
                 ChangeBadge(change: quote.change, caption: "today", positiveColor: Palette.gain, negativeColor: Palette.loss)
@@ -184,6 +188,7 @@ struct StockDetailView: View {
                 ChangeBadge(change: quote.change, caption: "today", positiveColor: Palette.gain, negativeColor: Palette.loss)
                 ChangeBadge(change: last / first - 1, caption: period.isCustom ? "in period" : period.title, positiveColor: Palette.gain, negativeColor: Palette.loss)
               }
+            }
             }
           }
         }

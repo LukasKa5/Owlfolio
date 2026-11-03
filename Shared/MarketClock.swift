@@ -40,6 +40,19 @@ enum MarketClock {
 }
 
 extension MarketClock {
+  /// True on a trading day before today's session has its first price: a new day, so today's change is 0%.
+  static func isAwaitingSession(lastSession: Date?, now: Date = .now) -> Bool {
+    #if DEBUG
+    if QuoteService.marketingDate != nil { return false }
+    #endif
+    guard let lastSession else { return false }
+    let calendar = Self.calendar
+    guard (2...6).contains(calendar.component(.weekday, from: now)) else { return false }
+    return calendar.startOfDay(for: lastSession) < calendar.startOfDay(for: now)
+  }
+}
+
+extension MarketClock {
   /// Where the US market is in its day, in New York time.
   enum Phase: Equatable {
     /// 4:00 to 9:30 on a weekday.
