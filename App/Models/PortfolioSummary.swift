@@ -40,7 +40,7 @@ struct PortfolioSummary {
       guard holding.isOwned, let quote = quotes[holding.symbol],
             let value = convert(holding.value(at: quote.price), quote.currency) else { return nil }
       let cost = convert(holding.costBasis, quote.currency) ?? 0
-      let previous = convert(holding.shares * quote.previousClose, quote.currency) ?? value
+      let previous = convert(holding.shares * quote.referenceClose, quote.currency) ?? value
       let dividend = convert(holding.shares * quote.trailingAnnualDividend, quote.currency) ?? 0
       return Position(holding: holding, quote: quote, value: value, cost: cost, dayChangeAmount: value - previous, annualDividend: dividend)
     }

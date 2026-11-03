@@ -84,13 +84,7 @@ struct HomeView: View {
       .navigationDestination(for: String.self) { symbol in
         StockDetailView(symbol: symbol)
       }
-      .navigationDestination(for: HomeScreen.self) { screen in
-        switch screen {
-        case .portfolio: PortfolioView()
-        case .profile: InvestorProfileView()
-        case .income: IncomePlannerView()
-        }
-      }
+      .dipwiseHomeScreens()
       .dipwiseSheet(isPresented: $showsAddStock) {
         AddStockView { symbol in
           router.homePath = NavigationPath([symbol])
@@ -120,7 +114,8 @@ struct HomeView: View {
   /// The 1D chart before today's open, or if today's prices haven't loaded: a flat line at today's value, not
   /// yesterday's session and not an empty card.
   static func withFallback(_ history: (values: [Double], dates: [Date]), value: Double, isToday: Bool, awaiting: Bool) -> (values: [Double], dates: [Date]) {
-    guard isToday, awaiting || history.values.count < 2, value > 0 else { return history }
+    // While the market is shut, 1D keeps the last session's line, the same day its numbers come from.
+    guard isToday, history.values.count < 2, value > 0 else { return history }
     let start = Calendar.current.startOfDay(for: .now)
     return ([value, value], [start, .now])
   }
@@ -144,11 +139,11 @@ struct HomeView: View {
         title: greeting,
         value: format(summary.totalValue),
         change: periodReturn ?? summary.dayChange,
-        changeCaption: periodReturn == nil ? "today" : (period.isCustom ? String(localized: "in period") : String(localized: "over \(period.title)")),
+        changeCaption: periodReturn == nil ? (summary.positions.first?.quote.sessionCaption ?? String(localized: "today")) : (period.isCustom ? String(localized: "in period") : String(localized: "over \(period.title)")),
         values: history.values,
         dates: history.dates,
         stats: [
-          HeroStat(value: (summary.dayChangeAmount >= 0 ? "+" : "") + format(summary.dayChangeAmount), label: "Today", systemImage: "sun.max.fill", tint: summary.dayChangeAmount >= 0 ? Palette.gain : Palette.loss),
+          HeroStat(value: (summary.dayChangeAmount >= 0 ? "+" : "") + format(summary.dayChangeAmount), label: summary.positions.first.map { $0.quote.isShowingLastSession ? $0.quote.sessionCaption.capitalized : "Today" } ?? "Today", systemImage: "sun.max.fill", tint: summary.dayChangeAmount >= 0 ? Palette.gain : Palette.loss),
           HeroStat(value: summary.totalReturn.map { $0.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())) } ?? "—", label: "Total return", systemImage: "chart.line.uptrend.xyaxis", tint: Palette.gain),
           HeroStat(value: format(summary.annualDividendIncome), label: "Dividends / yr", systemImage: "leaf.fill", tint: Palette.amber),
         ],
@@ -439,5 +434,18 @@ extension HomeView {
     #else
     false
     #endif
+  }
+}
+
+extension View {
+  /// Portfolio, profile and income, reachable from any tab's stack, so a link to them never lands on a missing screen.
+  func dipwiseHomeScreens() -> some View {
+    navigationDestination(for: HomeScreen.self) { screen in
+      switch screen {
+      case .portfolio: PortfolioView()
+      case .profile: InvestorProfileView()
+      case .income: IncomePlannerView()
+      }
+    }
   }
 }

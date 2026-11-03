@@ -68,15 +68,16 @@ struct ProAdCard: View {
       }
 
       // A fixed height, so turning a page never changes the card's size and the list around it stays still.
-      ZStack(alignment: .topLeading) {
+      ZStack(alignment: .leading) {
         ForEach(slides.indices, id: \.self) { item in
           if item == index {
             slides[item].view(isShown: shown)
-              .transition(.opacity.combined(with: .offset(x: 14)))
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .transition(.opacity)
           }
         }
       }
-      .frame(maxWidth: .infinity, minHeight: 168, maxHeight: 168, alignment: .topLeading)
+      .frame(maxWidth: .infinity, minHeight: 176, maxHeight: 176, alignment: .leading)
       .padding(16)
       .background(.white.opacity(0.07), in: .rect(cornerRadius: 20, style: .continuous))
       .contentShape(.rect(cornerRadius: 20))
@@ -129,7 +130,8 @@ struct ProAdCard: View {
     .onAppear { withAnimation(.smooth(duration: 0.9).delay(0.2)) { shown = true } }
     .task(id: page) {
       guard !reduceMotion else { return }
-      try? await Task.sleep(for: .seconds(5))
+      // Long enough to read every slide in full.
+      try? await Task.sleep(for: .seconds(9))
       go(to: index + 1, of: slides.count)
     }
   }
@@ -138,8 +140,8 @@ struct ProAdCard: View {
     var instant = Transaction()
     instant.disablesAnimations = true
     withTransaction(instant) { shown = false }
-    withAnimation(.smooth(duration: 0.4)) { page = (target + count) % count }
-    withAnimation(.smooth(duration: 0.9).delay(0.25)) { shown = true }
+    withAnimation(.easeInOut(duration: 0.6)) { page = (target + count) % count }
+    withAnimation(.smooth(duration: 1.1).delay(0.45)) { shown = true }
   }
 }
 

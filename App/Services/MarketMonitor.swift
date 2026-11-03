@@ -28,7 +28,8 @@ enum MarketMonitor {
     }
     SnapshotPublisher.publish(context: context)
     let summary = PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
-    if AlertSettings.bigDaysEnabled, summary.hasPositions, abs(summary.dayChange) >= 0.03 {
+    if AlertSettings.bigDaysEnabled, summary.hasPositions, abs(summary.dayChange) >= 0.03,
+       !summary.positions.contains(where: { $0.quote.isShowingLastSession }) {
       await NotificationManager.postBigDay(change: summary.dayChange, amount: quotes.formatBase(abs(summary.dayChangeAmount)))
     }
     await EarningsStore.shared.load(symbols: holdings.map(\.symbol))

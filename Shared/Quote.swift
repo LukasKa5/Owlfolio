@@ -25,9 +25,25 @@ struct Quote: Codable, Hashable {
   var delay: TimeInterval?
 
   /// Today's change. On a new trading day it's 0% until the session's first price arrives, never yesterday's move.
+  /// The close today's change is measured from. While the market is shut today (weekends, holidays, mornings before
+  /// the open) that's the close before the last session, so people still see how the last session went.
+  var referenceClose: Double {
+    if isShowingLastSession, closes.count >= 2, closes[closes.count - 2] > 0 { return closes[closes.count - 2] }
+    return previousClose
+  }
+
   var change: Double {
-    guard previousClose != 0, !isAwaitingSession else { return 0 }
-    return price / previousClose - 1
+    guard referenceClose != 0 else { return 0 }
+    return price / referenceClose - 1
+  }
+
+  /// The latest session isn't today's, so the change shown is that session's.
+  var isShowingLastSession: Bool { MarketClock.isLastSessionBeforeToday(dates.last) }
+
+  /// "today" during a session, otherwise the last session's weekday, like "Friday".
+  var sessionCaption: String {
+    guard isShowingLastSession, let last = dates.last else { return String(localized: "today") }
+    return last.formatted(.dateTime.weekday(.wide))
   }
 
   /// Today is a trading day and its session hasn't started yet.

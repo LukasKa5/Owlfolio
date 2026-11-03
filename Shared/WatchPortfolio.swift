@@ -29,7 +29,7 @@ struct WatchPortfolio: Hashable {
       guard let rate else { continue }
       counted += 1
       value += quote.price * shares * rate
-      change += (quote.price - quote.previousClose) * shares * rate
+      change += (quote.price - quote.referenceClose) * shares * rate
       let closes = Array(quote.closes.suffix(sessions))
       let offset = sessions - closes.count
       for (index, close) in closes.enumerated() {

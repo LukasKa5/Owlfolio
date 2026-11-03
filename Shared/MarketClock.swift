@@ -40,6 +40,17 @@ enum MarketClock {
 }
 
 extension MarketClock {
+  /// True when the latest session started before today, in New York: a weekend, a holiday, or a morning before the open.
+  static func isLastSessionBeforeToday(_ lastSession: Date?, now: Date = .now) -> Bool {
+    #if DEBUG
+    if QuoteService.marketingDate != nil { return false }
+    #endif
+    guard let lastSession else { return false }
+    return calendar.startOfDay(for: lastSession) < calendar.startOfDay(for: now)
+  }
+}
+
+extension MarketClock {
   /// True on a trading day before today's session has its first price: a new day, so today's change is 0%.
   static func isAwaitingSession(lastSession: Date?, now: Date = .now) -> Bool {
     #if DEBUG

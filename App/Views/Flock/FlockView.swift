@@ -76,6 +76,7 @@ struct FlockView: View {
       .task { await flock.loadOverview() }
       .task { await flock.loadSentiment() }
       .refreshable { await flock.loadOverview() }
+      .dipwiseHomeScreens()
       .navigationDestination(for: String.self) { symbol in
         FlockDetailView(symbol: symbol)
       }
