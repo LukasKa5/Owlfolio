@@ -85,8 +85,7 @@ struct SettingsView: View {
     if !subscription.isPro {
       Section {
         ProAdCard { showsPaywall = true }
-          .listRowBackground(Color.clear)
-          .listRowInsets(EdgeInsets())
+          .dipwiseBareRow()
       }
     }
   }

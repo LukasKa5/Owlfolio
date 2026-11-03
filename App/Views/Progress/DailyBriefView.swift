@@ -33,8 +33,21 @@ struct DailyBriefView: View {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
   }
 
+  @State private var voteIndex = 0
+
+  /// Up to three stocks to vote on, watched-only ones first, so the flock hears about every stock people follow.
+  private var voteSymbols: [String] {
+    let watched = holdings.filter { !$0.isOwned }.map(\.symbol)
+    let owned = holdings.filter(\.isOwned).map(\.symbol)
+    let all = watched + owned
+    let open = all.filter { flock.userVote(for: $0) == nil }
+    let picks = Array((open.isEmpty ? all : open).prefix(3))
+    return picks.isEmpty ? [flock.overview.trending.first?.symbol ?? "AAPL"] : picks
+  }
+
   private var voteSymbol: String {
-    holdings.first?.symbol ?? flock.overview.trending.first?.symbol ?? "AAPL"
+    let symbols = voteSymbols
+    return symbols[min(voteIndex, symbols.count - 1)]
   }
 
   var body: some View {
@@ -249,13 +262,29 @@ struct DailyBriefView: View {
 
   private var question: some View {
     VStack(alignment: .leading, spacing: 18) {
-      OwlSays(text: "Question of the day. What do you think?")
-      VoteCard(symbol: voteSymbol, votes: flock.reports[voteSymbol]?.votes ?? FlockVotes(bullish: 0, bearish: 0), userVote: vote ?? flock.userVote(for: voteSymbol)) { bullish in
-        let isFirst = vote == nil
-        vote = bullish
-        Task { await flock.vote(symbol: voteSymbol, bullish: bullish) }
-        if isFirst { progress.record(.vote) }
+      OwlSays(text: voteSymbols.count > 1 ? "Quick questions. What do you think?" : "Question of the day. What do you think?")
+      if voteSymbols.count > 1 {
+        Text("\(min(voteIndex, voteSymbols.count - 1) + 1) of \(voteSymbols.count)")
+          .font(.caption.weight(.bold))
+          .foregroundStyle(Palette.secondaryText)
       }
+      VoteCard(symbol: voteSymbol, votes: flock.reports[voteSymbol]?.votes ?? FlockVotes(bullish: 0, bearish: 0), userVote: flock.userVote(for: voteSymbol)) { bullish in
+        let isFirst = vote == nil
+        let symbol = voteSymbol
+        vote = bullish
+        Task { await flock.vote(symbol: symbol, bullish: bullish) }
+        if isFirst { progress.record(.vote) }
+        // On to the next stock after a moment, so they see how the flock voted first.
+        if voteIndex < voteSymbols.count - 1 {
+          Task {
+            try? await Task.sleep(for: .seconds(1.4))
+            withAnimation(.smooth) { voteIndex += 1 }
+            if let price = quotes[voteSymbol]?.price { await flock.load(symbol: voteSymbol, currentPrice: price) }
+          }
+        }
+      }
+      .id(voteSymbol)
+      .transition(.move(edge: .trailing).combined(with: .opacity))
     }
     .task {
       vote = flock.userVote(for: voteSymbol)

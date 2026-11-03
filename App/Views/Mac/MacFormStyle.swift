@@ -13,18 +13,23 @@ struct DipwiseMacFormStyle: FormStyle {
               .font(.headline)
               .padding(.horizontal, 4)
             let rows = section.content
-            VStack(spacing: 0) {
-              ForEach(subviews: rows) { row in
-                row
-                  .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-                  .padding(.horizontal, 14)
-                  .padding(.vertical, 10)
-                if row.id != rows.last?.id {
-                  Divider().padding(.leading, 14)
+            // A section of rows marked bare, like the Pro card, brings its own look.
+            if !rows.isEmpty && rows.allSatisfy(\.containerValues.isBareFormRow) {
+              ForEach(subviews: rows) { $0 }
+            } else {
+              VStack(spacing: 0) {
+                ForEach(subviews: rows) { row in
+                  row
+                    .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                  if row.id != rows.last?.id {
+                    Divider().padding(.leading, 14)
+                  }
                 }
               }
+              .background(Palette.card, in: .rect(cornerRadius: 16, style: .continuous))
             }
-            .background(Palette.card, in: .rect(cornerRadius: 16, style: .continuous))
             section.footer
               .font(.footnote)
               .foregroundStyle(Palette.secondaryText)

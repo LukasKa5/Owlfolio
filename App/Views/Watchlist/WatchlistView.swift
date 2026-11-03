@@ -18,7 +18,7 @@ struct WatchlistView: View {
   @Environment(\.modelContext) private var modelContext
   @AppStorage("watchlistSort") private var sortRaw = Sort.added.rawValue
   @State private var showsAddStock = false
-  @State private var path: [String] = []
+  @State private var path = NavigationPath()
   @State private var search = ""
 
   private var sort: Sort { Sort(rawValue: sortRaw) ?? .added }
@@ -77,7 +77,7 @@ struct WatchlistView: View {
       }
       .navigationDestination(for: String.self) { StockDetailView(symbol: $0) }
       .dipwiseSheet(isPresented: $showsAddStock) {
-        AddStockView { symbol in path = [symbol] }
+        AddStockView { symbol in path = NavigationPath([symbol]) }
       }
     }
   }

@@ -225,3 +225,17 @@ struct DipwiseCanvas: ShapeStyle {
     environment.isSheetSurface && environment.colorScheme == .dark ? Color("SheetBackground") : Color("CanvasBackground")
   }
 }
+
+extension ContainerValues {
+  /// A form row that draws its own background, like the Pro card, instead of sitting on a card row.
+  @Entry var isBareFormRow = false
+}
+
+extension View {
+  /// Takes a row out of the form's card look, on every platform.
+  func dipwiseBareRow() -> some View {
+    containerValue(\.isBareFormRow, true)
+      .listRowBackground(Color.clear)
+      .listRowInsets(EdgeInsets())
+  }
+}

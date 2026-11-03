@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Observation
 
 enum AppTab: Hashable {
@@ -35,7 +36,9 @@ final class Router {
     #endif
     return .home
   }
-  var homePath: [String] = Router.startStock.map { [$0] } ?? []
+  /// Everything Home shows, stocks and its own screens alike, on one path. Mixing a path with screens shown by a
+  /// flag crashed SwiftUI when a stock was opened from one of those screens, like a position on the Portfolio.
+  var homePath = Router.startPath
   var showsBrief = Router.startSheet == "brief"
   /// Development only: `-show brief|progress|plan|income` opens that screen at launch, for screenshots.
   static var startSheet: String? {
@@ -57,9 +60,20 @@ final class Router {
     return nil
   }
   /// Development only: `-startTab portfolio` opens straight onto the Portfolio screen.
-  var showsPortfolio = ProcessInfo.processInfo.arguments.contains("portfolio") && Router.isDebug
-  /// Development only: `-startTab profile` opens straight onto the Investor Profile.
-  var showsProfile = ProcessInfo.processInfo.arguments.contains("profile") && Router.isDebug
+  private static var startPath: NavigationPath {
+    var path = NavigationPath()
+    if let startStock { path.append(startStock) }
+    if isDebug && ProcessInfo.processInfo.arguments.contains("portfolio") { path.append(HomeScreen.portfolio) }
+    /// Development only: `-startTab profile` opens straight onto the Investor Profile.
+    if isDebug && ProcessInfo.processInfo.arguments.contains("profile") { path.append(HomeScreen.profile) }
+    return path
+  }
+
+  /// Opens one of Home's own screens on top of whatever Home shows.
+  func show(_ screen: HomeScreen) {
+    selectedTab = .home
+    homePath.append(screen)
+  }
 
   private static var isDebug: Bool {
     #if DEBUG
@@ -71,7 +85,7 @@ final class Router {
 
   func open(symbol: String) {
     selectedTab = .home
-    homePath = [symbol]
+    homePath = NavigationPath([symbol])
   }
 
   func handle(url: URL) {
@@ -84,11 +98,15 @@ final class Router {
       selectedTab = .flock
     } else if url.host() == "portfolio" {
       selectedTab = .home
-      homePath = []
-      showsPortfolio = true
+      homePath = NavigationPath([HomeScreen.portfolio])
     } else if url.host() == "brief" {
       selectedTab = .home
       showsBrief = true
     }
   }
+}
+
+/// Home's own screens, pushed on its path next to stocks.
+enum HomeScreen: Hashable {
+  case portfolio, profile, income
 }

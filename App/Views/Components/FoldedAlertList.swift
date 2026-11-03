@@ -45,10 +45,15 @@ struct FoldedAlertList<Row: View>: View {
 
   private func rows(_ list: [PriceAlert]) -> some View {
     ForEach(list) { alert in
+      #if os(macOS)
+      // No swipe on a Mac: a delete button shows on the row under the pointer, and Delete removes it from the menu too.
+      HoverDeleteRow { row(alert) } delete: { delete(alert) }
+      #else
       row(alert)
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
           Button("Delete", systemImage: "trash", role: .destructive) { delete(alert) }
         }
+      #endif
       if alert.id != list.last?.id {
         Divider().padding(.leading, dividerInset)
       }
@@ -127,3 +132,30 @@ extension View {
     }
   }
 }
+
+#if os(macOS)
+private struct HoverDeleteRow<Content: View>: View {
+  @ViewBuilder var content: Content
+  var delete: () -> Void
+  @State private var isHovered = false
+
+  var body: some View {
+    HStack(spacing: 0) {
+      content
+      Button("Delete Alert", systemImage: "trash", role: .destructive, action: delete)
+        .labelStyle(.iconOnly)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Palette.sell)
+        .frame(width: 36, height: 36)
+        .background(Palette.sell.opacity(0.12), in: .circle)
+        .contentShape(.circle)
+        .buttonStyle(.plain)
+        .padding(.trailing, 12)
+        .opacity(isHovered ? 1 : 0)
+        .accessibilityHidden(!isHovered)
+        .help("Delete this alert")
+    }
+    .onHover { hovering in withAnimation(.snappy(duration: 0.15)) { isHovered = hovering } }
+  }
+}
+#endif

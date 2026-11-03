@@ -9,7 +9,6 @@ struct HomeView: View {
   @Environment(\.modelContext) private var modelContext
   @Environment(ProgressStore.self) private var progress
   @State private var showsProgress = Router.startSheet == "progress"
-  @State private var showsIncome = Router.startSheet == "income"
   @AppStorage(AlertSettings.showsBriefKey) private var showsBrief = true
   @AppStorage(AlertSettings.briefHiddenDayKey) private var briefHiddenDay = ""
   @State private var showsAddStock = Router.startSheet == "add"
@@ -79,22 +78,22 @@ struct HomeView: View {
         }
       }
       .dipwiseSheet(isPresented: $showsProgress) { ProgressHubView() }
-      .navigationDestination(isPresented: $showsIncome) { IncomePlannerView() }
       .dipwiseCover(isPresented: $showsDesk) { DeskModeView() }
       .onFoldableChange { isFoldable = $0 || HomeView.forcesFoldable }
       .dipwiseCover(isPresented: $router.showsBrief) { DailyBriefView() }
       .navigationDestination(for: String.self) { symbol in
         StockDetailView(symbol: symbol)
       }
-      .navigationDestination(isPresented: $router.showsPortfolio) {
-        PortfolioView()
-      }
-      .navigationDestination(isPresented: $router.showsProfile) {
-        InvestorProfileView()
+      .navigationDestination(for: HomeScreen.self) { screen in
+        switch screen {
+        case .portfolio: PortfolioView()
+        case .profile: InvestorProfileView()
+        case .income: IncomePlannerView()
+        }
       }
       .dipwiseSheet(isPresented: $showsAddStock) {
         AddStockView { symbol in
-          router.homePath = [symbol]
+          router.homePath = NavigationPath([symbol])
         }
       }
       .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
@@ -103,13 +102,9 @@ struct HomeView: View {
       }
       .onChange(of: router.addStockRequests) { showsAddStock = true }
       .task { await flock.loadOverview() }
-      #if DEBUG && os(macOS)
-      // Development only: a Mac window isn't ready to navigate at launch, so `-startTab portfolio` opens it a moment later.
+      #if DEBUG
       .task {
-        guard ProcessInfo.processInfo.arguments.contains("portfolio") else { return }
-        router.showsPortfolio = false
-        try? await Task.sleep(for: .seconds(2))
-        router.showsPortfolio = true
+        if Router.startSheet == "income" { router.show(.income) }
       }
       #endif
       .task(id: period) {
@@ -160,7 +155,7 @@ struct HomeView: View {
         format: format,
         period: $period,
         earliest: summary.earliestDate,
-        openDetails: { router.showsPortfolio = true },
+        openDetails: { router.show(.portfolio) },
         mood: OwlMood.current(dayChange: summary.dayChange, isAwake: OwlWake.shared.isAwake),
         status: status(for: summary)
       )
