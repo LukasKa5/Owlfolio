@@ -18285,6 +18285,144 @@
         }
       }
     },
+    "Delete All My Data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle meine Daten löschen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar todos mis datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer toutes mes données"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina tutti i miei dati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar todos os meus dados"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのデータを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 데이터 삭제"
+          }
+        }
+      }
+    },
+    "Delete Everything": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles löschen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar todo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina tutto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar tudo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 삭제"
+          }
+        }
+      }
+    },
+    "Delete all your data?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle deine Daten löschen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar todos tus datos?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer toutes tes données ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare tutti i tuoi dati?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar todos os seus dados?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのデータを削除しますか?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 데이터를 삭제할까요?"
+          }
+        }
+      }
+    },
     "Delete this alert": {
       "localizations": {
         "de": {
@@ -23482,6 +23620,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Explorar"
+          }
+        }
+      }
+    },
+    "Export My Data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Daten exportieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar mis datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter mes données"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta i miei dati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar meus dados"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データを書き出す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 데이터 내보내기"
           }
         }
       }
@@ -43082,6 +43266,52 @@
         }
       }
     },
+    "Prepare My Data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Daten vorbereiten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparar mis datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparer mes données"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepara i miei dati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparar meus dados"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データを準備"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 데이터 준비"
+          }
+        }
+      }
+    },
     "Preview": {
       "localizations": {
         "de": {
@@ -52334,6 +52564,52 @@
         }
       }
     },
+    "Siri & Shortcuts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri & Kurzbefehle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri y Atajos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri et Raccourcis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri e Comandi rapidi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri e Atalhos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siriとショートカット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri 및 단축어"
+          }
+        }
+      }
+    },
     "Six traits brokers score, the flock's average marked": {
       "localizations": {
         "de": {
@@ -58402,6 +58678,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 5만 달러 예시는 S&P 500보다 약 1.3배 움직여요."
+          }
+        }
+      }
+    },
+    "This can't be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede deshacer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette action est irréversible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non si può annullare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso não pode ser desfeito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻せません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "되돌릴 수 없어요."
           }
         }
       }
@@ -65030,6 +65352,52 @@
         }
       }
     },
+    "Works without opening Dipwise, on your iPhone, iPad, Mac and in CarPlay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktioniert, ohne Dipwise zu öffnen, auf iPhone, iPad, Mac und in CarPlay."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona sin abrir Dipwise, en tu iPhone, iPad, Mac y en CarPlay."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctionne sans ouvrir Dipwise, sur iPhone, iPad, Mac et dans CarPlay."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funziona senza aprire Dipwise, su iPhone, iPad, Mac e in CarPlay."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona sem abrir o Dipwise, no iPhone, iPad, Mac e no CarPlay."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dipwiseを開かずに、iPhone、iPad、Mac、CarPlayで使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dipwise를 열지 않고 iPhone, iPad, Mac, CarPlay에서 사용할 수 있어요."
+          }
+        }
+      }
+    },
     "Worried": {
       "localizations": {
         "de": {
@@ -66682,6 +67050,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suas %lld posições se comportam como %@ iguais."
+          }
+        }
+      }
+    },
+    "Your Data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes données"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus dados"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのデータ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 데이터"
           }
         }
       }
@@ -69258,6 +69672,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "나의 매도 구간"
+          }
+        }
+      }
+    },
+    "Your stocks and alerts sync through your private iCloud. Deleting removes them from every device, withdraws what you shared with the Flock, deletes your account, and resets Dipwise. Purchases stay with your Apple Account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Aktien und Alarme werden über dein privates iCloud synchronisiert. Löschen entfernt sie von allen Geräten, zieht deine Crowd-Daten zurück, löscht dein Konto und setzt Dipwise zurück. Käufe bleiben bei deinem Apple Account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus acciones y alertas se sincronizan con tu iCloud privado. Al eliminar, se quitan de todos tus dispositivos, se retira lo compartido con la multitud, se borra tu cuenta y se restablece Dipwise. Las compras siguen en tu cuenta de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes actions et alertes se synchronisent via ton iCloud privé. Supprimer les retire de tous tes appareils, retire ce que tu as partagé avec la foule, supprime ton compte et réinitialise Dipwise. Tes achats restent sur ton compte Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titoli e avvisi si sincronizzano con il tuo iCloud privato. Eliminando li rimuovi da tutti i dispositivi, ritiri ciò che hai condiviso con la folla, elimini l'account e reimposti Dipwise. Gli acquisti restano sul tuo Account Apple."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas ações e alertas sincronizam pelo seu iCloud privado. Apagar remove tudo de todos os dispositivos, retira o que você compartilhou com a multidão, apaga sua conta e redefine o Dipwise. As compras ficam na sua Conta Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銘柄とアラートはあなたのプライベートiCloudで同期されます。削除するとすべてのデバイスから消え、共有したデータを取り下げ、アカウントを削除してDipwiseをリセットします。購入はAppleアカウントに残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종목과 알림은 개인 iCloud로 동기화돼요. 삭제하면 모든 기기에서 지워지고, 크라우드에 공유한 내용을 철회하고, 계정을 삭제하고 Dipwise를 초기화해요. 구매는 Apple 계정에 남아요."
           }
         }
       }

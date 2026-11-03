@@ -140,7 +140,7 @@ struct MarketingRenders: View {
             .font(.system(size: 12, weight: .bold))
             .frame(maxWidth: .infinity, minHeight: 24)
             .background(title == "1M" ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
-            .foregroundStyle(title == "1M" ? .white : .white.opacity(0.6))
+            .foregroundStyle(title == "1M" ? .white : .white.opacity(0.82))
         }
       }
       .padding(2)

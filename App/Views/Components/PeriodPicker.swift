@@ -18,6 +18,8 @@ struct PeriodPicker: View {
         }
         .font(.subheadline.weight(.semibold))
         .frame(maxWidth: .infinity, minHeight: 44)
+        .frame(minWidth: 44)
+        .contentShape(.capsule)
         .background(isSelected ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
         .foregroundStyle(.primary)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

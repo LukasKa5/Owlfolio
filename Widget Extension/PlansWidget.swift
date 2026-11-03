@@ -90,7 +90,7 @@ struct PlansWidgetView: View {
       default: small
       }
     }
-    .foregroundStyle(.white)
+    .foregroundStyle(Glance.text)
     .dipwiseWidgetBackground()
     .widgetURL(current.map { URL(string: "dipwise://stock/\($0.target.symbol)")! } ?? URL(string: "dipwise://alerts"))
   }
@@ -113,7 +113,7 @@ struct PlansWidgetView: View {
               if let quote = status.quote {
                 Text(changeText(quote.change))
                   .font(.caption2.weight(.bold).monospacedDigit())
-                  .foregroundStyle(quote.change >= 0 ? Brand.buy : Brand.sell)
+                  .foregroundStyle(quote.change >= 0 ? Glance.buy : Glance.sell)
                   .lineLimit(1)
               }
             }
@@ -126,7 +126,7 @@ struct PlansWidgetView: View {
         Spacer(minLength: 2)
         Text(distanceText(status.distance))
           .font(.system(size: 32, weight: .bold, design: .rounded).monospacedDigit())
-          .foregroundStyle(status.distance == 0 ? color : .white)
+          .foregroundStyle(status.distance == 0 ? color : Glance.text)
           .lineLimit(1)
           .minimumScaleFactor(0.5)
           .contentTransition(.numericText())
@@ -137,7 +137,7 @@ struct PlansWidgetView: View {
           .minimumScaleFactor(0.5)
         Text(compactSummary(status))
           .font(.caption2.weight(.medium))
-          .foregroundStyle(.white.opacity(0.8))
+          .foregroundStyle(Glance.secondary)
           .lineLimit(1)
           .minimumScaleFactor(0.5)
         Spacer(minLength: 4)
@@ -146,7 +146,7 @@ struct PlansWidgetView: View {
           if let quote = status.quote {
             Text(compactPrice(quote.price, currency: quote.currency))
               .font(.caption2.weight(.semibold).monospacedDigit())
-              .foregroundStyle(.white.opacity(0.8))
+              .foregroundStyle(Glance.secondary)
               .lineLimit(1)
               .minimumScaleFactor(0.5)
           }
@@ -229,7 +229,7 @@ struct PlansWidgetView: View {
     }
     .padding(.horizontal, 10)
     .frame(maxHeight: .infinity)
-    .background(.white.opacity(0.08), in: .rect(cornerRadius: 11, style: .continuous))
+    .background(Glance.tile, in: .rect(cornerRadius: 11, style: .continuous))
   }
 
   /// One plan in full, for the large widget: also today's price and where it sits against the zone.
@@ -245,7 +245,7 @@ struct PlansWidgetView: View {
             if let quote = status.quote {
               Text("Now \(compactPrice(quote.price, currency: quote.currency))")
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(Glance.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             }
@@ -263,7 +263,7 @@ struct PlansWidgetView: View {
     }
     .padding(.horizontal, 12)
     .frame(maxHeight: 82)
-    .background(.white.opacity(0.08), in: .rect(cornerRadius: 13, style: .continuous))
+    .background(Glance.tile, in: .rect(cornerRadius: 13, style: .continuous))
   }
 
   private var empty: some View {
@@ -272,7 +272,7 @@ struct PlansWidgetView: View {
       Text("Set a buy zone in Dipwise and Dippy will watch it.")
         .font(.caption.weight(.semibold))
         .multilineTextAlignment(.center)
-        .foregroundStyle(.white.opacity(0.8))
+        .foregroundStyle(Glance.secondary)
     }
   }
 

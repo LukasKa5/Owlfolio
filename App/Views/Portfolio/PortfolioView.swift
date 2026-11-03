@@ -606,7 +606,7 @@ private struct MarketComparisonRow: View {
     HStack(spacing: 12) {
       Image(systemName: isAhead ? "trophy.fill" : "tortoise.fill")
         .font(.headline)
-        .foregroundStyle(isAhead ? Palette.amber : .white.opacity(0.7))
+        .foregroundStyle(isAhead ? Palette.amber : .white.opacity(0.82))
         .frame(width: 36, height: 36)
         .background(.white.opacity(0.1), in: .circle)
       VStack(alignment: .leading, spacing: 2) {
@@ -643,7 +643,7 @@ private struct ComparisonChart: View {
     let points = self.points
     Chart(points) { point in
       LineMark(x: .value("Date", point.date), y: .value("Change", point.change), series: .value("Series", point.series))
-        .foregroundStyle(point.series == "you" ? Brand.mint : .white.opacity(0.55))
+        .foregroundStyle(point.series == "you" ? Brand.mint : .white.opacity(0.82))
         .lineStyle(StrokeStyle(lineWidth: point.series == "you" ? 2.5 : 1.8, lineCap: .round, dash: point.series == "you" ? [] : [4, 4]))
         .interpolationMethod(.monotone)
     }

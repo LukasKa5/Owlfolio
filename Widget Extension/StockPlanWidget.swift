@@ -128,11 +128,11 @@ struct StockPlanWidgetView: View {
           WidgetOwl(size: 44)
           Text("Choose a stock")
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.8))
+            .foregroundStyle(Glance.secondary)
         }
       }
     }
-    .foregroundStyle(.white)
+    .foregroundStyle(Glance.text)
     .dipwiseWidgetBackground()
     .widgetURL(entry.symbol.flatMap { URL(string: "dipwise://stock/\($0)") })
   }
@@ -150,7 +150,7 @@ struct StockPlanWidgetView: View {
               .minimumScaleFactor(0.5)
             Text(quote.name)
               .font(.caption2)
-              .foregroundStyle(.white.opacity(0.8))
+              .foregroundStyle(Glance.secondary)
               .lineLimit(1)
           }
         }
@@ -182,7 +182,7 @@ struct StockPlanWidgetView: View {
           Spacer(minLength: 0)
           Text(changeText(quote.change))
             .font(.caption2.weight(.bold).monospacedDigit())
-            .foregroundStyle(quote.change >= 0 ? Brand.buy : Brand.sell)
+            .foregroundStyle(quote.change >= 0 ? Glance.buy : Glance.sell)
             .lineLimit(1)
             .fixedSize()
         }
@@ -201,7 +201,7 @@ struct StockPlanWidgetView: View {
       } else {
         Text("No plan yet")
           .font(.caption2)
-          .foregroundStyle(.white.opacity(0.8))
+          .foregroundStyle(Glance.secondary)
       }
       Spacer(minLength: 0)
       if family == .systemMedium {
@@ -210,7 +210,7 @@ struct StockPlanWidgetView: View {
             .font(.caption2.weight(.bold))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(.white.opacity(0.12), in: .capsule)
+            .background(Glance.tile, in: .capsule)
         }
         .buttonStyle(.plain)
       }
@@ -232,7 +232,7 @@ private struct WidgetZoneScale: View {
       GeometryReader { geometry in
         let x: (Double) -> CGFloat = { CGFloat(($0 - low) / max(high - low, 0.0001)) * geometry.size.width }
         ZStack(alignment: .leading) {
-          Capsule().fill(.white.opacity(0.15)).frame(height: 10)
+          Capsule().fill(Glance.tile).frame(height: 10)
           ForEach(Array(zones.enumerated()), id: \.offset) { _, zone in
             Capsule()
               .fill(zone.kind.side.brandColor)
@@ -248,11 +248,11 @@ private struct WidgetZoneScale: View {
       }
       .frame(height: 22)
       HStack {
-        Text(format(low)).font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.8))
+        Text(format(low)).font(.caption2.monospacedDigit()).foregroundStyle(Glance.secondary)
         Spacer()
         Text("Now \(format(price))").font(.caption2.weight(.semibold))
         Spacer()
-        Text(format(high)).font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.8))
+        Text(format(high)).font(.caption2.monospacedDigit()).foregroundStyle(Glance.secondary)
       }
     }
   }

@@ -12,7 +12,7 @@ struct WidgetTrack: View {
   var body: some View {
     GeometryReader { geometry in
       ZStack(alignment: .leading) {
-        Capsule().fill(.white.opacity(0.15))
+        Capsule().fill(Glance.tile)
         Capsule()
           .fill(color)
           .frame(width: max(6, geometry.size.width * progress))
@@ -42,7 +42,7 @@ struct ZoneRuler: View {
       let width = geometry.size.width
       let x = { (value: Double) in CGFloat((value - start) / span) * width }
       ZStack(alignment: .leading) {
-        Capsule().fill(.white.opacity(0.14)).frame(height: 4)
+        Capsule().fill(Glance.tile).frame(height: 4)
         Capsule()
           .fill(color.opacity(0.85))
           .frame(width: max(6, x(high) - x(low)), height: 8)
@@ -95,7 +95,7 @@ struct WidgetBadge: View {
   private var monogram: some View {
     Text(symbol.prefix(symbol.count > 4 ? 1 : 2))
       .font(.system(size: size * 0.38, weight: .heavy, design: .rounded))
-      .foregroundStyle(.white)
+      .foregroundStyle(Glance.text)
       .minimumScaleFactor(0.5)
       .frame(width: size, height: size)
       .background(Color(hue: hue, saturation: 0.62, brightness: 0.72), in: .rect(cornerRadius: size * 0.3))
@@ -153,7 +153,7 @@ struct WidgetOwl: View {
       if asleep {
         Text("z")
           .font(.system(size: size * 0.35, weight: .heavy, design: .rounded))
-          .foregroundStyle(.white.opacity(0.8))
+          .foregroundStyle(Glance.secondary)
           .offset(x: size * 0.25, y: -size * 0.2)
       }
     }

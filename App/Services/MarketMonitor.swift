@@ -5,6 +5,7 @@ import SwiftData
 @MainActor
 enum MarketMonitor {
   static func refresh(context: ModelContext, quotes: QuoteStore, flock: FlockService? = nil) async {
+    UserData.mergeDuplicates(in: context)
     let holdings = (try? context.fetch(FetchDescriptor<Holding>())) ?? []
     await quotes.refresh(symbols: holdings.map(\.symbol))
 

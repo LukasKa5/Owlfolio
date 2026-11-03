@@ -50,7 +50,7 @@ struct MarketingSceneView: View {
         VStack {
           PortfolioActivityView(state: .init(value: "$122,064.60", dayAmount: "+$554.13", dayChange: 0.0046, mover: "META +2.6%",
                                              closestPlan: "AMZN 3.6%", nextEarnings: "NVDA Nov 3", updatedAt: .now))
-            .background(Brand.widgetNavy, in: .rect(cornerRadius: 22))
+            .background(Glance.background, in: .rect(cornerRadius: 22))
             .frame(width: 370)
             .padding(.top, 200)
           Spacer()
@@ -101,8 +101,7 @@ struct MarketingSceneView: View {
     .ignoresSafeArea()
     // The Home Screen keeps its real status bar, in white on the wallpaper.
     .dipwiseStatusBarHidden(scene != "home-widgets" && scene != "profile" && scene != "pro-welcome")
-    .preferredColorScheme(scene == "home-widgets" ? .dark : (scene == "profile" ? .light : nil))
-    .environment(\.colorScheme, scene == "profile" ? .light : .dark)
+    .preferredColorScheme(scene == "profile" ? .light : nil)
     .task {
       await model.loadQuotes()
       for symbol in ["NVDA", "MSFT", "AAPL"] { model.toggle(symbol) }

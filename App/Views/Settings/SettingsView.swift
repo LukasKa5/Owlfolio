@@ -1,3 +1,4 @@
+import AppIntents
 import StoreKit
 import SwiftData
 import SwiftUI
@@ -38,6 +39,8 @@ struct SettingsView: View {
   @AppStorage(AppLanguage.key) private var language = ""
   @State private var showsLanguageNote = false
 
+  @State private var exportURL: URL?
+  @State private var showsDeleteAll = false
   var body: some View {
     NavigationStack {
       Form {
@@ -49,6 +52,8 @@ struct SettingsView: View {
         portfolioSection
         flockSection
         appearanceSection
+        siriSection
+        yourDataSection
         supportSection
         aboutSection
         #if DEBUG
@@ -259,6 +264,52 @@ struct SettingsView: View {
       }
       .pickerStyle(.inline)
       .labelsHidden()
+    }
+  }
+
+  /// Siri and Shortcuts, so people find them: Apple's own tip, and the Shortcuts app on iPhone and iPad.
+  private var siriSection: some View {
+    Section {
+      #if os(iOS)
+      SiriTipView(intent: ClosestPlanIntent())
+      ShortcutsLink()
+        .shortcutsLinkStyle(.automaticOutline)
+        .frame(maxWidth: .infinity)
+      #else
+      Label("Ask Siri \"What's closest to my zone in Dipwise\" or \"Who reports next in Dipwise\".", systemImage: "waveform")
+      #endif
+    } header: {
+      Text("Siri & Shortcuts")
+    } footer: {
+      Text("Works without opening Dipwise, on your iPhone, iPad, Mac and in CarPlay.")
+    }
+  }
+
+  /// GDPR: see and take everything Dipwise stores, or delete all of it.
+  private var yourDataSection: some View {
+    Section {
+      if let export = exportURL {
+        ShareLink(item: export) {
+          Label("Export My Data", systemImage: "square.and.arrow.up")
+        }
+      } else {
+        Button("Prepare My Data", systemImage: "doc.text") { exportURL = UserData.export(from: modelContext) }
+      }
+      Button("Delete All My Data", systemImage: "trash", role: .destructive) { showsDeleteAll = true }
+    } header: {
+      Text("Your Data")
+    } footer: {
+      Text("Your stocks and alerts sync through your private iCloud. Deleting removes them from every device, withdraws what you shared with the Flock, deletes your account, and resets Dipwise. Purchases stay with your Apple Account.")
+    }
+    .confirmationDialog("Delete all your data?", isPresented: $showsDeleteAll, titleVisibility: .visible) {
+      Button("Delete Everything", role: .destructive) {
+        Task {
+          await UserData.deleteEverything(in: modelContext, flock: flock)
+          UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
+        }
+      }
+    } message: {
+      Text("This can't be undone.")
     }
   }
 

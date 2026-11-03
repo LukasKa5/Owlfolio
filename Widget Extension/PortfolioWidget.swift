@@ -90,7 +90,7 @@ struct PortfolioWidgetView: View {
         empty
       }
     }
-    .foregroundStyle(.white)
+    .foregroundStyle(Glance.text)
     .dipwiseWidgetBackground()
     .widgetURL(URL(string: "dipwise://portfolio"))
   }
@@ -120,7 +120,7 @@ struct PortfolioWidgetView: View {
           if let month = portfolio.historyChange {
             Text("\(changeText(month)) this month")
               .font(.caption2.weight(.semibold).monospacedDigit())
-              .foregroundStyle(.white.opacity(0.8))
+              .foregroundStyle(Glance.secondary)
               .lineLimit(1)
               .minimumScaleFactor(0.5)
           }
@@ -151,7 +151,7 @@ struct PortfolioWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
           Text("Today's movers")
             .font(.caption.weight(.bold))
-            .foregroundStyle(.white.opacity(0.8))
+            .foregroundStyle(Glance.secondary)
           ForEach(entry.movers, id: \.symbol) { quote in
             HStack(spacing: 8) {
               WidgetBadge(symbol: quote.symbol, size: 22)
@@ -161,7 +161,7 @@ struct PortfolioWidgetView: View {
               Spacer(minLength: 4)
               Text(compactPrice(quote.price, currency: quote.currency))
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(Glance.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
               WidgetChangePill(change: quote.change)
@@ -193,7 +193,7 @@ struct PortfolioWidgetView: View {
       Text("Add what you own in Dipwise to see your portfolio here.")
         .font(.caption.weight(.semibold))
         .multilineTextAlignment(.center)
-        .foregroundStyle(.white.opacity(0.8))
+        .foregroundStyle(Glance.secondary)
     }
   }
 
@@ -221,7 +221,7 @@ struct PortfolioWidgetView: View {
         .minimumScaleFactor(0.5)
     }
     .font(.caption.weight(.semibold).monospacedDigit())
-    .foregroundStyle(isUp ? Brand.buy : Brand.sell)
+    .foregroundStyle(isUp ? Glance.buy : Glance.sell)
   }
 }
 
@@ -262,12 +262,12 @@ struct DistanceLabel: View {
     VStack(alignment: .trailing, spacing: 0) {
       Text(isIn ? "In zone" : distanceText(status.distance))
         .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
-        .foregroundStyle(isIn || (status.distance ?? 1) < 0.035 ? color : .white)
+        .foregroundStyle(isIn || (status.distance ?? 1) < 0.035 ? color : Glance.text)
         .lineLimit(1)
         .minimumScaleFactor(0.5)
       Text(isIn ? "Now" : "to go")
         .font(.caption2.weight(.medium))
-        .foregroundStyle(.white.opacity(0.8))
+        .foregroundStyle(Glance.secondary)
     }
     .fixedSize()
   }
@@ -279,7 +279,7 @@ struct PortfolioChart: View {
   var isUp: Bool
 
   var body: some View {
-    let color = isUp ? Brand.buy : Brand.sell
+    let color = isUp ? Glance.buy : Glance.sell
     let low = history.min() ?? 0
     let high = history.max() ?? 1
     let pad = max((high - low) * 0.1, high * 0.001)

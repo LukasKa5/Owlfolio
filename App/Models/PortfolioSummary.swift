@@ -35,7 +35,21 @@ struct PortfolioSummary {
   var convert: (Double, String) -> Double?
   var intraday: [String: IntradaySeries] = [:]
 
-  var positions: [Position] {
+  /// Worked out once, when the summary is made: totals, today and history all read from this, and a screen redraws
+  /// many times, so recomputing it on every read made scrolling lag with a bigger portfolio.
+  let positions: [Position]
+
+  init(holdings: [Holding], quotes: [String: Quote], baseCurrency: String, convert: @escaping (Double, String) -> Double?,
+       intraday: [String: IntradaySeries] = [:]) {
+    self.holdings = holdings
+    self.quotes = quotes
+    self.baseCurrency = baseCurrency
+    self.convert = convert
+    self.intraday = intraday
+    self.positions = Self.makePositions(holdings: holdings, quotes: quotes, convert: convert)
+  }
+
+  private static func makePositions(holdings: [Holding], quotes: [String: Quote], convert: (Double, String) -> Double?) -> [Position] {
     let raw = holdings.compactMap { holding -> Position? in
       guard holding.isOwned, let quote = quotes[holding.symbol],
             let value = convert(holding.value(at: quote.price), quote.currency) else { return nil }
@@ -99,7 +113,7 @@ struct PortfolioSummary {
   }
 
   /// The first date with portfolio history.
-  var earliestDate: Date { history(sessions: 260).dates.first ?? .now.addingTimeInterval(-365 * 86_400) }
+  var earliestDate: Date { positions.compactMap { $0.quote.dates.first }.min() ?? .now.addingTimeInterval(-365 * 86_400) }
 
   // MARK: Allocation
 

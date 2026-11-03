@@ -47,7 +47,6 @@ struct MarketingHomeScreen: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .ignoresSafeArea()
-    .environment(\.colorScheme, .dark)
     .task {
       SnapshotPublisher.publish(context: modelContext)
       await quotes.refresh(symbols: holdings.map(\.symbol) + [Benchmark.symbol])
@@ -90,10 +89,9 @@ struct MarketingHomeScreen: View {
   private func tile(_ name: String, size: CGSize, @ViewBuilder content: () -> some View) -> some View {
     VStack(spacing: 5) {
       content()
-        .environment(\.colorScheme, .dark)
         .padding(16)
         .frame(width: size.width, height: size.height)
-        .background(Brand.widgetNavy, in: .rect(cornerRadius: 24, style: .continuous))
+        .background(Glance.background, in: .rect(cornerRadius: 24, style: .continuous))
         .overlay {
           RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 1)
         }

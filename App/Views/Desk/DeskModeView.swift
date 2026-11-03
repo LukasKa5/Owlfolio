@@ -177,7 +177,7 @@ struct DeskModeView: View {
     return VStack(alignment: .leading, spacing: 3) {
       Text(selected.flatMap { history.dates.indices.contains($0) ? history.dates[$0].formatted(date: .abbreviated, time: .shortened) : nil } ?? String(localized: "Portfolio"))
         .font(.caption.weight(.bold))
-        .foregroundStyle(selected == nil ? .white.opacity(0.6) : Brand.mint)
+        .foregroundStyle(selected == nil ? .white.opacity(0.82) : Brand.mint)
       Text(quotes.formatBase(selected.map { history.values[$0] } ?? summary.totalValue))
         .font(.system(size: 38, weight: .bold, design: .rounded).monospacedDigit())
         .fitsNumber()
@@ -210,7 +210,7 @@ struct DeskModeView: View {
           } label: {
             Text(option.title)
               .font(.caption.weight(.bold))
-              .foregroundStyle(page == option && focus == nil ? Brand.owlInk : .white.opacity(0.75))
+              .foregroundStyle(page == option && focus == nil ? Brand.owlInk : .white.opacity(0.82))
               .frame(maxWidth: .infinity)
               .padding(.vertical, 6)
               .background(page == option && focus == nil ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.clear), in: .capsule)

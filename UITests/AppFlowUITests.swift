@@ -5,7 +5,7 @@ final class AppFlowUITests: XCTestCase {
   private func launch(_ arguments: [String]) -> XCUIApplication {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + arguments
+    app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-localStoreOnly"] + arguments
     app.launch()
     return app
   }

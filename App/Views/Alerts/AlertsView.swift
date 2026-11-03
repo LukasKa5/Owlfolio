@@ -221,8 +221,10 @@ private struct StockAlertsCard: View {
               Text(holding.name)
                 .font(.subheadline)
                 .foregroundStyle(Palette.secondaryText)
-                .lineLimit(1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             }
+            .layoutPriority(1)
             Spacer()
             if let quote {
               VStack(alignment: .trailing, spacing: 2) {

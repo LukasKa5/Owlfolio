@@ -42,7 +42,7 @@ struct PortfolioActivityView: View {
   @Environment(\.activityFamily) private var family
 
   var body: some View {
-    let tint = state.dayChange >= 0 ? Brand.buy : Brand.sell
+    let tint = state.dayChange >= 0 ? Glance.buy : Glance.sell
     let change = state.dayChange.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
     Group {
       if family == .small {
@@ -72,18 +72,18 @@ struct PortfolioActivityView: View {
           }
           Text("Prices 15 min delayed · \(state.updatedAt, format: .dateTime.hour().minute())")
             .font(.caption2)
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(Glance.secondary)
         }
         .padding(14)
       }
     }
-    .foregroundStyle(.white)
-    .environment(\.colorScheme, .dark)
+    .foregroundStyle(Glance.text)
+    
   }
 
   private func detail(_ title: LocalizedStringKey, _ value: String?) -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      Text(title).font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.8)
+      Text(title).font(.caption2).foregroundStyle(Glance.secondary).lineLimit(1).minimumScaleFactor(0.8)
       Text(value ?? "–").font(.caption.weight(.semibold).monospacedDigit()).lineLimit(2).minimumScaleFactor(0.8)
     }
     .frame(maxWidth: .infinity, alignment: .leading)

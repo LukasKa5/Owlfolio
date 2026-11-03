@@ -6,7 +6,7 @@ import WidgetKit
 extension View {
   /// Widgets use the same solid navy as the app's hero cards and icon.
   func dipwiseWidgetBackground() -> some View {
-    containerBackground(for: .widget) { Brand.widgetNavy }
+    containerBackground(for: .widget) { Glance.background }
   }
 }
 
@@ -49,7 +49,7 @@ struct WidgetTitle: View {
   var body: some View {
     Text(text)
       .font(.caption.weight(.bold))
-      .foregroundStyle(.white.opacity(0.8))
+      .foregroundStyle(Glance.secondary)
       .lineLimit(1)
       .minimumScaleFactor(0.5)
   }
@@ -66,9 +66,9 @@ struct WidgetHeaderButton<Intent: AppIntent>: View {
       Label(title, systemImage: systemImage)
         .labelStyle(.iconOnly)
         .font(.caption2.weight(.heavy))
-        .foregroundStyle(.white.opacity(0.8))
+        .foregroundStyle(Glance.secondary)
         .frame(width: 22, height: 22)
-        .background(.white.opacity(0.12), in: .circle)
+        .background(Glance.tile, in: .circle)
     }
     .buttonStyle(.plain)
   }
@@ -83,7 +83,7 @@ struct WidgetTile<Content: View>: View {
     content
       .padding(padding)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(.white.opacity(0.08), in: .rect(cornerRadius: 12, style: .continuous))
+      .background(Glance.tile, in: .rect(cornerRadius: 12, style: .continuous))
   }
 }
 
@@ -96,7 +96,7 @@ struct WidgetPageDots: View {
     HStack(spacing: 4) {
       ForEach(0..<min(count, 6), id: \.self) { dot in
         Capsule()
-          .fill(.white.opacity(dot == index % min(count, 6) ? 0.95 : 0.3))
+          .fill(dot == index % min(count, 6) ? Glance.text : Glance.track)
           .frame(width: dot == index % min(count, 6) ? 10 : 4, height: 4)
       }
     }
@@ -111,10 +111,10 @@ struct WidgetChangePill: View {
   var body: some View {
     Text(changeText(change))
       .font(.caption2.weight(.bold).monospacedDigit())
-      .foregroundStyle(change >= 0 ? Brand.buy : Brand.sell)
+      .foregroundStyle(change >= 0 ? Glance.buy : Glance.sell)
       .padding(.horizontal, 6)
       .padding(.vertical, 2)
-      .background((change >= 0 ? Brand.buy : Brand.sell).opacity(0.18), in: .capsule)
+      .background((change >= 0 ? Glance.buy : Glance.sell).opacity(0.18), in: .capsule)
       .lineLimit(1)
       .fixedSize()
   }
@@ -134,7 +134,7 @@ struct WidgetSparkline: View {
       }
       ForEach(Array(values.enumerated()), id: \.offset) { index, value in
         LineMark(x: .value("Day", index), y: .value("Price", value))
-          .foregroundStyle(isUp ? Brand.buy : Brand.sell)
+          .foregroundStyle(isUp ? Glance.buy : Glance.sell)
           .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
           .interpolationMethod(.monotone)
       }

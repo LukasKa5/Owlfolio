@@ -7,11 +7,11 @@ struct ZoneLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: ZoneActivityAttributes.self) { context in
       ZoneActivityView(attributes: context.attributes, state: context.state)
-        .activityBackgroundTint(Brand.widgetNavy)
-        .activitySystemActionForegroundColor(Brand.mint)
+        .activityBackgroundTint(Glance.background)
+        .activitySystemActionForegroundColor(Glance.buy)
         .widgetURL(URL(string: "dipwise://stock/\(context.attributes.symbol)"))
     } dynamicIsland: { context in
-      let tint = context.attributes.isBuy ? Brand.buy : Brand.sell
+      let tint = context.attributes.isBuy ? Glance.buy : Glance.sell
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           Text(context.attributes.symbol).font(.headline)
@@ -51,7 +51,7 @@ private struct ZoneActivityView: View {
   }
 
   var body: some View {
-    let tint = attributes.isBuy ? Brand.buy : Brand.sell
+    let tint = attributes.isBuy ? Glance.buy : Glance.sell
     Group {
       if family == .small {
         VStack(alignment: .leading, spacing: 4) {
@@ -77,8 +77,8 @@ private struct ZoneActivityView: View {
         .padding(14)
       }
     }
-    .foregroundStyle(.white)
-    .environment(\.colorScheme, .dark)
+    .foregroundStyle(Glance.text)
+    
   }
 }
 
@@ -90,7 +90,7 @@ private struct ZoneActivityProgress: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       GeometryReader { geometry in
-        Capsule().fill(.white.opacity(0.15))
+        Capsule().fill(Glance.tile)
           .overlay(alignment: .leading) {
             Capsule().fill(tint).frame(width: max(8, geometry.size.width * state.progress))
           }
@@ -113,11 +113,11 @@ struct PortfolioLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: PortfolioActivityAttributes.self) { context in
       PortfolioActivityView(state: context.state)
-        .activityBackgroundTint(Brand.widgetNavy)
-        .activitySystemActionForegroundColor(Brand.mint)
+        .activityBackgroundTint(Glance.background)
+        .activitySystemActionForegroundColor(Glance.buy)
         .widgetURL(URL(string: "dipwise://portfolio"))
     } dynamicIsland: { context in
-      let tint = context.state.dayChange >= 0 ? Brand.buy : Brand.sell
+      let tint = context.state.dayChange >= 0 ? Glance.buy : Glance.sell
       let change = context.state.dayChange.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
@@ -128,18 +128,21 @@ struct PortfolioLiveActivity: Widget {
         }
         DynamicIslandExpandedRegion(.bottom) {
           VStack(alignment: .leading, spacing: 4) {
+            // Every line fits on its own: one value per line, shrinking a little rather than cutting off.
             HStack(alignment: .firstTextBaseline) {
               Text(context.state.value).font(.title2.bold().monospacedDigit())
-              Spacer()
-              Text("\(change) · \(context.state.dayAmount)").font(.subheadline.monospacedDigit()).foregroundStyle(tint)
+                .lineLimit(1).minimumScaleFactor(0.6)
+              Spacer(minLength: 8)
+              Text(change).font(.headline.monospacedDigit()).foregroundStyle(tint)
+                .lineLimit(1).fixedSize()
             }
             HStack {
-              if let mover = context.state.mover { Text(mover) }
-              Spacer()
-              if let plan = context.state.closestPlan { Text(plan) }
+              if let mover = context.state.mover { Text(mover).lineLimit(1).minimumScaleFactor(0.7) }
+              Spacer(minLength: 8)
+              if let plan = context.state.closestPlan { Text(plan).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .font(.caption)
-            .foregroundStyle(.white.opacity(0.8))
+            .foregroundStyle(Glance.secondary)
           }
         }
       } compactLeading: {

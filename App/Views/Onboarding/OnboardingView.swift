@@ -351,7 +351,7 @@ private struct PickStep: View {
               Spacer(minLength: 0)
               Image(systemName: isSelected ? "checkmark.circle.fill" : "plus.circle")
                 .font(.title3)
-                .foregroundStyle(isSelected ? Palette.buy : .white.opacity(0.5))
+                .foregroundStyle(isSelected ? Palette.buy : .white.opacity(0.82))
             }
             .padding(12)
             .background(.white.opacity(isSelected ? 0.16 : 0.07), in: .rect(cornerRadius: 16))

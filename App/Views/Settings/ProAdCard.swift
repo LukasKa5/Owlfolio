@@ -258,12 +258,12 @@ private enum ProSlide {
         HStack {
           Text("Top investors").font(.caption.weight(.bold)).foregroundStyle(Palette.amber)
           Spacer()
-          Text("Example").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.7))
+          Text("Example").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.82))
         }
         Text("See what the flock's best investors hold").font(.headline)
         ForEach(Array([("1", "+41%"), ("2", "+36%"), ("3", "+33%")].enumerated()), id: \.offset) { offset, row in
           HStack(spacing: 10) {
-            Image(systemName: "trophy.fill").foregroundStyle(offset == 0 ? Palette.amber : .white.opacity(0.6))
+            Image(systemName: "trophy.fill").foregroundStyle(offset == 0 ? Palette.amber : .white.opacity(0.82))
             Text("Investor #\(row.0)").font(.subheadline.weight(.semibold))
             Spacer()
             Text(row.1).font(.subheadline.weight(.bold).monospacedDigit()).foregroundStyle(Palette.buy)
@@ -277,7 +277,7 @@ private enum ProSlide {
         HStack {
           Text("You vs the market").font(.caption.weight(.bold)).foregroundStyle(Palette.buy)
           Spacer()
-          Text("Example").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.7))
+          Text("Example").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.82))
         }
         Text("Are you beating the S&P 500?").font(.headline)
         ZStack {
@@ -286,7 +286,7 @@ private enum ProSlide {
             .stroke(Palette.buy, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
           MarketLine(points: [0.1, 0.14, 0.2, 0.24, 0.3, 0.33, 0.4, 0.44, 0.5, 0.56])
             .trim(from: 0, to: isShown ? 1 : 0)
-            .stroke(.white.opacity(0.55), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: [4, 4]))
+            .stroke(.white.opacity(0.82), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: [4, 4]))
         }
         .frame(height: 56)
         HStack(spacing: 14) {

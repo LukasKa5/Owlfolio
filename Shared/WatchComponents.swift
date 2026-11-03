@@ -7,7 +7,7 @@ import SwiftUI
 extension View {
   /// A soft tile on navy, like the stat tiles on the app's Home card.
   func watchTile(cornerRadius: CGFloat = 18) -> some View {
-    background(.white.opacity(0.08), in: .rect(cornerRadius: cornerRadius, style: .continuous))
+    background(Glance.tile, in: .rect(cornerRadius: cornerRadius, style: .continuous))
   }
 }
 
@@ -31,7 +31,7 @@ struct WatchDippyHeader: View {
           .minimumScaleFactor(0.5)
         Text(message)
           .font(.system(size: 13, weight: .medium))
-          .foregroundStyle(.white.opacity(0.7))
+          .foregroundStyle(Glance.secondary)
           .lineLimit(3)
           .multilineTextAlignment(.leading)
       }
@@ -49,11 +49,11 @@ struct WatchPortfolioHero: View {
   var portfolio: WatchPortfolio
 
   var body: some View {
-    let color = portfolio.dayChangeAmount >= 0 ? Brand.buy : Brand.sell
+    let color = portfolio.dayChangeAmount >= 0 ? Glance.buy : Glance.sell
     VStack(alignment: .leading, spacing: 3) {
       Text("Portfolio")
         .font(.system(size: 13, weight: .semibold))
-        .foregroundStyle(.white.opacity(0.65))
+        .foregroundStyle(Glance.secondary)
       Text(portfolio.formatted(portfolio.value))
         .font(.system(size: 28, weight: .bold, design: .rounded))
         .monospacedDigit()
@@ -115,7 +115,7 @@ struct WatchPlanCard: View {
           if let quote = status.quote {
             Text(compactPrice(quote.price, currency: quote.currency))
               .font(.system(size: 12, weight: .medium).monospacedDigit())
-              .foregroundStyle(.white.opacity(0.7))
+              .foregroundStyle(Glance.secondary)
               .lineLimit(1)
           }
         }
@@ -130,7 +130,7 @@ struct WatchPlanCard: View {
             .fixedSize()
           Text(status.distance == 0 ? "now" : "to go")
             .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(.white.opacity(0.65))
+            .foregroundStyle(Glance.secondary)
         }
       }
       WidgetTrack(progress: status.progress, color: color)
@@ -143,7 +143,7 @@ struct WatchPlanCard: View {
         if extraCount > 0 {
           Spacer(minLength: 2)
           Text("+\(extraCount)")
-            .foregroundStyle(.white.opacity(0.55))
+            .foregroundStyle(Glance.secondary)
         }
       }
       .font(.system(size: 12, weight: .semibold))
@@ -169,7 +169,7 @@ struct WatchMoverRow: View {
           .minimumScaleFactor(0.5)
         Text(compactPrice(quote.price, currency: quote.currency))
           .font(.system(size: 12, weight: .medium).monospacedDigit())
-          .foregroundStyle(.white.opacity(0.7))
+          .foregroundStyle(Glance.secondary)
           .lineLimit(1)
           .minimumScaleFactor(0.5)
       }
@@ -177,10 +177,10 @@ struct WatchMoverRow: View {
       Spacer(minLength: 2)
       Text(changeText(quote.change))
         .font(.system(size: 12, weight: .bold).monospacedDigit())
-        .foregroundStyle(quote.change >= 0 ? Brand.buy : Brand.sell)
+        .foregroundStyle(quote.change >= 0 ? Glance.buy : Glance.sell)
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
-        .background((quote.change >= 0 ? Brand.buy : Brand.sell).opacity(0.16), in: .capsule)
+        .background((quote.change >= 0 ? Glance.buy : Glance.sell).opacity(0.16), in: .capsule)
         .lineLimit(1)
         .fixedSize()
     }
@@ -200,7 +200,7 @@ struct WatchMarketStatus: View {
   var body: some View {
     HStack(spacing: 5) {
       Circle()
-        .fill(isOpen ? Brand.buy : .white.opacity(0.4))
+        .fill(isOpen ? Glance.buy : Glance.track)
         .frame(width: 6, height: 6)
       Text(isOpen ? String(localized: "Open until \(nextChange.formatted(date: .omitted, time: .shortened))") : String(localized: "Opens \(nextChange.formatted(.dateTime.weekday(.abbreviated).hour().minute()))"))
         .lineLimit(1)
@@ -208,13 +208,13 @@ struct WatchMarketStatus: View {
       Spacer(minLength: 2)
       if let market {
         Text("S&P \(changeText(market.change))")
-          .foregroundStyle(market.change >= 0 ? Brand.buy : Brand.sell)
+          .foregroundStyle(market.change >= 0 ? Glance.buy : Glance.sell)
           .lineLimit(1)
           .fixedSize()
       }
     }
     .font(.system(size: 12, weight: .semibold).monospacedDigit())
-    .foregroundStyle(.white.opacity(0.8))
+    .foregroundStyle(Glance.secondary)
     .accessibilityElement(children: .combine)
   }
 }
@@ -226,7 +226,7 @@ struct WatchSectionTitle: View {
   var body: some View {
     Text(title)
       .font(.system(size: 13, weight: .bold, design: .rounded))
-      .foregroundStyle(.white.opacity(0.7))
+      .foregroundStyle(Glance.secondary)
       .padding(.top, 4)
       .accessibilityAddTraits(.isHeader)
   }

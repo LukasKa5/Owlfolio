@@ -62,7 +62,7 @@ struct OddsForecastCard: View {
               } label: {
                 Text(option == .buy ? "Buy zone" : "Sell zone")
                   .font(.subheadline.weight(.semibold))
-                  .foregroundStyle(side == option ? Brand.owlInk : .white.opacity(0.75))
+                  .foregroundStyle(side == option ? Brand.owlInk : .white.opacity(0.82))
                   .frame(maxWidth: .infinity)
                   .padding(.vertical, 7)
                   .background(side == option ? AnyShapeStyle(option == .buy ? Palette.buy : Palette.sell) : AnyShapeStyle(.clear), in: .capsule)

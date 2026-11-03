@@ -502,7 +502,7 @@ private struct ProfileDemo: View {
             GeometryReader { geometry in
               Capsule().fill(.white.opacity(0.12))
                 .overlay(alignment: .leading) {
-                  Capsule().fill(selected == index ? Palette.buy : .white.opacity(0.5))
+                  Capsule().fill(selected == index ? Palette.buy : .white.opacity(0.82))
                     .frame(width: geometry.size.width * traits[index].1)
                 }
             }

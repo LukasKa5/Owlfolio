@@ -519,7 +519,7 @@ private struct ProFeature {
     case .text(let text):
       Text(LocalizedStringKey(text))
         .font(.subheadline.weight(isPro ? .bold : .regular))
-        .foregroundStyle(isPro ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.white.opacity(0.5)))
+        .foregroundStyle(isPro ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.white.opacity(0.82)))
         .lineLimit(1)
         .dipwiseScale(0.5)
     case .included:

@@ -15,9 +15,20 @@ struct DipwiseApp: App {
   @State private var flock = FlockService()
   @State private var progress = ProgressStore()
 
+  /// Stocks, plans and alerts, kept in the user's private iCloud so every device they own shows the same Dipwise.
+  /// Debug runs with the demo portfolio stay on the device, so made-up stocks never reach someone's iCloud.
   static let container: ModelContainer = {
+    let schema = Schema([Holding.self, PriceAlert.self])
+    // UI tests run unsigned, without the iCloud entitlement, and CloudKit stops an app that starts without it.
+    let localOnly = ProcessInfo.processInfo.arguments.contains("-localStoreOnly")
+    let cloud: ModelConfiguration.CloudKitDatabase = DemoPortfolio.isRequested || localOnly ? .none
+      : FlockConfiguration.containerID.map { .private($0) } ?? .none
+    if let synced = try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: cloud)) {
+      return synced
+    }
+    // Without iCloud (signed out, or restricted), the app keeps working on this device alone.
     do {
-      return try ModelContainer(for: Holding.self, PriceAlert.self)
+      return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none))
     } catch {
       fatalError("Could not open the Dipwise database: \(error)")
     }

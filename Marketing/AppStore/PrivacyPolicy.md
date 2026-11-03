@@ -1,29 +1,23 @@
 # Dipwise Privacy Policy
 
-_Last updated: October 2026_
+_Last updated: November 2026_
 
 Dipwise is built so your money stays your business. There are no ads, no trackers, and no data sales.
 
-## What stays on your device
-Your stocks, shares, average costs, cash, alerts, notes, journal, streaks, and settings are stored on your iPhone and shared only with your own Apple Watch and widgets. You don't need an account. If you sign in with Apple or Google, your name, email, and account ID stay on this iPhone. If you create a Dipwise account, your email, name, and a securely hashed password are stored on the Dipwise server so you can sign in, and you can delete them at any time in your profile.
+**Who is responsible.** Dipwise is made by Lukáš Kaniansky, who is the controller of your data under the GDPR. Contact: SUPPORT EMAIL (replace before publishing).
 
-## What the Flock shares, if you allow it
-With "Share my alerts anonymously" on, Dipwise shares each alert's ticker, type, and price levels. With "Share my portfolio mix anonymously" on, it shares the percentage each stock makes up of your portfolio, and when you add to or trim a position. Both are stored in Apple's CloudKit public database under a random identifier created on your device. They never include your name, email, amounts, share counts, prices you paid, or notes. Crowd statistics are only shown once enough members contribute that no individual can be singled out. Turn either option off in Settings to remove that data.
+**What Dipwise stores.** Your stocks, shares, average costs, cash, alerts, notes, journal, streaks, and settings. They're kept on your devices and in your own private iCloud, so your iPhone, iPad, Mac, and Apple Watch show the same Dipwise. Dipwise can't read your iCloud data.
 
-## Market data
-To show prices, Dipwise requests quotes for the tickers you follow from a market data provider. Those requests contain ticker symbols only.
+**Your account, if you make one.** Signing in is optional. With Sign in with Apple, Google, or email, Dipwise keeps your name, email, and a sign-in token, used only to identify your account, until you delete the account.
 
-## Purchases
-Subscriptions are handled by Apple. Dipwise never sees your payment details.
+**What the Flock shares, if you allow it.** Only with your consent, asked once in the intro: each alert's ticker, type, and price levels, and the percentage each stock is of your portfolio, with a random ID. Never your name, amounts, or contact details. You can withdraw consent in Settings at any time, which removes what you shared. Flock data is stored in Apple's CloudKit public database.
 
-## No tracking
-Dipwise does not track you across apps or websites, does not use advertising identifiers, and does not include third-party analytics.
+**Market data.** Quotes are requested from a market data provider with ticker symbols only.
 
-## Your choices
-You can stop sharing with the Flock at any time in Settings, which removes your shared data. Deleting the app deletes everything stored on your device.
+**Purchases.** Handled by Apple. Dipwise never sees payment details.
 
-## Not advice
-Dipwise is not a broker and does not give investment advice. Odds, crowd statistics, and signals are information, not recommendations.
+**No tracking.** No cross-app tracking, no advertising identifiers, no third-party analytics.
 
-## Contact
-[your support email]
+**Your rights.** Access and portability: Settings → Your Data → Export My Data. Erasure: Settings → Your Data → Delete All My Data, which deletes your data from every device and iCloud, withdraws Flock data, and deletes your account. Rectification: edit anything in the app. You can complain to your data protection authority.
+
+**Not advice.** Dipwise is not a broker and does not give investment advice.

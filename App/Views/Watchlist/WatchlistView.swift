@@ -182,8 +182,9 @@ private struct SummaryPill: View {
         .font(.caption.weight(.semibold))
         .foregroundStyle(Palette.secondaryText)
     }
-    .lineLimit(1)
-    .dipwiseScale(0.5)
+    .lineLimit(2)
+    .multilineTextAlignment(.center)
+    .dipwiseScale(0.8)
     .frame(maxWidth: .infinity)
     .padding(.vertical, 12)
     .padding(.horizontal, 6)

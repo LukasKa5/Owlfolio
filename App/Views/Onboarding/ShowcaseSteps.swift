@@ -252,7 +252,7 @@ struct WidgetShowcaseStep: View {
       content()
         .padding(16)
         .frame(width: width, height: Metrics.small)
-        .background(Brand.widgetNavy)
+        .background(Glance.background)
         .clipShape(.rect(cornerRadius: 24, style: .continuous))
         .allowsHitTesting(false)
         .overlay {
@@ -403,7 +403,7 @@ struct WatchShowcaseStep: View {
   private var scrollIndicator: some View {
     let progress = min(1, max(0, -scroll / Size.scrollDistance))
     return Capsule()
-      .fill(.white.opacity(0.75))
+      .fill(.white.opacity(0.82))
       .frame(width: 3, height: 22)
       .offset(y: Size.display.height * 0.22 + progress * 26)
       .frame(maxWidth: .infinity, alignment: .trailing)

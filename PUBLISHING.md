@@ -13,12 +13,12 @@ Pick one record, then tell Claude which so it can connect this project and line 
 | What | Where | Why it blocks |
 |---|---|---|
 | Support email | `App/Services/AppLinks.swift`, `Marketing/AppStore/PrivacyPolicy.md` (now `support@example.com`) | Apple requires working support contact |
-| Public privacy policy page | Any website, using `Marketing/AppStore/PrivacyPolicy.md` | Required URL in App Store Connect |
+| Public privacy policy page | Any website, using `Marketing/AppStore/PrivacyPolicy.md` (add the support email) | Required URL in App Store Connect |
 | App Privacy answers | App Store Connect > App Privacy | Required; cover the Flock's anonymous data and accounts |
 | Paid Apple Developer Program, paid apps agreement, tax and bank | App Store Connect > Business | Needed to sell Pro |
 | Pro products: `dipwise.pro.monthly` €6.99, `dipwise.pro.yearly` €49.99 with 7-day trial, `dipwise.pro.lifetime` €149.99 | App Store Connect | Submit with the first build, each with a paywall review screenshot |
 | Licensed market data | Deploy `Backend/quote-proxy` with a paid data key, then set `MarketData.proxyURL` | Yahoo's unofficial API isn't licensed for a commercial app |
-| Flock in Production | CloudKit Console > Deploy Schema Changes | TestFlight and App Store builds can't use the Flock without it |
+| Flock and iCloud sync in Production | CloudKit Console > Deploy Schema Changes, after running a debug build once signed in to iCloud so the private Holding and PriceAlert records exist | TestFlight and App Store builds can't use the Flock or sync without it |
 
 ## 3. Needed for what the screenshots and listing promise
 
