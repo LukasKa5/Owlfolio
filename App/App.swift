@@ -20,8 +20,10 @@ struct DipwiseApp: App {
   static let container: ModelContainer = {
     let schema = Schema([Holding.self, PriceAlert.self])
     // UI tests run unsigned, without the iCloud entitlement, and CloudKit stops an app that starts without it.
-    let localOnly = ProcessInfo.processInfo.arguments.contains("-localStoreOnly")
-    let cloud: ModelConfiguration.CloudKitDatabase = DemoPortfolio.isRequested || localOnly ? .none
+    // The demo portfolio (debug builds only) stays on the device too, so made-up stocks never reach someone's iCloud.
+    let arguments = ProcessInfo.processInfo.arguments
+    let localOnly = arguments.contains("-localStoreOnly") || arguments.contains("-demoPortfolio")
+    let cloud: ModelConfiguration.CloudKitDatabase = localOnly ? .none
       : FlockConfiguration.containerID.map { .private($0) } ?? .none
     if let synced = try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: cloud)) {
       return synced
