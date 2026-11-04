@@ -22,7 +22,8 @@ struct DipwiseApp: App {
     // UI tests run unsigned, without the iCloud entitlement, and CloudKit stops an app that starts without it.
     // The demo portfolio (debug builds only) stays on the device too, so made-up stocks never reach someone's iCloud.
     let arguments = ProcessInfo.processInfo.arguments
-    let localOnly = arguments.contains("-localStoreOnly") || arguments.contains("-demoPortfolio")
+    let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    let localOnly = isTesting || arguments.contains("-localStoreOnly") || arguments.contains("-demoPortfolio")
     let cloud: ModelConfiguration.CloudKitDatabase = localOnly ? .none
       : FlockConfiguration.containerID.map { .private($0) } ?? .none
     if let synced = try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: cloud)) {
