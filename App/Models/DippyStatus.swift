@@ -63,9 +63,9 @@ struct DippyStatus: Equatable {
       }
       let isWeekend = phase == .weekend
       return DippyStatus(text: isWeekend
-                           ? String(localized: "It's the weekend and Dippy is asleep. He's back when the market opens.")
-                           : String(localized: "Markets are closed and Dippy is asleep. He's back when the market opens."),
-                         systemImage: "moon.zzz.fill")
+                           ? String(localized: "It's the weekend and Dippy is asleep. Tap him to wake him up.")
+                           : String(localized: "Markets are closed and Dippy is asleep. Tap him to wake him up."),
+                         systemImage: "moon.zzz.fill", canWake: true)
     }
   }
 }

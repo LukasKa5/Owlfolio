@@ -11,7 +11,7 @@ struct FiredAlertsCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Label(alerts.count == 1 ? "Dippy caught one" : "Dippy caught \(alerts.count)", systemImage: "bell.badge.fill")
+      Label(alerts.count == 1 ? "This alert fired. What next?" : "These alerts fired. What next?", systemImage: "bell.badge.fill")
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(Palette.secondaryText)
         .symbolEffect(.bounce, options: .nonRepeating)
@@ -30,6 +30,7 @@ struct FiredAlertsCard: View {
   }
 
   private func row(_ alert: PriceAlert) -> some View {
+    VStack(spacing: 10) {
     HStack(spacing: 12) {
       Button {
         open(alert)
@@ -50,33 +51,47 @@ struct FiredAlertsCard: View {
       }
       .buttonStyle(.plain)
       .accessibilityHint("Opens the stock")
-      Button {
-        keepWatching(alert)
-      } label: {
-        Label("Keep Watching", systemImage: "binoculars.fill")
-          .labelStyle(.iconOnly)
-          .frame(width: 44, height: 44)
-          .background(Palette.buy.opacity(0.14), in: .circle)
-          .contentShape(.circle)
-      }
-      .buttonStyle(.plain)
-      .foregroundStyle(Palette.buy)
-      .help("Keep watching: fires again next time")
+    }
+    .padding(.horizontal, 16)
+    .padding(.top, 10)
+    // Two plain choices, each saying what happens next.
+    HStack(spacing: 10) {
       Button {
         seen(alert)
       } label: {
-        Text("Seen")
-          .font(.subheadline.weight(.semibold))
-          .foregroundStyle(Palette.onTint)
-          .padding(.horizontal, 16)
-          .frame(minHeight: 44)
-          .background(Palette.buy, in: .capsule)
-          .contentShape(.capsule)
+        VStack(spacing: 2) {
+          Label("Done", systemImage: "checkmark")
+            .font(.subheadline.weight(.semibold))
+          Text("Turn this alert off")
+            .font(.caption2)
+            .foregroundStyle(Palette.secondaryText)
+        }
+        .frame(maxWidth: .infinity, minHeight: 50)
+        .background(Palette.buy.opacity(0.12), in: .rect(cornerRadius: 14, style: .continuous))
+        .contentShape(.rect)
       }
       .buttonStyle(.plain)
+      .foregroundStyle(Palette.buy)
+      Button {
+        keepWatching(alert)
+      } label: {
+        VStack(spacing: 2) {
+          Label("Alert Me Again", systemImage: "arrow.clockwise")
+            .font(.subheadline.weight(.semibold))
+          Text("Next time it gets there")
+            .font(.caption2)
+            .foregroundStyle(Palette.secondaryText)
+        }
+        .frame(maxWidth: .infinity, minHeight: 50)
+        .background(Palette.buy.opacity(0.12), in: .rect(cornerRadius: 14, style: .continuous))
+        .contentShape(.rect)
+      }
+      .buttonStyle(.plain)
+      .foregroundStyle(Palette.buy)
     }
     .padding(.horizontal, 16)
-    .padding(.vertical, 8)
+    .padding(.bottom, 12)
+    }
   }
 
   private func firedLine(_ alert: PriceAlert) -> String {

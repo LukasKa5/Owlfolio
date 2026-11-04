@@ -44,3 +44,11 @@ Dipwise doesn't need it anyway. Pro belongs to the Apple Account, so it already 
 5. **Use short videos and finance communities.** Short "Dippy caught the dip" videos on TikTok, Instagram and YouTube Shorts, plus Reddit (r/dividends, r/investing) and investing newsletters. The marketing plan is in `Marketing/Ads/PLAN.md`.
 6. **Localize the listing per country.** It's already in 8 languages; Germany, Spain and Brazil have big retail investing communities.
 7. **Track trial starts and conversion weekly**, then test the paywall and the free limits.
+
+## What still stands between Dipwise and its first 1,000 paying users
+
+1. **Alerts that arrive on time.** The backend (licensed quotes plus push) is the single biggest gap. Without it, an alert can arrive late, and late alerts drive one-star reviews in this category.
+2. **A real Flock.** It starts empty. Seed it before launch: the daily brief now asks every user about the stocks on their own watchlist, so even a few hundred users produce a useful view, but the first week needs friends, beta testers or a TestFlight group.
+3. **A trial that shows Pro's value inside 7 days.** Pro's best moments (odds, crash test, earnings) should appear on day one for every trial user, not only when they open Settings.
+4. **Being findable.** App Store search terms in 8 languages are ready; the featuring nomination and a launch video aren't done yet.
+5. **Trust signals.** A real support email, a public privacy page, and visible "15-minute delayed" labels until real-time data is licensed.

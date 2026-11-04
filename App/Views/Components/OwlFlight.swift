@@ -253,9 +253,12 @@ struct LivelyOwl: View {
   }
 
   private func handleTap(isAsleep: Bool) {
-    // Asleep, Dippy stays asleep: no hops, no wake-ups, nothing that would look like he's on watch.
-    guard !isAsleep else { return }
     taps += 1
+    // Asleep, a tap wakes him, and that's all: no hops, flaps or tricks until he's awake.
+    if isAsleep {
+      wakeUp()
+      return
+    }
     guard !isWaking else { return }
     guard hopsOnTap, !reduceMotion else {
       blinkOnce()
@@ -575,7 +578,10 @@ struct LivelyOwl: View {
 
   /// Long press: a cuddle makes Dippy blush.
   private func cuddle() {
-    guard effectiveMood != .sleeping else { return }
+    if effectiveMood == .sleeping {
+      wakeUp()
+      return
+    }
     Task { await perform(.blush) }
   }
 

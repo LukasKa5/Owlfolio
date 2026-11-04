@@ -13,8 +13,8 @@ enum AlertActions {
 
   static func register() {
     let actions = [
-      UNNotificationAction(identifier: seen, title: String(localized: "Seen"), options: [], icon: UNNotificationActionIcon(systemImageName: "checkmark")),
-      UNNotificationAction(identifier: keepWatching, title: String(localized: "Keep Watching"), options: [], icon: UNNotificationActionIcon(systemImageName: "binoculars")),
+      UNNotificationAction(identifier: seen, title: String(localized: "Done, Turn Off"), options: [], icon: UNNotificationActionIcon(systemImageName: "checkmark")),
+      UNNotificationAction(identifier: keepWatching, title: String(localized: "Alert Me Again Next Time"), options: [], icon: UNNotificationActionIcon(systemImageName: "binoculars")),
       UNNotificationAction(identifier: later, title: String(localized: "Remind Me in an Hour"), options: [], icon: UNNotificationActionIcon(systemImageName: "clock")),
     ]
     let category = UNNotificationCategory(identifier: category, actions: actions, intentIdentifiers: [], options: [])

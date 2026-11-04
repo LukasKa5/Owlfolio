@@ -9,7 +9,7 @@ struct PortfolioView: View {
   @Environment(SubscriptionManager.self) private var subscription
   @Environment(FlockService.self) private var flock
   @AppStorage(AlertSettings.cashBalanceKey) private var cash = 0.0
-  @State private var period: ChartPeriod = .preset(.threeMonths)
+  @State private var period: ChartPeriod = .preset(.day)
   @State private var selectedIndex: Int?
   @State private var allocation: AllocationMode = .holding
   @State private var sort: PositionSort = .value

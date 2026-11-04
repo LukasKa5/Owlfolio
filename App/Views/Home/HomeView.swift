@@ -17,7 +17,7 @@ struct HomeView: View {
   @State private var showsDesk = false
   /// Desk Mode is made for iPhone Duo standing like a tent on a desk, so it's offered only there.
   @State private var isFoldable = HomeView.forcesFoldable
-  @State private var period: ChartPeriod = ProcessInfo.processInfo.arguments.contains("-chartDay") ? .preset(.day) : .preset(.month)
+  @State private var period: ChartPeriod = .preset(.day)
 
   private var summary: PortfolioSummary {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase, intraday: quotes.intraday)

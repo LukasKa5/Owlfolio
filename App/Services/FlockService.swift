@@ -74,8 +74,10 @@ final class FlockService {
   func loadSentiment(including mine: FlockCheckIn? = nil) async {
     guard let backend else { return }
     var checkIns = (try? await backend.checkIns(days: 30)) ?? []
-    // The sample flock never stores the user's answer, so count it here; CloudKit already has it.
-    if let mine, backend.isSample { checkIns.append(mine) }
+    // The user's own answer always counts. The sample flock never stores it, and CloudKit can take a moment to
+    // return a new record, which left the card empty right after answering.
+    let today = FlockCalendar.dayKey()
+    if let own = mine ?? myCheckIn, backend.isSample || !checkIns.contains(where: { $0.day == today }) { checkIns.append(own) }
     sentiment = FlockSentiment.make(from: checkIns)
   }
 

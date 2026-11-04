@@ -33,10 +33,14 @@ struct DailyBriefView: View {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
   }
 
-  @State private var voteIndex = 0
+  @State private var votesCast = 0
+  /// Picked once when the brief opens, so voting never swaps the questions under the user's finger.
+  @State private var pickedVotes: [String]?
 
   /// Up to three stocks to vote on, watched-only ones first, so the flock hears about every stock people follow.
-  private var voteSymbols: [String] {
+  private var voteSymbols: [String] { pickedVotes ?? freshVoteSymbols }
+
+  private var freshVoteSymbols: [String] {
     let watched = holdings.filter { !$0.isOwned }.map(\.symbol)
     let owned = holdings.filter(\.isOwned).map(\.symbol)
     let all = watched + owned
@@ -46,8 +50,7 @@ struct DailyBriefView: View {
   }
 
   private var voteSymbol: String {
-    let symbols = voteSymbols
-    return symbols[min(voteIndex, symbols.count - 1)]
+    voteSymbols.first ?? "AAPL"
   }
 
   var body: some View {
@@ -248,6 +251,10 @@ struct DailyBriefView: View {
       } else if let sentiment = flock.sentiment {
         FlockSentimentCard(sentiment: sentiment, mine: flock.myCheckIn)
           .transition(.scale(scale: 0.95).combined(with: .opacity))
+      } else {
+        ProgressView()
+          .frame(maxWidth: .infinity, minHeight: 160)
+          .task { await flock.loadSentiment() }
       }
     }
     .task {
@@ -262,33 +269,30 @@ struct DailyBriefView: View {
 
   private var question: some View {
     VStack(alignment: .leading, spacing: 18) {
-      OwlSays(text: voteSymbols.count > 1 ? "Quick questions. What do you think?" : "Question of the day. What do you think?")
-      if voteSymbols.count > 1 {
-        Text("\(min(voteIndex, voteSymbols.count - 1) + 1) of \(voteSymbols.count)")
-          .font(.caption.weight(.bold))
-          .foregroundStyle(Palette.secondaryText)
-      }
-      VoteCard(symbol: voteSymbol, votes: flock.reports[voteSymbol]?.votes ?? FlockVotes(bullish: 0, bearish: 0), userVote: flock.userVote(for: voteSymbol)) { bullish in
-        let isFirst = vote == nil
-        let symbol = voteSymbol
-        vote = bullish
-        Task { await flock.vote(symbol: symbol, bullish: bullish) }
-        if isFirst { progress.record(.vote) }
-        // On to the next stock after a moment, so they see how the flock voted first.
-        if voteIndex < voteSymbols.count - 1 {
-          Task {
-            try? await Task.sleep(for: .seconds(1.4))
-            withAnimation(.smooth) { voteIndex += 1 }
-            if let price = quotes[voteSymbol]?.price { await flock.load(symbol: voteSymbol, currentPrice: price) }
+      OwlSays(text: "Where are your stocks heading in the next 30 days?")
+      // Every question on the page at once, so nothing moves while you answer. Each shows the flock's split
+      // the moment you vote.
+      VStack(spacing: 12) {
+        ForEach(voteSymbols, id: \.self) { symbol in
+          VoteCard(symbol: symbol, votes: flock.reports[symbol]?.votes ?? FlockVotes(bullish: 0, bearish: 0), userVote: flock.userVote(for: symbol)) { bullish in
+            let isFirst = vote == nil
+            vote = bullish
+            withAnimation(.smooth) { votesCast += 1 }
+            Task { await flock.vote(symbol: symbol, bullish: bullish) }
+            if isFirst { progress.record(.vote) }
           }
         }
       }
-      .id(voteSymbol)
-      .transition(.move(edge: .trailing).combined(with: .opacity))
+      Label("Anonymous. Your votes build the flock's view of the stocks you follow.", systemImage: "lock.fill")
+        .font(.caption)
+        .foregroundStyle(Palette.secondaryText)
     }
     .task {
-      vote = flock.userVote(for: voteSymbol)
-      if let price = quotes[voteSymbol]?.price { await flock.load(symbol: voteSymbol, currentPrice: price) }
+      if pickedVotes == nil { pickedVotes = freshVoteSymbols }
+      vote = voteSymbols.compactMap { flock.userVote(for: $0) }.first
+      for symbol in voteSymbols {
+        if let price = quotes[symbol]?.price { await flock.load(symbol: symbol, currentPrice: price) }
+      }
     }
   }
 
