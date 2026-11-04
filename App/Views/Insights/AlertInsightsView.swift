@@ -11,6 +11,7 @@ struct AlertInsightsView: View {
   @State private var signalRequest: PlanRequest?
 
   private var insights: AlertInsights { AlertInsights(holdings: holdings, quotes: quotes.quotes) }
+  @State private var showsAllSignals = false
   private var isPro: Bool { subscription.isPro }
 
   var body: some View {
@@ -96,13 +97,28 @@ struct AlertInsightsView: View {
       if found.isEmpty {
         EmptyHint(systemImage: "dot.radiowaves.left.and.right", text: "No strong signals on your stocks today. Dippy keeps scanning.")
       } else {
+        // The three that matter most first; the rest one tap away, so the screen stays calm.
+        let shown = showsAllSignals ? found : Array(found.prefix(3))
         VStack(spacing: 0) {
-          ForEach(Array(found.enumerated()), id: \.element.id) { index, signal in
+          ForEach(Array(shown.enumerated()), id: \.element.id) { index, signal in
             signalRow(signal)
               .proLocked(!isPro && index >= 2, message: "See every live signal", feature: .signals, prompt: index == 2)
-            if index < found.count - 1 {
+            if index < shown.count - 1 {
               Divider().padding(.leading, 60)
             }
+          }
+          if found.count > 3 {
+            Divider()
+            Button {
+              withAnimation(.smooth) { showsAllSignals.toggle() }
+            } label: {
+              Text(showsAllSignals ? "Show Fewer" : "Show All \(found.count) Signals")
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Palette.buy)
           }
         }
         .cardStyle()

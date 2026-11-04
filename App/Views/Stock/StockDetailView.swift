@@ -10,7 +10,7 @@ struct StockDetailView: View {
   @Environment(SubscriptionManager.self) private var subscription
   @Environment(\.modelContext) private var modelContext
   @Environment(\.dismiss) private var dismiss
-  @State private var period: ChartPeriod = .preset(.month)
+  @State private var period: ChartPeriod = ProcessInfo.processInfo.arguments.contains("-chartDay") ? .preset(.day) : .preset(.month)
   @State private var fiveYearQuote: Quote?
   @State private var selectedIndex: Int?
   @State private var showsPositionEditor = false

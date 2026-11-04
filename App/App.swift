@@ -123,6 +123,7 @@ extension DipwiseApp {
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
   func applicationDidFinishLaunching(_ notification: Notification) {
     UNUserNotificationCenter.current().delegate = self
+    AlertActions.register()
     PushAlerts.register()
     #if DEBUG
     // Development only: `-macSnapshot` saves the window to Documents, for checking layouts without screen access.
@@ -156,7 +157,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         guard let window = main?.attachedSheet ?? main, let view = window.contentView,
               let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
         view.cacheDisplay(in: view.bounds, to: rep)
-        try? rep.representation(using: .png, properties: [:])?.write(to: folder.appending(path: "mac-snapshot.png"))
+        // The window's own background shows wherever the views are see-through, so put it behind the capture.
+        let image = NSImage(size: view.bounds.size)
+        image.lockFocus()
+        window.effectiveAppearance.performAsCurrentDrawingAppearance {
+          window.backgroundColor.setFill()
+          NSRect(origin: .zero, size: view.bounds.size).fill()
+        }
+        rep.draw(in: NSRect(origin: .zero, size: view.bounds.size))
+        image.unlockFocus()
+        let output = image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:])
+        try? output?.write(to: folder.appending(path: "mac-snapshot.png"))
       }
     }
     #endif
@@ -171,6 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    if await AlertActions.handle(response, context: DipwiseApp.container.mainContext) { return }
     if let symbol = response.notification.request.content.userInfo["symbol"] as? String {
       await MainActor.run { Router.shared.open(symbol: symbol) }
     }
@@ -180,6 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     UNUserNotificationCenter.current().delegate = self
+    AlertActions.register()
     WatchSync.shared.activate()
     PushAlerts.register()
     return true
@@ -194,6 +207,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    if await AlertActions.handle(response, context: DipwiseApp.container.mainContext) { return }
     let info = response.notification.request.content.userInfo
     if let symbol = info["symbol"] as? String {
       await MainActor.run { Router.shared.open(symbol: symbol) }

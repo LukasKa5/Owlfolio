@@ -73,7 +73,8 @@
           "ITSAppUsesNonExemptEncryption": false,
           "LSApplicationCategoryType": "public.app-category.finance",
           "UIBackgroundModes": [
-            "fetch"
+            "fetch",
+            "remote-notification"
           ],
           "UILaunchScreen": {
             "UIColorName": "LaunchNavy"

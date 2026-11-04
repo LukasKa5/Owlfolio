@@ -41,9 +41,6 @@ struct DipwiseMacFormStyle: FormStyle {
       .frame(maxWidth: 680)
       .frame(maxWidth: .infinity)
     }
-    // In a sheet the title and button bars belong to the form's navigation, so they take the same color here.
-    .toolbarBackground(Palette.canvas, for: .automatic)
-    .toolbarBackgroundVisibility(.visible, for: .automatic)
     .buttonStyle(.plain)
     .toggleStyle(MacRowToggleStyle())
     .labeledContentStyle(MacRowLabeledStyle())

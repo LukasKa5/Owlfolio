@@ -17,7 +17,7 @@ struct HomeView: View {
   @State private var showsDesk = false
   /// Desk Mode is made for iPhone Duo standing like a tent on a desk, so it's offered only there.
   @State private var isFoldable = HomeView.forcesFoldable
-  @State private var period: ChartPeriod = .preset(.month)
+  @State private var period: ChartPeriod = ProcessInfo.processInfo.arguments.contains("-chartDay") ? .preset(.day) : .preset(.month)
 
   private var summary: PortfolioSummary {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase, intraday: quotes.intraday)
@@ -42,6 +42,7 @@ struct HomeView: View {
               }
               .transition(.move(edge: .top).combined(with: .opacity))
             }
+            firedAlerts
             WideColumns(spacing: 32) {
               hero
               dipRadar
@@ -216,22 +217,18 @@ struct HomeView: View {
           Button("More") { router.selectedTab = .flock }
             .font(.subheadline.weight(.semibold))
         }
-        ScrollView(.horizontal) {
-          HStack(spacing: 12) {
-            ForEach(flock.radar.prefix(6)) { item in
-              NavigationLink {
-                FlockDetailView(symbol: item.symbol)
-              } label: {
-                RadarCard(item: item)
-                  .dipwiseHoverLift()
-                  .frame(width: 220)
-              }
-              .buttonStyle(.plain)
+        CardShelf {
+          ForEach(flock.radar.prefix(6)) { item in
+            NavigationLink {
+              FlockDetailView(symbol: item.symbol)
+            } label: {
+              RadarCard(item: item)
+                .dipwiseHoverLift()
+                .modifier(ShelfCardWidth(width: 220))
             }
+            .buttonStyle(.plain)
           }
         }
-        .scrollIndicators(.hidden)
-        .scrollClipDisabled()
       }
     }
   }
@@ -254,6 +251,33 @@ struct HomeView: View {
     }
   }
 
+  /// Alerts that fired in the last week and haven't been answered yet, each with the same two choices as the
+  /// notification, so nothing that fired gets lost.
+  @ViewBuilder
+  private var firedAlerts: some View {
+    let fired = Self.unansweredFired(in: holdings)
+    if !fired.isEmpty {
+      FiredAlertsCard(alerts: Array(fired.prefix(4)), quotes: quotes.quotes) { alert in
+        withAnimation(.smooth) { alert.seenAt = .now }
+      } keepWatching: { alert in
+        withAnimation(.smooth) { AlertActions.keepWatching(alert) }
+      } open: { alert in
+        router.homePath.append(alert.symbol)
+      }
+      .transition(.move(edge: .top).combined(with: .opacity))
+    }
+  }
+
+  private static func unansweredFired(in holdings: [Holding]) -> [PriceAlert] {
+    let weekAgo = Date.now.addingTimeInterval(-7 * 86_400)
+    let all: [PriceAlert] = holdings.flatMap { $0.alerts ?? [] }
+    let waiting = all.filter { alert in
+      guard alert.seenAt == nil, let triggered = alert.triggeredAt else { return false }
+      return triggered > weekAgo
+    }
+    return waiting.sorted { ($0.triggeredAt ?? .now) > ($1.triggeredAt ?? .now) }
+  }
+
   @ViewBuilder
   private var flockPulse: some View {
     if !flock.overview.trending.isEmpty {
@@ -262,15 +286,11 @@ struct HomeView: View {
           Button("Explore") { router.selectedTab = .flock }
             .font(.subheadline.weight(.semibold))
         }
-        ScrollView(.horizontal) {
-          HStack(spacing: 12) {
-            ForEach(flock.overview.trending.prefix(8)) { item in
-              TrendingChip(item: item)
-            }
+        CardShelf(cardWidth: 170) {
+          ForEach(flock.overview.trending.prefix(8)) { item in
+            TrendingChip(item: item)
           }
         }
-        .scrollIndicators(.hidden)
-        .scrollClipDisabled()
       }
     }
   }
@@ -447,5 +467,18 @@ extension View {
       case .income: IncomePlannerView()
       }
     }
+  }
+}
+
+/// A fixed card width in a sideways shelf; in the Mac's grid the card fills its column.
+private struct ShelfCardWidth: ViewModifier {
+  var width: CGFloat
+
+  func body(content: Content) -> some View {
+    #if os(macOS)
+    content.frame(maxWidth: .infinity)
+    #else
+    content.frame(width: width)
+    #endif
   }
 }

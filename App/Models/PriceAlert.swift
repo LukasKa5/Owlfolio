@@ -26,6 +26,8 @@ final class PriceAlert {
   var triggerCount: Int = 0
   var triggeredAt: Date?
   var triggeredPrice: Double?
+  /// When the user acknowledged the latest firing. Until then it waits on Home.
+  var seenAt: Date?
   var headsUpSentAt: Date?
   /// The anonymous flock record mirroring this alert, when shared.
   var flockRecordName: String?

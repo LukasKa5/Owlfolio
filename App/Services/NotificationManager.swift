@@ -65,7 +65,8 @@ enum NotificationManager {
     content.sound = event.kind == .reached ? .default : nil
     content.interruptionLevel = event.kind == .reached && !AlertSettings.quietHours ? .timeSensitive : .active
     content.threadIdentifier = symbol
-    content.userInfo = ["symbol": symbol]
+    content.userInfo = ["symbol": symbol, "alertID": alert.id.uuidString]
+    if event.kind == .reached { content.categoryIdentifier = AlertActions.category }
     return content
   }
 

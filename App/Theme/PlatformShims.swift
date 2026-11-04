@@ -203,6 +203,15 @@ private struct SheetSurface: ViewModifier {
   @Environment(\.colorScheme) private var colorScheme
 
   func body(content: Content) -> some View {
+    surface(content)
+      #if os(macOS)
+      // A Mac sheet's bar with Cancel and Save shows its window's own background, black or white by default.
+      .background(SheetWindowBackground())
+      #endif
+  }
+
+  @ViewBuilder
+  private func surface(_ content: Content) -> some View {
     if colorScheme == .dark {
       content
         .environment(\.isSheetSurface, true)
@@ -279,6 +288,32 @@ private struct HoverLift: ViewModifier {
       .scaleEffect(isHovered ? 1.012 : 1)
       .shadow(color: .black.opacity(isHovered ? 0.14 : 0), radius: isHovered ? 14 : 0, y: isHovered ? 6 : 0)
       .onHover { hovering in withAnimation(.snappy(duration: 0.22)) { isHovered = hovering } }
+  }
+}
+#endif
+
+#if os(macOS)
+/// Gives the sheet's window the sheet's own color: navy in dark mode, the app's canvas in light mode.
+private struct SheetWindowBackground: NSViewRepresentable {
+  func makeNSView(context: Context) -> NSView { WindowPainter() }
+  func updateNSView(_ nsView: NSView, context: Context) { (nsView as? WindowPainter)?.paint() }
+
+  private final class WindowPainter: NSView {
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      paint()
+      // SwiftUI sets the sheet's window up after this view arrives, so paint again once it has.
+      DispatchQueue.main.async { [weak self] in self?.paint() }
+    }
+
+    func paint() {
+      guard let window else { return }
+      window.backgroundColor = NSColor(name: nil) { appearance in
+        let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        return NSColor(named: isDark ? "SheetBackground" : "CanvasBackground") ?? .windowBackgroundColor
+      }
+      window.isOpaque = true
+    }
   }
 }
 #endif

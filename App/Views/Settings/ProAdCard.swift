@@ -13,7 +13,11 @@ struct ProAdCard: View {
   @State private var page = 0
   @State private var shown = false
 
-  private var slides: [ProSlide] {
+  /// Built once, not on every frame: working out odds runs through a year of prices for every alert, and doing that
+  /// while the card animated is what made it stutter on iPhone.
+  @State private var slides: [ProSlide] = [.alerts]
+
+  private func makeSlides() -> [ProSlide] {
     let summary = PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
     let money = { (value: Double) in value.formatted(.currency(code: quotes.baseCurrency).precision(.fractionLength(0))) }
     var slides: [ProSlide] = []
@@ -52,7 +56,6 @@ struct ProAdCard: View {
   }
 
   var body: some View {
-    let slides = slides
     let index = min(page, slides.count - 1)
     VStack(alignment: .leading, spacing: 16) {
       HStack(alignment: .top) {
@@ -127,6 +130,7 @@ struct ProAdCard: View {
     .foregroundStyle(.white)
     .background(Brand.nightMiddle, in: .rect(cornerRadius: 28, style: .continuous))
     .environment(\.colorScheme, .dark)
+    .task(id: holdings.count) { slides = makeSlides() }
     .onAppear { withAnimation(.smooth(duration: 0.9).delay(0.2)) { shown = true } }
     .task(id: page) {
       guard !reduceMotion else { return }

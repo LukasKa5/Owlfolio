@@ -101,12 +101,18 @@ struct PortfolioSummary {
       let series = positions.compactMap { position in
         intraday[position.holding.symbol].map { (position.holding.shares * (convert(1, position.quote.currency) ?? 0), $0) }
       }
-      guard series.count == positions.count, let length = series.map(\.1.values.count).min(), length > 1,
-            let reference = series.max(by: { $0.1.dates.count < $1.1.dates.count }) else { return ([], []) }
-      let values = (0..<length).map { index in
-        series.reduce(0) { $0 + $1.0 * $1.1.values[$1.1.values.count - length + index] }
+      guard series.count == positions.count, let grid = series.max(by: { $0.1.dates.count < $1.1.dates.count })?.1.dates,
+            grid.count > 1 else { return ([], []) }
+      // Matched by time, not by position in the list: stocks skip different 5-minute bars, and lining them up by
+      // count mixed one stock's morning with another's afternoon, which drew spikes at the start of the day.
+      let values = grid.map { date in
+        series.reduce(0.0) { total, item in
+          let (dates, prices) = (item.1.dates, item.1.values)
+          let index = dates.lastIndex { $0 <= date } ?? 0
+          return total + item.0 * prices[index]
+        }
       }
-      return (values, Array(reference.1.dates.suffix(length)))
+      return (values, grid)
     }
     let full = history(sessions: 260)
     return period.slice(values: full.values, dates: full.dates)
