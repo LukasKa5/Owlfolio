@@ -86,7 +86,7 @@ struct HeroCard: View {
           if let selection {
             Text(selection.date.map { isIntraday ? $0.formatted(date: .omitted, time: .shortened) : $0.formatted(date: .abbreviated, time: .omitted) } ?? "")
               .font(.subheadline.weight(.semibold))
-              .foregroundStyle(.tint)
+              .foregroundStyle(.primary)
             Text(format(selection.value))
               .font(.system(size: valueSize, weight: .bold, design: .rounded))
               .monospacedDigit()

@@ -59,7 +59,8 @@ struct RootView: View {
       guard scenePhase == .active else { return }
       while !Task.isCancelled {
         await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock)
-        try? await Task.sleep(for: .seconds(60))
+        // Prices don't move while the market is shut, so there's no reason to keep the app busy.
+        try? await Task.sleep(for: .seconds(MarketClock.isOpen() ? 60 : 900))
       }
     }
   }

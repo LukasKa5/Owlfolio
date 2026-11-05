@@ -181,13 +181,15 @@ struct IncomePlannerView: View {
         VStack(alignment: .leading, spacing: 8) {
           LabeledContent("Invest every month", value: money(monthly))
             .monospacedDigit()
-          Slider(value: $monthly, in: 0...3000, step: 25) {
+          // Rounded to 25 in the binding rather than with `step:`, which draws a row of tick marks under the bar.
+          Slider(value: Binding { monthly } set: { monthly = ($0 / 25).rounded() * 25 }, in: 0...3000) {
             Text("Invest every month")
           } minimumValueLabel: {
             Text(money(0)).font(.caption)
           } maximumValueLabel: {
             Text(money(3000)).font(.caption)
           }
+          .labelsHidden()
         }
         .padding(16)
         Divider().padding(.leading, 16)

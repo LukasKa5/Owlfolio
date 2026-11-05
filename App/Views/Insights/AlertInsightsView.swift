@@ -12,6 +12,9 @@ struct AlertInsightsView: View {
 
   private var insights: AlertInsights { AlertInsights(holdings: holdings, quotes: quotes.quotes) }
   @State private var showsAllSignals = false
+  /// Worked out off the drawing path, only when prices or stocks change: RSI, MACD and bands over a year for every
+  /// stock made the screen stutter when it was redone on every redraw.
+  @State private var scannedSignals: [MarketSignal] = []
   @State private var showsSignalsTour = false
   private var isPro: Bool { subscription.isPro }
 
@@ -41,6 +44,9 @@ struct AlertInsightsView: View {
     .navigationBarTitleDisplayMode(.inline)
     .dipwiseSheet(item: $planHolding) { PlanBuilderView(holding: $0) }
     .dipwiseSheet(isPresented: $showsSignalsTour) { ProFeatureTour(feature: .signals) }
+    .task(id: SignalScanKey(updated: quotes.lastUpdated, count: holdings.count)) {
+      scannedSignals = SignalScanner.signals(for: holdings, quotes: quotes.quotes)
+    }
     .dipwiseSheet(item: $signalRequest) { request in
       PlanBuilderView(holding: request.holding, suggestion: request.suggestion)
     }
@@ -91,7 +97,7 @@ struct AlertInsightsView: View {
   }
 
   private var signals: some View {
-    let found = SignalScanner.signals(for: holdings, quotes: quotes.quotes)
+    let found = scannedSignals
     return VStack(alignment: .leading, spacing: 14) {
       SectionHeader(title: "Signals right now", subtitle: "What the indicators say about your stocks today") {
         InfoButton(topic: .signals)
@@ -384,4 +390,9 @@ private struct InsightSection<Content: View>: View {
     .padding(18)
     .cardStyle()
   }
+}
+
+private struct SignalScanKey: Equatable {
+  var updated: Date?
+  var count: Int
 }

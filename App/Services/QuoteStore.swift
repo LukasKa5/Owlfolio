@@ -30,8 +30,13 @@ final class QuoteStore {
     let fresh = await service.quotes(for: symbols + [Benchmark.symbol])
     if let market = fresh[Benchmark.symbol] { Benchmark.quote = market }
     lastError = fresh.isEmpty ? QuoteService.QuoteError.noData : nil
-    quotes.merge(fresh) { _, new in new }
-    TargetSnapshotStore.save(quotes: quotes)
+    // Every screen reads quotes, so assigning an identical copy redrew the whole app once a minute.
+    var merged = quotes
+    merged.merge(fresh) { _, new in new }
+    if merged != quotes {
+      quotes = merged
+      TargetSnapshotStore.save(quotes: quotes)
+    }
     await refreshRates()
   }
 

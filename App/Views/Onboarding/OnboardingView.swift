@@ -80,7 +80,7 @@ struct OnboardingView: View {
         // iPad has room to spare, so the whole tour reads a size larger there.
         .dynamicTypeSize(isRegular ? max(dynamicTypeSize, .xxLarge) : dynamicTypeSize)
 
-        PageDots(count: pageCount, page: page)
+        PageDots(count: pageCount - 1, page: page > 1 ? page - 1 : page)
           .padding(.bottom, 14)
         Button(action: advance) {
           Text(buttonTitle)
@@ -117,7 +117,8 @@ struct OnboardingView: View {
   private var topBar: some View {
     HStack(spacing: 14) {
       Button("Back", systemImage: "chevron.backward") {
-        withAnimation(.smooth) { page -= (page == 6 && !flock.isAvailable) ? 2 : 1 }
+        // "What brings you here?" (page 1) is left out of the tour, so going back from page 2 lands on the welcome.
+        withAnimation(.smooth) { page -= (page == 6 && !flock.isAvailable) || page == 2 ? 2 : 1 }
       }
       .labelStyle(.iconOnly)
       .font(.title3.weight(.semibold))
@@ -160,7 +161,7 @@ struct OnboardingView: View {
     }
     if page == 2 { model.prepareZone() }
     // The Flock step is skipped until the Flock is live.
-    withAnimation(reduceMotion ? .easeInOut : .smooth) { page += (page == 4 && !flock.isAvailable) ? 2 : 1 }
+    withAnimation(reduceMotion ? .easeInOut : .smooth) { page += (page == 4 && !flock.isAvailable) || page == 0 ? 2 : 1 }
   }
 }
 

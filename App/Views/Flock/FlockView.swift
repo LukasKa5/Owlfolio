@@ -18,6 +18,7 @@ struct FlockView: View {
   @State private var query = ""
   @State private var results: [SymbolMatch] = []
   @State private var showsPaywall = false
+  @State private var showsFullFeed = false
   @AppStorage(AlertSettings.shareWithFlockKey) private var sharesPortfolio = false
   @Environment(\.modelContext) private var modelContext
 
@@ -312,13 +313,27 @@ struct FlockView: View {
   }
 
   private var live: some View {
-    let events = Array(flock.overview.feed.prefix(subscription.isPro ? 30 : 5))
+    let available = Array(flock.overview.feed.prefix(subscription.isPro ? 30 : 5))
+    // Five at first, the rest one tap away, so the Flock screen stays short.
+    let events = showsFullFeed ? available : Array(available.prefix(5))
     return VStack(alignment: .leading, spacing: 14) {
       ForEach(events) { event in
         NavigationLink(value: event.symbol) {
           FeedRow(event: event)
         }
         .buttonStyle(.plain)
+      }
+      if available.count > 5 {
+        Button {
+          withAnimation(.smooth) { showsFullFeed.toggle() }
+        } label: {
+          Label(showsFullFeed ? "Show Less" : "Show \(available.count - 5) More", systemImage: showsFullFeed ? "chevron.up" : "chevron.down")
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Palette.buy)
       }
       if !subscription.isPro {
         Button {

@@ -17,6 +17,8 @@ struct PortfolioView: View {
   /// Nil until the user acts; then it decides, because ended activities linger in the system's list.
   @State private var isFollowingLive: Bool?
   @State private var showsLivePaywall = false
+  /// Volatility, drawdown and beta over a year of prices, worked out once per price update, not on every redraw.
+  @State private var cachedRisk: PortfolioRisk?
   @AppStorage(BenchmarkChoice.symbolKey) private var benchmark = "^GSPC"
   @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500"
 
@@ -62,8 +64,12 @@ struct PortfolioView: View {
       .dipwiseContentWidth()
     }
     .background(Palette.canvas)
+    .task(id: RiskKey(updated: quotes.lastUpdated, count: holdings.count, currency: quotes.baseCurrency)) {
+      cachedRisk = PortfolioRisk.make(summary: summary, benchmark: quotes["^GSPC"])
+    }
     .task(id: period) {
-      if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
+      // The benchmark's bars too, so the one-day comparison has something to compare with.
+      if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol) + [benchmark]) }
     }
     .navigationTitle("Portfolio")
     .navigationBarTitleDisplayMode(.inline)
@@ -122,7 +128,7 @@ struct PortfolioView: View {
           }
           if let comparison = marketComparison(history) {
             MarketComparisonRow(comparison: comparison, name: benchmarkName)
-            ComparisonChart(portfolio: history, benchmark: quotes[benchmark])
+            ComparisonChart(portfolio: history, benchmark: quotes[benchmark], benchmarkIntraday: period.isIntraday ? quotes.intraday[benchmark] : nil)
               .frame(height: 90)
           } else {
             Text("Loading \(benchmarkName)…")
@@ -143,6 +149,13 @@ struct PortfolioView: View {
     guard let first = history.values.first, first > 0, let last = history.values.last,
           let start = history.dates.first, let end = history.dates.last,
           let market = quotes[benchmark], market.closes.count == market.dates.count else { return nil }
+    // One day: the session's own moves, since daily closes give only one point.
+    if period.isIntraday {
+      if let bars = quotes.intraday[benchmark], let open = bars.values.first, open > 0, let close = bars.values.last {
+        return MarketComparison(portfolio: last / first - 1, market: close / open - 1)
+      }
+      return MarketComparison(portfolio: last / first - 1, market: market.change)
+    }
     let calendar = Calendar.current
     guard let from = market.dates.firstIndex(where: { calendar.startOfDay(for: $0) >= calendar.startOfDay(for: start) }),
           let to = market.dates.lastIndex(where: { calendar.startOfDay(for: $0) <= calendar.startOfDay(for: end) }),
@@ -343,7 +356,7 @@ struct PortfolioView: View {
 
   @ViewBuilder
   private func riskSection(_ summary: PortfolioSummary) -> some View {
-    if let risk = PortfolioRisk.make(summary: summary, benchmark: quotes["^GSPC"]) {
+    if let risk = cachedRisk {
       let percent = FloatingPointFormatStyle<Double>.Percent().precision(.fractionLength(0))
       VStack(alignment: .leading, spacing: 14) {
         SectionHeader(title: "Risk", subtitle: "How your portfolio behaved over the past year") {
@@ -359,13 +372,9 @@ struct PortfolioView: View {
             MiniStat(title: "If the market fell 20%", value: risk.crashLoss.map { "−" + quotes.formatBase($0) } ?? "–", color: Palette.loss)
             MiniStat(title: "Largest position", value: risk.largest.map { "\($0.symbol) \($0.weight.formatted(percent))" } ?? "–")
           }
-          HStack(alignment: .top, spacing: 10) {
-            LivelyOwl(mood: .calm)
-              .frame(width: 34, height: 40)
-            Text(risk.verdict)
-              .font(.subheadline)
-              .fixedSize(horizontal: false, vertical: true)
-          }
+          Text(risk.verdict)
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(18)
         .cardStyle()
@@ -607,23 +616,25 @@ private struct MarketComparisonRow: View {
 
   var body: some View {
     let isAhead = comparison.difference >= 0
+    // Within a twentieth of a point it's a tie, not "behind by -0.0%".
+    let isEven = abs(comparison.difference) < 0.0005
     HStack(spacing: 12) {
-      Image(systemName: isAhead ? "trophy.fill" : "tortoise.fill")
+      Image(systemName: isEven ? "equal" : (isAhead ? "trophy.fill" : "tortoise.fill"))
         .font(.headline)
         .foregroundStyle(isAhead ? Palette.amber : .white.opacity(0.82))
         .frame(width: 36, height: 36)
         .background(.white.opacity(0.1), in: .circle)
       VStack(alignment: .leading, spacing: 2) {
-        Text(isAhead ? "Ahead of \(name)" : "Behind \(name)")
+        Text(isEven ? "In line with \(name)" : (isAhead ? "Ahead of \(name)" : "Behind \(name)"))
           .font(.subheadline.weight(.semibold))
         Text("You \(comparison.portfolio.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))) · \(name) \(comparison.market.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))")
           .font(.caption.monospacedDigit())
           .foregroundStyle(.white.opacity(0.8))
       }
       Spacer(minLength: 4)
-      Text(comparison.difference.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))
+      Text(isEven ? "±0.0%" : comparison.difference.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))
         .font(.headline.monospacedDigit())
-        .foregroundStyle(isAhead ? Palette.buy : Palette.sell)
+        .foregroundStyle(isEven ? AnyShapeStyle(.white.opacity(0.82)) : AnyShapeStyle(isAhead ? Palette.buy : Palette.sell))
     }
     .padding(12)
     .background(.white.opacity(0.08), in: .rect(cornerRadius: 16, style: .continuous))
@@ -635,6 +646,7 @@ private struct MarketComparisonRow: View {
 private struct ComparisonChart: View {
   var portfolio: (values: [Double], dates: [Date])
   var benchmark: Quote?
+  var benchmarkIntraday: IntradaySeries?
 
   private struct Point: Identifiable {
     var date: Date
@@ -659,6 +671,10 @@ private struct ComparisonChart: View {
   private var points: [Point] {
     guard let first = portfolio.values.first, first > 0, let start = portfolio.dates.first else { return [] }
     var result = zip(portfolio.dates, portfolio.values).map { Point(date: $0, change: $1 / first - 1, series: "you") }
+    if let bars = benchmarkIntraday, let open = bars.values.first, open > 0 {
+      result += zip(bars.dates, bars.values).map { Point(date: $0, change: $1 / open - 1, series: "benchmark") }
+      return result
+    }
     if let benchmark, benchmark.closes.count == benchmark.dates.count,
        let from = benchmark.dates.firstIndex(where: { $0 >= Calendar.current.startOfDay(for: start) }), benchmark.closes[from] > 0 {
       let base = benchmark.closes[from]
@@ -666,4 +682,10 @@ private struct ComparisonChart: View {
     }
     return result
   }
+}
+
+private struct RiskKey: Equatable {
+  var updated: Date?
+  var count: Int
+  var currency: String
 }
