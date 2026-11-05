@@ -23,9 +23,9 @@ from pathlib import Path
 from PIL import ImageChops, Image, ImageDraw, ImageFilter, ImageFont
 
 # The app's own colors: Brand.swift and the asset catalog, as they render on screen.
-NIGHT_TOP = (22, 64, 90)
-NIGHT_MIDDLE = (12, 36, 56)
-NIGHT_BOTTOM = (6, 15, 28)
+NIGHT_TOP = (21, 46, 74)
+NIGHT_MIDDLE = (11, 26, 46)
+NIGHT_BOTTOM = (6, 11, 23)
 WATCH_NAVY = NIGHT_MIDDLE
 GREEN = (47, 230, 160)
 SOFT = (176, 192, 208)
@@ -908,7 +908,7 @@ class ForestStory:
         self.W, self.H = size
         self.unit = self.W / 1320
         W, H = self.W * count, self.H
-        canvas = vertical_gradient((W, H), [(0, NIGHT_TOP), (0.5, NIGHT_MIDDLE), (0.78, (18, 50, 74)), (1, (10, 28, 44))])
+        canvas = vertical_gradient((W, H), [(0, NIGHT_TOP), (0.5, NIGHT_MIDDLE), (0.78, (17, 36, 61)), (1, (10, 20, 36))])
         lines = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ld = ImageDraw.Draw(lines)
         for y in range(round(H * 0.06), H, round(130 * self.unit)):
@@ -1584,7 +1584,7 @@ def forest(size, clearing, eyes=False, moon=True, moon_at=None, drop=0.0, front_
     W, H = size
     u = H / 1080
     cx = W / 2
-    canvas = vertical_gradient((W, H), [(0, NIGHT_TOP), (0.45, NIGHT_MIDDLE), (0.72, (18, 50, 74)), (1, (10, 28, 44))])
+    canvas = vertical_gradient((W, H), [(0, NIGHT_TOP), (0.45, NIGHT_MIDDLE), (0.72, (17, 36, 61)), (1, (10, 20, 36))])
     if not sky:
         canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         moon = False
@@ -1616,7 +1616,7 @@ def forest(size, clearing, eyes=False, moon=True, moon_at=None, drop=0.0, front_
         fill = vertical_gradient((W, H), [(0, color_top), (1, color_bottom)])
         aa_shapes(canvas, lambda d, k: d.polygon([(x * k, y * k) for x, y in curve] + [((W + 50) * k, (H + 50) * k), (-50 * k, (H + 50) * k)], fill=255), fill)
 
-    hills(H * (0.66 + drop), H * 0.12, 3, (34, 82, 104), (26, 66, 88))
+    hills(H * (0.66 + drop), H * 0.12, 3, (32, 59, 85), (25, 48, 72))
 
     def tree_row(base, heights, spacing, gap, seed, top, bottom, scatter=0.025, steps=(0.7, 1.15)):
         # Scattered the way a forest grows: uneven gaps, some trees a little nearer (lower and taller), some farther.
@@ -1633,12 +1633,12 @@ def forest(size, clearing, eyes=False, moon=True, moon_at=None, drop=0.0, front_
         aa_shapes(canvas, lambda d, k: [fir(d, k, *t) for t in trees], fill)
         return trees
 
-    tree_row(H * (0.74 + drop), (H * 0.13, H * 0.27), H * 0.1, H * 0.22, 7, (36, 84, 106), (26, 64, 86), scatter=0.04, steps=(0.35, 1.6))
-    hills(H * (0.84 + drop), H * 0.06, 9, (18, 50, 72), (12, 36, 54))
-    tree_row(H * (0.84 + drop), (H * 0.2, H * 0.32), H * 0.1, 0, 12, (24, 62, 84), (16, 46, 66), scatter=0.04, steps=(0.4, 1.7))
-    middle = tree_row(H * (0.93 + drop), (H * 0.26, H * 0.42), H * 0.16, 0, 13, (16, 44, 64), (10, 30, 46), scatter=0.05, steps=(0.45, 1.8))
-    hills(H * (0.93 + drop), H * 0.04, 21, (10, 28, 44), (6, 16, 28))
-    front = tree_row(H * (1.06 + drop), (H * 0.66, H * 0.84), H * 0.2, H * front_gap, 17, (10, 28, 44), (5, 14, 26))
+    tree_row(H * (0.74 + drop), (H * 0.13, H * 0.27), H * 0.1, H * 0.22, 7, (34, 60, 87), (25, 46, 71), scatter=0.04, steps=(0.35, 1.6))
+    hills(H * (0.84 + drop), H * 0.06, 9, (17, 36, 59), (11, 26, 44))
+    tree_row(H * (0.84 + drop), (H * 0.2, H * 0.32), H * 0.1, 0, 12, (23, 45, 69), (15, 33, 54), scatter=0.04, steps=(0.4, 1.7))
+    middle = tree_row(H * (0.93 + drop), (H * 0.26, H * 0.42), H * 0.16, 0, 13, (15, 32, 52), (10, 22, 38), scatter=0.05, steps=(0.45, 1.8))
+    hills(H * (0.93 + drop), H * 0.04, 21, (10, 20, 36), (6, 12, 23))
+    front = tree_row(H * (1.06 + drop), (H * 0.66, H * 0.84), H * 0.2, H * front_gap, 17, (10, 20, 36), (5, 10, 21))
 
     if eyes:
         # The flock, peeking out of the firs on both sides of the clearing: big near, small far, one fast asleep.

@@ -13,7 +13,7 @@ struct ContentView: View {
       .tabViewStyle(.verticalPage)
       .navigationDestination(for: String.self) { StockDetail(symbol: $0) }
     }
-    .tint(Brand.buy)
+    .tint(Brand.mint)
     .foregroundStyle(.white)
   }
 }
