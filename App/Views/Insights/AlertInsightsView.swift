@@ -12,6 +12,7 @@ struct AlertInsightsView: View {
 
   private var insights: AlertInsights { AlertInsights(holdings: holdings, quotes: quotes.quotes) }
   @State private var showsAllSignals = false
+  @State private var showsSignalsTour = false
   private var isPro: Bool { subscription.isPro }
 
   var body: some View {
@@ -39,6 +40,7 @@ struct AlertInsightsView: View {
     .navigationTitle("Insights")
     .navigationBarTitleDisplayMode(.inline)
     .dipwiseSheet(item: $planHolding) { PlanBuilderView(holding: $0) }
+    .dipwiseSheet(isPresented: $showsSignalsTour) { ProFeatureTour(feature: .signals) }
     .dipwiseSheet(item: $signalRequest) { request in
       PlanBuilderView(holding: request.holding, suggestion: request.suggestion)
     }
@@ -97,24 +99,29 @@ struct AlertInsightsView: View {
       if found.isEmpty {
         EmptyHint(systemImage: "dot.radiowaves.left.and.right", text: "No strong signals on your stocks today. Dippy keeps scanning.")
       } else {
-        // The three that matter most first; the rest one tap away, so the screen stays calm.
-        let shown = showsAllSignals ? found : Array(found.prefix(3))
+        // Free: two signals, then one clear row inviting to the rest. Pro: three, then Show All.
+        let limit = isPro ? 3 : 2
+        let shown = isPro && showsAllSignals ? found : Array(found.prefix(limit))
         VStack(spacing: 0) {
           ForEach(Array(shown.enumerated()), id: \.element.id) { index, signal in
             signalRow(signal)
-              .proLocked(!isPro && index >= 2, message: "See every live signal", feature: .signals, prompt: index == 2)
             if index < shown.count - 1 {
               Divider().padding(.leading, 60)
             }
           }
-          if found.count > 3 {
+          if found.count > limit {
             Divider()
             Button {
-              withAnimation(.smooth) { showsAllSignals.toggle() }
+              if isPro {
+                withAnimation(.smooth) { showsAllSignals.toggle() }
+              } else {
+                showsSignalsTour = true
+              }
             } label: {
-              Text(showsAllSignals ? "Show Fewer" : "Show All \(found.count) Signals")
+              Label(isPro ? (showsAllSignals ? "Show Fewer" : "Show All \(found.count) Signals") : "See All \(found.count) Signals with Pro",
+                    systemImage: isPro ? (showsAllSignals ? "chevron.up" : "chevron.down") : "lock.fill")
                 .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)

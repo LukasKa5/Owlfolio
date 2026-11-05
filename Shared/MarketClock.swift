@@ -2,7 +2,7 @@ import Foundation
 
 /// When the US stock market is open, so Dippy can sleep while it's closed.
 enum MarketClock {
-  private static var calendar: Calendar {
+  static var calendar: Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "America/New_York") ?? .current
     return calendar

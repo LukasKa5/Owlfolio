@@ -117,7 +117,7 @@ enum HelpTopic: Identifiable, Hashable {
       case .crowd: String(localized: "Alerts built on what other Dipwise investors do: when a stock reaches the crowd's buy zone, when the flock starts buying it, or when a top investor adds it.")
       }
     case .alert(let kind):
-      kind.explanation
+      kind.explanation + "\n\n" + kind.howItWorks
     }
   }
 

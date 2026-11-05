@@ -17,7 +17,7 @@ struct CardShelf<Content: View>: View {
         content
       }
     }
-    .scrollIndicators(.hidden)
+    .scrollIndicators(.never)
     .scrollClipDisabled()
     #endif
   }

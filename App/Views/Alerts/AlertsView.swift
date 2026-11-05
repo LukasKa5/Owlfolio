@@ -156,15 +156,15 @@ struct AlertsView: View {
           .font(.subheadline.weight(.semibold))
           .padding(.horizontal, 16)
           .padding(.vertical, 9)
-          .foregroundStyle(isSelected ? .white : .primary)
-          .background(isSelected ? AnyShapeStyle(Brand.nightMiddle) : AnyShapeStyle(Palette.card), in: .capsule)
+          .foregroundStyle(isSelected ? AnyShapeStyle(Palette.onTint) : AnyShapeStyle(.primary))
+          .background(isSelected ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.card), in: .capsule)
           .overlay { Capsule().strokeBorder(.quaternary, lineWidth: isSelected ? 0 : 1) }
           .buttonStyle(.plain)
           .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
       }
     }
-    .scrollIndicators(.hidden)
+    .scrollIndicators(.never)
     .scrollClipDisabled()
     .padding(.top, 8)
     .sensoryFeedback(.selection, trigger: filter)

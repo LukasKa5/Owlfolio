@@ -69,6 +69,8 @@ final class SubscriptionManager {
 
   private func cacheProState() {
     UserDefaults.standard.set(isPro, forKey: AlertSettings.isProKey)
+    // Widgets read it from the App Group, to show or lock Pro widgets.
+    AppGroup.defaults.set(isPro, forKey: "isPro")
     MarketData.isRealTime = isPro
   }
 }

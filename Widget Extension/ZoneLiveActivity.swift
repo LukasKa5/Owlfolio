@@ -7,7 +7,7 @@ struct ZoneLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: ZoneActivityAttributes.self) { context in
       ZoneActivityView(attributes: context.attributes, state: context.state)
-        .activityBackgroundTint(Glance.background)
+        .activityBackgroundTint(Glance.navy)
         .activitySystemActionForegroundColor(Glance.buy)
         .widgetURL(URL(string: "dipwise://stock/\(context.attributes.symbol)"))
     } dynamicIsland: { context in
@@ -113,7 +113,7 @@ struct PortfolioLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: PortfolioActivityAttributes.self) { context in
       PortfolioActivityView(state: context.state)
-        .activityBackgroundTint(Glance.background)
+        .activityBackgroundTint(Glance.navy)
         .activitySystemActionForegroundColor(Glance.buy)
         .widgetURL(URL(string: "dipwise://portfolio"))
     } dynamicIsland: { context in

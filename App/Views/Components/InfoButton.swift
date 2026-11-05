@@ -155,9 +155,13 @@ struct AlertKindExplanation: View {
         Text(kind.title)
           .font(.subheadline.weight(.semibold))
         Text(kind.explanation)
+          .font(.footnote.weight(.medium))
+          .fixedSize(horizontal: false, vertical: true)
+        Text(kind.howItWorks)
           .font(.footnote)
           .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, 2)
       }
       Spacer(minLength: 0)
     }

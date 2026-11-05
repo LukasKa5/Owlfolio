@@ -52,22 +52,16 @@ struct PaywallView: View {
     }
     .scrollIndicators(.hidden)
     .safeAreaInset(edge: .bottom, spacing: 0) {
-      if subscription.activeProductID == nil { purchaseBar }
+      if subscription.activeProductID == nil && !products.isEmpty { purchaseBar }
     }
     .dipwiseManageSubscriptions(isPresented: $showsManage)
     .foregroundStyle(.white)
     .background(Brand.nightMiddle.ignoresSafeArea())
     .environment(\.colorScheme, .dark)
     .overlay(alignment: .topTrailing) {
-      Button("Close", systemImage: "xmark") { dismiss() }
-        .dipwiseIconButton()
-        .labelStyle(.iconOnly)
-        .font(.headline)
-        .foregroundStyle(.white.opacity(0.8))
-        .frame(width: 36, height: 36)
-        .background(.white.opacity(0.12), in: .circle)
-        .keyboardShortcut(.cancelAction)
-        .padding()
+      DipwiseCloseButton { dismiss() }
+        .environment(\.colorScheme, .dark)
+        .padding(8)
     }
     .dipwiseNavySheet()
     .overlay {

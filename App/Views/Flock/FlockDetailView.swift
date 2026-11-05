@@ -97,7 +97,7 @@ struct FlockDetailView: View {
 
   // MARK: Header
 
-  private var header: some View {
+  private var stockIdentity: some View {
     HStack(spacing: 14) {
       TickerBadge(symbol: symbol, size: 50)
       VStack(alignment: .leading, spacing: 2) {
@@ -114,6 +114,13 @@ struct FlockDetailView: View {
           .font(.subheadline)
         }
       }
+    }
+  }
+
+  private var header: some View {
+    HStack(spacing: 14) {
+      stockIdentity
+        .modifier(OpensStockIfWatched(symbol: symbol, isWatched: holding != nil))
       Spacer()
       if holding == nil {
         Button("Watch", systemImage: "binoculars.fill") { showsAddStock = true }
@@ -388,7 +395,7 @@ struct FlockDetailView: View {
             }
           }
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.never)
       }
       .padding(18)
       .cardStyle()
@@ -599,5 +606,19 @@ struct MiniStat: View {
     .padding(.vertical, 10)
     .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 14))
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// Opens the stock's own page from the crowd report, once the user watches it (the page needs their plan).
+private struct OpensStockIfWatched: ViewModifier {
+  var symbol: String
+  var isWatched: Bool
+
+  func body(content: Content) -> some View {
+    if isWatched {
+      content.opensStock(symbol)
+    } else {
+      content
+    }
   }
 }

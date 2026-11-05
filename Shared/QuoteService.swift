@@ -160,7 +160,8 @@ struct QuoteService: Sendable {
 
   private func yahooIntraday(for symbol: String) async throws -> (values: [Double], dates: [Date]) {
     var components = URLComponents(string: "https://query1.finance.yahoo.com/v8/finance/chart/\(symbol)")!
-    components.queryItems = [URLQueryItem(name: "range", value: "1d"), URLQueryItem(name: "interval", value: "5m")]
+    // Five days, keeping only the latest session: before today's open "1d" is empty, and 1D should show yesterday.
+    components.queryItems = [URLQueryItem(name: "range", value: "5d"), URLQueryItem(name: "interval", value: "5m")]
     let (data, _) = try await Self.session.data(from: components.url!)
     let response = try JSONDecoder().decode(ChartResponse.self, from: data)
     guard let result = response.chart.result?.first else { throw QuoteError.noData }
@@ -174,8 +175,11 @@ struct QuoteService: Sendable {
       values.append(close * scale)
       dates.append(Date(timeIntervalSince1970: TimeInterval(timestamps[index])))
     }
-    guard values.count > 1 else { throw QuoteError.noData }
-    return (values, dates)
+    guard let last = dates.last else { throw QuoteError.noData }
+    let session = MarketClock.calendar.startOfDay(for: last)
+    let kept = zip(values, dates).filter { $0.1 >= session }
+    guard kept.count > 1 else { throw QuoteError.noData }
+    return (kept.map(\.0), kept.map(\.1))
   }
 
   /// Fetches several quotes concurrently, skipping any that fail.

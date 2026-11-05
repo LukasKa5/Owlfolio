@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -18,6 +19,7 @@ struct HomeView: View {
   /// Desk Mode is made for iPhone Duo standing like a tent on a desk, so it's offered only there.
   @State private var isFoldable = HomeView.forcesFoldable
   @State private var period: ChartPeriod = .preset(.day)
+  @Environment(\.requestReview) private var requestReview
 
   private var summary: PortfolioSummary {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase, intraday: quotes.intraday)
@@ -259,12 +261,26 @@ struct HomeView: View {
     if !fired.isEmpty {
       FiredAlertsCard(alerts: Array(fired.prefix(4)), quotes: quotes.quotes) { alert in
         withAnimation(.smooth) { alert.seenAt = .now }
+        askForRatingIfDue()
       } keepWatching: { alert in
         withAnimation(.smooth) { AlertActions.keepWatching(alert) }
+        askForRatingIfDue()
       } open: { alert in
         router.homePath.append(alert.symbol)
       }
       .transition(.move(edge: .top).combined(with: .opacity))
+    }
+  }
+
+  /// The one moment to ask for a rating: right after Dippy's alert worked and the user dealt with it.
+  private func askForRatingIfDue() {
+    #if DEBUG
+    if DemoPortfolio.isRequested { return }
+    #endif
+    guard ReviewMoment.isDue(in: modelContext) else { return }
+    Task {
+      try? await Task.sleep(for: .seconds(1.5))
+      requestReview()
     }
   }
 
@@ -395,11 +411,6 @@ struct TrendingChip: View {
           Text(item.symbol)
             .font(.headline)
           Spacer()
-          if item.weekChange > 0.25 {
-            Image(systemName: "flame.fill")
-              .foregroundStyle(Palette.amberText)
-              .accessibilityLabel("Surging")
-          }
         }
         Text("\(item.alertsThisWeek) alerts this week")
           .font(.caption)
@@ -460,7 +471,8 @@ extension HomeView {
 extension View {
   /// Portfolio, profile and income, reachable from any tab's stack, so a link to them never lands on a missing screen.
   func dipwiseHomeScreens() -> some View {
-    navigationDestination(for: HomeScreen.self) { screen in
+    navigationDestination(for: StockRoute.self) { StockDetailView(symbol: $0.symbol) }
+    .navigationDestination(for: HomeScreen.self) { screen in
       switch screen {
       case .portfolio: PortfolioView()
       case .profile: InvestorProfileView()
@@ -480,5 +492,21 @@ private struct ShelfCardWidth: ViewModifier {
     #else
     content.frame(width: width)
     #endif
+  }
+}
+
+/// A stock's own page, reachable from any tab, including the Flock, where a plain ticker opens the crowd report.
+struct StockRoute: Hashable {
+  var symbol: String
+}
+
+extension View {
+  /// Makes a stock's logo and name open its page, wherever they appear on their own.
+  func opensStock(_ symbol: String) -> some View {
+    NavigationLink(value: StockRoute(symbol: symbol)) {
+      self.contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityHint("Opens the stock")
   }
 }

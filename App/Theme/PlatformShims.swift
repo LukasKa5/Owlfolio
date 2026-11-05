@@ -61,16 +61,8 @@ extension View {
   @ViewBuilder func dipwiseMacClose(_ close: @escaping () -> Void) -> some View {
     #if os(macOS)
     overlay(alignment: .topTrailing) {
-      Button("Close", systemImage: "xmark", action: close)
-        .labelStyle(.iconOnly)
-        .font(.headline)
-        .foregroundStyle(Palette.secondaryText)
-        .frame(width: 36, height: 36)
-        .background(.quaternary, in: .circle)
-        .contentShape(.circle)
-        .buttonStyle(.plain)
-        .keyboardShortcut(.cancelAction)
-        .padding(12)
+      DipwiseCloseButton(action: close)
+        .padding(10)
     }
     #else
     self
@@ -317,3 +309,23 @@ private struct SheetWindowBackground: NSViewRepresentable {
   }
 }
 #endif
+
+/// The one close button for sheets: a 32-point circle with a 44-point hit area, so it's never missed, and Esc on a Mac.
+struct DipwiseCloseButton: View {
+  var action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Image(systemName: "xmark")
+        .font(.system(size: 14, weight: .bold))
+        .foregroundStyle(Palette.secondaryText)
+        .frame(width: 32, height: 32)
+        .background(.quaternary, in: .circle)
+        .frame(width: 44, height: 44)
+        .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .keyboardShortcut(.cancelAction)
+    .accessibilityLabel("Close")
+  }
+}

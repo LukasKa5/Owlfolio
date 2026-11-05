@@ -205,7 +205,7 @@ struct FlockView: View {
           }
           .padding(.vertical, 4)
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.never)
         .scrollClipDisabled()
       }
     }

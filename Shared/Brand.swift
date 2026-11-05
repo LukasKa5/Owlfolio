@@ -33,39 +33,18 @@ extension TradeSide {
   }
 }
 
-/// Colors for widgets, Live Activities and complications: the app's own canvas, cards, green and red, in light and
-/// dark, so a widget looks like a piece of the app on the Home Screen.
+/// Colors for widgets, Live Activities and complications, always on the app icon's navy.
 enum Glance {
-  static let background = dynamic(light: 0xEDF1F6, dark: 0x04090F)
-  static let tile = dynamic(light: 0xFFFFFF, dark: 0x13273B)
-  static let text = dynamic(light: 0x0A1B2E, dark: 0xFFFFFF)
-  static let secondary = dynamic(light: 0x4F5B68, dark: 0xBCC8D4)
-  static let track = dynamic(light: 0xD9DFE6, dark: 0x2A3B4D)
-  static let buy = dynamic(light: 0x067D55, dark: 0x2FE6A0)
-  static let sell = dynamic(light: 0xC92A35, dark: 0xFF5C63)
-
-  private static func dynamic(light: UInt32, dark: UInt32) -> Color {
-    #if os(watchOS)
-    // The watch is always dark.
-    Color(uiColor: UIColor(hex: dark))
-    #elseif canImport(UIKit)
-    Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
-    #else
-    Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(hex: dark) : NSColor(hex: light) })
-    #endif
-  }
+  /// Widgets, Live Activities and complications are always the app icon's night: the same navy, top to bottom.
+  static let background = LinearGradient(colors: [Brand.nightTop, Brand.nightBottom], startPoint: .top, endPoint: .bottom)
+  static let tile = Color.white.opacity(0.08)
+  static let text = Color.white
+  static let secondary = Color(red: 0.737, green: 0.784, blue: 0.831)
+  static let track = Color.white.opacity(0.16)
+  static let buy = Brand.mint
+  static let sell = Color(red: 1.0, green: 0.361, blue: 0.388)
+  /// The flat navy for places that can't take a gradient, like the Live Activity's tint.
+  static let navy = Brand.nightMiddle
 }
 
-#if canImport(UIKit)
-private extension UIColor {
-  convenience init(hex: UInt32) {
-    self.init(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-  }
-}
-#else
-private extension NSColor {
-  convenience init(hex: UInt32) {
-    self.init(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-  }
-}
-#endif
+

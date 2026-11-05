@@ -71,15 +71,21 @@ struct ProAdCard: View {
       }
 
       // A fixed height, so turning a page never changes the card's size and the list around it stays still.
+      // Every slide is always there, cross-fading and gliding by opacity and offset. Inserting and removing views
+      // inside a list row isn't animated on iOS, which is why the card used to jump there while the Mac glided.
       ZStack(alignment: .leading) {
         ForEach(slides.indices, id: \.self) { item in
-          if item == index {
-            slides[item].view(isShown: shown)
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .transition(.opacity)
-          }
+          slides[item].view(isShown: shown && item == index)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(item == index ? 1 : 0)
+            .offset(x: item == index ? 0 : (item < index ? -24 : 24))
+            .scaleEffect(item == index ? 1 : 0.97, anchor: .leading)
+            .blur(radius: item == index ? 0 : 6)
+            .allowsHitTesting(item == index)
+            .accessibilityHidden(item != index)
         }
       }
+      .animation(.smooth(duration: 0.7), value: index)
       .frame(maxWidth: .infinity, minHeight: 176, maxHeight: 176, alignment: .leading)
       .padding(16)
       .background(.white.opacity(0.07), in: .rect(cornerRadius: 20, style: .continuous))
@@ -141,11 +147,9 @@ struct ProAdCard: View {
   }
 
   private func go(to target: Int, of count: Int) {
-    var instant = Transaction()
-    instant.disablesAnimations = true
-    withTransaction(instant) { shown = false }
-    withAnimation(.easeInOut(duration: 0.6)) { page = (target + count) % count }
-    withAnimation(.smooth(duration: 1.1).delay(0.45)) { shown = true }
+    shown = false
+    page = (target + count) % count
+    withAnimation(.smooth(duration: 1.1).delay(0.35)) { shown = true }
   }
 }
 

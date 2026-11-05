@@ -63,12 +63,12 @@ struct ProfileView: View {
     .confirmationDialog("Sign out of Dipwise?", isPresented: $showsSignOut, titleVisibility: .visible) {
       Button("Sign Out", role: .destructive) { AccountStore.shared.signOut() }
     } message: {
-      Text("Your stocks, plans, and alerts stay on this iPhone.")
+      Text("Your stocks, plans, and alerts stay on all your devices. They sync through your own iCloud, not your Dipwise account.")
     }
     .confirmationDialog("Delete your account?", isPresented: $showsDelete, titleVisibility: .visible) {
       Button("Delete Account", role: .destructive, action: deleteAccount)
     } message: {
-      Text("Your name, email, and account are deleted. Your stocks, plans, and alerts stay on this iPhone. A subscription continues until you cancel it in Manage Subscription.")
+      Text("Your name, email, and account are deleted. Your stocks, plans, and alerts stay on all your devices. To delete those too, use Delete All My Data in Settings. A subscription continues until you cancel it in Manage Subscription.")
     }
   }
 

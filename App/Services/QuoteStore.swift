@@ -67,6 +67,8 @@ final class QuoteStore {
         rates[currency] = rate
       }
     }
+    // Widgets and the watch convert with the same rates, or they skip every stock not in the base currency.
+    TargetSnapshotStore.save(rates: rates)
   }
 
   /// Converts an amount into the base currency, or returns nil while the rate is unknown.

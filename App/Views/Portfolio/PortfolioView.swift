@@ -272,9 +272,12 @@ struct PortfolioView: View {
             VStack(spacing: 10) {
               ForEach(Array(upcoming)) { payment in
                 HStack {
-                  TickerBadge(symbol: payment.symbol, size: 30)
-                  Text(payment.symbol)
-                    .font(.subheadline.weight(.semibold))
+                  HStack {
+                    TickerBadge(symbol: payment.symbol, size: 30)
+                    Text(payment.symbol)
+                      .font(.subheadline.weight(.semibold))
+                  }
+                  .opensStock(payment.symbol)
                   Spacer()
                   Text(payment.date, format: .dateTime.day().month(.abbreviated))
                     .font(.subheadline)
@@ -542,6 +545,7 @@ private struct MoverTile: View {
         TickerBadge(symbol: position.holding.symbol, size: 32)
         Text(position.holding.symbol).font(.headline)
       }
+      .opensStock(position.holding.symbol)
       ChangeBadge(change: position.quote.change)
     }
     .frame(maxWidth: .infinity, alignment: .leading)

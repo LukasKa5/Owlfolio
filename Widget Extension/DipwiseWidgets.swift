@@ -7,6 +7,7 @@ struct DipwiseWidgets: WidgetBundle {
     PortfolioWidget()
     PlansWidget()
     StockPlanWidget()
+    OddsWidget()
     OpenPlansControl()
     ZoneLiveActivity()
     PortfolioLiveActivity()
