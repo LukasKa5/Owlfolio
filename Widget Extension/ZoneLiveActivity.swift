@@ -120,36 +120,51 @@ struct PortfolioLiveActivity: Widget {
       let tint = context.state.dayChange >= 0 ? Glance.buy : Glance.sell
       let change = context.state.dayChange.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
       return DynamicIsland {
+        // Kept away from the island's rounded corners, which clip anything placed at the very edge, and on iPhone
+        // Duo's taller island especially.
         DynamicIslandExpandedRegion(.leading) {
-          Text("Portfolio").font(.subheadline.weight(.semibold))
+          HStack(spacing: 8) {
+            OwlMark().frame(width: 26, height: 30)
+            VStack(alignment: .leading, spacing: 0) {
+              Text("Portfolio").font(.caption2.weight(.semibold)).foregroundStyle(Glance.secondary)
+              Text(context.state.value).font(.headline.monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.5)
+            }
+          }
+          .padding(.leading, 6)
+          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          OwlMark().frame(width: 30, height: 34)
+          VStack(alignment: .trailing, spacing: 0) {
+            Text(change).font(.headline.monospacedDigit()).foregroundStyle(tint)
+              .lineLimit(1).minimumScaleFactor(0.6)
+            Text(context.state.dayAmount).font(.caption2.monospacedDigit()).foregroundStyle(Glance.secondary)
+              .lineLimit(1).minimumScaleFactor(0.6)
+          }
+          .padding(.trailing, 6)
+          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          VStack(alignment: .leading, spacing: 4) {
-            // Every line fits on its own: one value per line, shrinking a little rather than cutting off.
-            HStack(alignment: .firstTextBaseline) {
-              Text(context.state.value).font(.title2.bold().monospacedDigit())
-                .lineLimit(1).minimumScaleFactor(0.6)
-              Spacer(minLength: 8)
-              Text(change).font(.headline.monospacedDigit()).foregroundStyle(tint)
-                .lineLimit(1).fixedSize()
+          HStack(spacing: 12) {
+            if let mover = context.state.mover {
+              Label(mover, systemImage: "arrow.up.arrow.down").lineLimit(1).minimumScaleFactor(0.7)
             }
-            HStack {
-              if let mover = context.state.mover { Text(mover).lineLimit(1).minimumScaleFactor(0.7) }
-              Spacer(minLength: 8)
-              if let plan = context.state.closestPlan { Text(plan).lineLimit(1).minimumScaleFactor(0.7) }
+            Spacer(minLength: 4)
+            if let plan = context.state.closestPlan {
+              Label(plan, systemImage: "scope").lineLimit(1).minimumScaleFactor(0.7)
             }
-            .font(.caption)
-            .foregroundStyle(Glance.secondary)
           }
+          .font(.caption)
+          .foregroundStyle(Glance.secondary)
+          .padding(.horizontal, 10)
+          .padding(.top, 4)
         }
       } compactLeading: {
         Image(systemName: context.state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
           .foregroundStyle(tint)
       } compactTrailing: {
         Text(change).font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(tint)
+          .lineLimit(1).minimumScaleFactor(0.6)
       } minimal: {
         Text(change).font(.caption2.weight(.bold).monospacedDigit()).foregroundStyle(tint).minimumScaleFactor(0.5)
       }

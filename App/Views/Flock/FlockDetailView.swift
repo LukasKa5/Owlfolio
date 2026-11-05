@@ -592,18 +592,22 @@ struct MiniStat: View {
 
   var body: some View {
     VStack(spacing: 4) {
+      // Values shrink to fit rather than cut off; labels wrap onto a second line instead of ending in "…".
       Text(value)
         .font(.headline.monospacedDigit())
         .foregroundStyle(color)
         .lineLimit(1)
-        .dipwiseScale(0.5)
+        .minimumScaleFactor(0.5)
       Text(title)
         .font(.caption)
         .foregroundStyle(Palette.secondaryText)
-        .lineLimit(1)
+        .multilineTextAlignment(.center)
+        .lineLimit(2, reservesSpace: true)
+        .minimumScaleFactor(0.85)
     }
     .frame(maxWidth: .infinity)
     .padding(.vertical, 10)
+    .padding(.horizontal, 6)
     .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 14))
     .accessibilityElement(children: .combine)
   }

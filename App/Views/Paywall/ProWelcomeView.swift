@@ -102,6 +102,20 @@ struct ProWelcomeView: View {
           .padding(.top, 20)
           .padding(.horizontal, 24)
           Spacer(minLength: 12)
+          // Pro already follows the Apple Account to every device. Signing in also ties it to a Dipwise account, in
+          // one tap and only if they want to, the way the best subscription apps offer it right after buying.
+          if AccountStore.shared.account == nil {
+            VStack(spacing: 8) {
+              Text("Keep Pro with your Dipwise account too")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.82))
+              SignInButtons(isOnDark: true)
+                .frame(maxWidth: 360)
+            }
+            .padding(.horizontal, 22)
+            .padding(.bottom, 10)
+            .opacity(buttonIn ? 1 : 0)
+          }
           Button(action: onDone) {
             Text("Continue")
               .font(.headline)

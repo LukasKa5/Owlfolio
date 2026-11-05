@@ -22,6 +22,16 @@ final class AccountStore {
     var email: String?
     /// The session for a Dipwise account.
     var token: String?
+
+    /// The same ID on every device for this account, given to the App Store with a purchase, so the server can tie
+    /// Pro to the account as well as to the Apple Account.
+    var purchaseToken: UUID {
+      var bytes = Array(SHA256.hash(data: Data("\(provider)-\(userID)".utf8)).prefix(16))
+      bytes[6] = (bytes[6] & 0x0F) | 0x50
+      bytes[8] = (bytes[8] & 0x3F) | 0x80
+      return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+                         bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
+    }
   }
 
   private(set) var account: Account? = {

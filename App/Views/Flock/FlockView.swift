@@ -421,11 +421,6 @@ private struct TrendingRow: View {
       VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 6) {
           Text(item.symbol).font(.headline)
-          if item.weekChange > 0.25 {
-            Label("Surging", systemImage: "flame.fill")
-              .font(.caption2.bold())
-              .foregroundStyle(Palette.amberText)
-          }
           Spacer()
           Text("\(item.alertsThisWeek)")
             .font(.subheadline.weight(.semibold).monospacedDigit())

@@ -556,14 +556,13 @@ private struct RevealStep: View {
               .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Brand.nightMiddle, lineWidth: 3) }
           }
         }
-        if let quote = model.focusQuote {
-          Label("\(model.focusSymbol ?? "") buy zone \(quote.formatted(model.zoneLower))–\(quote.formatted(model.zoneUpper))", systemImage: "arrow.down.to.line.compact")
-            .font(.headline)
-            .foregroundStyle(Palette.buy)
-        }
+        Text("Set a buy or sell zone on any of them whenever you're ready.")
+          .font(.subheadline)
+          .foregroundStyle(.white.opacity(0.82))
+          .multilineTextAlignment(.center)
         Label("Your streak starts today", systemImage: "flame.fill")
           .font(.headline)
-          .foregroundStyle(Palette.amberText)
+          .foregroundStyle(Palette.amber)
       }
       .padding(20)
       .frame(maxWidth: .infinity)

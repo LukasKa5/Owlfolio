@@ -138,26 +138,14 @@ final class OnboardingModel {
   func commit(context: ModelContext, quoteStore: QuoteStore, isPro: Bool) -> [PriceAlert] {
     UserDefaults.standard.set(styles.map(\.rawValue), forKey: AlertSettings.investorStyleKey)
     if !otherGoal.isEmpty { UserDefaults.standard.set(otherGoal, forKey: "investorGoalNote") }
-    var created: [PriceAlert] = []
+    let created: [PriceAlert] = []
     let existing = Set(((try? context.fetch(FetchDescriptor<Holding>())) ?? []).map(\.symbol))
     for symbol in selected where !existing.contains(symbol) {
       guard let quote = quotes[symbol] else { continue }
       quoteStore.store(quote)
       let holding = Holding(symbol: symbol, name: quote.name)
       context.insert(holding)
-      let canAdd = isPro || AlertLimits.activeAlertCount(in: context) + created.count < FreeTier.maxActiveAlerts
-      guard canAdd else { continue }
-      let rule: AlertRule
-      if symbol == focusSymbol, zoneUpper > zoneLower {
-        rule = AlertRule(kind: .buyZone, lower: zoneLower, upper: zoneUpper)
-      } else {
-        let step: Double = quote.price >= 1000 ? 1 : 0.05
-        rule = AlertRule(kind: .buyZone, lower: (quote.price * 0.88 / step).rounded() * step, upper: (quote.price * 0.94 / step).rounded() * step)
-      }
-      let alert = PriceAlert(rule: rule, priceAtCreation: quote.price)
-      alert.holding = holding
-      context.insert(alert)
-      created.append(alert)
+      // Watched only. The intro shows how a buy zone works, but the user sets their own plans afterwards.
     }
     try? context.save()
     return created

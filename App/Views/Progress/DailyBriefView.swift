@@ -315,7 +315,7 @@ struct DailyBriefView: View {
       ZStack {
         Image(systemName: "flame.fill")
           .font(.system(size: 120))
-          .foregroundStyle(Palette.amberText)
+          .foregroundStyle(Palette.amber)
           .symbolEffect(.bounce, value: celebration)
         Text("\(progress.streak)")
           .font(.system(size: 44, weight: .heavy, design: .rounded))

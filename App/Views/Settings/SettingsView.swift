@@ -270,13 +270,15 @@ struct SettingsView: View {
   /// Siri and Shortcuts, so people find them: Apple's own tip, and the Shortcuts app on iPhone and iPad.
   private var siriSection: some View {
     Section {
+      NavigationLink {
+        SiriPhrasesView()
+      } label: {
+        Label("What to Say to Siri", systemImage: "waveform")
+      }
       #if os(iOS)
-      SiriTipView(intent: ClosestPlanIntent())
       ShortcutsLink()
         .shortcutsLinkStyle(.automaticOutline)
         .frame(maxWidth: .infinity)
-      #else
-      Label("Ask Siri \"What's closest to my zone in Dipwise\" or \"Who reports next in Dipwise\".", systemImage: "waveform")
       #endif
     } header: {
       Text("Siri & Shortcuts")

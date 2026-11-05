@@ -397,7 +397,8 @@ struct PaywallView: View {
     Task {
       defer { isPurchasing = false }
       do {
-        switch try await selected.purchase() {
+        let options: Set<Product.PurchaseOption> = AccountStore.shared.account.map { [.appAccountToken($0.purchaseToken)] } ?? []
+        switch try await selected.purchase(options: options) {
         case .success(let verification):
           if case .verified(let transaction) = verification {
             await transaction.finish()

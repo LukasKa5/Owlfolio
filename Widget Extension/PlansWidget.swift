@@ -119,9 +119,7 @@ struct PlansWidgetView: View {
             }
           }
         } accessory: {
-          if entry.statuses.count > 1 {
-            WidgetHeaderButton(title: "Next plan", systemImage: "chevron.forward", intent: NextPlanIntent())
-          }
+          EmptyView()
         }
         Spacer(minLength: 2)
         Text(distanceText(status.distance))
@@ -135,27 +133,13 @@ struct PlansWidgetView: View {
           .foregroundStyle(color)
           .lineLimit(1)
           .minimumScaleFactor(0.5)
-        Text(compactSummary(status))
-          .font(.caption2.weight(.medium))
-          .foregroundStyle(Glance.secondary)
-          .lineLimit(1)
-          .minimumScaleFactor(0.5)
-        Spacer(minLength: 4)
+        Spacer(minLength: 6)
         ZoneRuler(status: status)
-        HStack(spacing: 4) {
-          if let quote = status.quote {
-            Text(compactPrice(quote.price, currency: quote.currency))
-              .font(.caption2.weight(.semibold).monospacedDigit())
-              .foregroundStyle(Glance.secondary)
-              .lineLimit(1)
-              .minimumScaleFactor(0.5)
-          }
-          Spacer(minLength: 2)
-          if entry.statuses.count > 1 {
-            WidgetPageDots(count: entry.statuses.count, index: entry.index)
-          }
+        if entry.statuses.count > 1 {
+          WidgetPageDots(count: entry.statuses.count, index: entry.index)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
         }
-        .padding(.top, 6)
       }
       .id(status.id)
       .transition(.opacity.combined(with: .scale(scale: 0.96)))
@@ -187,7 +171,6 @@ struct PlansWidgetView: View {
           if pages > 1 {
             WidgetPageDots(count: pages, index: page)
           }
-          WidgetHeaderButton(title: "Refresh prices", systemImage: "arrow.clockwise", intent: RefreshWidgetsIntent())
         }
         .padding(.bottom, family == .systemLarge ? 10 : 6)
         VStack(spacing: family == .systemLarge ? 6 : 4) {

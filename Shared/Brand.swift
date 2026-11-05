@@ -35,8 +35,8 @@ extension TradeSide {
 
 /// Colors for widgets, Live Activities and complications, always on the app icon's navy.
 enum Glance {
-  /// Widgets, Live Activities and complications are always the app icon's night: the same navy, top to bottom.
-  static let background = LinearGradient(colors: [Brand.nightTop, Brand.nightBottom], startPoint: .top, endPoint: .bottom)
+  /// The same flat navy as the Mac menu bar panel and the hero cards in the app.
+  static let background = Brand.nightMiddle
   static let tile = Color.white.opacity(0.08)
   static let text = Color.white
   static let secondary = Color(red: 0.737, green: 0.784, blue: 0.831)
