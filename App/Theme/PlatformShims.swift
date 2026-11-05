@@ -60,7 +60,7 @@ extension View {
   /// Macs have no swipe to dismiss, so sheets without a toolbar get a close button there, and the Esc key.
   @ViewBuilder func dipwiseMacClose(_ close: @escaping () -> Void) -> some View {
     #if os(macOS)
-    overlay(alignment: .topTrailing) {
+    overlay(alignment: .topLeading) {
       DipwiseCloseButton(action: close)
         .padding(10)
     }
@@ -310,7 +310,9 @@ private struct SheetWindowBackground: NSViewRepresentable {
 }
 #endif
 
-/// The one close button for sheets: a 32-point circle with a 44-point hit area, so it's never missed, and Esc on a Mac.
+/// The one close button for sheets without a toolbar, drawn like the system's: an X in a circle in the top-leading
+/// corner, where every sheet in Dipwise closes, with a 44-point hit area and Esc on a Mac. Sheets with a toolbar use
+/// the system's own X in the same place, and a confirm button on the other side.
 struct DipwiseCloseButton: View {
   var action: () -> Void
 

@@ -55,7 +55,7 @@ struct AskDippyView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          DipwiseCloseButton { dismiss() }
+          Button("Close", systemImage: "xmark") { dismiss() }
         }
       }
     }

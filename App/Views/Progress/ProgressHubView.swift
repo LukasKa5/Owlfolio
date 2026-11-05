@@ -29,8 +29,8 @@ struct ProgressHubView: View {
       .navigationTitle("Your Progress")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Done") { dismiss() }
+        ToolbarItem(placement: .cancellationAction) {
+          Button("Close", systemImage: "xmark") { dismiss() }
         }
       }
     }

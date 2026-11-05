@@ -41,6 +41,7 @@ struct SettingsView: View {
 
   @State private var exportURL: URL?
   @State private var showsDeleteAll = false
+  @State private var showsAskDippy = false
   var body: some View {
     NavigationStack {
       Form {
@@ -75,6 +76,7 @@ struct SettingsView: View {
         Text("Dipwise switches the next time you open it.")
       }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+      .dipwiseSheet(isPresented: $showsAskDippy) { AskDippyView() }
       .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
       .dipwiseManageSubscriptions(isPresented: $showsManageSubscription)
       .offerCodeRedemption(isPresented: $showsRedeemCode)
@@ -270,6 +272,11 @@ struct SettingsView: View {
   /// Siri and Shortcuts, so people find them: Apple's own tip, and the Shortcuts app on iPhone and iPad.
   private var siriSection: some View {
     Section {
+      Button {
+        showsAskDippy = true
+      } label: {
+        Label("Chat with Dippy", systemImage: "bubble.left.and.text.bubble.right")
+      }
       NavigationLink {
         SiriPhrasesView()
       } label: {
@@ -281,7 +288,7 @@ struct SettingsView: View {
         .frame(maxWidth: .infinity)
       #endif
     } header: {
-      Text("Siri & Shortcuts")
+      Text("Dippy, Siri & Shortcuts")
     } footer: {
       Text("Works without opening Dipwise, on your iPhone, iPad, Mac and in CarPlay.")
     }

@@ -17,6 +17,7 @@ struct ProWelcomeView: View {
   @State private var rowsIn = 0
   @State private var buttonIn = false
   @State private var haptic = 0
+  @State private var showsEcosystem = false
 
   private let rows: [(String, LocalizedStringKey)] = [
     ("bell.badge.fill", "Every smart alert, on every stock"),
@@ -102,21 +103,9 @@ struct ProWelcomeView: View {
           .padding(.top, 20)
           .padding(.horizontal, 24)
           Spacer(minLength: 12)
-          // Pro already follows the Apple Account to every device. Signing in also ties it to a Dipwise account, in
-          // one tap and only if they want to, the way the best subscription apps offer it right after buying.
-          if AccountStore.shared.account == nil {
-            VStack(spacing: 8) {
-              Text("Keep Pro with your Dipwise account too")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.82))
-              SignInButtons(isOnDark: true)
-                .frame(maxWidth: 360)
-            }
-            .padding(.horizontal, 22)
-            .padding(.bottom, 10)
-            .opacity(buttonIn ? 1 : 0)
-          }
-          Button(action: onDone) {
+          Button {
+            withAnimation(.smooth(duration: 0.5)) { showsEcosystem = true }
+          } label: {
             Text("Continue")
               .font(.headline)
               .foregroundStyle(Palette.onTint)
@@ -133,8 +122,14 @@ struct ProWelcomeView: View {
       }
       .frame(width: size.width, height: size.height)
     }
+    .background(Brand.nightMiddle.opacity(navy).ignoresSafeArea())
     .ignoresSafeArea(.container, edges: .top)
-    .background(Color.clear)
+    .overlay {
+      if showsEcosystem {
+        ProEverywhereView(onDone: onDone)
+          .transition(.move(edge: .trailing).combined(with: .opacity))
+      }
+    }
     .environment(\.colorScheme, .dark)
     .sensoryFeedback(.impact(weight: .light), trigger: rowsIn)
     .sensoryFeedback(.success, trigger: haptic)

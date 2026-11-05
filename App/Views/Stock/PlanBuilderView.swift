@@ -230,7 +230,11 @@ struct PlanBuilderForm: View {
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
-        Button(isNewStock ? "Skip" : "Cancel", action: onFinish)
+        if isNewStock {
+          Button("Skip", action: onFinish)
+        } else {
+          Button("Close", systemImage: "xmark", action: onFinish)
+        }
       }
       ToolbarItem(placement: .confirmationAction) {
         Button(needsPro ? "Unlock" : "Save") {

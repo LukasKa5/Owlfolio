@@ -49,6 +49,7 @@ struct WatchlistView: View {
     NavigationStack(path: $path) {
       content
       .navigationTitle("Watchlist")
+      .task(id: holdings.count) { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
       .searchable(text: $search, prompt: "Search your stocks")
       .refreshable { await quotes.refresh(symbols: holdings.map(\.symbol)) }
       .toolbar {
@@ -96,7 +97,7 @@ struct WatchlistView: View {
               Button {
                 path.append(holding.symbol)
               } label: {
-                WatchlistRow(holding: holding, quote: quotes[holding.symbol])
+                WatchlistRow(holding: holding, quote: quotes[holding.symbol], today: quotes.intraday[holding.symbol]?.values)
                   .padding(.horizontal, 16)
                   .padding(.vertical, 12)
                   .contentShape(.rect)
@@ -133,7 +134,7 @@ struct WatchlistView: View {
       Section {
         ForEach(sorted) { holding in
           NavigationLink(value: holding.symbol) {
-            WatchlistRow(holding: holding, quote: quotes[holding.symbol])
+            WatchlistRow(holding: holding, quote: quotes[holding.symbol], today: quotes.intraday[holding.symbol]?.values)
           }
           .listRowBackground(Palette.card)
         }
@@ -196,6 +197,8 @@ private struct SummaryPill: View {
 private struct WatchlistRow: View {
   var holding: Holding
   var quote: Quote?
+  /// Today's line (or the last session's, while the market is shut), to match the change beside it.
+  var today: [Double]? = nil
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
@@ -219,7 +222,7 @@ private struct WatchlistRow: View {
         if let quote {
           // Long names truncate before anything else, so the price never wraps.
           if !dynamicTypeSize.isAccessibilitySize {
-            Sparkline(values: Array(quote.closes.suffix(22)))
+            Sparkline(values: (today?.count ?? 0) > 1 ? today! : Array(quote.closes.suffix(22)))
               .frame(width: 56, height: 30)
           }
           VStack(alignment: .trailing, spacing: 4) {

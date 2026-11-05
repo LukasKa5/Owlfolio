@@ -55,7 +55,7 @@ struct JournalSheet: View {
       .navigationTitle("Dip Journal")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Save") {
             let isNew = alert.journalAction == nil

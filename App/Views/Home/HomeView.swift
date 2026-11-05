@@ -14,7 +14,6 @@ struct HomeView: View {
   @AppStorage(AlertSettings.briefHiddenDayKey) private var briefHiddenDay = ""
   @State private var showsAddStock = Router.startSheet == "add"
   @State private var showsAddPosition = false
-  @State private var showsAskDippy = false
   @State private var showsImport = false
   @State private var showsDesk = false
   /// Desk Mode is made for iPhone Duo standing like a tent on a desk, so it's offered only there.
@@ -78,7 +77,6 @@ struct HomeView: View {
           if isFoldable {
             Button("Desk Mode", systemImage: "chart.xyaxis.line") { showsDesk = true }
           }
-          Button("Ask Dippy", systemImage: "bubble.left.and.text.bubble.right") { showsAskDippy = true }
           Button("Add Stock", systemImage: "plus") { showsAddStock = true }
         }
       }
@@ -96,7 +94,7 @@ struct HomeView: View {
         }
       }
       .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
-      .dipwiseSheet(isPresented: $showsAskDippy) { AskDippyView() }
+
       .dipwiseSheet(isPresented: $showsAddPosition) {
         AddPositionSheet { showsAddStock = true }
       }

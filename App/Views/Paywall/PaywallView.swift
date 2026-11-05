@@ -58,7 +58,7 @@ struct PaywallView: View {
     .foregroundStyle(.white)
     .background(Brand.nightMiddle.ignoresSafeArea())
     .environment(\.colorScheme, .dark)
-    .overlay(alignment: .topTrailing) {
+    .overlay(alignment: .topLeading) {
       DipwiseCloseButton { dismiss() }
         .environment(\.colorScheme, .dark)
         .padding(8)

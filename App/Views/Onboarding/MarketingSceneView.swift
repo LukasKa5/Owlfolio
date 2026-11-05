@@ -56,6 +56,8 @@ struct MarketingSceneView: View {
           Spacer()
         }
         #endif
+      } else if scene == "pro-everywhere" {
+        ProEverywhereView {}
       } else if scene == "pro-welcome" {
         ProWelcomeView {}
       } else if let feature = LockedFeature(rawValue: scene.replacingOccurrences(of: "tour-", with: "")) {

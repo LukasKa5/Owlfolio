@@ -93,7 +93,7 @@ private struct CustomPeriodSheet: View {
       .navigationTitle("Custom Range")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Show") {
             period = .custom(min(start, end)...max(start, end))

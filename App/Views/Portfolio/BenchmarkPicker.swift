@@ -106,7 +106,7 @@ private struct BenchmarkSearch: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
+          Button("Close", systemImage: "xmark") { dismiss() }
         }
       }
     }

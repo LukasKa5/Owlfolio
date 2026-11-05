@@ -10373,6 +10373,52 @@
         }
       }
     },
+    "Ask “How's my portfolio in Dipwise?” anywhere, or chat with Dippy about your plans.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frag überall „Wie läuft mein Portfolio in Dipwise?“ oder chatte mit Dippy über deine Pläne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta «¿Cómo va mi cartera en Dipwise?» en cualquier lugar, o habla con Dippy de tus planes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande « Comment va mon portefeuille dans Dipwise ? » n'importe où, ou parle de tes plans avec Dippy."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi «Come va il mio portafoglio in Dipwise?» ovunque, o parla con Dippy dei tuoi piani."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte “Como está minha carteira no Dipwise?” em qualquer lugar, ou converse com o Dippy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どこでも「Dipwiseでポートフォリオはどう?」と聞いたり、Dippyとプランについて話せます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어디서나 “Dipwise에서 내 포트폴리오 어때?”라고 묻거나 Dippy와 대화하세요."
+          }
+        }
+      }
+    },
     "At %@ a month, the goal is more than 40 years away.": {
       "localizations": {
         "de": {
@@ -15203,6 +15249,52 @@
         }
       }
     },
+    "Chat with Dippy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Dippy chatten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chatear con Dippy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discuter avec Dippy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chatta con Dippy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversar com o Dippy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippyとチャット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy와 대화"
+          }
+        }
+      }
+    },
     "Check your connection and try again.": {
       "localizations": {
         "de": {
@@ -19891,6 +19983,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dippy의 실크햇과 외알 안경"
+          }
+        }
+      }
+    },
+    "Dippy, Siri & Shortcuts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy, Siri & Kurzbefehle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy, Siri y Atajos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy, Siri et Raccourcis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy, Siri e Comandi rapidi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy, Siri e Atalhos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy、Siri、ショートカット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy, Siri 및 단축어"
           }
         }
       }
@@ -37884,6 +38022,52 @@
         }
       }
     },
+    "Next": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avançar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次へ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음"
+          }
+        }
+      }
+    },
     "Next Plan": {
       "localizations": {
         "de": {
@@ -41978,6 +42162,52 @@
         }
       }
     },
+    "Optional. Pro already follows your Apple Account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Pro folgt bereits deinem Apple Account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Pro ya sigue a tu cuenta de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facultatif. Pro suit déjà ton compte Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facoltativo. Pro segue già il tuo Account Apple."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. O Pro já acompanha sua Conta Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意です。ProはすでにAppleアカウントに紐づいています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택 사항이에요. Pro는 이미 Apple 계정을 따라가요."
+          }
+        }
+      }
+    },
     "Options": {
       "localizations": {
         "de": {
@@ -45796,6 +46026,52 @@
         }
       }
     },
+    "Pro, everywhere you are": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, überall wo du bist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, dondequiera que estés"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, partout où tu es"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, ovunque tu sia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, onde você estiver"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proはどこでも"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어디서나 Pro"
+          }
+        }
+      }
+    },
     "Profile": {
       "localizations": {
         "de": {
@@ -48831,6 +49107,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "FECHADO"
+          }
+        }
+      }
+    },
+    "Same plans, same alerts, same Dippy. Bought once, on every device with your Apple Account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleiche Pläne, gleiche Alarme, gleicher Dippy. Einmal gekauft, auf jedem Gerät mit deinem Apple Account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los mismos planes, alertas y Dippy. Se compra una vez y está en cada dispositivo con tu cuenta de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mêmes plans, mêmes alertes, même Dippy. Acheté une fois, sur chaque appareil avec ton compte Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stessi piani, stessi avvisi, stesso Dippy. Acquistato una volta, su ogni dispositivo con il tuo Account Apple."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os mesmos planos, alertas e Dippy. Comprado uma vez, em cada dispositivo com sua Conta Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じプラン、同じアラート、同じDippy。一度の購入で、同じAppleアカウントのすべてのデバイスに。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "같은 플랜, 같은 알림, 같은 Dippy. 한 번 구매로 같은 Apple 계정의 모든 기기에서."
           }
         }
       }
@@ -54266,6 +54588,52 @@
         }
       }
     },
+    "Siri and Ask Dippy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri und Frag Dippy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri y Pregunta a Dippy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri et Demande à Dippy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri e Chiedi a Dippy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri e Pergunte ao Dippy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SiriとDippyに聞く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri와 Dippy에게 묻기"
+          }
+        }
+      }
+    },
     "Six traits brokers score, the flock's average marked": {
       "localizations": {
         "de": {
@@ -55182,6 +55550,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Começar teste grátis de %@"
+          }
+        }
+      }
+    },
+    "Start Using Pro": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro nutzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar con Pro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer avec Pro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia con Pro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar a usar o Pro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proを使い始める"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro 시작하기"
           }
         }
       }
@@ -70228,6 +70642,52 @@
         }
       }
     },
+    "Your closest plan on your wrist, and a tap the moment a stock enters your zone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein nächster Plan am Handgelenk und ein Tippen, sobald eine Aktie deine Zone erreicht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan más cercano en la muñeca y un toque en cuanto una acción entra en tu zona."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton plan le plus proche au poignet, et une vibration dès qu'une action entre dans ta zone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il piano più vicino al polso e un tocco appena un titolo entra nella zona."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano mais próximo no pulso e um toque assim que uma ação entra na zona."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手首に最も近いプラン。銘柄がゾーンに入った瞬間にお知らせ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손목에 가장 가까운 플랜, 종목이 구간에 들어오면 바로 알림."
+          }
+        }
+      }
+    },
     "Your daily brief is ready": {
       "localizations": {
         "de": {
@@ -70638,6 +71098,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "나의 확률"
+          }
+        }
+      }
+    },
+    "Your odds and the Dip Radar on your Home Screen, and your whole portfolio live on the Lock Screen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Chancen und das Dip-Radar auf dem Home-Bildschirm, dein ganzes Portfolio live auf dem Sperrbildschirm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus probabilidades y el radar en la pantalla de inicio, y toda tu cartera en vivo en la pantalla bloqueada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes chances et le radar sur l'écran d'accueil, et tout ton portefeuille en direct sur l'écran verrouillé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue probabilità e il radar nella schermata Home, e tutto il portafoglio dal vivo nella schermata di blocco."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas chances e o radar na tela inicial, e toda a carteira ao vivo na tela bloqueada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム画面に確率とディップレーダー、ロック画面にポートフォリオ全体をライブ表示。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 화면에 확률과 하락 레이더, 잠금 화면에 전체 포트폴리오를 실시간으로."
           }
         }
       }
@@ -71144,6 +71650,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "같은 기간의 포트폴리오와 비교 대상"
+          }
+        }
+      }
+    },
+    "Your portfolio in the menu bar all day, with every chart and report a click away.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Portfolio den ganzen Tag in der Menüleiste, jedes Diagramm einen Klick entfernt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cartera en la barra de menús todo el día, con cada gráfico a un clic."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton portefeuille dans la barre des menus toute la journée, chaque graphique à un clic."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il portafoglio nella barra dei menu tutto il giorno, ogni grafico a un clic."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua carteira na barra de menus o dia todo, com cada gráfico a um clique."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーに一日中ポートフォリオ。チャートやレポートはワンクリック。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하루 종일 메뉴 막대에 포트폴리오, 모든 차트는 클릭 한 번."
           }
         }
       }
@@ -73214,6 +73766,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "disparado %@"
+          }
+        }
+      }
+    },
+    "iPhone and iPad": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone und iPad"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone y iPad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone et iPad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone e iPad"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone e iPad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneとiPad"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 및 iPad"
           }
         }
       }

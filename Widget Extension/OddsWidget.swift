@@ -50,6 +50,12 @@ struct OddsProvider: TimelineProvider {
       return OddsEntry(date: .now, symbol: status.target.symbol, summary: status.summary, chance: odds.monthChance,
                        distance: status.distance, isBuy: status.target.rule.kind.side == .buy, isPro: isPro)
     }
+    // Every zone already reached: that's a sure thing, worth showing rather than an empty widget.
+    if let reached = TargetStatus.sorted(targets: TargetSnapshotStore.loadTargets(), quotes: quotes)
+      .first(where: { $0.distance == 0 && $0.target.rule.kind.isZone }) {
+      return OddsEntry(date: .now, symbol: reached.target.symbol, summary: reached.summary, chance: 1, distance: 0,
+                       isBuy: reached.target.rule.kind.side == .buy, isPro: isPro)
+    }
     return OddsEntry(date: .now, isPro: isPro)
   }
 }
@@ -67,23 +73,23 @@ struct OddsWidgetView: View {
     Group {
       if let symbol = entry.symbol, let chance = entry.chance {
         if family == .systemMedium {
-          HStack(spacing: 16) {
-            ring(chance, size: 104)
-            details(symbol)
+          VStack(alignment: .leading, spacing: 8) {
+            WidgetHeader("Your Odds")
+            HStack(spacing: 18) {
+              ring(chance, size: 92)
+              details(symbol)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxHeight: .infinity)
           }
         } else {
-          VStack(alignment: .leading, spacing: 6) {
+          VStack(spacing: 6) {
             WidgetHeader("Your Odds")
-            Spacer(minLength: 0)
-            HStack {
-              Spacer(minLength: 0)
-              ring(chance, size: 82)
-              Spacer(minLength: 0)
-            }
-            Text("\(symbol) in 30 days")
+            ring(chance, size: 80)
+              .frame(maxHeight: .infinity)
+            Text(entry.distance == 0 ? "\(symbol) is in your zone" : "\(symbol) in 30 days")
               .font(.caption.weight(.semibold))
               .foregroundStyle(Glance.secondary)
-              .frame(maxWidth: .infinity)
               .lineLimit(1)
               .minimumScaleFactor(0.7)
           }
@@ -96,6 +102,7 @@ struct OddsWidgetView: View {
             .multilineTextAlignment(.center)
             .foregroundStyle(Glance.secondary)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
     .foregroundStyle(Glance.text)
@@ -126,8 +133,6 @@ struct OddsWidgetView: View {
 
   private func details(_ symbol: String) -> some View {
     VStack(alignment: .leading, spacing: 4) {
-      WidgetHeader("Your Odds")
-      Spacer(minLength: 0)
       Text(symbol)
         .font(.title3.bold())
       if let summary = entry.summary {
@@ -137,7 +142,7 @@ struct OddsWidgetView: View {
           .lineLimit(2)
           .minimumScaleFactor(0.8)
       }
-      Text(entry.isPro ? "Chance of reaching it in 30 days" : "See your odds with Dipwise Pro")
+      Text(entry.distance == 0 ? "In your zone now" : (entry.isPro ? "Chance of reaching it in 30 days" : "See your odds with Dipwise Pro"))
         .font(.caption2.weight(.semibold))
         .foregroundStyle(entry.isBuy ? Glance.buy : Glance.sell)
         .lineLimit(2)

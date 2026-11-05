@@ -4,9 +4,28 @@ import SwiftUI
 import WidgetKit
 
 extension View {
-  /// Widgets use the same solid navy as the app's hero cards and icon.
+  /// Widgets use the same solid navy as the app's hero cards and icon. The Home Screen lays its own light glass over
+  /// a widget's container background, which turned the navy a pale slate, so the navy is also painted under the
+  /// content itself, edge to edge, where the system leaves it alone. In tinted and clear Home Screens the system
+  /// still removes it, as it should.
   func dipwiseWidgetBackground() -> some View {
-    containerBackground(for: .widget) { Glance.background }
+    modifier(WidgetNavy())
+  }
+}
+
+private struct WidgetNavy: ViewModifier {
+  @Environment(\.widgetRenderingMode) private var renderingMode
+  @Environment(\.showsWidgetContainerBackground) private var showsBackground
+
+  func body(content: Content) -> some View {
+    content
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .background {
+        if renderingMode == .fullColor && showsBackground {
+          Glance.background.padding(-60)
+        }
+      }
+      .containerBackground(for: .widget) { Glance.background }
   }
 }
 
