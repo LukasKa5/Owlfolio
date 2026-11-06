@@ -15,37 +15,26 @@ struct DipwiseApp: App {
   @State private var flock = FlockService()
   @State private var progress = ProgressStore()
 
-  /// Stocks, plans and alerts, kept in the user's private iCloud so every device they own shows the same Dipwise.
-  /// Debug runs with the demo portfolio stay on the device, so made-up stocks never reach someone's iCloud.
-  static let container: ModelContainer = {
-    let schema = Schema([Holding.self, PriceAlert.self])
-    // UI tests run unsigned, without the iCloud entitlement, and CloudKit stops an app that starts without it.
-    // The demo portfolio (debug builds only) stays on the device too, so made-up stocks never reach someone's iCloud.
-    let arguments = ProcessInfo.processInfo.arguments
-    let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-    let localOnly = isTesting || arguments.contains("-localStoreOnly") || arguments.contains("-demoPortfolio")
-    let cloud: ModelConfiguration.CloudKitDatabase = localOnly ? .none
-      : FlockConfiguration.containerID.map { .private($0) } ?? .none
-    if let synced = try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: cloud)) {
-      return synced
-    }
-    // Without iCloud (signed out, or restricted), the app keeps working on this device alone.
-    do {
-      return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none))
-    } catch {
-      fatalError("Could not open the Dipwise database: \(error)")
-    }
-  }()
+  @State private var dataStore = DataStore.shared
+
+  /// Stocks, plans and alerts: on this device when signed out, in the user's iCloud when signed in.
+  @MainActor static var container: ModelContainer { DataStore.shared.container }
 
   var body: some Scene {
     WindowGroup(id: "main") {
       mainContent
+        // A new store (after signing in or out) starts the views fresh on it.
+        .id(dataStore.generation)
+        .modelContainer(dataStore.container)
         .environment(quotes)
         .environment(subscription)
         .environment(flock)
         .environment(progress)
         .environment(Router.shared)
-        .task { subscription.start() }
+        .task {
+          subscription.start()
+          SettingsSync.start()
+        }
         #if DEBUG
         .task { DemoPortfolio.install(in: Self.container.mainContext) }
         #endif
@@ -54,7 +43,6 @@ struct DipwiseApp: App {
         .formStyle(.dipwise)
         #endif
     }
-    .modelContainer(Self.container)
     .onChange(of: scenePhase) { _, phase in
       switch phase {
       case .background:

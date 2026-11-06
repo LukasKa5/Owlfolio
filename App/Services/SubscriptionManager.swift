@@ -36,6 +36,9 @@ final class SubscriptionManager {
 
   func start() {
     guard updatesTask == nil else { return }
+    NotificationCenter.default.addObserver(forName: .accountDidSignIn, object: nil, queue: .main) { [weak self] _ in
+      MainActor.assumeIsolated { Task { await self?.restoreQuietly() } }
+    }
     updatesTask = Task { [weak self] in
       for await update in Transaction.updates {
         if case .verified(let transaction) = update {
@@ -60,6 +63,11 @@ final class SubscriptionManager {
     activeProductID = active
     hasActiveSubscription = active != nil
     cacheProState()
+  }
+
+  /// Checks the Apple Account's purchases again without asking anything, for example right after signing in.
+  func restoreQuietly() async {
+    await refreshEntitlements()
   }
 
   func restore() async {

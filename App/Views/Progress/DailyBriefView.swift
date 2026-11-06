@@ -34,6 +34,7 @@ struct DailyBriefView: View {
   }
 
   @State private var votesCast = 0
+  @State private var changingMind = false
   /// Picked once when the brief opens, so voting never swaps the questions under the user's finger.
   @State private var pickedVotes: [String]?
 
@@ -186,8 +187,54 @@ struct DailyBriefView: View {
 
   private var mood: some View {
     VStack(alignment: .leading, spacing: 18) {
-      OwlSays(text: didCheckIn ? "Here's where the whole flock sees the market heading." : "Where do you see the market heading this week?")
-      if !didCheckIn {
+      OwlSays(text: didCheckIn ? "Here's where the whole flock sees the market heading." : (flock.previousCheckIn != nil && feeling == nil ? "Last time, this is how you saw it. Still the same?" : "Where do you see the market heading this week?"))
+      if !didCheckIn, feeling == nil, let previous = flock.previousCheckIn {
+        // Yesterday's answer, one tap to keep it, so the flock's mood moves with real changes of mind.
+        VStack(alignment: .leading, spacing: 12) {
+          HStack(spacing: 12) {
+            Image(systemName: previous.feeling.systemImage)
+              .font(.title2)
+              .foregroundStyle(previous.feeling.tint)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(previous.feeling.title).font(.headline)
+              Label(previous.action.title, systemImage: previous.action.systemImage)
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+            }
+            Spacer(minLength: 0)
+            Text(previousDayLabel(previous.day))
+              .font(.caption.weight(.semibold))
+              .foregroundStyle(Palette.secondaryText)
+          }
+          .padding(14)
+          .background(Palette.card, in: .rect(cornerRadius: 18))
+          HStack(spacing: 10) {
+            Button {
+              feeling = previous.feeling
+              action = previous.action
+              Task {
+                await flock.checkIn(feeling: previous.feeling, action: previous.action)
+                withAnimation(.smooth) { didCheckIn = true }
+              }
+            } label: {
+              Label("Still the Same", systemImage: "checkmark")
+                .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.dipwisePrimary)
+            Button {
+              withAnimation(.smooth) { changingMind = true }
+            } label: {
+              Label("It Changed", systemImage: "arrow.triangle.2.circlepath")
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+            .tint(Palette.buy)
+          }
+        }
+        .opacity(changingMind ? 0 : 1)
+      }
+      if !didCheckIn && (flock.previousCheckIn == nil || feeling != nil || changingMind) {
         HStack(spacing: 8) {
           ForEach(FlockFeeling.allCases) { option in
             Button {
@@ -261,6 +308,15 @@ struct DailyBriefView: View {
         await flock.loadSentiment()
       }
     }
+  }
+
+  /// "Yesterday", or the weekday, for the previous answer.
+  private func previousDayLabel(_ day: String) -> String {
+    let yesterday = FlockCalendar.dayKey(for: .now.addingTimeInterval(-86_400))
+    if day == yesterday { return String(localized: "Yesterday") }
+    let parser = DateFormatter()
+    parser.dateFormat = "yyyy-MM-dd"
+    return parser.date(from: day).map { $0.formatted(.dateTime.weekday(.wide)) } ?? day
   }
 
   private var question: some View {

@@ -40,7 +40,8 @@ final class ProgressStore {
     var lastBrief: Date?
   }
 
-  private static let key = "progressStore.v1"
+  static let storageKey = "progressStore.v1"
+  private static let key = storageKey
   private var stored: Stored
   /// The most recent XP gain, for celebratory animations.
   private(set) var lastGain: Gain?
@@ -52,6 +53,16 @@ final class ProgressStore {
     } else {
       stored = Stored()
     }
+    // Progress made on another device arrives through iCloud; take it in.
+    NotificationCenter.default.addObserver(forName: .settingsDidSync, object: nil, queue: .main) { [weak self] _ in
+      MainActor.assumeIsolated { self?.reload() }
+    }
+  }
+
+  private func reload() {
+    guard let data = UserDefaults.standard.data(forKey: Self.key),
+          let decoded = try? JSONDecoder().decode(Stored.self, from: data), decoded.xp >= stored.xp else { return }
+    stored = decoded
   }
 
   // MARK: Streak

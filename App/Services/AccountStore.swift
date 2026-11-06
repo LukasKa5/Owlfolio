@@ -44,7 +44,9 @@ final class AccountStore {
   }()
 
   func signIn(_ account: Account) {
+    let wasSignedOut = self.account == nil
     self.account = account
+    if wasSignedOut { Self.didSignIn() }
     guard let data = try? JSONEncoder().encode(account) else { return }
     SecItemDelete(Self.query as CFDictionary)
     var item = Self.query
@@ -61,9 +63,22 @@ final class AccountStore {
     signIn(account)
   }
 
+  /// Signing out keeps a copy of the stocks on this device; the synced copy stays in iCloud for the next sign-in.
   func signOut() {
     account = nil
     SecItemDelete(Self.query as CFDictionary)
+    Task { @MainActor in DataStore.shared.stopSyncing() }
+  }
+
+  /// Signing in starts syncing: this device's stocks and settings join the user's iCloud, everything from their
+  /// other devices arrives, and Pro is checked again, so a subscription bought before signing in carries over.
+  private static func didSignIn() {
+    Task { @MainActor in
+      DataStore.shared.startSyncing()
+      SettingsSync.push()
+      SettingsSync.start()
+      NotificationCenter.default.post(name: .accountDidSignIn, object: nil)
+    }
   }
 
   /// Sign in with Apple only gives the name and email the first time, so keep what's already known after that.
@@ -250,4 +265,8 @@ extension AccountStore.Account {
     guard let name, !name.isEmpty else { return "" }
     return name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
   }
+}
+
+extension Notification.Name {
+  static let accountDidSignIn = Notification.Name("AccountDidSignIn")
 }

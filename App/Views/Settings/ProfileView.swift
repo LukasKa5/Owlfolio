@@ -19,6 +19,8 @@ struct ProfileView: View {
   @State private var showsCreate = false
   @State private var isRestoring = false
   @State private var restoreMessage: LocalizedStringKey?
+  @Environment(\.modelContext) private var modelContext
+  @Environment(FlockService.self) private var flock
   @State private var deleteError: String?
 
   private var account: AccountStore.Account? { AccountStore.shared.account }
@@ -63,23 +65,21 @@ struct ProfileView: View {
     .confirmationDialog("Sign out of Dipwise?", isPresented: $showsSignOut, titleVisibility: .visible) {
       Button("Sign Out", role: .destructive) { AccountStore.shared.signOut() }
     } message: {
-      Text("Your stocks, plans, and alerts stay on all your devices. They sync through your own iCloud, not your Dipwise account.")
+      Text("Your stocks, plans and alerts stay on this device, but stop syncing with your other devices. Sign in again any time to bring everything back.")
     }
     .confirmationDialog("Delete your account?", isPresented: $showsDelete, titleVisibility: .visible) {
       Button("Delete Account", role: .destructive, action: deleteAccount)
     } message: {
-      Text("Your name, email, and account are deleted. Your stocks, plans, and alerts stay on all your devices. To delete those too, use Delete All My Data in Settings. A subscription continues until you cancel it in Manage Subscription.")
+      Text("Your account and all your data are deleted from every device: stocks, plans, alerts, progress and what you shared with the Flock. This can't be undone. A subscription continues until you cancel it in Manage Subscription.")
     }
   }
 
+  /// Deleting the account deletes everything, everywhere: stocks, plans and alerts on every device, what was shared
+  /// with the Flock, settings and the account itself. A subscription stays with the Apple Account.
   private func deleteAccount() {
     Task {
-      do {
-        if account?.provider == .dipwise, let token = account?.token { try await DipwiseAccounts.delete(token: token) }
-        AccountStore.shared.signOut()
-      } catch {
-        deleteError = error.localizedDescription
-      }
+      await UserData.deleteEverything(in: modelContext, flock: flock)
+      DataStore.shared.resetToLocal()
     }
   }
 

@@ -223,15 +223,31 @@ struct FlockSentiment: Equatable {
 
   static func make(from checkIns: [FlockCheckIn]) -> FlockSentiment? {
     guard !checkIns.isEmpty else { return nil }
+    // The index moves like a real fear and greed index, not like one day's poll. Each day's raw mood is blended
+    // with the days before it (an exponential average, so a single quiet or noisy day can't swing it), and a day
+    // with few answers counts for less than a day with many. A half-life of about three days keeps it responsive
+    // to real shifts while smoothing out who happened to answer.
     let byDay = Dictionary(grouping: checkIns, by: \.day)
-    let days = byDay.keys.sorted().map { key in
+    let sortedDays = byDay.keys.sorted()
+    let typical = max(1.0, Double(checkIns.count) / Double(max(sortedDays.count, 1)))
+    var smoothed: Double?
+    let days = sortedDays.map { key -> Day in
       let items = byDay[key] ?? []
-      return Day(day: key, score: Double(items.map(\.feeling.rawValue).reduce(0, +)) / Double(max(items.count, 1)), count: items.count)
+      let raw = Double(items.map(\.feeling.rawValue).reduce(0, +)) / Double(max(items.count, 1))
+      // A full day of answers moves the index by up to 21%, a thin day by less.
+      let weight = 0.21 * min(1, Double(items.count) / typical)
+      let value = smoothed.map { $0 + (raw - $0) * max(weight, 0.05) } ?? raw
+      smoothed = value
+      return Day(day: key, score: value, count: items.count)
     }
-    let latest = byDay[days.last?.day ?? ""] ?? []
+    // What people are doing: the last three market days together, the most recent counting most.
+    let recent = sortedDays.suffix(3).enumerated().flatMap { offset, key in
+      (byDay[key] ?? []).map { ($0, Double(offset + 1)) }
+    }
+    let total = recent.reduce(0) { $0 + $1.1 }
     var actions: [FlockAction: Double] = [:]
     for action in FlockAction.allCases {
-      actions[action] = Double(latest.filter { $0.action == action }.count) / Double(max(latest.count, 1))
+      actions[action] = recent.filter { $0.0.action == action }.reduce(0) { $0 + $1.1 } / max(total, 1)
     }
     return FlockSentiment(days: days, actions: actions)
   }

@@ -55,6 +55,12 @@ final class FlockService {
   }
 
   /// The user's own check-ins, kept on this iPhone for their profile.
+  /// The user's last answer before today, so the brief can ask whether it still holds.
+  var previousCheckIn: FlockCheckIn? {
+    let today = FlockCalendar.dayKey()
+    return checkInHistory.filter { $0.day < today }.max { $0.day < $1.day }
+  }
+
   var checkInHistory: [FlockCheckIn] {
     guard let data = UserDefaults.standard.data(forKey: "flock.checkInHistory") else { return [] }
     return (try? JSONDecoder().decode([FlockCheckIn].self, from: data)) ?? []
