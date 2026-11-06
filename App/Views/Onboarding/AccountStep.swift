@@ -11,7 +11,7 @@ struct AccountStep: View {
     VStack(spacing: 24) {
       LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.4)
         .frame(width: 130, height: 150)
-      StepTitle(title: "One last thing", message: "Sign in if you'd like to. It's optional, and Dipwise works the same without an account.")
+      StepTitle(title: "One last thing", message: "Sign in to have your stocks and alerts on every device. Or skip it, and everything stays on this device.")
       VStack(spacing: 4) {
         SignInButtons(isOnDark: true, onSignedIn: onSignedIn)
         Button {

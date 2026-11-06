@@ -73,7 +73,11 @@ struct SettingsView: View {
         Button("OK", role: .cancel) {}
         #endif
       } message: {
-        Text("Dipwise switches the next time you open it.")
+        #if os(macOS)
+        Text("Quit Dipwise and open it again to see it in the new language.")
+        #else
+        Text("To switch, close Dipwise completely: swipe up from the bottom, swipe Dipwise away, then open it again.")
+        #endif
       }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
       .dipwiseSheet(isPresented: $showsAskDippy) { AskDippyView() }
@@ -259,6 +263,9 @@ struct SettingsView: View {
         AppLanguage.apply(code)
         showsLanguageNote = true
       }
+      Text("A new language takes effect after you close Dipwise completely and open it again.")
+        .font(.footnote)
+        .foregroundStyle(Palette.secondaryText)
       Picker("Theme", selection: $appearance) {
         ForEach(AppearanceMode.allCases) { mode in
           Label(mode.title, systemImage: mode.systemImage).tag(mode)
@@ -308,7 +315,9 @@ struct SettingsView: View {
     } header: {
       Text("Your Data")
     } footer: {
-      Text("Your stocks and alerts sync through your private iCloud. Deleting removes them from every device, withdraws what you shared with the Flock, deletes your account, and resets Dipwise. Purchases stay with your Apple Account.")
+      Text(DataStore.shared.isSynced
+           ? "Signed in: your stocks, alerts, settings and progress sync through your iCloud to every device with your Apple Account. Deleting removes them everywhere, withdraws what you shared with the Flock, deletes your account and resets Dipwise. Purchases stay with your Apple Account."
+           : "Not signed in: your stocks and alerts stay on this device only. Sign in from Your Profile to sync them to all your devices. Deleting removes everything and resets Dipwise. Purchases stay with your Apple Account.")
     }
     .confirmationDialog("Delete all your data?", isPresented: $showsDeleteAll, titleVisibility: .visible) {
       Button("Delete Everything", role: .destructive) {

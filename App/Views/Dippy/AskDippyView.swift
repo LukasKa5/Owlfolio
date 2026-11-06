@@ -147,7 +147,8 @@ struct AskDippyView: View {
   private func answer(_ question: String) async -> String {
     guard isModelAvailable else { return DippyFAQ.answer(for: question) }
     do {
-      let session = self.session ?? LanguageModelSession(instructions: DippyFAQ.instructions(context: userContext))
+      let language = Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "English"
+      let session = self.session ?? LanguageModelSession(instructions: DippyFAQ.instructions(context: userContext, language: language))
       self.session = session
       return try await session.respond(to: question).content
     } catch {

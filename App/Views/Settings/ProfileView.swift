@@ -132,9 +132,9 @@ struct ProfileView: View {
         }
       } else {
         VStack(spacing: 6) {
-          Text("Make it yours")
+          Text("Use Dipwise on all your devices")
             .font(.title2.bold())
-          Text("Sign in if you'd like to. Everything works without an account.")
+          Text("Sign in to sync your stocks, alerts and progress to every device with your Apple Account. Without an account, everything stays on this device.")
             .font(.subheadline)
             .foregroundStyle(.white.opacity(0.8))
             .multilineTextAlignment(.center)
