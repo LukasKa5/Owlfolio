@@ -4,17 +4,26 @@ import Testing
 
 @Suite("Flock sentiment")
 struct FlockSentimentTests {
-  @Test("Today's score is the average of today's check-ins")
-  func average() throws {
+  @Test("The index follows the mood but doesn't swing on one day")
+  func smoothed() throws {
     let sentiment = try #require(FlockSentiment.make(from: [
+      FlockCheckIn(day: "2026-10-29", feeling: .greedy, action: .holding),
       FlockCheckIn(day: "2026-10-30", feeling: .greedy, action: .buying),
       FlockCheckIn(day: "2026-10-30", feeling: .fearful, action: .selling),
-      FlockCheckIn(day: "2026-10-29", feeling: .greedy, action: .holding),
     ]))
-    #expect(sentiment.score == 50)
+    // Yesterday was 100 and today averages 50: the index moves toward 50 without jumping there.
+    #expect(sentiment.score < 100 && sentiment.score > 50)
     #expect(sentiment.today?.count == 2)
-    #expect(sentiment.actions[.buying] == 0.5)
-    #expect(sentiment.actions[.holding] == 0)
+  }
+
+  @Test("What people do weighs the latest day most")
+  func actions() throws {
+    let sentiment = try #require(FlockSentiment.make(from: [
+      FlockCheckIn(day: "2026-10-29", feeling: .calm, action: .holding),
+      FlockCheckIn(day: "2026-10-30", feeling: .calm, action: .buying),
+    ]))
+    #expect((sentiment.actions[.buying] ?? 0) > (sentiment.actions[.holding] ?? 0))
+    #expect(abs(sentiment.actions.values.reduce(0, +) - 1) < 0.0001)
   }
 
   @Test("No check-ins means no index")
