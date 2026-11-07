@@ -12,7 +12,6 @@ struct PaywallView: View {
   @State private var isPurchasing = false
   @State private var errorMessage: String?
   @State private var flaps = 0
-  @State private var pulse = false
   @State private var didPurchase = false
 
   private var selected: Product? { products.first { $0.id == selectedID } }
@@ -72,7 +71,6 @@ struct PaywallView: View {
     }
     .task { await loadProducts() }
     .task { await flapForever() }
-    .onAppear { pulse = true }
   }
 
   /// Always visible, so the next step is one tap away wherever the user has scrolled.
@@ -94,8 +92,6 @@ struct PaywallView: View {
       .tint(Palette.buy)
       .foregroundStyle(Brand.owlInk)
       .disabled(selected == nil || isPurchasing)
-      .scaleEffect(pulse ? 1.02 : 1)
-      .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: pulse)
 
       if let errorMessage {
         Text(errorMessage)

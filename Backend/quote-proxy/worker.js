@@ -1,36 +1,59 @@
-// Dipwise quote proxy: a Cloudflare Worker between the app and the market data vendor (Twelve Data).
+// Dipwise quote proxy: a Cloudflare Worker between the app and Marketstack (Professional plan, $49.99 a month,
+// 100,000 requests a month).
 //
-// Why it keeps costs low:
-// - The vendor key lives here, never in the app.
-// - Every answer is cached at Cloudflare's edge per symbol, so 10 or 10,000 users watching NVDA cost the same
-//   vendor calls. Vendor usage grows with the number of distinct stocks, not with users.
-// - Free members get prices 15 minutes late, computed from the same cached 5-minute bars, so they add no vendor
-//   calls at all. Only Pro members ever trigger the short-lived real-time price request.
+// What the plan gives Dipwise, and how this worker uses it:
+// - US stocks and ETFs: 5-minute intraday bars (IEX-derived, about real time) for the price, the 1D chart and alerts.
+// - Every other exchange (Xetra, London, Amsterdam, Paris, Zurich, Tokyo, …): the latest traded price from
+//   /stockprice, plus end-of-day history. There's no intraday chart outside the US, so the app hides 1D there.
+// - End-of-day history back to 2000 for 70+ exchanges, split-adjusted here, with dividends taken from the same bars.
+// - Ticker search across all exchanges.
+// - No earnings, crypto, index levels or logos. Indexes are followed through ETFs that track them (SPY, QQQ, DIA).
+// - Exchange rates come from the European Central Bank through Frankfurter, which is free and needs no key.
+//
+// Why it stays inside 100,000 requests a month:
+// - The Marketstack key lives here, never in the app.
+// - Every answer is cached once for everyone in KV (global), so 10 or 10,000 people watching NVDA cost the same.
+//   Usage grows with the number of distinct stocks people look at, not with people.
+// - Prices refresh at most every 15 minutes, history twice a day, search results for a week.
+// - A daily budget (DAILY_BUDGET, default 3,000 requests) protects the month: past it, the worker serves the last
+//   cached answer, however old, instead of asking Marketstack again.
 //
 // Endpoints (all GET, JSON, dates in seconds since 1970, matching the app's Quote type):
-//   /quote?symbol=NVDA&delay=900&fiveYears=0
-//   /intraday?symbol=NVDA&delay=900
+//   /quote?symbol=NVDA&fiveYears=0
+//   /intraday?symbol=NVDA          US stocks and ETFs only
 //   /search?q=nvidia
 //   /fx?from=EUR&to=USD
-//   POST /devices   a device's push token and its price-level alerts, checked every minute by the cron below
+//   /usage                         today's Marketstack requests and the budget
+//   POST /devices                  a device's push token and its price-level alerts, checked by the cron below
 //
-// Instant alerts: a cron trigger runs every minute while the market is open. It reads every device's alerts from
-// KV, prices each symbol once (15 minutes delayed, from the same cached bars), and sends an APNs push the moment a
-// price crosses an alert's level, so nobody waits for iOS to wake the app.
+// Instant alerts: a cron trigger runs every 15 minutes on weekdays. It reads every device's alerts, prices each stock
+// once from the same cache, and sends an APNs push the moment a price crosses an alert's level.
 
-const VENDOR = "https://api.twelvedata.com";
+const VENDOR = "https://api.marketstack.com/v2";
 
-// How long each kind of answer stays cached, in seconds.
+// How long each kind of answer counts as fresh, in seconds. Older answers are kept for a week as a fallback.
 const TTL = {
-  daily: 60 * 60,       // daily closes: hourly is plenty
-  weekly: 6 * 60 * 60,  // five-year weekly history
-  intraday: 5 * 60,     // 5-minute bars: one refresh per bar
-  live: 30,             // the real-time price, Pro only
-  meta: 24 * 60 * 60,   // name, currency, exchange
-  dividends: 24 * 60 * 60,
-  search: 24 * 60 * 60,
-  fx: 60 * 60,
+  price: 15 * 60,          // latest price and today's bars, while the market is open
+  closedPrice: 2 * 60 * 60, // the same once the last trade is more than an hour old: nothing new will come
+  history: 12 * 60 * 60,   // end-of-day history
+  longHistory: 24 * 60 * 60,
+  search: 7 * 24 * 60 * 60,
+  fx: 6 * 60 * 60,
 };
+const KEEP = 7 * 24 * 60 * 60;
+
+// Indexes have no live level on this plan; the ETFs that track them do, and move the same way in percent.
+const INDEX_ETFS = { "^GSPC": "SPY", "^IXIC": "QQQ", "^NDX": "QQQ", "^DJI": "DIA", "^RUT": "IWM" };
+
+// Yahoo-style suffixes the app uses → the exchange (MIC) Marketstack prices them on.
+const EXCHANGES = {
+  DE: "XETR", F: "XFRA", L: "XLON", AS: "XAMS", PA: "XPAR", BR: "XBRU", MI: "XMIL", MC: "XMAD", SW: "XSWX",
+  VI: "XWBO", ST: "XSTO", CO: "XCSE", HE: "XHEL", OL: "XOSL", LS: "XLIS", IR: "XDUB", T: "XJPX", HK: "XHKG",
+  KS: "XKRX", AX: "XASX", TO: "XTSE", V: "XTSX", SI: "XSES", NS: "XNSE", BO: "XBOM", SA: "BVMF", MX: "XMEX",
+};
+// The few suffixes Marketstack writes differently from Yahoo.
+const MARKETSTACK_SUFFIX = { SW: "Z" };
+const US_EXCHANGES = new Set(["XNAS", "XNYS", "ARCX", "BATS", "XASE", "IEXG", "XNMS", "XNGS", "XNCM"]);
 
 import { signUp, logIn, deleteAccount } from "./accounts.js";
 
@@ -47,15 +70,16 @@ export default {
       if (request.method === "POST" && url.pathname === "/accounts/login") return await logIn(request, env);
       if (request.method === "DELETE" && url.pathname === "/accounts") return await deleteAccount(request, env);
       switch (url.pathname) {
-        case "/quote": return json(await quote(url.searchParams, env, ctx));
-        case "/earnings": return json(await earnings(url.searchParams, env, ctx), TTL.fx);
-        case "/intraday": return json(await intraday(url.searchParams, env, ctx));
-        case "/search": return json(await search(url.searchParams, env, ctx), TTL.search);
-        case "/fx": return json(await fx(url.searchParams, env, ctx), TTL.fx);
+        case "/quote": return json(await quote(url.searchParams, env, ctx), 60);
+        case "/intraday": return json(await intraday(url.searchParams, env, ctx), 60);
+        case "/search": return json(await search(url.searchParams, env, ctx), 3600);
+        case "/fx": return json(await fx(url.searchParams, env, ctx), 3600);
+        case "/usage": return json(await usage(env));
         default: return new Response("Not found", { status: 404 });
       }
     } catch (error) {
-      return new Response(JSON.stringify({ error: String(error.message || error) }), { status: 502, headers: { "content-type": "application/json" } });
+      const status = error.status || 502;
+      return new Response(JSON.stringify({ error: String(error.message || error) }), { status, headers: { "content-type": "application/json" } });
     }
   },
 };
@@ -64,116 +88,220 @@ export default {
 
 async function quote(params, env, ctx) {
   const symbol = params.get("symbol");
-  if (!symbol) throw new Error("symbol required");
-  const vendorSymbol = toVendor(symbol);
+  if (!symbol) throw failure(400, "symbol required");
+  const listing = parse(symbol);
   const fiveYears = params.get("fiveYears") === "1";
-  const delay = Math.max(0, Number(params.get("delay") || 0));
 
-  const [series, meta, dividends] = await Promise.all([
-    vendor("time_series", { symbol: vendorSymbol, interval: fiveYears ? "1week" : "1day", outputsize: fiveYears ? 262 : 260, timezone: "UTC" },
-           fiveYears ? TTL.weekly : TTL.daily, env, ctx),
-    vendor("quote", { symbol: vendorSymbol }, TTL.meta, env, ctx).catch(() => ({})),
-    vendor("dividends", { symbol: vendorSymbol, range: "1y" }, TTL.dividends, env, ctx).catch(() => ({ dividends: [] })),
-  ]);
-  const bars = (series.values || []).slice().reverse();
-  if (bars.length === 0) throw new Error("no data");
+  const history = await dailyHistory(listing, fiveYears ? 5 : 1, env, ctx);
+  if (history.bars.length === 0) throw failure(404, "no data");
+  let bars = history.bars;
+  if (fiveYears) bars = weekly(bars);
 
-  const closes = bars.map((bar) => Number(bar.close));
-  const dates = bars.map((bar) => seconds(bar.datetime));
-  const opens = bars.map((bar) => Number(bar.open));
-  const volumes = bars.map((bar) => Number(bar.volume || 0));
-
-  // Today's price: real-time for Pro, the bar from `delay` ago for everyone else.
+  const closes = bars.map((bar) => bar.close);
+  const dates = bars.map((bar) => bar.date);
+  const opens = bars.map((bar) => bar.open);
+  const volumes = bars.map((bar) => bar.volume);
   let price = closes[closes.length - 1];
-  let appliedDelay = null;
+
+  // Today's price, appended as a new session when the last end-of-day bar is from an earlier day.
   if (!fiveYears) {
-    if (delay === 0) {
-      const live = await vendor("price", { symbol: vendorSymbol }, TTL.live, env, ctx).catch(() => null);
-      if (live && live.price) price = Number(live.price);
-    } else {
-      const intra = await intradayBars(vendorSymbol, env, ctx).catch(() => []);
-      const cutoff = Date.now() / 1000 - delay;
-      const older = intra.filter((bar) => bar.date <= cutoff);
-      if (older.length) {
-        price = older[older.length - 1].close;
-        appliedDelay = delay;
+    const latest = await latestPrice(listing, env, ctx).catch(() => null);
+    if (latest && latest.price > 0) {
+      price = latest.price;
+      if (day(latest.date) > day(dates[dates.length - 1])) {
+        closes.push(price);
+        dates.push(latest.date);
+        // No opening price outside the US during the day: 0 tells the app there's no gap to judge yet. Today's
+        // volume is only known after the close, so it's 0 until then too.
+        opens.push(latest.open || 0);
+        volumes.push(0);
+      } else {
+        closes[closes.length - 1] = price;
       }
     }
-    closes[closes.length - 1] = price;
   }
 
-  const previousClose = closes.length >= 2 ? closes[closes.length - 2] : Number(meta.previous_close || price);
   return {
     symbol,
-    name: meta.name || symbol,
-    currency: series.meta?.currency || meta.currency || "USD",
-    exchange: series.meta?.exchange || meta.exchange || "",
-    assetType: assetType(series.meta?.type || meta.type || ""),
+    name: history.name || symbol,
+    currency: history.currency,
+    exchange: history.exchange,
+    assetType: history.assetType,
     price,
-    previousClose,
+    previousClose: closes.length >= 2 ? closes[closes.length - 2] : price,
     closes,
     dates,
-    dividends: (dividends.dividends || []).map((d) => ({ date: seconds(d.ex_date || d.payment_date), amount: Number(d.amount) })),
+    dividends: history.dividends,
     opens,
     volumes,
     updatedAt: Math.floor(Date.now() / 1000),
-    delay: appliedDelay,
-  };
-}
-
-// Expected and actual earnings per share. Check that the data plan includes this endpoint.
-async function earnings(params, env, ctx) {
-  const symbol = params.get("symbol");
-  if (!symbol) throw new Error("symbol required");
-  const data = await vendor("earnings", { symbol: toVendor(symbol), outputsize: 12 }, TTL.fx, env, ctx);
-  const number = (value) => (value === null || value === undefined || value === "" ? null : Number(value));
-  return {
-    reports: (data.earnings || []).map((row) => ({
-      date: `${row.date}T12:00:00Z`,
-      time: row.time || null,
-      estimate: number(row.eps_estimate),
-      actual: number(row.eps_actual),
-    })),
+    delay: null,
   };
 }
 
 async function intraday(params, env, ctx) {
   const symbol = params.get("symbol");
-  if (!symbol) throw new Error("symbol required");
-  const delay = Math.max(0, Number(params.get("delay") || 0));
-  let bars = await intradayBars(toVendor(symbol), env, ctx);
-  if (delay > 0) {
-    const cutoff = Date.now() / 1000 - delay;
-    bars = bars.filter((bar) => bar.date <= cutoff);
-  }
+  if (!symbol) throw failure(400, "symbol required");
+  const listing = parse(symbol);
+  if (!listing.isUS) throw failure(404, "intraday is US only");
+  const bars = await usBars(listing, env, ctx);
+  if (bars.length < 2) throw failure(404, "no data");
   return { values: bars.map((bar) => bar.close), dates: bars.map((bar) => bar.date) };
 }
 
 async function search(params, env, ctx) {
   const text = (params.get("q") || "").trim();
-  if (!text) return [];
-  const result = await vendor("symbol_search", { symbol: text, outputsize: 12 }, TTL.search, env, ctx);
-  const supported = new Set(["Common Stock", "ETF", "Digital Currency", "Index", "Mutual Fund"]);
+  if (text.length < 1) return [];
+  const result = await vendor("tickerslist", { search: text, limit: 40 }, TTL.search, env, ctx);
+  const rank = (mic) => {
+    if (US_EXCHANGES.has(mic)) return 0;
+    const order = ["XETR", "XLON", "XAMS", "XPAR", "XSWX", "XMIL", "XMAD", "XWBO", "XSTO", "XTSE", "XJPX", "XHKG", "XASX"];
+    const index = order.indexOf(mic);
+    return index === -1 ? 50 : 1 + index;
+  };
+  const seen = new Set();
   return (result.data || [])
-    .filter((item) => supported.has(item.instrument_type))
-    .map((item) => ({ symbol: fromVendor(item.symbol, item.exchange), name: item.instrument_name, exchange: item.exchange, type: item.instrument_type }));
+    .filter((item) => item.has_eod !== false && item.ticker && item.stock_exchange)
+    .filter((item) => rank(item.stock_exchange.mic) < 50)
+    .sort((a, b) => rank(a.stock_exchange.mic) - rank(b.stock_exchange.mic))
+    .map((item) => ({
+      symbol: toApp(item.ticker, item.stock_exchange.mic),
+      name: item.name || item.ticker,
+      exchange: item.stock_exchange.acronym || item.stock_exchange.mic,
+      type: "",
+    }))
+    .filter((match) => {
+      // One listing per company and exchange family: Xetra beats Frankfurt, the primary US listing beats the rest.
+      const key = `${match.name}|${match.exchange}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 12);
 }
 
 async function fx(params, env, ctx) {
-  const from = params.get("from"), to = params.get("to");
-  if (!from || !to) throw new Error("from and to required");
-  const result = await vendor("exchange_rate", { symbol: `${from}/${to}` }, TTL.fx, env, ctx);
-  return { rate: Number(result.rate) };
+  const from = (params.get("from") || "").toUpperCase(), to = (params.get("to") || "").toUpperCase();
+  if (!from || !to) throw failure(400, "from and to required");
+  if (from === to) return { rate: 1 };
+  const result = await cached(`fx:${from}:${to}`, TTL.fx, env, ctx, async () => {
+    const response = await fetch(`https://api.frankfurter.app/latest?from=${from}&to=${to}`);
+    if (!response.ok) throw failure(502, `fx ${response.status}`);
+    return response.json();
+  });
+  const rate = result.rates && result.rates[to];
+  if (!rate) throw failure(404, "unsupported currency");
+  return { rate: Number(rate) };
+}
+
+async function usage(env) {
+  return { today: await usedToday(env), budget: budget(env) };
+}
+
+// MARK: - Prices
+
+/// The latest price: the last 5-minute bar for US listings, the last trade from /stockprice everywhere else.
+async function latestPrice(listing, env, ctx) {
+  if (listing.isUS) {
+    const bars = await usBars(listing, env, ctx);
+    const last = bars[bars.length - 1];
+    if (!last) return null;
+    const sessionStart = bars.find((bar) => day(bar.date) === day(last.date));
+    return { price: last.close, date: last.date, open: sessionStart ? sessionStart.open : last.close };
+  }
+  const result = await vendor("stockprice", { ticker: listing.base, exchange: listing.mic }, priceTTL, env, ctx);
+  const items = result.data || [];
+  const item = items.find((entry) => entry.exchange_code === listing.mic) || items[0];
+  if (!item || !item.price) return null;
+  const scale = isPence(item.currency) ? 0.01 : 1;
+  const date = item.trade_last ? Math.floor(Date.parse(item.trade_last) / 1000) : Math.floor(Date.now() / 1000);
+  return { price: Number(item.price) * scale, date, open: null };
+}
+
+/// The latest session's 5-minute bars for a US listing (the previous session's before today's open).
+async function usBars(listing, env, ctx) {
+  const result = await vendor("intraday", { symbols: listing.vendor.replace(".", "-"), interval: "5min", limit: 200, sort: "DESC" },
+                              priceTTL, env, ctx);
+  const bars = (result.data || [])
+    .map((bar) => ({ date: seconds(bar.date), open: Number(bar.open ?? bar.close), close: Number(bar.close ?? bar.marketstack_last ?? bar.last) }))
+    .filter((bar) => bar.close > 0)
+    .sort((a, b) => a.date - b.date);
+  if (bars.length === 0) return [];
+  const session = day(bars[bars.length - 1].date);
+  return bars.filter((bar) => day(bar.date) === session);
+}
+
+/// Prices change while the market trades; once the last trade is over an hour old, checking every 15 minutes is waste.
+function priceTTL(body) {
+  const items = body && body.data;
+  if (!Array.isArray(items) || items.length === 0) return TTL.price;
+  const newest = Math.max(...items.map((item) => Date.parse(item.trade_last || item.date) || 0));
+  return Date.now() - newest > 60 * 60 * 1000 ? TTL.closedPrice : TTL.price;
+}
+
+/// Daily bars for one or five years: split-adjusted, with dividends from the same bars.
+async function dailyHistory(listing, years, env, ctx) {
+  const from = new Date(Date.now() - (years * 366 + 7) * 86400 * 1000).toISOString().slice(0, 10);
+  const pages = years > 1 ? [0, 1000] : [0];
+  const rows = [];
+  for (const offset of pages) {
+    const result = await vendor("eod", { symbols: listing.vendor, date_from: from, limit: 1000, offset, sort: "DESC" },
+                                years > 1 ? TTL.longHistory : TTL.history, env, ctx);
+    rows.push(...(result.data || []));
+    if ((result.data || []).length < 1000) break;
+  }
+  rows.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+  const first = rows[rows.length - 1] || {};
+  const pence = isPence(first.price_currency);
+  const scale = pence ? 0.01 : 1;
+
+  // Split adjustment: every price before a split is divided by the splits that came after it.
+  let factor = 1;
+  const adjusted = [];
+  for (let index = rows.length - 1; index >= 0; index--) {
+    const row = rows[index];
+    const bar = {
+      date: sessionSeconds(row.date),
+      open: Number(row.open ?? row.close) * scale / factor,
+      close: Number(row.close) * scale / factor,
+      volume: Number(row.volume || 0) * factor,
+      dividend: Number(row.dividend || 0) * scale / factor,
+    };
+    adjusted.push(bar);
+    const split = Number(row.split_factor || 1);
+    if (split > 0 && split !== 1) factor *= split;
+  }
+  adjusted.reverse();
+  const bars = adjusted.filter((bar) => bar.close > 0);
+  return {
+    bars,
+    name: first.name,
+    currency: pence ? "GBP" : (first.price_currency || "USD").toUpperCase(),
+    exchange: exchangeName(first.exchange_code || listing.mic || first.exchange),
+    assetType: assetType(first.asset_type),
+    dividends: bars.filter((bar) => bar.dividend > 0).map((bar) => ({ date: bar.date, amount: bar.dividend })),
+  };
+}
+
+/// The last close of every week, for five-year charts.
+function weekly(bars) {
+  const weeks = new Map();
+  for (const bar of bars) {
+    const date = new Date(bar.date * 1000);
+    const monday = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - ((date.getUTCDay() + 6) % 7)));
+    const key = monday.toISOString().slice(0, 10);
+    const existing = weeks.get(key);
+    weeks.set(key, existing ? { ...bar, open: existing.open, volume: existing.volume + bar.volume } : bar);
+  }
+  return [...weeks.values()];
 }
 
 // MARK: - Instant alerts
 
-const DELAY = 15 * 60;
-
 /// Stores a device's alerts, keeping when each one last fired so a re-sync doesn't fire it again.
 async function registerDevice(request, env) {
   const body = await request.json();
-  if (!body.token || !Array.isArray(body.alerts)) throw new Error("token and alerts required");
+  if (!body.token || !Array.isArray(body.alerts)) throw failure(400, "token and alerts required");
   const key = `device:${body.token}`;
   const previous = JSON.parse((await env.DEVICES.get(key)) || "{}");
   const fired = previous.fired || {};
@@ -193,9 +321,8 @@ async function registerDevice(request, env) {
   return { ok: true, alerts: body.alerts.length };
 }
 
-/// Every minute while US prices (15 minutes late) are moving: price each symbol once, push every crossed alert.
+/// Every 15 minutes on weekdays: price each alerted stock once, push every crossed alert.
 async function checkAlerts(env, ctx) {
-  if (!marketIsLive(new Date(Date.now() - DELAY * 1000))) return;
   const devices = [];
   let cursor;
   do {
@@ -209,14 +336,13 @@ async function checkAlerts(env, ctx) {
 
   const symbols = [...new Set(devices.flatMap((device) => device.alerts.map((alert) => alert.symbol)))];
   const prices = {};
-  await Promise.all(symbols.map(async (symbol) => {
-    const bars = await intradayBars(toVendor(symbol), env, ctx).catch(() => []);
-    const cutoff = Date.now() / 1000 - DELAY;
-    const older = bars.filter((bar) => bar.date <= cutoff);
-    if (older.length) prices[symbol] = older[older.length - 1].close;
-  }));
+  for (const symbol of symbols) {
+    const latest = await latestPrice(parse(symbol), env, ctx).catch(() => null);
+    // Only prices from the last hour: a stale price must never fire an alert.
+    if (latest && Date.now() / 1000 - latest.date < 60 * 60) prices[symbol] = latest.price;
+  }
 
-  const day = 20 * 60 * 60 * 1000;
+  const rest = 20 * 60 * 60 * 1000;
   for (const device of devices) {
     let changed = false;
     for (const alert of device.alerts) {
@@ -224,7 +350,7 @@ async function checkAlerts(env, ctx) {
       if (price === undefined) continue;
       const crossed = alert.below ? price <= alert.level : price >= alert.level;
       const last = device.fired[alert.id] || 0;
-      if (!crossed || Date.now() - last < day) continue;
+      if (!crossed || Date.now() - last < rest) continue;
       const formatted = new Intl.NumberFormat(device.locale.replace("_", "-"), { style: "currency", currency: alert.currency || "USD" }).format(price);
       const status = await sendPush(env, device, {
         aps: { alert: { title: alert.title, body: alert.body.replace("{price}", formatted) }, sound: "default", "thread-id": alert.symbol },
@@ -243,16 +369,6 @@ async function checkAlerts(env, ctx) {
     }
     if (changed) await env.DEVICES.put(`device:${device.token}`, JSON.stringify(device));
   }
-}
-
-/// Regular US hours, Monday to Friday, in New York time.
-function marketIsLive(date) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hour12: false,
-  }).formatToParts(date).map((part) => [part.type, part.value]));
-  if (parts.weekday === "Sat" || parts.weekday === "Sun") return false;
-  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
-  return minutes >= 9 * 60 + 30 && minutes <= 16 * 60;
 }
 
 // MARK: - APNs
@@ -295,67 +411,127 @@ function base64url(bytes) {
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// MARK: - Vendor access with edge caching
+// MARK: - Marketstack access, cached once for everyone
 
-async function intradayBars(vendorSymbol, env, ctx) {
-  const series = await vendor("time_series", { symbol: vendorSymbol, interval: "5min", outputsize: 100, timezone: "UTC" }, TTL.intraday, env, ctx);
-  return (series.values || []).slice().reverse().map((bar) => ({ date: seconds(bar.datetime), close: Number(bar.close) }));
+/// One Marketstack call, cached in KV. `ttl` is seconds, or a function of the answer that returns seconds.
+async function vendor(path, query, ttl, env, ctx) {
+  const key = `ms:${path}:${Object.entries(query).map(([k, v]) => `${k}=${v}`).join("&")}`;
+  return cached(key, ttl, env, ctx, async () => {
+    const url = new URL(`${VENDOR}/${path}`);
+    for (const [name, value] of Object.entries(query)) if (value !== null && value !== undefined) url.searchParams.set(name, value);
+    url.searchParams.set("access_key", env.MARKETSTACK_KEY);
+    const response = await fetch(url);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || body.error) {
+      const info = body.error ? `${body.error.code || ""} ${body.error.message || body.error.info || body.error.type || ""}` : `marketstack ${response.status}`;
+      throw failure(response.status === 404 ? 404 : 502, info.trim());
+    }
+    const symbols = query.symbols ? String(query.symbols).split(",").length : 1;
+    ctx.waitUntil(countRequests(env, symbols));
+    return body;
+  });
 }
 
-/// One vendor call, cached at the edge for `ttl` seconds. The key is never part of the cache key.
-async function vendor(path, query, ttl, env, ctx) {
-  const cacheURL = new URL(`https://cache.dipwise/${path}`);
-  for (const [key, value] of Object.entries(query)) cacheURL.searchParams.set(key, value);
-  const cacheKey = new Request(cacheURL.toString());
-  const cache = caches.default;
-  const hit = await cache.match(cacheKey);
-  if (hit) return hit.json();
+/// A value from KV while it's fresh, or freshly made. Past the daily budget, or if making it fails, the last stored
+/// value is used however old, so the app keeps working and the month's quota is never blown.
+async function cached(key, ttl, env, ctx, make) {
+  const store = env.CACHE || env.DEVICES;
+  const stored = await store.get(key, "json");
+  const now = Date.now() / 1000;
+  if (stored && now - stored.at < stored.ttl) return stored.body;
+  if (stored && key.startsWith("ms:") && (await usedToday(env)) >= budget(env)) return stored.body;
+  try {
+    const body = await make();
+    const seconds = typeof ttl === "function" ? ttl(body) : ttl;
+    ctx.waitUntil(store.put(key, JSON.stringify({ at: now, ttl: seconds, body }), { expirationTtl: KEEP }));
+    return body;
+  } catch (error) {
+    if (stored) return stored.body;
+    throw error;
+  }
+}
 
-  const vendorURL = new URL(`${VENDOR}/${path}`);
-  for (const [key, value] of Object.entries(query)) vendorURL.searchParams.set(key, value);
-  vendorURL.searchParams.set("apikey", env.TWELVE_DATA_KEY);
-  const response = await fetch(vendorURL);
-  const body = await response.json();
-  if (!response.ok || body.status === "error") throw new Error(body.message || `vendor ${response.status}`);
+function budget(env) {
+  return Number(env.DAILY_BUDGET || 3000);
+}
 
-  ctx.waitUntil(cache.put(cacheKey, new Response(JSON.stringify(body), { headers: { "cache-control": `public, max-age=${ttl}` } })));
-  return body;
+async function usedToday(env) {
+  const store = env.CACHE || env.DEVICES;
+  return Number((await store.get(`usage:${new Date().toISOString().slice(0, 10)}`)) || 0);
+}
+
+/// Marketstack counts every symbol in a request. KV isn't a perfect counter, which is fine for a safety margin.
+async function countRequests(env, count) {
+  const store = env.CACHE || env.DEVICES;
+  const key = `usage:${new Date().toISOString().slice(0, 10)}`;
+  const used = Number((await store.get(key)) || 0);
+  await store.put(key, String(used + count), { expirationTtl: 40 * 86400 });
+}
+
+// MARK: - Symbols
+
+/// The app's Yahoo-style symbol → what Marketstack calls it, and where it trades.
+function parse(symbol) {
+  const upper = INDEX_ETFS[symbol] || symbol.toUpperCase();
+  if (upper.startsWith("^") || /-USD$/.test(upper)) throw failure(404, "not available");
+  const dot = upper.lastIndexOf(".");
+  const suffix = dot > 0 ? upper.slice(dot + 1) : "";
+  const mic = EXCHANGES[suffix];
+  if (!mic) return { isUS: true, base: upper, vendor: upper, mic: null };
+  const base = upper.slice(0, dot);
+  return { isUS: false, base, vendor: `${base}.${MARKETSTACK_SUFFIX[suffix] || suffix}`, mic };
+}
+
+/// A Marketstack ticker and its exchange → the app's Yahoo-style symbol.
+function toApp(ticker, mic) {
+  if (US_EXCHANGES.has(mic)) return ticker.replace(/\.(?=[A-Z]$)/, "-");
+  const dot = ticker.lastIndexOf(".");
+  const base = dot > 0 ? ticker.slice(0, dot) : ticker;
+  const suffix = Object.keys(EXCHANGES).find((key) => EXCHANGES[key] === mic);
+  return suffix ? `${base}.${suffix}` : ticker;
+}
+
+function exchangeName(code) {
+  const names = { XNAS: "NASDAQ", XNYS: "NYSE", ARCX: "NYSE Arca", BATS: "Cboe", XETR: "Xetra", XFRA: "Frankfurt", XLON: "London",
+                  XAMS: "Amsterdam", XPAR: "Paris", XSWX: "SIX Swiss", XMIL: "Milan", XMAD: "Madrid", XWBO: "Vienna", XSTO: "Stockholm",
+                  XTSE: "Toronto", XJPX: "Tokyo", XHKG: "Hong Kong", XASX: "ASX" };
+  return names[code] || code || "";
+}
+
+function assetType(type) {
+  if (/ETF/i.test(type || "")) return "ETF";
+  if (/Index/i.test(type || "")) return "INDEX";
+  if (/Fund/i.test(type || "")) return "MUTUALFUND";
+  return "EQUITY";
+}
+
+function isPence(currency) {
+  return currency === "GBX" || currency === "GBp";
 }
 
 // MARK: - Helpers
 
-/// The app uses Yahoo-style symbols; Twelve Data has its own.
-function toVendor(symbol) {
-  if (symbol === "^GSPC") return "SPX";
-  if (symbol === "^IXIC") return "IXIC";
-  if (/^[A-Z]+-USD$/.test(symbol)) return symbol.replace("-", "/");
-  const suffixes = { ".L": ":LSE", ".DE": ":XETR", ".PA": ":XPAR", ".AS": ":XAMS", ".MI": ":XMIL", ".MC": ":XMAD", ".SW": ":XSWX", ".T": ":XTKS", ".KS": ":XKRX", ".TO": ":XTSE" };
-  for (const [suffix, mic] of Object.entries(suffixes)) {
-    if (symbol.endsWith(suffix)) return symbol.slice(0, -suffix.length) + mic;
-  }
-  return symbol;
-}
-
-function fromVendor(symbol, exchange) {
-  const suffixes = { LSE: ".L", XETR: ".DE", Euronext: ".PA", MTA: ".MI", BME: ".MC", SIX: ".SW", TSE: ".T", KRX: ".KS", TSX: ".TO" };
-  if (symbol.includes("/")) return symbol.replace("/", "-");
-  const suffix = suffixes[exchange];
-  return suffix ? symbol + suffix : symbol;
-}
-
-function assetType(type) {
-  if (/ETF/i.test(type)) return "ETF";
-  if (/Digital Currency|Crypto/i.test(type)) return "CRYPTOCURRENCY";
-  if (/Index/i.test(type)) return "INDEX";
-  if (/Fund/i.test(type)) return "MUTUALFUND";
-  return "EQUITY";
-}
-
-/// "2026-10-13" or "2026-10-13 15:45:00" (UTC) → seconds since 1970.
+/// An ISO 8601 date from Marketstack → seconds since 1970. Day-only dates are treated as that day's close.
 function seconds(text) {
   if (!text) return Math.floor(Date.now() / 1000);
-  const iso = text.length <= 10 ? `${text}T20:00:00Z` : `${text.replace(" ", "T")}Z`;
+  const iso = text.length <= 10 ? `${text}T20:00:00Z` : text.replace(/\+0000$/, "Z");
   return Math.floor(Date.parse(iso) / 1000);
+}
+
+/// An end-of-day bar's date → that session's US close, the way the app dates every daily bar.
+function sessionSeconds(text) {
+  return Math.floor(Date.parse(`${String(text).slice(0, 10)}T20:00:00Z`) / 1000);
+}
+
+/// The calendar day of a timestamp, in UTC, for telling sessions apart.
+function day(time) {
+  return new Date(time * 1000).toISOString().slice(0, 10);
+}
+
+function failure(status, message) {
+  const error = new Error(message);
+  error.status = status;
+  return error;
 }
 
 function json(body, maxAge = 0) {

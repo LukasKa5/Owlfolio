@@ -45,6 +45,7 @@ struct ProEverywhereView: View {
             .contentShape(.rect)
             .onTapGesture { withAnimation(.smooth) { page = item.rawValue } }
             .accessibilityLabel(item.title)
+            .accessibilityAddTraits(item.rawValue == page ? [.isButton, .isSelected] : .isButton)
         }
       }
       .padding(.bottom, 8)

@@ -9,7 +9,7 @@ Dipwise: Stock Alert & Tracker
 Buy dips. No login needed
 
 ## Keywords (95/100)
-price,portfolio,watchlist,dividend,rsi,invest,market,etf,crypto,signal,widget,dip,buy,zone,desk
+price,portfolio,watchlist,dividend,rsi,invest,market,etf,xetra,signal,widget,dip,buy,zone,desk
 
 Words already in the name and subtitle (stock, alert, tracker, login) are indexed automatically, so they aren't repeated here. "Stock alert" and "stock tracker" are among the most searched finance phrases, which is why they lead the name.
 
@@ -39,10 +39,15 @@ NEVER MISS YOUR MOMENT
 • Dividend alerts
 Every alert comes with a one-line explanation from Dippy, so you always know what it does.
 
+US AND EUROPEAN MARKETS
+• US stocks and ETFs, plus the big exchanges in Europe and beyond: Xetra, London, Amsterdam, Paris, Zurich, Milan and more
+• Your world ETFs and savings-plan favorites, with zones and alerts like any stock
+• Prices refresh every 15 minutes, with a 1D chart for US stocks and ETFs
+
 YOUR PORTFOLIO, IN ONE CALM PLACE
 • Import positions from Robinhood, Fidelity, Charles Schwab, Vanguard, E*TRADE, Interactive Brokers, Trading 212, DEGIRO, or any spreadsheet
 • Value, today's move, total return, and dividend income in your own currency
-• Compare your portfolio with any ETF, index, stock, or crypto over any period (Pro)
+• Compare your portfolio with any ETF or stock over any period (Pro)
 • Your Profile: your investor DNA scored against the flock, the blind spots brokers watch for, and how often you go against the crowd (Pro)
 • Passive income planner: set a monthly income goal and see the year you reach it and what to invest each month (Pro)
 • Your Odds: a cone of where the price could go and the chance it reaches your buy or sell zone within 30 and 90 days, with the typical wait and the likely price range a month out (30-day buy odds free, everything else Pro)

@@ -18,10 +18,18 @@ struct StockDetailView: View {
   @State private var showsPlanBuilder = Router.startSheet == "plan"
   @State private var showsPaywall = false
   @State private var journalAlert: PriceAlert?
+  /// The big price grows with Dynamic Type, like the portfolio value on Home.
+  @ScaledMetric(relativeTo: .largeTitle) private var priceSize = 40.0
 
   init(symbol: String) {
     self.symbol = symbol
     _matches = Query(filter: #Predicate<Holding> { $0.symbol == symbol })
+    // Only US stocks and ETFs have a day of 5-minute prices; everything else opens on its week.
+    _period = State(initialValue: .preset(MarketData.hasIntradayChart(symbol) ? .day : .week))
+  }
+
+  private var ranges: [ChartRange] {
+    MarketData.hasIntradayChart(symbol) ? ChartRange.allCases : ChartRange.allCases.filter { $0 != .day }
   }
 
   @State private var isFollowing: Bool?
@@ -111,10 +119,6 @@ struct StockDetailView: View {
               }
             }
           } trailing: {
-            if let quote, let history = EarningsStore.shared.histories[symbol], history.next() != nil || !history.past.isEmpty {
-              EarningsCard(symbol: symbol, quote: quote, holding: holding, history: history, isPro: subscription.isPro)
-                .id("earnings")
-            }
             if let quote { keyStats(quote) }
             if holding.isOwned { positionSection(for: holding) }
             if let quote, !quote.dividends.isEmpty { dividendSection(quote, holding: holding) }
@@ -130,9 +134,9 @@ struct StockDetailView: View {
         #if DEBUG
         // Development only: `-scrollToOdds` opens the stock on its Your Odds card, for screenshots.
         let arguments = ProcessInfo.processInfo.arguments
-        guard arguments.contains("-scrollToOdds") || arguments.contains("-scrollToEarnings") else { return }
+        guard arguments.contains("-scrollToOdds") else { return }
         try? await Task.sleep(for: .seconds(1.5))
-        withAnimation(.smooth) { proxy.scrollTo(arguments.contains("-scrollToEarnings") ? "earnings" : "odds", anchor: UnitPoint(x: 0.5, y: 0.08)) }
+        withAnimation(.smooth) { proxy.scrollTo("odds", anchor: UnitPoint(x: 0.5, y: 0.08)) }
         #endif
       }
     }
@@ -167,7 +171,7 @@ struct StockDetailView: View {
           .lineLimit(1)
           .dipwiseScale(0.5)
         Text(selection.map { format(series.values[$0]) } ?? quote.map { format($0.price) } ?? "—")
-          .font(.system(size: 40, weight: .bold, design: .rounded))
+          .font(.system(size: priceSize, weight: .bold, design: .rounded))
           .monospacedDigit()
           .lineLimit(1)
           .dipwiseScale(0.5)
@@ -198,7 +202,7 @@ struct StockDetailView: View {
           .frame(maxWidth: .infinity, minHeight: 230)
       }
 
-      PeriodPicker(period: $period, earliest: Calendar.current.date(byAdding: .year, value: -5, to: .now) ?? .now)
+      PeriodPicker(period: $period, presets: ranges, earliest: Calendar.current.date(byAdding: .year, value: -5, to: .now) ?? .now)
     }
     .padding(20)
     .heroCardStyle()

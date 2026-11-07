@@ -60,25 +60,47 @@ struct StockLogo: Equatable {
 actor StockLogoStore {
   static let shared = StockLogoStore()
 
+  /// Your Brandfetch client ID, free at developers.brandfetch.com: its Logo API allows logos in a paid app, up to a
+  /// million requests a month. Nil shows the colorful monograms instead. Brandfetch asks apps not to store its logos,
+  /// so they're kept in memory only.
+  static let brandfetchClientID: String? = nil
+
   private var memory: [String: StockLogo] = [:]
   private var missing: Set<String> = []
 
   func logo(for symbol: String) async -> StockLogo? {
     let key = symbol.uppercased()
     if let cached = memory[key] { return cached }
-    if missing.contains(key) || key.hasPrefix("^") { return nil }
-    let file = LogoFile.url(for: key)
-    var data = try? Data(contentsOf: file)
-    // Square, icon-like tiles first, so every logo looks the same; a plain logo second.
-    let sources = ["https://assets.parqet.com/logos/symbol/\(key)?format=png&size=256",
-                   "https://financialmodelingprep.com/image-stock/\(key).png"]
-    for source in sources where data == nil {
-      guard let url = URL(string: source),
-            let (fetched, response) = try? await URLSession.shared.data(from: url),
-            (response as? HTTPURLResponse)?.statusCode == 200, fetched.count > 200, PlatformImage(data: fetched) != nil else { continue }
-      data = fetched
-      try? fetched.write(to: file)
+    if missing.contains(key) || !MarketData.isSupported(key) { return nil }
+    var data: Data?
+    if let client = Self.brandfetchClientID {
+      // Brandfetch knows companies by their home ticker, so SAP.DE asks for SAP.
+      let ticker = MarketData.exchangeSuffix(of: key).map { _ in String(key[..<(key.lastIndex(of: ".") ?? key.endIndex)]) } ?? key
+      if let url = URL(string: "https://cdn.brandfetch.io/ticker/\(ticker)/w/256/h/256/fallback/404/type/icon.png?c=\(client)") {
+        var request = URLRequest(url: url)
+        request.setValue("https://dipwise.app", forHTTPHeaderField: "Referer")
+        if let (fetched, response) = try? await URLSession.shared.data(for: request),
+           (response as? HTTPURLResponse)?.statusCode == 200, fetched.count > 200, PlatformImage(data: fetched) != nil {
+          data = fetched
+        }
+      }
     }
+    #if DEBUG
+    // Development and screenshots only: these logo services aren't licensed for the App Store.
+    if data == nil {
+      let file = LogoFile.url(for: key)
+      data = try? Data(contentsOf: file)
+      let sources = ["https://assets.parqet.com/logos/symbol/\(key)?format=png&size=256",
+                     "https://financialmodelingprep.com/image-stock/\(key).png"]
+      for source in sources where data == nil {
+        guard let url = URL(string: source),
+              let (fetched, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200, fetched.count > 200, PlatformImage(data: fetched) != nil else { continue }
+        data = fetched
+        try? fetched.write(to: file)
+      }
+    }
+    #endif
     guard let data, let image = PlatformImage(data: data) else {
       missing.insert(key)
       return nil

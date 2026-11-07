@@ -19,8 +19,8 @@ struct PortfolioView: View {
   @State private var showsLivePaywall = false
   /// Volatility, drawdown and beta over a year of prices, worked out once per price update, not on every redraw.
   @State private var cachedRisk: PortfolioRisk?
-  @AppStorage(BenchmarkChoice.symbolKey) private var benchmark = "^GSPC"
-  @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500"
+  @AppStorage(BenchmarkChoice.symbolKey) private var benchmark = Benchmark.symbol
+  @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500 (SPY)"
 
   private var summary: PortfolioSummary {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase, intraday: quotes.intraday)
@@ -44,7 +44,6 @@ struct PortfolioView: View {
             }
             allocationSection(summary)
             riskSection(summary)
-            earningsSection(summary)
             dividends(summary)
             movers(summary)
             buyingPower(summary)
@@ -65,7 +64,7 @@ struct PortfolioView: View {
     }
     .background(Palette.canvas)
     .task(id: RiskKey(updated: quotes.lastUpdated, count: holdings.count, currency: quotes.baseCurrency)) {
-      cachedRisk = PortfolioRisk.make(summary: summary, benchmark: quotes["^GSPC"])
+      cachedRisk = PortfolioRisk.make(summary: summary, benchmark: quotes[Benchmark.symbol])
     }
     .task(id: period) {
       // The benchmark's bars too, so the one-day comparison has something to compare with.
@@ -341,17 +340,6 @@ struct PortfolioView: View {
     }
   }
 
-  // MARK: Earnings
-
-  @ViewBuilder
-  private func earningsSection(_ summary: PortfolioSummary) -> some View {
-    let outlook = EarningsOutlook.make(positions: summary.positions.map { ($0.holding.symbol, $0.value, $0.weight, $0.quote) },
-                                       histories: EarningsStore.shared.histories)
-    if !outlook.items.isEmpty {
-      EarningsOutlookCard(outlook: outlook, isPro: subscription.isPro, money: money)
-    }
-  }
-
   // MARK: Risk
 
   @ViewBuilder
@@ -379,7 +367,7 @@ struct PortfolioView: View {
         .padding(18)
         .cardStyle()
         .proLocked(!subscription.isPro, message: "See how risky your portfolio really is with Pro", feature: .risk)
-        .task { await quotes.refresh(symbols: ["^GSPC"]) }
+        .task { await quotes.refresh(symbols: [Benchmark.symbol]) }
       }
     }
   }
@@ -666,6 +654,17 @@ private struct ComparisonChart: View {
     .chartXAxis(.hidden)
     .chartYAxis(.hidden)
     .accessibilityLabel("Your portfolio and the benchmark over the same period")
+    .accessibilityValue(spokenResult(points))
+  }
+
+  /// "You +4.2%, the benchmark +2.9%." What the two lines come to, for VoiceOver.
+  private func spokenResult(_ points: [Point]) -> String {
+    let format = FloatingPointFormatStyle<Double>.Percent().precision(.fractionLength(1)).sign(strategy: .always())
+    guard let you = points.last(where: { $0.series == "you" })?.change else { return "" }
+    guard let market = points.last(where: { $0.series == "benchmark" })?.change else {
+      return String(localized: "You \(you.formatted(format)).")
+    }
+    return String(localized: "You \(you.formatted(format)), the benchmark \(market.formatted(format)).")
   }
 
   private var points: [Point] {

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What a locked feature does. Each has a small demo that really responds to touch, on example numbers.
 enum LockedFeature: String, Identifiable, CaseIterable {
-  case signals, profile, income, compare, dividends, risk, crowd, investors, odds, earnings
+  case signals, profile, income, compare, dividends, risk, crowd, investors, odds
 
   var id: Self { self }
 
@@ -18,7 +18,6 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "See where the crowd is buying"
     case .investors: "See what top investors hold"
     case .odds: "See your odds before you wait"
-    case .earnings: "Know what earnings mean for your plan"
     }
   }
 
@@ -33,7 +32,6 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "Crowd report"
     case .investors: "Top investors"
     case .odds: "Your odds"
-    case .earnings: "Earnings outlook"
     }
   }
 
@@ -48,7 +46,6 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "person.3.fill"
     case .investors: "trophy.fill"
     case .odds: "dice.fill"
-    case .earnings: "chart.bar.doc.horizontal.fill"
     }
   }
 
@@ -85,9 +82,6 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .odds: [("dice.fill", "30 and 90 days", "The chance each buy and sell zone is reached."),
                  ("hourglass", "Typical wait", "How long reaching it usually takes."),
                  ("chart.line.uptrend.xyaxis", "Likely range", "Where the price could be in a month.")]
-    case .earnings: [("chart.bar.doc.horizontal.fill", "Every report", "Expected, actual, beat or miss, for eight quarters."),
-                     ("arrow.up.and.down", "Typical reaction", "How far the price usually moves the next day."),
-                     ("scope", "Your plan", "Whether a report could reach your zones, and what it means in money.")]
     }
   }
 
@@ -102,7 +96,6 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "Tap a stock."
     case .investors: "Tap an investor."
     case .odds: "Drag to move your buy price."
-    case .earnings: "Drag to see how far a report could reach."
     }
   }
 }
@@ -258,41 +251,11 @@ struct ProFeatureTour: View {
     case .crowd: CrowdDemo()
     case .investors: InvestorsDemo()
     case .odds: OddsDemo()
-    case .earnings: EarningsDemo()
     }
   }
 }
 
 // MARK: - Demos
-
-private struct EarningsDemo: View {
-  /// Reactions to the last eight reports.
-  private let moves = [-9.1, 6.2, -4.3, 11.5, -7.8, 3.1, -12.4, 5.6]
-  @State private var away = 6.0
-
-  private var hits: Int { moves.filter { $0 <= -away }.count }
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text("Your buy zone is \(Int(away))% below today's price. Past reports that fell this far:")
-        .font(.headline)
-      bigNumber(String(localized: "\(hits) of \(moves.count)"))
-        .animation(.snappy, value: hits)
-      HStack(alignment: .center, spacing: 6) {
-        ForEach(moves.indices, id: \.self) { index in
-          RoundedRectangle(cornerRadius: 4)
-            .fill(moves[index] <= -away ? Palette.buy : .white.opacity(0.2))
-            .frame(height: 12 + abs(moves[index]) * 5)
-            .frame(maxWidth: .infinity)
-        }
-      }
-      .frame(height: 76)
-      .accessibilityHidden(true)
-      Slider(value: $away, in: 2...14) { Text("Distance to your zone") }
-        .tint(Palette.buy)
-    }
-  }
-}
 
 private func bigNumber(_ text: String, color: Color = Palette.buy) -> some View {
   Text(text)

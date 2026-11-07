@@ -23,9 +23,6 @@ struct ProAdCard: View {
     var slides: [ProSlide] = []
     if let odds = closestOdds { slides.append(.odds(symbol: odds.symbol, chance: odds.chance)) }
     if summary.hasPositions { slides.append(.crash(loss: money(summary.totalValue * 0.2))) }
-    if let next = nextEarnings(summary) {
-      slides.append(.earnings(symbol: next.symbol, date: next.date, swing: next.swing.map(money)))
-    }
     if summary.annualDividendIncome > 0 { slides.append(.income(yearly: money(summary.annualDividendIncome))) }
     slides.append(.alerts)
     slides.append(.market)
@@ -43,16 +40,6 @@ struct ProAdCard: View {
       }
       .min { $0.distance < $1.distance }
       .map { ($0.symbol, $0.chance) }
-  }
-
-  /// The next report among the stocks the user owns, and what a typical reaction would mean in money.
-  private func nextEarnings(_ summary: PortfolioSummary) -> (symbol: String, date: Date, swing: Double?)? {
-    summary.positions.compactMap { position -> (symbol: String, date: Date, swing: Double?)? in
-      guard let history = EarningsStore.shared.histories[position.holding.symbol], let next = history.next(),
-            next.date < .now.addingTimeInterval(45 * 86_400) else { return nil }
-      return (position.holding.symbol, next.date, history.typicalMove(quote: position.quote).map { $0 * position.value })
-    }
-    .min { $0.date < $1.date }
   }
 
   var body: some View {
@@ -157,7 +144,6 @@ struct ProAdCard: View {
 private enum ProSlide {
   case odds(symbol: String, chance: Double)
   case crash(loss: String)
-  case earnings(symbol: String, date: Date, swing: String?)
   case income(yearly: String)
   case alerts
   case market
@@ -169,7 +155,6 @@ private enum ProSlide {
     case .crash: "Crash test"
     case .alerts: "Smart alerts"
     case .market: "You vs the market"
-    case .earnings: "Earnings outlook"
     case .income: "Dividend calendar"
     case .investors: "Top investors"
     }
@@ -229,24 +214,6 @@ private enum ProSlide {
               .offset(y: isShown ? 0 : 8)
               .animation(.smooth.delay(Double(index) * 0.06), value: isShown)
           }
-        }
-      }
-    case .earnings(let symbol, let date, let swing):
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Earnings outlook").font(.caption.weight(.bold)).foregroundStyle(Palette.amber)
-        Text("\(symbol) reports \(date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))").font(.headline)
-        if let swing {
-          Text(swing)
-            .font(.system(.title, design: .rounded, weight: .bold).monospacedDigit())
-            .foregroundStyle(Palette.amber)
-            .opacity(isShown ? 1 : 0)
-          Text("is how much a typical reaction moves your position. Pro shows every past report and whether this one could reach your plan.")
-            .font(.footnote).foregroundStyle(.white.opacity(0.8))
-            .fixedSize(horizontal: false, vertical: true)
-        } else {
-          Text("Pro shows every past report, the typical reaction, and whether this one could reach your plan.")
-            .font(.subheadline).foregroundStyle(.white.opacity(0.8))
-            .fixedSize(horizontal: false, vertical: true)
         }
       }
     case .income(let yearly):

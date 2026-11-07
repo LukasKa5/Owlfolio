@@ -1,30 +1,41 @@
 import SwiftUI
 
-/// What the portfolio is compared with: any index, ETF, stock, or crypto, chosen by the user.
+/// What the portfolio is compared with: any ETF or stock, chosen by the user. Indexes are followed through ETFs.
 struct BenchmarkChoice: Hashable, Identifiable {
   var symbol: String
   var name: String
   var id: String { symbol }
 
   static let presets: [BenchmarkChoice] = [
-    BenchmarkChoice(symbol: "^GSPC", name: "S&P 500"),
+    BenchmarkChoice(symbol: "SPY", name: "S&P 500 (SPY)"),
     BenchmarkChoice(symbol: "QQQ", name: "Nasdaq 100 (QQQ)"),
     BenchmarkChoice(symbol: "VTI", name: "Total US Market (VTI)"),
     BenchmarkChoice(symbol: "VT", name: "Total World (VT)"),
     BenchmarkChoice(symbol: "VWCE.DE", name: "FTSE All-World (VWCE)"),
     BenchmarkChoice(symbol: "SCHD", name: "US Dividend (SCHD)"),
     BenchmarkChoice(symbol: "VGK", name: "Europe (VGK)"),
-    BenchmarkChoice(symbol: "BTC-USD", name: "Bitcoin"),
   ]
 
   static let symbolKey = "benchmark.symbol"
   static let nameKey = "benchmark.name"
+
+  /// Older versions could compare with an index level or with crypto, which the data plan doesn't carry: indexes move
+  /// to the ETF that tracks them, anything else back to the S&P 500.
+  static func migrateToSupportedSymbol() {
+    let defaults = UserDefaults.standard
+    guard let saved = defaults.string(forKey: symbolKey) else { return }
+    let tracked = MarketData.trackingETF(for: saved)
+    guard tracked != saved || !MarketData.isSupported(saved) else { return }
+    let choice = presets.first { $0.symbol == tracked } ?? presets[0]
+    defaults.set(choice.symbol, forKey: symbolKey)
+    defaults.set(choice.name, forKey: nameKey)
+  }
 }
 
 /// A menu of popular benchmarks, plus a search for any stock or ETF.
 struct BenchmarkMenu: View {
-  @AppStorage(BenchmarkChoice.symbolKey) private var symbol = "^GSPC"
-  @AppStorage(BenchmarkChoice.nameKey) private var name = "S&P 500"
+  @AppStorage(BenchmarkChoice.symbolKey) private var symbol = Benchmark.symbol
+  @AppStorage(BenchmarkChoice.nameKey) private var name = "S&P 500 (SPY)"
   @State private var showsSearch = false
 
   var body: some View {
@@ -91,10 +102,10 @@ private struct BenchmarkSearch: View {
       .overlay {
         if results.isEmpty {
           ContentUnavailableView("Compare With Anything", systemImage: "chart.line.uptrend.xyaxis",
-                                 description: Text("Search for an ETF, index, stock, or crypto."))
+                                 description: Text("Search for an ETF or a stock."))
         }
       }
-      .searchable(text: $query, placement: .dipwiseDrawer, prompt: "ETF, index, or stock")
+      .searchable(text: $query, placement: .dipwiseDrawer, prompt: "ETF or stock")
       .task(id: query) {
         let text = query.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { results = []; return }

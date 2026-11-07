@@ -32,6 +32,7 @@ struct DipwiseApp: App {
         .environment(progress)
         .environment(Router.shared)
         .task {
+          BenchmarkChoice.migrateToSupportedSymbol()
           subscription.start()
           SettingsSync.start()
         }

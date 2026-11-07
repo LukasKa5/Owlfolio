@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Desk Mode: a live, hands-on stock tracker for iPhone Duo standing like a tent on a desk, using its whole outer
 /// display edge to edge and stepping around only the camera. Along the top: the time, the market's countdown, and
-/// the three big indexes. On the left: the portfolio with a chart you can scrub. On the right: a heatmap of your
+/// the three big indexes, followed through the ETFs that track them. On the left: the portfolio with a chart you can scrub. On the right: a heatmap of your
 /// stocks sized by how much you hold and colored by today's move, your closest plans, or the flock. Tap any stock for
 /// its chart, plan, and crowd. Your stocks run along the bottom like a ticker. The screen stays awake while it's open.
 struct DeskModeView: View {
@@ -46,7 +46,7 @@ struct DeskModeView: View {
     }
   }
 
-  private static let indexes: [(symbol: String, name: String)] = [("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq"), ("^DJI", "Dow")]
+  private static let indexes: [(symbol: String, name: String)] = [("SPY", "S&P 500"), ("QQQ", "Nasdaq 100"), ("DIA", "Dow")]
 
   private var pages: [Page] { flock.isAvailable ? Page.allCases : [.heatmap, .plans] }
 

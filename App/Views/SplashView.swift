@@ -23,6 +23,8 @@ struct SplashView: View {
     .onTapGesture { finish() }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("Dipwise")
+    .accessibilityAddTraits(.isButton)
+    .accessibilityHint("Skips the intro")
     .task { await play() }
   }
 

@@ -157,7 +157,7 @@ struct MarketingRenders: View {
   private func renderDesk() async {
     let holdings = (try? modelContext.fetch(FetchDescriptor<Holding>())) ?? []
     await quotes.refresh(symbols: holdings.map(\.symbol))
-    await quotes.refresh(symbols: ["^GSPC", "^IXIC", "^DJI"])
+    await quotes.refresh(symbols: ["SPY", "QQQ", "DIA"])
     await flock.loadOverview()
     await flock.loadSentiment()
     try? await Task.sleep(for: .seconds(2))

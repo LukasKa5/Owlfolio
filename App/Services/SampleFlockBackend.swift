@@ -8,7 +8,7 @@ struct SampleFlockBackend: FlockBackend {
   static let universe: [(String, Double)] = [
     ("NVDA", 182), ("TSLA", 375), ("AAPL", 247), ("MSFT", 512), ("AMZN", 222), ("META", 712), ("GOOGL", 245),
     ("PLTR", 178), ("AMD", 165), ("ASML", 980), ("NFLX", 1210), ("COIN", 330), ("O", 57), ("KO", 68),
-    ("VOO", 610), ("BTC-USD", 121000), ("SHOP", 150), ("UBER", 96),
+    ("VOO", 610), ("COST", 905), ("SHOP", 150), ("UBER", 96),
   ]
 
   func entries(for symbol: String, near price: Double) async throws -> [FlockEntry] {
@@ -95,7 +95,7 @@ struct SampleFlockBackend: FlockBackend {
     // How likely each stock is to be in a portfolio: the big names more often.
     let popularity: [String: Double] = [
       "NVDA": 0.62, "AAPL": 0.55, "MSFT": 0.5, "VOO": 0.46, "AMZN": 0.42, "GOOGL": 0.38, "TSLA": 0.36, "META": 0.33,
-      "PLTR": 0.24, "AMD": 0.22, "ASML": 0.12, "NFLX": 0.14, "COIN": 0.1, "O": 0.16, "KO": 0.15, "BTC-USD": 0.18,
+      "PLTR": 0.24, "AMD": 0.22, "ASML": 0.12, "NFLX": 0.14, "COIN": 0.1, "O": 0.16, "KO": 0.15, 
       "SHOP": 0.08, "UBER": 0.1,
     ]
     let symbols = universe.map(\.0)

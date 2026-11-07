@@ -17,17 +17,20 @@ struct ClosestPlanIntent: AppIntent {
   }
 }
 
-/// "Who reports next?" Answered from the earnings Dipwise last loaded.
-struct NextEarningsIntent: AppIntent {
-  static let title: LocalizedStringResource = "Next Earnings"
-  static let description = IntentDescription("Tells you which of your stocks reports earnings next.")
+/// "Who pays me next?" The next expected dividend among the stocks you own, from the prices Dipwise last saw.
+struct NextDividendIntent: AppIntent {
+  static let title: LocalizedStringResource = "Next Dividend"
+  static let description = IntentDescription("Tells you which of your stocks pays a dividend next.")
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let upcoming = await EarningsStore.shared.histories.compactMap { symbol, history in history.next().map { (symbol, $0) } }
+    let quotes = TargetSnapshotStore.loadQuotes()
+    let upcoming = TargetSnapshotStore.loadStocks()
+      .filter { ($0.shares ?? 0) > 0 }
+      .compactMap { stock in quotes[stock.symbol]?.projectedDividends.first.map { (stock.symbol, $0) } }
     guard let next = upcoming.min(by: { $0.1.date < $1.1.date }) else {
-      return .result(dialog: "No earnings coming up for your stocks.")
+      return .result(dialog: "None of your stocks pays a dividend in the next year.")
     }
-    return .result(dialog: "\(next.0) reports on \(next.1.date.formatted(date: .abbreviated, time: .omitted)).")
+    return .result(dialog: "\(next.0) should pay about \(next.1.amount.formatted(.number.precision(.fractionLength(2)))) a share around \(next.1.date.formatted(.dateTime.month(.wide).day())).")
   }
 }
 
@@ -80,8 +83,8 @@ struct DipwiseShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
     AppShortcut(intent: ClosestPlanIntent(), phrases: ["What's closest to my zone in \(.applicationName)", "Check my plans in \(.applicationName)"],
                 shortTitle: "Closest Plan", systemImageName: "scope")
-    AppShortcut(intent: NextEarningsIntent(), phrases: ["Who reports next in \(.applicationName)", "Next earnings in \(.applicationName)"],
-                shortTitle: "Next Earnings", systemImageName: "calendar")
+    AppShortcut(intent: NextDividendIntent(), phrases: ["Who pays me next in \(.applicationName)", "Next dividend in \(.applicationName)"],
+                shortTitle: "Next Dividend", systemImageName: "calendar")
     AppShortcut(intent: PortfolioTodayIntent(), phrases: ["How's my portfolio in \(.applicationName)", "How is my portfolio doing in \(.applicationName)", "My portfolio today in \(.applicationName)"],
                 shortTitle: "Portfolio Today", systemImageName: "chart.line.uptrend.xyaxis")
     AppShortcut(intent: BiggestMoverIntent(), phrases: ["What's moving in \(.applicationName)", "Biggest mover in \(.applicationName)"],

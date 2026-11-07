@@ -30,8 +30,8 @@ struct PortfolioActivityAttributes: ActivityAttributes {
     var mover: String?
     /// The nearest plan, like "AMZN buy zone 3.6%".
     var closestPlan: String?
-    /// The next report among the user's stocks, like "NVDA Tue, Nov 3".
-    var nextEarnings: String?
+    /// The next expected dividend among the user's stocks, like "KO Nov 14".
+    var nextDividend: String?
     var updatedAt: Date
   }
 }
@@ -68,7 +68,7 @@ struct PortfolioActivityView: View {
           HStack(alignment: .top, spacing: 8) {
             detail("Biggest move", state.mover)
             detail("Closest plan", state.closestPlan)
-            detail("Earnings", state.nextEarnings)
+            detail("Next dividend", state.nextDividend)
           }
           Text("Prices 15 min delayed · \(state.updatedAt, format: .dateTime.hour().minute())")
             .font(.caption2)

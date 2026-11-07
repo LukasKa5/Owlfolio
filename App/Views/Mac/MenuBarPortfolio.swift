@@ -94,7 +94,6 @@ struct MenuBarPortfolio: View {
     .environment(\.colorScheme, .dark)
     .task {
       await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock)
-      await EarningsStore.shared.load(symbols: holdings.map(\.symbol))
     }
   }
 
@@ -176,14 +175,16 @@ struct MenuBarPortfolio: View {
                 alert.kind.side.color)
           }
         }
-      case .earnings:
-        let outlook = EarningsOutlook.make(positions: holdings.compactMap { holding in
-          quotes[holding.symbol].map { (symbol: holding.symbol, value: quotes.toBase(holding.value(at: $0.price), from: $0.currency) ?? 0, weight: 0, quote: $0) }
-        }, histories: EarningsStore.shared.histories, days: 45)
-        if outlook.items.isEmpty { hint("No earnings coming up for your stocks.") }
-        ForEach(outlook.items.prefix(5), id: \.symbol) { item in
-          row(item.symbol, item.report.estimate.map { String(localized: "Expected \($0.formatted(.currency(code: quotes[item.symbol]?.currency ?? "USD")))") } ?? "",
-              item.report.date.formatted(.dateTime.month(.abbreviated).day()), .primary)
+      case .dividends:
+        let upcoming = holdings.filter(\.isOwned).compactMap { holding -> (symbol: String, payment: DividendPayment, currency: String)? in
+          guard let quote = quotes[holding.symbol], let next = quote.projectedDividends.first else { return nil }
+          return (holding.symbol, next, quote.currency)
+        }
+        .sorted { $0.payment.date < $1.payment.date }
+        if upcoming.isEmpty { hint("None of your stocks pays a dividend in the next year.") }
+        ForEach(upcoming.prefix(5), id: \.symbol) { item in
+          row(item.symbol, String(localized: "About \(item.payment.amount.formatted(.currency(code: item.currency))) a share"),
+              item.payment.date.formatted(.dateTime.month(.abbreviated).day()), .primary)
         }
       }
     }
@@ -217,14 +218,14 @@ struct MenuBarPortfolio: View {
 }
 
 enum MenuBarSection: String, CaseIterable, Identifiable {
-  case movers, plans, earnings
+  case movers, plans, dividends
 
   var id: Self { self }
   var title: LocalizedStringKey {
     switch self {
     case .movers: "Movers"
     case .plans: "Plans"
-    case .earnings: "Earnings"
+    case .dividends: "Dividends"
     }
   }
 }

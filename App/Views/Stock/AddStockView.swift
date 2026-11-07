@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Search for a stock, ETF, or crypto and start watching it.
+/// Search for a stock or ETF on any major exchange and start watching it.
 struct AddStockView: View {
   var onAdded: (String) -> Void
   @Environment(\.dismiss) private var dismiss
@@ -12,7 +12,29 @@ struct AddStockView: View {
   @State private var searchFailed = false
   @State private var path: [SymbolMatch] = []
 
-  private static let popular: [SymbolMatch] = [
+  /// What people around here buy most: in Germany, Austria and Switzerland that starts with the world ETFs of their
+  /// savings plans, on Xetra.
+  private static var popular: [SymbolMatch] {
+    let region = Locale.current.region?.identifier ?? ""
+    return ["DE", "AT", "CH", "LI", "LU"].contains(region) ? european + global : global
+  }
+
+  private static let european: [SymbolMatch] = [
+    SymbolMatch(symbol: "EUNL.DE", name: "iShares Core MSCI World", exchange: "Xetra", type: "ETF"),
+    SymbolMatch(symbol: "VWCE.DE", name: "Vanguard FTSE All-World", exchange: "Xetra", type: "ETF"),
+    SymbolMatch(symbol: "SAP.DE", name: "SAP SE", exchange: "Xetra", type: "Equity"),
+  ]
+
+  /// "Stock" in the person's language for the type names search sources use.
+  fileprivate static func typeName(_ raw: String) -> String {
+    switch raw.lowercased() {
+    case "equity", "stock", "common stock": String(localized: "Stock")
+    case "mutual fund", "mutualfund", "fund": String(localized: "Fund")
+    default: raw
+    }
+  }
+
+  private static let global: [SymbolMatch] = [
     SymbolMatch(symbol: "AAPL", name: "Apple Inc.", exchange: "NASDAQ", type: "Equity"),
     SymbolMatch(symbol: "NVDA", name: "NVIDIA Corporation", exchange: "NASDAQ", type: "Equity"),
     SymbolMatch(symbol: "MSFT", name: "Microsoft Corporation", exchange: "NASDAQ", type: "Equity"),
@@ -20,7 +42,6 @@ struct AddStockView: View {
     SymbolMatch(symbol: "AMZN", name: "Amazon.com, Inc.", exchange: "NASDAQ", type: "Equity"),
     SymbolMatch(symbol: "GOOGL", name: "Alphabet Inc.", exchange: "NASDAQ", type: "Equity"),
     SymbolMatch(symbol: "VOO", name: "Vanguard S&P 500 ETF", exchange: "NYSE Arca", type: "ETF"),
-    SymbolMatch(symbol: "BTC-USD", name: "Bitcoin USD", exchange: "CCC", type: "Cryptocurrency"),
   ]
 
   var body: some View {
@@ -144,7 +165,7 @@ private struct SymbolRow: View {
           .font(.caption.bold())
           .foregroundStyle(Palette.secondaryText)
       } else {
-        Text([match.type, match.exchange].filter { !$0.isEmpty }.joined(separator: " · "))
+        Text([AddStockView.typeName(match.type), match.exchange].filter { !$0.isEmpty }.joined(separator: " · "))
           .font(.caption)
           .foregroundStyle(Palette.secondaryText)
       }

@@ -124,7 +124,7 @@ def keycap(canvas, x, y, text, label):
 
 
 def build(raw, out):
-    names = ["1-menu-bar", "2-dashboard", "3-plans", "4-earnings", "5-flock", "6-portfolio", "7-keyboard", "8-promise"]
+    names = ["1-menu-bar", "2-dashboard", "3-plans", "4-stock", "5-flock", "6-portfolio", "7-keyboard", "8-promise"]
     story = c.ForestStory((W, H), len(names), 760)
 
     # 1. What no phone app can do: it's on screen all day.
@@ -142,7 +142,7 @@ def build(raw, out):
     # 2-5. The window, full size.
     standard(story, raw, 1, "home", "Home", "Dipwise", "Your money and your plans, *side by side.*", None, "look-right")
     standard(story, raw, 2, "alerts", "Alerts", "Alerts", "Set your price. *Close the window.*", "Dippy keeps watching from the menu bar and tells you when it's time.", "look-down")
-    standard(story, raw, 3, "stock", "Home", "NVDA", "See *earnings* coming.", "Expected, actual, and what a typical reaction means for your position.", "surprise")
+    standard(story, raw, 3, "stock", "Home", "NVDA", "Every stock, *one plan.*", "Your zones, your odds, your position and its dividends, on one page.", "surprise")
     standard(story, raw, 4, "flock", "Flock", "Flock", "Is the crowd *scared or greedy?*", "Anonymous investors, their zones, and the market's mood.")
     standard(story, raw, 5, "portfolio", "Home", "Portfolio", "See what you *really made.*", "Your return, your risk, and how you compare with the market.", "wink")
 

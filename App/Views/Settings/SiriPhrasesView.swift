@@ -9,8 +9,8 @@ struct SiriPhrasesView: View {
      "Which stock is nearest its buy or sell zone, and how far it has to go."),
     ("arrow.up.arrow.down", "Today's biggest move", ["“What's moving in Dipwise?”", "“Biggest mover in Dipwise”"],
      "The stock you follow that moved most today."),
-    ("calendar", "Earnings", ["“Who reports next in Dipwise?”", "“Next earnings in Dipwise”"],
-     "Which of your stocks reports earnings next, and when."),
+    ("calendar", "Dividends", ["“Who pays me next in Dipwise?”", "“Next dividend in Dipwise”"],
+     "Which of your stocks pays a dividend next, about how much, and when."),
     ("person.3.fill", "The Flock", ["“How does the flock feel in Dipwise?”", "“Flock mood in Dipwise”"],
      "How bullish Dipwise investors are this week."),
   ]

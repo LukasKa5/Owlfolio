@@ -49,7 +49,7 @@ struct MarketingSceneView: View {
         #if os(iOS)
         VStack {
           PortfolioActivityView(state: .init(value: "$122,064.60", dayAmount: "+$554.13", dayChange: 0.0046, mover: "META +2.6%",
-                                             closestPlan: "AMZN 3.6%", nextEarnings: "NVDA Nov 3", updatedAt: .now))
+                                             closestPlan: "AMZN 3.6%", nextDividend: "KO Nov 14", updatedAt: .now))
             .background(Glance.background, in: .rect(cornerRadius: 22))
             .frame(width: 370)
             .padding(.top, 200)

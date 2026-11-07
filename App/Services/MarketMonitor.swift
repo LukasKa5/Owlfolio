@@ -33,7 +33,6 @@ enum MarketMonitor {
        !summary.positions.contains(where: { $0.quote.isShowingLastSession }) {
       await NotificationManager.postBigDay(change: summary.dayChange, amount: quotes.formatBase(abs(summary.dayChangeAmount)))
     }
-    await EarningsStore.shared.load(symbols: holdings.map(\.symbol))
     await ZoneActivityManager.update(holdings: holdings, quotes: quotes.quotes)
     await PortfolioActivityManager.update(PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase),
                                           format: quotes.formatBase)

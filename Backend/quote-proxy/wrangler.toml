@@ -2,22 +2,31 @@ name = "dipwise-quotes"
 main = "worker.js"
 compatibility_date = "2026-10-01"
 
-# Checks every device's price alerts once a minute and pushes the moment one is reached.
+# Checks every device's price alerts every 15 minutes on weekdays, matching how often prices refresh.
 [triggers]
-crons = ["* * * * *"]
+crons = ["*/15 * * * 1-5"]
 
-# Each device's push token and price-level alerts. Create it once with:
+# Each device's push token and alerts, and accounts. Create it once with:
 #   npx wrangler kv namespace create DEVICES
 # and paste the id it prints here.
 [[kv_namespaces]]
 binding = "DEVICES"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
+# Marketstack answers, cached once for everyone. Create it once with:
+#   npx wrangler kv namespace create CACHE
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_CACHE_NAMESPACE_ID"
+
 [vars]
 BUNDLE_ID = "app.bitrig.lukaskaniansky.dipwise"
+# Marketstack requests a day before the worker serves cached answers only. 3,000 × 31 days stays under the
+# Professional plan's 100,000 a month.
+DAILY_BUDGET = "3000"
 
 # Secrets, never in this file:
-#   npx wrangler secret put TWELVE_DATA_KEY
+#   npx wrangler secret put MARKETSTACK_KEY
 #   npx wrangler secret put APNS_KEY        (the .p8 file's contents)
 #   npx wrangler secret put APNS_KEY_ID
 #   npx wrangler secret put APNS_TEAM_ID

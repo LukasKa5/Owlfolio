@@ -188,6 +188,9 @@ struct InteractiveChart: View {
     .accessibilityElement()
     .accessibilityLabel("Price chart")
     .accessibilityValue(summary)
+    .accessibilityChartDescriptor(PriceAudioGraph(title: String(localized: "Price chart"), values: values, dates: dates) {
+      $0.formatted(.number.precision(.fractionLength(2)))
+    })
     .accessibilityAdjustableAction { direction in
       let current = selectedIndex ?? values.count - 1
       switch direction {
@@ -226,7 +229,8 @@ struct InteractiveChart: View {
 
   private var summary: String {
     guard let first = values.first, let last = values.last, let low = values.min() else { return "" }
-    let change = (last / first - 1).formatted(.percent.precision(.fractionLength(1)))
-    return "Changed \(change) over the period. Low \(low.formatted(.number.precision(.fractionLength(2)))), now \(last.formatted(.number.precision(.fractionLength(2))))."
+    let change = (last / first - 1).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
+    let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(2))
+    return String(localized: "\(change) over the period. Low \(low.formatted(format)), now \(last.formatted(format)).")
   }
 }

@@ -30,6 +30,11 @@ enum DemoPortfolio {
       context.insert(holding)
       bySymbol[item.0] = holding
     }
+    // `-alsoWatch SAP.DE` adds one more stock to watch, such as a European listing.
+    let arguments = ProcessInfo.processInfo.arguments
+    if let index = arguments.firstIndex(of: "-alsoWatch"), arguments.indices.contains(index + 1) {
+      context.insert(Holding(symbol: arguments[index + 1], name: arguments[index + 1], shares: 0, averageCost: 0))
+    }
     for zone in zones {
       let alert = PriceAlert(rule: AlertRule(kind: .buyZone, lower: zone.1, upper: zone.2), priceAtCreation: zone.2 * 1.08)
       alert.holding = bySymbol[zone.0]
