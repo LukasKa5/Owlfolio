@@ -34,7 +34,10 @@ struct HeroCard: View {
       header
 
       if values.count > 1 {
-        InteractiveChart(values: values, dates: dates, owlMood: mood, selectedIndex: $selectedIndex)
+        // On one day the line takes the color of the day's change, so a day that's up never draws red because it
+        // opened higher than it closed.
+        InteractiveChart(values: values, dates: dates, lineColor: isIntraday ? change.map { $0 >= 0 ? Palette.gain : Palette.loss } : nil,
+                         owlMood: mood, selectedIndex: $selectedIndex)
           .frame(height: 190)
       } else {
         HStack {

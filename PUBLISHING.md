@@ -17,15 +17,14 @@ Pick one record, then tell Claude which so it can connect this project and line 
 | App Privacy answers | App Store Connect > App Privacy | Required; cover the Flock's anonymous data and accounts |
 | Paid Apple Developer Program, paid apps agreement, tax and bank | App Store Connect > Business | Needed to sell Pro |
 | Pro products: `dipwise.pro.monthly` €6.99, `dipwise.pro.yearly` €49.99 with 7-day trial, `dipwise.pro.lifetime` €149.99 | App Store Connect | Submit with the first build, each with a paywall review screenshot |
-| Licensed market data | Deploy `Backend/quote-proxy` with a paid data key, then set `MarketData.proxyURL` | Yahoo's unofficial API isn't licensed for a commercial app |
+| Licensed market data | Subscribe to Marketstack Professional, deploy `Backend/quote-proxy` (steps in its README), then set `MarketData.proxyURL` | Release builds have no prices without it; Yahoo is only used in development builds |
 | Flock and iCloud sync in Production | CloudKit Console > Deploy Schema Changes, after running a debug build once signed in to iCloud so the private Holding and PriceAlert records exist | TestFlight and App Store builds can't use the Flock or sync without it |
 
 ## 3. Needed for what the screenshots and listing promise
 
 - **Instant alerts:** in the same worker, create the KV namespace (the id in `wrangler.toml` is a placeholder) and add the APNs secrets. Until then alerts depend on background refresh, so check the "the moment it dips" wording against how it really behaves.
-- **Earnings:** the data plan must include Twelve Data's earnings endpoint, and `/earnings` has never run live. Without it, release builds show no earnings, so remove the earnings screenshot.
 - **Accounts:** deploy the worker, add password reset (needs an email service), set `GoogleAuth.clientID`, and revoke Apple sign-in on deletion. If any of this slips, hide email and Google sign-in for launch.
-- **Logos:** check the terms of Parqet's logo service and financialmodelingprep.com, or move to a licensed source.
+- **Logos:** register for a free Brandfetch client ID (developers.brandfetch.com) and set `StockLogoStore.brandfetchClientID`. Without it, release builds show monograms; development builds still use the unlicensed sources for screenshots.
 - **Flock's first weeks:** the Flock screenshots use sample members and the real Flock starts empty. Decide how you'll seed it, or lead with other features until it has members.
 
 ## 4. Test on real devices

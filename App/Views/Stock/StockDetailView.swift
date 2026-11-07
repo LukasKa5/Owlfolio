@@ -193,6 +193,7 @@ struct StockDetailView: View {
         InteractiveChart(
           values: series.values,
           dates: series.dates,
+          lineColor: period == .preset(.day) ? quote.map { $0.change >= 0 ? Palette.gain : Palette.loss } : nil,
           owlSize: 44,
           selectedIndex: $selectedIndex
         )

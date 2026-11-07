@@ -1,5 +1,7 @@
 # What Dipwise needs to run, and what it costs
 
+> **Decided, November 7:** Dipwise launches on Marketstack Professional ($49.99 a month) through the rewritten quote proxy. Total running cost is about **$55–60 a month** (Marketstack, Cloudflare $5, everything else free), paid off by roughly 20 yearly subscribers. The Twelve Data rows below are kept for comparison.
+
 _November 2026. Prices come from vendor pages and third-party reviews that sometimes disagree. Get the data license quote in writing before relying on it._
 
 | Need | Provider | Monthly cost | Status |

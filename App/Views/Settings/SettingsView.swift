@@ -25,7 +25,7 @@ struct SettingsView: View {
   @Environment(\.openURL) private var openURL
   @Environment(\.requestReview) private var requestReview
   @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
-  @State private var showsPaywall = false
+  @State private var showsPaywall = Router.startSheet == "paywall"
   @State private var showsImport = false
   @State private var showsManageSubscription = false
   @State private var showsRedeemCode = false

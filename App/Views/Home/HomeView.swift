@@ -25,6 +25,21 @@ struct HomeView: View {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase, intraday: quotes.intraday)
   }
 
+  @ViewBuilder
+  private var briefBanner: some View {
+    if showsBrief && !progress.isBriefDoneToday && briefHiddenDay != Self.today {
+      BriefBanner(streak: progress.streak) {
+        router.showsBrief = true
+      } dismissForToday: {
+        withAnimation(.smooth) { briefHiddenDay = Self.today }
+      } turnOff: {
+        withAnimation(.smooth) { showsBrief = false }
+        Task { await NotificationManager.scheduleBriefReminders(streak: 0, skipToday: true) }
+      }
+      .transition(.opacity)
+    }
+  }
+
   var body: some View {
     @Bindable var router = router
     NavigationStack(path: $router.homePath) {
@@ -33,20 +48,11 @@ struct HomeView: View {
           if holdings.isEmpty {
             WelcomeCard { showsAddStock = true } importPortfolio: { showsImport = true }
           } else {
-            if showsBrief && !progress.isBriefDoneToday && briefHiddenDay != Self.today {
-              BriefBanner(streak: progress.streak) {
-                router.showsBrief = true
-              } dismissForToday: {
-                withAnimation(.smooth) { briefHiddenDay = Self.today }
-              } turnOff: {
-                withAnimation(.smooth) { showsBrief = false }
-                Task { await NotificationManager.scheduleBriefReminders(streak: 0, skipToday: true) }
-              }
-              .transition(.move(edge: .top).combined(with: .opacity))
-            }
-            firedAlerts
+            // Your money first, then what needs a decision, then the daily habit: the order people look in.
             WideColumns(spacing: 32) {
               hero
+              firedAlerts
+              briefBanner
               dipRadar
             } trailing: {
               nearTargets

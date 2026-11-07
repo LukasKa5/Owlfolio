@@ -21,6 +21,8 @@ _November 6, 2026. Estimates, not promises: Dipwise has no real users yet. Price
 
 ## 2. Market data: Marketstack and the better option
 
+> **Update, November 7:** the app and `Backend/quote-proxy` now run on **Marketstack Professional ($49.99)**. Earnings, crypto and live index levels are gone, US stocks get a 1D chart, and every other exchange gets its latest price and daily history. See `Backend/quote-proxy/README.md` for the request budget. Tiingo below remains the upgrade path if you want real-time US prices with a clearer display license.
+
 ### What Marketstack gives you ([pricing](https://marketstack.com/pricing), [FAQ](https://marketstack.com/faq))
 
 | Plan | Price | Requests / month | Intraday | Fits Dipwise? |
