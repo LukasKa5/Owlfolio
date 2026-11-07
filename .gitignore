@@ -49,3 +49,6 @@ App/App.entitlements
 Watch/Watch.entitlements
 Widget Extension/Widget Extension.entitlements
 Watch Widget Extension/Watch Widget Extension.entitlements
+
+# Python
+__pycache__/

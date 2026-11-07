@@ -88,7 +88,7 @@ The mint word is in **bold**. Keep today's style and the "No login / No ads / An
 
 ## 2. Sound: why the old videos failed, and what to use instead
 
-**The problem:** the four videos in `Videos/` used the Mac's speech synthesizer and music generated in code. No tool here can make a voice or music that competes with real ads, so **don't post them**. They stay in the folder only for reference.
+**Done:** the old robot-voice videos are replaced by four new ads in English and German, in `Videos/en` and `Videos/de`. They use neural voices, licensed music and real app footage; details are in `PLAN.md`. For the founder videos below, your own voice is still the best choice.
 
 **The rules from now on**
 

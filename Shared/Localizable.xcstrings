@@ -6070,6 +6070,52 @@
         }
       }
     },
+    "A buy zone and %lld smart alerts dip buyers rely on, in one tap.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Kaufzone und %lld smarte Alarme, auf die Dip-Käufer setzen, mit einem Tipp."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una zona de compra y %lld alertas inteligentes que usan los compradores de caídas, en un toque."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une zone d'achat et %lld alertes intelligentes prisées des acheteurs de creux, en un geste."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una zona di acquisto e %lld avvisi smart amati da chi compra i ribassi, con un tocco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買いゾーンと、押し目買いに定番のスマートアラート%lld件をワンタップで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매수 구간과 저점 매수자들이 쓰는 스마트 알림 %lld개를 한 번에."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma zona de compra e %lld alertas inteligentes usados por quem compra na baixa, em um toque."
+          }
+        }
+      }
+    },
     "A buy zone is a price range where you'd happily buy. Open a stock, tap Add Alerts, and drag the green handles on the chart. I'll tap you the moment the price gets there. A sell zone works the same way for taking profit.": {
       "localizations": {
         "de": {
@@ -6162,48 +6208,48 @@
         }
       }
     },
-    "A buy zone%@, and %lld smart alerts dip buyers rely on, in one tap.": {
+    "A buy zone, a sell zone, and %lld smart alerts dip buyers rely on, in one tap.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Kaufzone%1$@ und %2$lld smarte Alarme, auf die Dip-Käufer setzen, mit einem Tipp."
+            "value": "Eine Kaufzone, eine Verkaufszone und %lld smarte Alarme, auf die Dip-Käufer setzen, mit einem Tipp."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una zona de compra%1$@ y %2$lld alertas inteligentes que usan los compradores de caídas, en un toque."
+            "value": "Una zona de compra, una zona de venta y %lld alertas inteligentes que usan los compradores de caídas, en un toque."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une zone d'achat%1$@ et %2$lld alertes intelligentes prisées des acheteurs de creux, en un geste."
+            "value": "Une zone d'achat, une zone de vente et %lld alertes intelligentes prisées des acheteurs de creux, en un geste."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una zona di acquisto%1$@ e %2$lld avvisi smart amati da chi compra i ribassi, con un tocco."
+            "value": "Una zona di acquisto, una zona di vendita e %lld avvisi smart amati da chi compra i ribassi, con un tocco."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "買いゾーン%1$@と、押し目買いに定番のスマートアラート%2$lld件をワンタップで。"
+            "value": "買いゾーン、売りゾーンと、押し目買いに定番のスマートアラート%lld件をワンタップで。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "매수 구간%1$@과 저점 매수자들이 쓰는 스마트 알림 %2$lld개를 한 번에."
+            "value": "매수 구간, 매도 구간과 저점 매수자들이 쓰는 스마트 알림 %lld개를 한 번에."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma zona de compra%1$@ e %2$lld alertas inteligentes usados por quem compra na baixa, em um toque."
+            "value": "Uma zona de compra, uma zona de venda e %lld alertas inteligentes usados por quem compra na baixa, em um toque."
           }
         }
       }

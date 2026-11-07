@@ -128,7 +128,13 @@ struct PlanBuilderForm: View {
                 VStack(alignment: .leading, spacing: 2) {
                   Text(isAllOn ? "Dippy's set is on" : "Add Dippy's recommended set")
                     .font(.headline)
-                  Text("A buy zone\(holding.isOwned ? ", a sell zone" : ""), and \(recommended.count) smart alerts dip buyers rely on, in one tap.")
+                  Group {
+                    if holding.isOwned {
+                      Text("A buy zone, a sell zone, and \(recommended.count) smart alerts dip buyers rely on, in one tap.")
+                    } else {
+                      Text("A buy zone and \(recommended.count) smart alerts dip buyers rely on, in one tap.")
+                    }
+                  }
                     .font(.footnote)
                     .foregroundStyle(Palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

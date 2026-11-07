@@ -2,12 +2,17 @@ import XCTest
 
 /// Drives the real app through each scene of the App Store preview video, for Scripts/record_preview.sh to film. It
 /// only runs when that script asks for it. The script films between the "go" and "stop" files in /tmp/cap.
+/// DIPWISE_VIDEO_LANGUAGE=de films the German app.
 final class AppPreviewTour: XCTestCase {
+  private var isGerman: Bool { ProcessInfo.processInfo.environment["DIPWISE_VIDEO_LANGUAGE"] == "de" }
+
+  private func label(_ english: String, _ german: String) -> String { isGerman ? german : english }
+
   private func film(_ name: String, _ arguments: [String], settle: TimeInterval = 7, _ scene: (XCUIApplication) -> Void) throws {
     try XCTSkipUnless(ProcessInfo.processInfo.environment["DIPWISE_VIDEO"] != nil)
     let app = XCUIApplication()
     app.launchArguments = ["-hasCompletedOnboarding", "YES", "-demoPortfolio", "-previewPro", "YES", "-shareWithFlock", "YES",
-                           "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-marketingDate", "2026-10-13"] + arguments
+                           "-AppleLanguages", isGerman ? "(de)" : "(en)", "-AppleLocale", isGerman ? "de_DE" : "en_US", "-marketingDate", "2026-10-13"] + arguments
     app.launch()
     Thread.sleep(forTimeInterval: settle)
     FileManager.default.createFile(atPath: "/tmp/cap/go-\(name)", contents: nil)
@@ -42,7 +47,7 @@ final class AppPreviewTour: XCTestCase {
 
   @MainActor func testSmart() throws {
     try film("smart", ["-openStock", "NVDA", "-show", "plan", "-scrollToSmart"]) { app in
-      for name in ["Dip from high", "Golden cross", "Oversold (RSI)"] {
+      for name in [label("Dip from high", "Rückgang vom Hoch"), label("Golden cross", "Goldenes Kreuz"), label("Oversold (RSI)", "Überverkauft (RSI)")] {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch.tap()
         Thread.sleep(forTimeInterval: 0.6)
       }
@@ -52,9 +57,9 @@ final class AppPreviewTour: XCTestCase {
   @MainActor func testOdds() throws {
     try film("odds", ["-openStock", "NVDA", "-scrollToOdds"]) { app in
       Thread.sleep(forTimeInterval: 1)
-      app.buttons["Sell zone"].firstMatch.tap()
+      app.buttons[label("Sell zone", "Verkaufszone")].firstMatch.tap()
       Thread.sleep(forTimeInterval: 1.2)
-      app.buttons["Buy zone"].firstMatch.tap()
+      app.buttons[label("Buy zone", "Kaufzone")].firstMatch.tap()
       Thread.sleep(forTimeInterval: 0.8)
     }
   }
