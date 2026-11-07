@@ -20,7 +20,7 @@ These are planning assumptions, not forecasts. Replace them with real data after
 
 ## The videos (`Videos/en`, `Videos/de`)
 
-Four ads, each in English and German: 1080 x 1920, 30 fps, 16–25 seconds. They show real app footage in Apple's iPhone frame, captions that pop word by word with the voice, music that drops under the voice, and an end card. Made by `ScreenshotStudio/ad_videos.py` from the scripts in `ad_scripts.py`. The old cartoon videos with the robot voice are gone.
+Four ads, each in English and German: 1080 x 1920, 30 fps: 15–22 seconds in English, 21–29 in German. They show real app footage in Apple's iPhone frame, captions that pop word by word with the voice, music that drops under the voice, and an end card. Made by `ScreenshotStudio/ad_videos.py` from the scripts in `ad_scripts.py`. The old cartoon videos with the robot voice are gone.
 
 | Video | Hook | Best for |
 |---|---|---|
