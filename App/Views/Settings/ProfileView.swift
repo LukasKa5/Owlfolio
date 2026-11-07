@@ -67,7 +67,8 @@ struct ProfileView: View {
     } message: {
       Text("Your stocks, plans and alerts stay on this device, but stop syncing with your other devices. Sign in again any time to bring everything back.")
     }
-    .confirmationDialog("Delete your account?", isPresented: $showsDelete, titleVisibility: .visible) {
+    .alert("Delete your account?", isPresented: $showsDelete) {
+      Button("Cancel", role: .cancel) {}
       Button("Delete Account", role: .destructive, action: deleteAccount)
     } message: {
       Text("Your account and all your data are deleted from every device: stocks, plans, alerts, progress and what you shared with the Flock. This can't be undone. A subscription continues until you cancel it in Manage Subscription.")

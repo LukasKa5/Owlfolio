@@ -24,6 +24,7 @@
 //   /intraday?symbol=NVDA          US stocks and ETFs only
 //   /search?q=nvidia
 //   /fx?from=EUR&to=USD
+//   /etf?symbol=EUNL.DE           what an ETF holds: top companies and countries (European ETFs via their US twin)
 //   /usage                         today's Marketstack requests and the budget
 //   POST /devices                  a device's push token and its price-level alerts, checked by the cron below
 //
@@ -81,6 +82,7 @@ export default {
         case "/intraday": return json(await intraday(url.searchParams, env, ctx), 60);
         case "/search": return json(await search(url.searchParams, env, ctx), 3600);
         case "/fx": return json(await fx(url.searchParams, env, ctx), 3600);
+        case "/etf": return json(await etf(url.searchParams, env, ctx), 3600);
         case "/usage": return json(await usage(env));
         default: return new Response("Not found", { status: 404 });
       }
@@ -207,6 +209,60 @@ async function fx(params, env, ctx) {
   const rate = result.rates && result.rates[to];
   if (!rate) throw failure(404, "unsupported currency");
   return { rate: Number(rate) };
+}
+
+// MARK: - ETF look-through
+
+// Holdings come from US fund filings (N-PORT), so they exist for US-listed ETFs. A European UCITS ETF is read through
+// the US ETF that tracks the same index, and the app says so. Holdings change slowly, so they're kept for 30 days:
+// an ETF call counts 20 times against the quota, about 20 requests per ETF a month.
+const US_TWINS = {
+  "EUNL.DE": "URTH", "IWDA.AS": "URTH", "IWDA.L": "URTH", "SWDA.L": "URTH", "XDWD.DE": "URTH", "SPPW.DE": "URTH",
+  "VWCE.DE": "VT", "VWRL.AS": "VT", "VWRL.L": "VT", "VWRA.L": "VT", "VGWL.DE": "VT", "ISAC.L": "ACWI", "IUSQ.DE": "ACWI",
+  "SXR8.DE": "IVV", "CSPX.L": "IVV", "CSPX.AS": "IVV", "VUSA.DE": "VOO", "VUSA.L": "VOO", "VUAA.DE": "VOO", "VUAA.L": "VOO",
+  "EQQQ.DE": "QQQ", "EQQQ.L": "QQQ", "CNDX.L": "QQQ", "SXRV.DE": "QQQ",
+  "EIMI.L": "IEMG", "IS3N.DE": "IEMG", "EUNM.DE": "EEM", "VFEM.DE": "VWO",
+  "EXSA.DE": "IEUR", "MEUD.PA": "IEUR", "VEUR.AS": "VGK", "XMEU.DE": "IEUR",
+};
+const ETF_KEEP = 30 * 86400;
+
+async function etf(params, env, ctx) {
+  const symbol = (params.get("symbol") || "").toUpperCase();
+  if (!symbol) throw failure(400, "symbol required");
+  const listing = parse(symbol);
+  const twin = US_TWINS[symbol] || (listing.isUS ? listing.vendor : null);
+  if (!twin) throw failure(404, "no holdings for this ETF");
+  const body = await cached(`etf:${twin}`, ETF_KEEP, env, ctx, async () => {
+    const url = new URL(`${VENDOR}/etfholdings`);
+    url.searchParams.set("ticker", twin);
+    url.searchParams.set("limit", "1000");
+    url.searchParams.set("access_key", env.MARKETSTACK_KEY);
+    const response = await fetch(url);
+    const result = await response.json().catch(() => ({}));
+    await countRequests(env, 20);
+    if (!response.ok || result.error) throw failure(response.status === 404 ? 404 : 502, "etf holdings unavailable");
+    return summarizeHoldings(result);
+  });
+  if (!body || !body.holdings || body.holdings.length === 0) throw failure(404, "no holdings for this ETF");
+  return { symbol, basedOn: twin === listing.vendor ? null : twin, ...body };
+}
+
+/// The fund filing → the top companies and the countries, in percent of the fund.
+function summarizeHoldings(result) {
+  const root = result.data || result;
+  const output = (Array.isArray(root) ? root[0] : root)?.output || root.output || {};
+  const rows = (output.holdings || []).map((row) => row.investment_security || row).filter(Boolean);
+  const positions = rows
+    .map((row) => ({ name: row.name || row.title || "", isin: row.isin || null, weight: Number(row.percent_value || 0) / 100,
+                     country: row.invested_country || null, category: row.asset_category || "" }))
+    .filter((row) => row.weight > 0 && row.name);
+  const countries = {};
+  for (const row of positions) if (row.country) countries[row.country] = (countries[row.country] || 0) + row.weight;
+  return {
+    asOf: output.attributes?.end_report_period || null,
+    holdings: positions.sort((a, b) => b.weight - a.weight).slice(0, 40).map(({ name, isin, weight }) => ({ name, isin, weight })),
+    countries: Object.entries(countries).map(([code, weight]) => ({ code, weight })).sort((a, b) => b.weight - a.weight).slice(0, 12),
+  };
 }
 
 async function usage(env) {

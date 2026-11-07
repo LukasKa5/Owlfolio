@@ -27,4 +27,14 @@ enum DayPeriod {
     case .evening: String(localized: "Good evening")
     }
   }
+
+  /// "Good evening, Lukáš", with the first name from the person's account when they've signed in.
+  func greeting(name: String?) -> String {
+    guard let first = name?.split(separator: " ").first.map(String.init), !first.isEmpty else { return greeting }
+    switch self {
+    case .morning: return String(localized: "Good morning, \(first)")
+    case .afternoon: return String(localized: "Good afternoon, \(first)")
+    case .evening: return String(localized: "Good evening, \(first)")
+    }
+  }
 }

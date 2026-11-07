@@ -13,14 +13,17 @@ struct PeriodPicker: View {
     HStack(spacing: 4) {
       ForEach(presets) { range in
         let isSelected = period == .preset(range)
-        Button(range.title) {
+        // The whole segment is the button, not just its label, so a tap anywhere in it counts.
+        Button {
           withAnimation(.snappy) { period = .preset(range) }
+        } label: {
+          Text(range.title)
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(minWidth: 44)
+            .background(isSelected ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
+            .contentShape(.rect)
         }
-        .font(.subheadline.weight(.semibold))
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .frame(minWidth: 44)
-        .contentShape(.capsule)
-        .background(isSelected ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
         .foregroundStyle(.primary)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
       }
@@ -33,8 +36,10 @@ struct PeriodPicker: View {
           .lineLimit(1)
           .dipwiseScale(0.5)
           .frame(maxWidth: period.isCustom ? 140 : .infinity, minHeight: 44)
+          .frame(minWidth: 44)
           .padding(.horizontal, period.isCustom ? 8 : 0)
           .background(period.isCustom ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
+          .contentShape(.rect)
           .foregroundStyle(.primary)
       }
       .accessibilityLabel(period.isCustom ? "Custom range, \(period.title)" : "Custom range")

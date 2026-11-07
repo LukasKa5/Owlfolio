@@ -1,7 +1,8 @@
 import Foundation
 
-/// Fetches market data. Release builds read everything through Dipwise's quote proxy (Marketstack); development builds
-/// without a proxy read Yahoo Finance directly, which is never licensed for the App Store.
+/// Fetches market data through Dipwise's quote proxy (Marketstack). Until the proxy is set, builds that weren't
+/// installed from the App Store (Bitrig, TestFlight, your own devices) read Yahoo Finance directly so you can test;
+/// App Store copies never do, because Yahoo isn't licensed for it.
 struct QuoteService: Sendable {
   enum QuoteError: Error {
     case noData
@@ -21,7 +22,7 @@ struct QuoteService: Sendable {
     if let proxy = MarketData.proxyURL {
       return try await Self.proxied(Quote.self, proxy, "quote", ["symbol": symbol, "fiveYears": fiveYears ? "1" : "0", "delay": "\(Int(delay))"])
     }
-    #if DEBUG
+    guard MarketData.allowsDevelopmentSource else { throw QuoteError.notConfigured }
     var quote = try await yahooQuote(for: symbol, fiveYears: fiveYears)
     // Yahoo is real-time for most US stocks, so hold the price back by the free delay, using today's 5-minute bars.
     if delay > 0, !fiveYears, MarketClock.isOpen(), let bars = try? await yahooIntraday(for: symbol),
@@ -31,9 +32,6 @@ struct QuoteService: Sendable {
       quote.delay = delay
     }
     return quote
-    #else
-    throw QuoteError.notConfigured
-    #endif
   }
 
   /// The delay that applies now. Screenshots with a frozen date are never delayed.
@@ -59,7 +57,6 @@ struct QuoteService: Sendable {
     return try proxyDecoder.decode(T.self, from: data)
   }
 
-  #if DEBUG
   private func yahooQuote(for symbol: String, fiveYears: Bool) async throws -> Quote {
     var components = URLComponents(string: "https://query1.finance.yahoo.com/v8/finance/chart/\(symbol)")!
     components.queryItems = [
@@ -136,7 +133,6 @@ struct QuoteService: Sendable {
       updatedAt: .now
     )
   }
-  #endif
 
   #if DEBUG
   /// Launch with `-marketingDate 2026-10-13` to freeze quotes at that day's close, so every screenshot matches.
@@ -159,19 +155,15 @@ struct QuoteService: Sendable {
       let series = try await Self.proxied(IntradayPayload.self, proxy, "intraday", ["symbol": symbol, "delay": "\(Int(delay))"])
       return (series.values, series.dates)
     }
-    #if DEBUG
+    guard MarketData.allowsDevelopmentSource else { throw QuoteError.notConfigured }
     let bars = try await yahooIntraday(for: symbol)
     guard delay > 0 else { return bars }
     let cutoff = Date.now.addingTimeInterval(-delay)
     let kept = zip(bars.values, bars.dates).filter { $0.1 <= cutoff }
     guard kept.count > 1 else { throw QuoteError.noData }
     return (kept.map(\.0), kept.map(\.1))
-    #else
-    throw QuoteError.notConfigured
-    #endif
   }
 
-  #if DEBUG
   private func yahooIntraday(for symbol: String) async throws -> (values: [Double], dates: [Date]) {
     var components = URLComponents(string: "https://query1.finance.yahoo.com/v8/finance/chart/\(symbol)")!
     // Five days, keeping only the latest session: before today's open "1d" is empty, and 1D should show yesterday.
@@ -195,7 +187,6 @@ struct QuoteService: Sendable {
     guard kept.count > 1 else { throw QuoteError.noData }
     return (kept.map(\.0), kept.map(\.1))
   }
-  #endif
 
   /// Fetches several quotes concurrently, skipping any that fail.
   func quotes(for symbols: [String]) async -> [String: Quote] {
@@ -217,18 +208,15 @@ struct QuoteService: Sendable {
     if let proxy = MarketData.proxyURL {
       return try? await Self.proxied(RatePayload.self, proxy, "fx", ["from": source, "to": target]).rate
     }
-    #if DEBUG
+    guard MarketData.allowsDevelopmentSource else { return nil }
     return try? await yahooQuote(for: "\(source)\(target)=X", fiveYears: false).price
-    #else
-    return nil
-    #endif
   }
 
   func search(_ text: String) async throws -> [SymbolMatch] {
     if let proxy = MarketData.proxyURL {
       return try await Self.proxied([SymbolMatch].self, proxy, "search", ["q": text])
     }
-    #if DEBUG
+    guard MarketData.allowsDevelopmentSource else { throw QuoteError.notConfigured }
     var components = URLComponents(string: "https://query1.finance.yahoo.com/v1/finance/search")!
     components.queryItems = [
       URLQueryItem(name: "q", value: text),
@@ -242,9 +230,6 @@ struct QuoteService: Sendable {
     return response.quotes
       .filter { supported.contains($0.quoteType ?? "") && MarketData.isSupported($0.symbol) }
       .map { SymbolMatch(symbol: $0.symbol, name: $0.longname ?? $0.shortname ?? $0.symbol, exchange: $0.exchDisp ?? "", type: $0.typeDisp ?? "") }
-    #else
-    throw QuoteError.notConfigured
-    #endif
   }
 }
 

@@ -150,15 +150,18 @@ struct AlertsView: View {
       HStack(spacing: 8) {
         ForEach(Filter.allCases) { item in
           let isSelected = filter == item
-          Button(item.rawValue) {
+          Button {
             withAnimation(.snappy) { filter = item }
+          } label: {
+            Text(LocalizedStringKey(item.rawValue))
+              .font(.subheadline.weight(.semibold))
+              .padding(.horizontal, 16)
+              .frame(minHeight: 44)
+              .foregroundStyle(isSelected ? AnyShapeStyle(Palette.onTint) : AnyShapeStyle(.primary))
+              .background(isSelected ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.card), in: .capsule)
+              .overlay { Capsule().strokeBorder(.quaternary, lineWidth: isSelected ? 0 : 1) }
+              .contentShape(.capsule)
           }
-          .font(.subheadline.weight(.semibold))
-          .padding(.horizontal, 16)
-          .padding(.vertical, 9)
-          .foregroundStyle(isSelected ? AnyShapeStyle(Palette.onTint) : AnyShapeStyle(.primary))
-          .background(isSelected ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.card), in: .capsule)
-          .overlay { Capsule().strokeBorder(.quaternary, lineWidth: isSelected ? 0 : 1) }
           .buttonStyle(.plain)
           .accessibilityAddTraits(isSelected ? .isSelected : [])
         }

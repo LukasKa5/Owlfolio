@@ -1,8 +1,9 @@
 import SwiftUI
 
 extension View {
-  /// Reports whether this device folds, as soon as it's known. Only iPhone Duo has a hinge.
-  func onFoldableChange(_ action: @escaping (Bool) -> Void) -> some View {
+  /// Reports whether iPhone Duo stands in its desk pose: partly open, like a tent or a laptop. Desk Mode only makes
+  /// sense then, so it's offered only then. Every other device always reports false.
+  func onDeskPoseChange(_ action: @escaping (Bool) -> Void) -> some View {
     modifier(HingeObserver(action: action))
   }
 }
@@ -13,7 +14,7 @@ private struct HingeObserver: ViewModifier {
   func body(content: Content) -> some View {
     #if os(iOS)
     if #available(iOS 27.1, *) {
-      content.onHingeChange { _, context in action(context.hinge != nil) }
+      content.onHingeChange { _, context in action(context.hinge?.status == .partiallyOpen) }
     } else {
       content
     }

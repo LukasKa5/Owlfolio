@@ -806,6 +806,52 @@
         }
       }
     },
+    "%@ directly, %@ through your ETFs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ direkt, %2$@ über deine ETFs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ directamente, %2$@ a través de tus ETF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ en direct, %2$@ via tes ETF"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ direttamente, %2$@ tramite i tuoi ETF"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ diretamente, %2$@ pelos seus ETFs"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接%1$@、ETF経由%2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 %1$@, ETF로 %2$@"
+          }
+        }
+      }
+    },
     "%@ down": {
       "localizations": {
         "de": {
@@ -1032,6 +1078,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ subiu mais de 50%% sem proteção"
+          }
+        }
+      }
+    },
+    "%@ has a %@ chance of reaching your plan this month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ erreicht deinen Plan diesen Monat mit einer Chance von %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tiene un %2$@ de probabilidad de llegar a tu plan este mes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a %2$@ de chances d'atteindre ton plan ce mois-ci."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ha il %2$@ di probabilità di raggiungere il tuo piano questo mese."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tem %2$@ de chance de atingir seu plano este mês."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@が今月プランに届く確率は%2$@です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 이번 달 플랜에 도달할 확률은 %2$@예요."
           }
         }
       }
@@ -1411,6 +1503,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@은(는) 구간까지 %2$@ 남았어요."
+          }
+        }
+      }
+    },
+    "%@ is %@ of your money, %@ of it through your ETFs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ macht %2$@ deines Geldes aus, davon %3$@ über deine ETFs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ es el %2$@ de tu dinero, %3$@ a través de tus ETF."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ représente %2$@ de ton argent, dont %3$@ via tes ETF."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ è il %2$@ dei tuoi soldi, di cui %3$@ tramite i tuoi ETF."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ é %2$@ do seu dinheiro, %3$@ disso pelos seus ETFs."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@はあなたのお金の%2$@で、そのうち%3$@はETF経由です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@은(는) 내 돈의 %2$@이고, 그중 %3$@는 ETF를 통해서예요."
           }
         }
       }
@@ -2348,6 +2486,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ dos seus alertas de compra disparados estão mais altos hoje."
+          }
+        }
+      }
+    },
+    "%@ of your money: %@ directly, %@ through your ETFs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ deines Geldes: %2$@ direkt, %3$@ über deine ETFs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ de tu dinero: %2$@ directamente, %3$@ a través de tus ETF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ de ton argent : %2$@ en direct, %3$@ via tes ETF"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ dei tuoi soldi: %2$@ direttamente, %3$@ tramite i tuoi ETF"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ do seu dinheiro: %2$@ diretamente, %3$@ pelos seus ETFs"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お金の%1$@:直接%2$@、ETF経由%3$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 돈의 %1$@: 직접 %2$@, ETF로 %3$@"
           }
         }
       }
@@ -19538,6 +19722,52 @@
         }
       }
     },
+    "Countries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Länder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Países"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pays"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paesi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Países"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "국가"
+          }
+        }
+      }
+    },
     "Counts down-days in a row at the close. Streaks of five or more are unusual and often end with a bounce, but in a bear market they get longer.": {
       "localizations": {
         "de": {
@@ -25761,6 +25991,52 @@
         }
       }
     },
+    "European ETFs are opened up through the US ETF that tracks the same index: %@. Holdings from the latest fund filings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Europäische ETFs werden über den US-ETF aufgeschlüsselt, der denselben Index abbildet: %@. Bestände aus den neuesten Fondsberichten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ETF europeos se desglosan a través del ETF estadounidense que sigue el mismo índice: %@. Posiciones de los últimos informes del fondo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les ETF européens sont ouverts via l'ETF américain qui suit le même indice : %@. Positions issues des derniers rapports du fonds."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli ETF europei sono aperti tramite l'ETF statunitense che segue lo stesso indice: %@. Posizioni dagli ultimi report del fondo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETFs europeus são abertos pelo ETF americano que segue o mesmo índice: %@. Posições dos relatórios mais recentes do fundo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欧州のETFは、同じ指数に連動する米国ETFで中身を表示しています: %@。保有銘柄は最新のファンド報告によるものです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유럽 ETF는 같은 지수를 따르는 미국 ETF로 속을 보여줘요: %@. 보유 종목은 최신 펀드 보고서 기준이에요."
+          }
+        }
+      }
+    },
     "Every Dipwise investor, anonymous. See where the crowd plans to buy and sell.": {
       "localizations": {
         "de": {
@@ -30787,6 +31063,52 @@
         }
       }
     },
+    "Good afternoon, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Tag, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenas tardes, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon après-midi, %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buon pomeriggio, %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boa tarde, %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こんにちは、%@さん"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "좋은 오후예요, %@님"
+          }
+        }
+      }
+    },
     "Good evening": {
       "localizations": {
         "de": {
@@ -30833,6 +31155,52 @@
         }
       }
     },
+    "Good evening, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Abend, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenas noches, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonsoir, %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buonasera, %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boa noite, %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こんばんは、%@さん"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "좋은 저녁이에요, %@님"
+          }
+        }
+      }
+    },
     "Good morning": {
       "localizations": {
         "de": {
@@ -30875,6 +31243,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bom dia"
+          }
+        }
+      }
+    },
+    "Good morning, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Morgen, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenos días, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonjour, %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buongiorno, %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bom dia, %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おはようございます、%@さん"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "좋은 아침이에요, %@님"
           }
         }
       }
@@ -31802,6 +32216,52 @@
         }
       }
     },
+    "Held directly": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkt gehalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En directo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diretto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diretamente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接保有"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 보유"
+          }
+        }
+      }
+    },
     "Hello!": {
       "localizations": {
         "de": {
@@ -32075,6 +32535,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oi, eu sou o Dippy! Pergunte o que quiser sobre o Dipwise ou seus planos."
+          }
+        }
+      }
+    },
+    "Hidden overlap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versteckte Überschneidung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solapamiento oculto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chevauchement caché"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sovrapposizione nascosta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobreposição oculta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隠れた重複"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숨은 중복"
           }
         }
       }
@@ -35327,6 +35833,52 @@
         }
       }
     },
+    "Inside your ETFs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In deinen ETFs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro de tus ETF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans tes ETF"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro i tuoi ETF"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro dos seus ETFs"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETFの中身"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETF 속"
+          }
+        }
+      }
+    },
     "Insights": {
       "localizations": {
         "de": {
@@ -37590,6 +38142,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deixe o Dippy cuidar de tudo"
+          }
+        }
+      }
+    },
+    "Let Dippy watch more than prices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lass Dippy mehr als Kurse beobachten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja que Dippy vigile más que precios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisse Dippy surveiller plus que les cours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lascia che Dippy osservi più dei prezzi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixe o Dippy vigiar mais do que preços"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippyに価格以上を見守らせよう"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dippy가 가격 그 이상을 지켜보게 하세요"
           }
         }
       }
@@ -44295,6 +44893,52 @@
         }
       }
     },
+    "Not now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht jetzt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ora"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora não"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에"
+          }
+        }
+      }
+    },
     "Not reached in the past year": {
       "localizations": {
         "de": {
@@ -46845,6 +47489,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gap de abertura"
+          }
+        }
+      }
+    },
+    "Opening up your ETFs…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine ETFs werden aufgeschlüsselt …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desglosando tus ETF…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverture de tes ETF…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apro i tuoi ETF…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrindo seus ETFs…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETFの中身を確認中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETF를 여는 중…"
           }
         }
       }
@@ -51143,6 +51833,52 @@
         }
       }
     },
+    "Pro adds 24 smart alerts, your odds for every plan, and what the whole Flock is doing.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro bringt 24 smarte Alarme, deine Chancen für jeden Plan und was der ganze Schwarm gerade macht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro añade 24 alertas inteligentes, tus probabilidades para cada plan y lo que hace toda la bandada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro ajoute 24 alertes intelligentes, tes chances pour chaque plan et ce que fait toute la volée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro aggiunge 24 avvisi smart, le tue probabilità per ogni piano e cosa fa tutto lo stormo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pro adiciona 24 alertas inteligentes, suas chances para cada plano e o que todo o bando está fazendo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proで24種類のスマートアラート、各プランの確率、群れ全体の動きが加わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro는 24가지 스마트 알림, 플랜별 확률, 무리 전체의 움직임을 더해줘요."
+          }
+        }
+      }
+    },
     "Pro adds unlimited alerts, every smart alert, full odds, your portfolio's risk, comparison with any index, the income planner, the full Flock, and Pro widgets. It works on every device with your Apple Account.": {
       "localizations": {
         "de": {
@@ -51370,6 +52106,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Pro mostra cada resultado anterior, a reação típica e se este pode chegar ao seu plano."
+          }
+        }
+      }
+    },
+    "Pro works out the odds for every plan, and watches with 28 smart alerts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro berechnet die Chancen für jeden Plan und wacht mit 28 smarten Alarmen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro calcula las probabilidades de cada plan y vigila con 28 alertas inteligentes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro calcule les chances de chaque plan et veille avec 28 alertes intelligentes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro calcola le probabilità di ogni piano e veglia con 28 avvisi smart."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pro calcula as chances de cada plano e vigia com 28 alertas inteligentes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proはすべてのプランの確率を計算し、28種類のスマートアラートで見守ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro는 모든 플랜의 확률을 계산하고 28가지 스마트 알림으로 지켜봐요."
           }
         }
       }
@@ -55484,6 +56266,52 @@
         }
       }
     },
+    "See Pro": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro ansehen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver Pro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir Pro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scopri Pro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver o Pro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proを見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro 보기"
+          }
+        }
+      }
+    },
     "See all activity with Pro": {
       "localizations": {
         "de": {
@@ -56544,6 +57372,52 @@
         }
       }
     },
+    "See what you really own": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh, was dir wirklich gehört"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira lo que realmente tienes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vois ce que tu possèdes vraiment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scopri cosa possiedi davvero"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja o que você realmente tem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本当に持っているものを見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실제로 가진 것을 보세요"
+          }
+        }
+      }
+    },
     "See what's expected, and how it reacted last time.": {
       "localizations": {
         "de": {
@@ -56770,6 +57644,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veja em quais alertas os investidores confiam"
+          }
+        }
+      }
+    },
+    "See which companies and countries your money is really in with Pro": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh mit Pro, in welchen Unternehmen und Ländern dein Geld wirklich steckt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descubre con Pro en qué empresas y países está realmente tu dinero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vois avec Pro dans quelles entreprises et quels pays ton argent se trouve vraiment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scopri con Pro in quali aziende e paesi sono davvero i tuoi soldi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja com o Pro em quais empresas e países seu dinheiro realmente está"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proで、お金が実際にどの企業と国にあるかを確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro로 내 돈이 실제로 어느 회사와 나라에 있는지 보세요"
           }
         }
       }
@@ -59398,6 +60318,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar menos"
+          }
+        }
+      }
+    },
+    "Show More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr anzeigen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra altro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar mais"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "さらに表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 보기"
           }
         }
       }
@@ -63700,6 +64666,52 @@
         }
       }
     },
+    "Tap a company to see where it comes from.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf ein Unternehmen, um zu sehen, woher es kommt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca una empresa para ver de dónde viene."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche une entreprise pour voir d'où elle vient."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca un'azienda per vedere da dove arriva."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque numa empresa para ver de onde ela vem."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "企業をタップすると内訳が見られます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회사를 탭하면 어디서 왔는지 보여요."
+          }
+        }
+      }
+    },
     "Tap a month.": {
       "localizations": {
         "de": {
@@ -65597,6 +66609,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "A chance de seu plano mais próximo ser atingido em 30 dias."
+          }
+        }
+      }
+    },
+    "The companies your ETFs really hold, added to the stocks you own.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Unternehmen, die deine ETFs wirklich halten, zusammen mit deinen eigenen Aktien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las empresas que realmente tienen tus ETF, sumadas a tus acciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les entreprises que tes ETF détiennent vraiment, ajoutées à tes actions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le aziende che i tuoi ETF possiedono davvero, sommate alle tue azioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As empresas que seus ETFs realmente têm, somadas às suas ações."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETFが実際に保有する企業を、保有株と合わせて表示。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETF가 실제로 보유한 회사를 내 주식과 합쳐서."
           }
         }
       }
@@ -68658,6 +69716,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nesta semana, o bando está"
+          }
+        }
+      }
+    },
+    "Through your ETFs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über deine ETFs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A través de tus ETF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via tes ETF"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramite i tuoi ETF"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelos seus ETFs"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETF経由"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETF를 통해"
           }
         }
       }
@@ -74162,6 +75266,52 @@
         }
       }
     },
+    "What You Really Own": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was dir wirklich gehört"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que realmente tienes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que tu possèdes vraiment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa possiedi davvero"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que você realmente tem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本当に持っているもの"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실제로 가진 것"
+          }
+        }
+      }
+    },
     "What a 10–50% fall would cost you, in money.": {
       "comment": "What a locked feature does. Each has a small demo that really responds to touch, on example numbers.",
       "isCommentAutoGenerated": true,
@@ -75322,6 +76472,52 @@
         }
       }
     },
+    "What you really own": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was dir wirklich gehört"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que realmente tienes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que tu possèdes vraiment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa possiedi davvero"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que você realmente tem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本当に持っているもの"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실제로 가진 것"
+          }
+        }
+      }
+    },
     "What your broker sees": {
       "extractionState": "stale",
       "localizations": {
@@ -75733,6 +76929,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quando muitos investidores se concentram em um nível, o preço costuma reagir ali. Use o bando para informar seu plano, não para substituí-lo."
+          }
+        }
+      }
+    },
+    "When one company is a big part of your money through several funds.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein Unternehmen über mehrere Fonds einen großen Teil deines Geldes ausmacht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando una empresa es una gran parte de tu dinero a través de varios fondos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand une entreprise pèse lourd dans ton argent via plusieurs fonds."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un'azienda è una grossa parte dei tuoi soldi tramite più fondi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando uma empresa é uma grande parte do seu dinheiro por vários fundos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複数のファンドを通じて、1社がお金の大部分を占めているとき。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여러 펀드를 통해 한 회사가 내 돈의 큰 부분을 차지할 때."
           }
         }
       }
@@ -76200,6 +77442,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "한 달 뒤 가격이 있을 법한 범위."
+          }
+        }
+      }
+    },
+    "Where your money is": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo dein Geld steckt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde está tu dinero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où est ton argent"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dove sono i tuoi soldi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onde está seu dinheiro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お金がある場所"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 돈이 있는 곳"
+          }
+        }
+      }
+    },
+    "Where your money is invested, country by country.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo dein Geld investiert ist, Land für Land."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde está invertido tu dinero, país por país."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où ton argent est investi, pays par pays."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dove sono investiti i tuoi soldi, paese per paese."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onde seu dinheiro está investido, país por país."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お金がどこに投資されているかを国別に。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 돈이 어디에 투자됐는지 나라별로."
           }
         }
       }
@@ -78979,6 +80313,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sua sequência de resumos do Dipwise."
+          }
+        }
+      }
+    },
+    "Your ETFs opened up, added to your own stocks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine ETFs aufgeschlüsselt, zusammen mit deinen Aktien"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus ETF desglosados, junto a tus acciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes ETF ouverts, ajoutés à tes actions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi ETF aperti, sommati alle tue azioni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus ETFs abertos, somados às suas ações"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETFの中身を、保有株と合わせて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETF 속을 열어 보유 주식과 합쳐서"
           }
         }
       }

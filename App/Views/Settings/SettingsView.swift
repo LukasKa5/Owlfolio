@@ -319,7 +319,9 @@ struct SettingsView: View {
            ? "Signed in: your stocks, alerts, settings and progress sync through your iCloud to every device with your Apple Account. Deleting removes them everywhere, withdraws what you shared with the Flock, deletes your account and resets Dipwise. Purchases stay with your Apple Account."
            : "Not signed in: your stocks and alerts stay on this device only. Sign in from Your Profile to sync them to all your devices. Deleting removes everything and resets Dipwise. Purchases stay with your Apple Account.")
     }
-    .confirmationDialog("Delete all your data?", isPresented: $showsDeleteAll, titleVisibility: .visible) {
+    // A centered alert that dims everything else: the clearest way to ask before something that can't be undone.
+    .alert("Delete all your data?", isPresented: $showsDeleteAll) {
+      Button("Cancel", role: .cancel) {}
       Button("Delete Everything", role: .destructive) {
         Task {
           await UserData.deleteEverything(in: modelContext, flock: flock)

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What a locked feature does. Each has a small demo that really responds to touch, on example numbers.
 enum LockedFeature: String, Identifiable, CaseIterable {
-  case signals, profile, income, compare, dividends, risk, crowd, investors, odds
+  case signals, profile, income, compare, dividends, risk, crowd, investors, odds, exposure
 
   var id: Self { self }
 
@@ -18,6 +18,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "See where the crowd is buying"
     case .investors: "See what top investors hold"
     case .odds: "See your odds before you wait"
+    case .exposure: "See what you really own"
     }
   }
 
@@ -32,6 +33,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "Crowd report"
     case .investors: "Top investors"
     case .odds: "Your odds"
+    case .exposure: "What you really own"
     }
   }
 
@@ -46,6 +48,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "person.3.fill"
     case .investors: "trophy.fill"
     case .odds: "dice.fill"
+    case .exposure: "square.stack.3d.down.right.fill"
     }
   }
 
@@ -82,6 +85,9 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .odds: [("dice.fill", "30 and 90 days", "The chance each buy and sell zone is reached."),
                  ("hourglass", "Typical wait", "How long reaching it usually takes."),
                  ("chart.line.uptrend.xyaxis", "Likely range", "Where the price could be in a month.")]
+    case .exposure: [("square.stack.3d.down.right.fill", "Inside your ETFs", "The companies your ETFs really hold, added to the stocks you own."),
+                     ("globe.europe.africa.fill", "Countries", "Where your money is invested, country by country."),
+                     ("exclamationmark.triangle.fill", "Hidden overlap", "When one company is a big part of your money through several funds.")]
     }
   }
 
@@ -96,6 +102,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "Tap a stock."
     case .investors: "Tap an investor."
     case .odds: "Drag to move your buy price."
+    case .exposure: "Tap a company to see where it comes from."
     }
   }
 }
@@ -251,6 +258,7 @@ struct ProFeatureTour: View {
     case .crowd: CrowdDemo()
     case .investors: InvestorsDemo()
     case .odds: OddsDemo()
+    case .exposure: ExposureDemo()
     }
   }
 }
@@ -554,6 +562,41 @@ private struct InvestorsDemo: View {
     ForEach(investors.indices, id: \.self) { index in
       DemoChoice(title: LocalizedStringKey(investors[index].0), isOn: selected == index) {
         withAnimation(.snappy) { selected = index }
+      }
+    }
+  }
+}
+
+private struct ExposureDemo: View {
+  private let rows: [(name: String, direct: Double, funds: Double)] = [("Apple", 0.04, 0.052), ("NVIDIA", 0.03, 0.05), ("Microsoft", 0, 0.047), ("Amazon", 0.02, 0.026)]
+  @State private var selected = 0
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+        Button { withAnimation(.snappy) { selected = index } } label: {
+          VStack(alignment: .leading, spacing: 4) {
+            HStack {
+              Text(row.name).font(.subheadline.weight(.semibold))
+              Spacer()
+              Text((row.direct + row.funds).formatted(.percent.precision(.fractionLength(1)))).font(.subheadline.weight(.bold).monospacedDigit())
+            }
+            GeometryReader { geometry in
+              HStack(spacing: 2) {
+                Capsule().fill(Palette.buy).frame(width: geometry.size.width * row.direct * 8)
+                Capsule().fill(Palette.buy.opacity(0.45)).frame(width: geometry.size.width * row.funds * 8)
+              }
+            }
+            .frame(height: 8)
+            if selected == index {
+              Text("\(row.direct.formatted(.percent.precision(.fractionLength(1)))) directly, \(row.funds.formatted(.percent.precision(.fractionLength(1)))) through your ETFs")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.75))
+            }
+          }
+          .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
       }
     }
   }

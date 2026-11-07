@@ -11,6 +11,17 @@ enum MarketData {
   /// directly in development builds; release builds then have no prices, so set it before submitting.
   static let proxyURL: URL? = nil
 
+  /// Whether this copy may read Yahoo Finance while no proxy is set: every build except one installed from the App
+  /// Store, which always carries an App Store receipt. Development, TestFlight and device builds can test with it.
+  static let allowsDevelopmentSource: Bool = {
+    #if DEBUG
+    return true
+    #else
+    guard let receipt = Bundle.main.appStoreReceiptURL else { return true }
+    return receipt.lastPathComponent == "sandboxReceipt" || !FileManager.default.fileExists(atPath: receipt.path)
+    #endif
+  }()
+
   /// Yahoo-style exchange suffixes the proxy can price, matching `EXCHANGES` in worker.js.
   static let exchangeSuffixes: Set<String> = [
     "DE", "F", "L", "AS", "PA", "BR", "MI", "MC", "SW", "VI", "ST", "CO", "HE", "OL", "LS", "IR", "T", "HK", "KS", "AX",

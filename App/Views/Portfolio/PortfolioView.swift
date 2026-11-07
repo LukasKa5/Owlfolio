@@ -19,6 +19,8 @@ struct PortfolioView: View {
   @State private var showsLivePaywall = false
   /// Volatility, drawdown and beta over a year of prices, worked out once per price update, not on every redraw.
   @State private var cachedRisk: PortfolioRisk?
+  /// What each ETF in the portfolio holds, for "What You Really Own".
+  @State private var fundHoldings: [String: ETFHoldings] = [:]
   @AppStorage(BenchmarkChoice.symbolKey) private var benchmark = Benchmark.symbol
   @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500 (SPY)"
 
@@ -43,9 +45,9 @@ struct PortfolioView: View {
               InvestorProfileCard(profile: profile)
             }
             allocationSection(summary)
+            exposureSection(summary)
             riskSection(summary)
             dividends(summary)
-            movers(summary)
             buyingPower(summary)
           }
         } else {
@@ -340,6 +342,44 @@ struct PortfolioView: View {
     }
   }
 
+  // MARK: What you really own
+
+  private func exposure(_ summary: PortfolioSummary) -> Exposure? {
+    Exposure.make(positions: summary.positions.map { ($0.holding.symbol, $0.quote.name, $0.weight, $0.quote.assetType.uppercased() == "ETF") },
+                  holdings: fundHoldings)
+  }
+
+  @ViewBuilder
+  private func exposureSection(_ summary: PortfolioSummary) -> some View {
+    let funds = summary.positions.filter { $0.quote.assetType.uppercased() == "ETF" }.map(\.holding.symbol)
+    if !funds.isEmpty {
+      VStack(alignment: .leading, spacing: 14) {
+        SectionHeader(title: "What You Really Own", subtitle: "Your ETFs opened up, added to your own stocks") {
+          if !subscription.isPro { ProBadge() }
+        }
+        Group {
+          if let exposure = exposure(summary) {
+            ExposureCard(exposure: exposure)
+          } else {
+            HStack {
+              ProgressView()
+              Text("Opening up your ETFs…").font(.subheadline).foregroundStyle(Palette.secondaryText)
+            }
+            .frame(maxWidth: .infinity, minHeight: 80)
+            .padding(18)
+            .cardStyle()
+          }
+        }
+        .proLocked(!subscription.isPro, message: "See which companies and countries your money is really in with Pro", feature: .exposure)
+      }
+      .task(id: funds) {
+        for symbol in funds where fundHoldings[symbol] == nil {
+          if let loaded = await QuoteService().holdings(for: symbol) { fundHoldings[symbol] = loaded }
+        }
+      }
+    }
+  }
+
   // MARK: Risk
 
   @ViewBuilder
@@ -408,19 +448,6 @@ struct PortfolioView: View {
         }
       }
       .cardStyle()
-    }
-  }
-
-  // MARK: Movers
-
-  @ViewBuilder
-  private func movers(_ summary: PortfolioSummary) -> some View {
-    let byToday = summary.positions.sorted { $0.quote.change > $1.quote.change }
-    if byToday.count >= 2, let best = byToday.first, let worst = byToday.last {
-      HStack(spacing: 12) {
-        MoverTile(title: "Best today", position: best)
-        MoverTile(title: "Worst today", position: worst)
-      }
     }
   }
 
@@ -526,29 +553,6 @@ private struct PositionRow: View {
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
     .accessibilityValue("\(position.weight.formatted(.percent.precision(.fractionLength(0)))) of portfolio")
-  }
-}
-
-private struct MoverTile: View {
-  var title: LocalizedStringKey
-  var position: PortfolioSummary.Position
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(title)
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
-      HStack {
-        TickerBadge(symbol: position.holding.symbol, size: 32)
-        Text(position.holding.symbol).font(.headline)
-      }
-      .opensStock(position.holding.symbol)
-      ChangeBadge(change: position.quote.change)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(16)
-    .cardStyle(cornerRadius: 20)
-    .accessibilityElement(children: .combine)
   }
 }
 

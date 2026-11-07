@@ -17,7 +17,7 @@ struct HomeView: View {
   @State private var showsImport = false
   @State private var showsDesk = false
   /// Desk Mode is made for iPhone Duo standing like a tent on a desk, so it's offered only there.
-  @State private var isFoldable = HomeView.forcesFoldable
+  @State private var isInDeskPose = HomeView.forcesFoldable
   @State private var period: ChartPeriod = .preset(.day)
   @Environment(\.requestReview) private var requestReview
 
@@ -56,6 +56,8 @@ struct HomeView: View {
               dipRadar
             } trailing: {
               nearTargets
+              // Never while an alert waits for a decision: Pro can wait, the alert can't.
+              if Self.unansweredFired(in: holdings).isEmpty { ProNudgeCard() }
               flockPulse
             }
           }
@@ -80,7 +82,7 @@ struct HomeView: View {
           }
         }
         ToolbarItemGroup(placement: .dipwiseTrailing) {
-          if isFoldable {
+          if isInDeskPose {
             Button("Desk Mode", systemImage: "chart.xyaxis.line") { showsDesk = true }
           }
           Button("Add Stock", systemImage: "plus") { showsAddStock = true }
@@ -88,7 +90,11 @@ struct HomeView: View {
       }
       .dipwiseSheet(isPresented: $showsProgress) { ProgressHubView() }
       .dipwiseCover(isPresented: $showsDesk) { DeskModeView() }
-      .onFoldableChange { isFoldable = $0 || HomeView.forcesFoldable }
+      .onDeskPoseChange { pose in
+        isInDeskPose = pose || HomeView.forcesFoldable
+        // Folded shut or opened flat, Desk Mode has nothing to stand on.
+        if !isInDeskPose { showsDesk = false }
+      }
       .dipwiseCover(isPresented: $router.showsBrief) { DailyBriefView() }
       .navigationDestination(for: String.self) { symbol in
         StockDetailView(symbol: symbol)
@@ -118,7 +124,7 @@ struct HomeView: View {
   }
 
   private var greeting: String {
-    DayPeriod(date: .now).greeting
+    DayPeriod(date: .now).greeting(name: AccountStore.shared.account?.name)
   }
 
   /// The 1D chart before today's open, or if today's prices haven't loaded: a flat line at today's value, not
