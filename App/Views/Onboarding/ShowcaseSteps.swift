@@ -14,12 +14,14 @@ struct ShowcaseLayout<Hero: View>: View {
   @ViewBuilder var hero: Hero
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.onboardingStage) private var stage
   @State private var isShown = false
 
   var body: some View {
     VStack(spacing: 22) {
       Spacer(minLength: 8)
       hero
+        .frame(height: stage.height, alignment: .bottom)
         .scaleEffect(isShown || reduceMotion ? 1 : 0.92)
         .offset(y: isShown || reduceMotion ? 0 : 30)
         .opacity(isShown || reduceMotion ? 1 : 0)
@@ -73,6 +75,11 @@ struct PhoneMockup<Screen: View>: View {
   private typealias Size = PhoneSize
 
   private var height: CGFloat { visibleHeight + Size.screenOrigin.y }
+
+  /// The size the phone takes at scale 1 with this much of its screen showing.
+  static func naturalSize(visibleHeight: CGFloat) -> CGSize {
+    CGSize(width: Size.device.width, height: visibleHeight + Size.screenOrigin.y)
+  }
 
   var body: some View {
     ZStack(alignment: .topLeading) {
@@ -134,13 +141,6 @@ private struct LivingClock {
   static func tick(_ step: Int) -> Date { Date.now.addingTimeInterval(Double(step) * 300) }
 }
 
-/// Scales a phone to the width available, never past a size that keeps the chapter on one screen.
-private func phoneScale(for width: CGFloat) -> CGFloat {
-  guard width > 0 else { return 0.7 }
-  // Bigger on iPad, where there's room.
-  return min(width > 600 ? 0.92 : 0.74, (width - 56) / PhoneSize.totalWidth)
-}
-
 // MARK: - Home Screen
 
 /// The real widgets on a Home Screen, alive: plans page by themselves, Dippy changes pose, and taps get a reaction.
@@ -177,9 +177,10 @@ struct WidgetShowcaseStep: View {
       mission: "Tap a widget",
       isMissionDone: model.completedMissions.contains("widget")
     ) {
-      PhoneMockup(visibleHeight: 470, scale: phoneScale(for: width)) {
+      PhoneMockup(visibleHeight: 470, scale: 1) {
         homeScreen
       }
+      .modifier(FitsStage(natural: PhoneMockup<EmptyView>.naturalSize(visibleHeight: 470)))
     }
     .frame(maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -280,6 +281,8 @@ private struct ShowcasePressStyle: ButtonStyle {
 /// The real Apple Watch Today screen on a watch drawn to scale, scrolling gently as if the Digital Crown were turning.
 struct WatchShowcaseStep: View {
   var model: OnboardingModel
+  /// Just the watch, filling the stage, for the Pro tour.
+  var showsDeviceOnly = false
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var scroll: CGFloat = 0
@@ -305,14 +308,12 @@ struct WatchShowcaseStep: View {
   private var movers: [Quote] { model.previewSymbols.compactMap { model.quotes[$0] }.sorted { abs($0.change) > abs($1.change) } }
 
   var body: some View {
-    ShowcaseLayout(
-      eyebrow: "Apple Watch",
-      title: "A glance is enough",
-      message: "Your portfolio, closest plans, and today's movers on your wrist, with a gentle tap when a stock reaches your zone.",
-      mission: "Tap Dippy on the watch",
-      isMissionDone: model.completedMissions.contains("watch")
-    ) {
-      watch
+    Group {
+      if showsDeviceOnly {
+        watch.modifier(FitsStage(natural: Size.device))
+      } else {
+        layout
+      }
     }
     .task {
       // Scrolls down through the screen and back, like turning the Crown.
@@ -325,6 +326,19 @@ struct WatchShowcaseStep: View {
         await scrollTo(0, duration: 2.0)
         try? await Task.sleep(for: .seconds(2.8))
       }
+    }
+  }
+
+  private var layout: some View {
+    ShowcaseLayout(
+      eyebrow: "Apple Watch",
+      title: "A glance is enough",
+      message: "Your portfolio, closest plans, and today's movers on your wrist, with a gentle tap when a stock reaches your zone.",
+      mission: "Tap Dippy on the watch",
+      isMissionDone: model.completedMissions.contains("watch")
+    ) {
+      watch
+        .modifier(FitsStage(natural: Size.device))
     }
   }
 
@@ -506,9 +520,10 @@ struct NotifyStep: View {
       mission: "Tap an alert",
       isMissionDone: model.completedMissions.contains("alert")
     ) {
-      PhoneMockup(visibleHeight: 470, scale: phoneScale(for: width)) {
+      PhoneMockup(visibleHeight: 470, scale: 1) {
         lockScreen
       }
+      .modifier(FitsStage(natural: PhoneMockup<EmptyView>.naturalSize(visibleHeight: 470)))
     }
     .frame(maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }

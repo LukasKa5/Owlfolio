@@ -47,7 +47,15 @@ enum InvestorStyle: String, CaseIterable, Identifiable {
 @MainActor
 @Observable
 final class OnboardingModel {
-  static let suggestions = ["AAPL", "NVDA", "MSFT", "TSLA", "AMZN", "GOOGL", "META", "VOO", "KO", "O", "AMD", "NFLX"]
+  /// What people around here watch most. In Germany, Austria and Switzerland that starts with the world ETFs of their
+  /// savings plans and the big German names, on Xetra.
+  static var suggestions: [String] {
+    let region = Locale.current.region?.identifier ?? ""
+    if ["DE", "AT", "CH", "LI", "LU"].contains(region) {
+      return ["EUNL.DE", "VWCE.DE", "SAP.DE", "SIE.DE", "ALV.DE", "AAPL", "NVDA", "MSFT", "TSLA", "AMZN", "GOOGL", "META"]
+    }
+    return ["AAPL", "NVDA", "MSFT", "TSLA", "AMZN", "GOOGL", "META", "VOO", "KO", "O", "AMD", "NFLX"]
+  }
 
   var styles: Set<InvestorStyle> = []
   var lastStyle: InvestorStyle?

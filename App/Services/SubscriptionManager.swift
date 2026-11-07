@@ -10,6 +10,9 @@ final class SubscriptionManager {
   static let yearlyID = "dipwise.pro.yearly"
   static let lifetimeID = "dipwise.pro.lifetime"
   static let productIDs = [yearlyID, monthlyID, lifetimeID]
+  /// What the paywall sells. Lifetime stays unlocked for anyone who has it, but isn't offered: Dipwise pays for market
+  /// data every month, and yearly members are what keep it running.
+  static let offeredIDs = [yearlyID, monthlyID]
 
   private(set) var hasActiveSubscription = AlertSettings.isPro
   /// The plan the user already has, so the paywall never sells them a second one.

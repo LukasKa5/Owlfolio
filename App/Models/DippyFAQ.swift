@@ -11,7 +11,7 @@ enum DippyFAQ {
     Never give personal investment advice, never tell the user to buy or sell anything, and never predict prices. \
     If asked, say Dipwise is not a broker and doesn't give advice.
     What Dipwise does: users add stocks they own or watch, and set a buy zone (a price range where they'd buy) and a \
-    sell zone. Dipwise checks prices, which are 15 minutes delayed, and sends an alert when a stock enters a zone. \
+    sell zone. Dipwise checks US prices every 15 minutes and other markets at their close, and sends an alert when a stock enters a zone. \
     When an alert fires, users choose Done (turn it off) or Alert Me Again (fires the next time). There are smart \
     alerts like RSI, MACD, moving averages, trailing stops, stop loss and profit targets. Odds show the chance a zone \
     is reached in 30 and 90 days from a year of price moves. The Flock is the anonymous community: crowd buy zones, \
@@ -40,7 +40,7 @@ enum DippyFAQ {
     (["buy zone", "zone", "range"], String(localized: "A buy zone is a price range where you'd happily buy. Open a stock, tap Add Alerts, and drag the green handles on the chart. I'll tap you the moment the price gets there. A sell zone works the same way for taking profit.")),
     (["add stock", "add a stock", "new stock", "search"], String(localized: "Tap + on Home or in the Watchlist, search for a company or ticker, and add it. You can say how many shares you own, or just watch it.")),
     (["fire", "fired", "alert went", "triggered", "what now"], String(localized: "When an alert fires, choose Done to turn it off, or Alert Me Again to be told the next time the price comes back. You can answer right on the notification or on Home.")),
-    (["notification", "not getting", "no alert", "didn't get", "late"], String(localized: "Check that notifications are allowed in Settings, Alerts. Prices are 15 minutes delayed, and when Dipwise is closed iOS decides how often it can check, so an alert can arrive a little late. If it keeps happening, write to me from Settings, Contact Support.")),
+    (["notification", "not getting", "no alert", "didn't get", "late"], String(localized: "Check that notifications are allowed in Settings, Alerts. US prices refresh every 15 minutes and other markets at their close, so an alert can come a little after the price moved. If it keeps happening, write to me from Settings, Contact Support.")),
     (["early warning", "heads-up", "heads up", "warn"], String(localized: "Early warning nudges you when a stock gets close to your plan, 3% by default, before it gets there. You can turn it off or choose the distance in Settings, Alerts.")),
     (["quiet", "focus", "sound", "silent"], String(localized: "Turn on Deliver Quietly in Settings, Alerts, and my alerts won't break through Focus or make a sound.")),
     (["smart alert", "rsi", "macd", "moving average", "golden cross", "bollinger"], String(localized: "Smart alerts watch for patterns, like RSI showing a stock is oversold or the 50-day average crossing the 200-day. Tap the ? next to each group in a stock's alerts to see exactly how each one works.")),
@@ -68,7 +68,7 @@ enum DippyFAQ {
     (["earnings", "report", "eps"], String(localized: "Dipwise doesn't show earnings dates. It sticks to prices, plans and dividends, so check your broker or the company's investor page before a report.")),
     (["europe", "xetra", "german", "london", "etf", "europa", "sparplan"], String(localized: "Dipwise covers stocks and ETFs on the big exchanges, including Xetra, London, Amsterdam, Paris and Zurich, with their latest price and daily charts. The 1D chart is for US stocks and ETFs.")),
     (["risk", "volatility", "beta", "crash"], String(localized: "The Risk card shows how much your portfolio swings, its biggest fall, how it moves with the market, and what a 20% crash could cost you.")),
-    (["delayed", "real time", "realtime", "15 minutes"], String(localized: "Prices are 15 minutes delayed, which is plenty for buying dips with a plan. The time of the last update is at the bottom of each screen.")),
+    (["delayed", "real time", "realtime", "15 minutes"], String(localized: "US stocks and ETFs update every 15 minutes while the market is open, which is plenty for buying dips with a plan. Stocks on other exchanges, like Xetra or London, show their latest closing price, and their alerts are checked at the close.")),
     (["delete", "data", "privacy", "export", "gdpr"], String(localized: "Your stocks sync through your own iCloud, and Dipwise has no ads or trackers. In Settings, Your Data, you can export everything or delete it all from every device.")),
     (["language", "translate"], String(localized: "Choose your language in Settings, Appearance. Dipwise speaks eight languages.")),
     (["dark mode", "light mode", "theme", "appearance"], String(localized: "Choose System, Light or Dark in Settings, Appearance.")),

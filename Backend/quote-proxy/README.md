@@ -23,6 +23,34 @@ Each stock costs about 30 requests on a trading day while people look at it: 26 
 
 **When to upgrade:** if `/usage` reaches the budget most days, move to the Business plan ($149.99, 500,000 requests) and set `DAILY_BUDGET` to 15000. That's usually around 300–500 paying users, when revenue easily covers it.
 
+## Bulk mode: thousands of users on the $49.99 plan
+
+With `BULK = "1"` the worker stops asking about stocks one by one and asks for whole exchanges, 1,000 stocks per page:
+
+| What | When | Requests a day |
+|---|---|---|
+| Every US stock's latest price (XNAS, XNYS, ARCX) | Every 15 minutes during US hours | ~10 pages × 26 = **~260** |
+| Closing prices for every exchange people follow (US, Xetra, London, …) | Once a day, 22:15 UTC | **~100–150** |
+| A stock's year of history | Once ever, the first time anyone opens it | **~1 per new stock** |
+| 1D chart | Built from the 15-minute snapshots | **0** |
+
+That's about **400 requests a day, whether 100 or 100,000 people use Dipwise**, roughly 12,000 a month of the 100,000. What users see:
+
+- **US stocks and ETFs:** a price that updates every 15 minutes, a 1D chart, and alerts checked every 15 minutes.
+- **Every other exchange:** the latest closing price, with alerts checked once a day at the close. The app says so under the price.
+
+### Before turning it on: check how Marketstack bills it (5 minutes)
+
+Marketstack's docs say a request with several symbols counts once per symbol, but they don't say how a whole-exchange page counts. If it counted per stock, one refresh would cost about 10,000 requests. So:
+
+1. Note your usage in the Marketstack dashboard.
+2. Open this once in a browser: `https://api.marketstack.com/v2/exchanges/XNAS/eod/latest?limit=1000&access_key=YOUR_KEY`
+3. Check the dashboard again. If usage went up by 1, set `BULK = "1"` in `wrangler.toml` and run `npx wrangler deploy`. If it went up by about 1,000, leave bulk mode off and ask apilayer about a bulk option.
+
+You can also just ask apilayer support. With bulk mode off, the worker fetches stocks one by one (about 30 requests per US stock a day, 2 per European stock), which carries a few hundred active users.
+
+`EU_LIVE = "1"` adds live prices for European stocks through `/stockprice`, at one request per stock every 15 minutes. Leave it off on this plan.
+
 ## Set up (about 15 minutes)
 
 1. **Marketstack.** Subscribe to the Professional plan and copy your access key. Ask apilayer in writing to confirm that a paid iOS and Mac app may show the data to its users, cached and shared between them (see `Marketing/Strategy.md`).

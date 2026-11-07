@@ -16,7 +16,7 @@ Pick one record, then tell Claude which so it can connect this project and line 
 | Public privacy policy page | Any website, using `Marketing/AppStore/PrivacyPolicy.md` (add the support email) | Required URL in App Store Connect |
 | App Privacy answers | App Store Connect > App Privacy | Required; cover the Flock's anonymous data and accounts |
 | Paid Apple Developer Program, paid apps agreement, tax and bank | App Store Connect > Business | Needed to sell Pro |
-| Pro products: `dipwise.pro.monthly` €6.99, `dipwise.pro.yearly` €49.99 with 7-day trial, `dipwise.pro.lifetime` €149.99 | App Store Connect | Submit with the first build, each with a paywall review screenshot |
+| Pro products: `dipwise.pro.monthly` €6.99, `dipwise.pro.yearly` €49.99 with 7-day trial | App Store Connect | Submit with the first build, each with a paywall review screenshot. Lifetime (`dipwise.pro.lifetime`) isn't sold at launch; create it only for a later, limited founder offer |
 | Licensed market data | Subscribe to Marketstack Professional, deploy `Backend/quote-proxy` (steps in its README), then set `MarketData.proxyURL` | Release builds have no prices without it; Yahoo is only used in development builds |
 | Flock and iCloud sync in Production | CloudKit Console > Deploy Schema Changes, after running a debug build once signed in to iCloud so the private Holding and PriceAlert records exist | TestFlight and App Store builds can't use the Flock or sync without it |
 
@@ -40,7 +40,7 @@ Pick one record, then tell Claude which so it can connect this project and line 
 1. Archive and upload the build, then fill in the listing from `Marketing/AppStore/Listing.md`.
 2. Upload screenshots from `Marketing/AppStore/`: iPhone, iPhone Duo, iPad, Watch and `Mac-2880x1800/`. Run `swift Marketing/ScreenshotStudio/validate_assets.swift Marketing/AppStore` first.
 3. Add a demo note for App Review: the app works with no account.
-4. Submit with the three Pro products attached.
+4. Submit with the two Pro subscriptions attached.
 5. Write to Apple's featuring team through App Store Connect, at least 2 weeks before launch: Mac menu bar, iPhone Duo Desk Mode, Live Activities, Watch, accessibility.
 
 Apple's device frames in the store images are used under the Apple Design Resources license. Follow Apple's marketing guidelines: https://developer.apple.com/app-store/marketing/guidelines/

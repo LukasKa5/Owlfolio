@@ -16864,48 +16864,48 @@
         }
       }
     },
-    "Check that notifications are allowed in Settings, Alerts. Prices are 15 minutes delayed, and when Dipwise is closed iOS decides how often it can check, so an alert can arrive a little late. If it keeps happening, write to me from Settings, Contact Support.": {
+    "Check that notifications are allowed in Settings, Alerts. US prices refresh every 15 minutes and other markets at their close, so an alert can come a little after the price moved. If it keeps happening, write to me from Settings, Contact Support.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prüf unter Einstellungen › Alarme, ob Mitteilungen erlaubt sind. Kurse sind 15 Minuten verzögert, und wenn Dipwise geschlossen ist, entscheidet iOS, wie oft geprüft wird, also kann ein Alarm etwas später kommen. Passiert das öfter, schreib mir über Einstellungen › Support kontaktieren."
+            "value": "Prüfe, ob Mitteilungen unter Einstellungen, Alarme erlaubt sind. US-Kurse werden alle 15 Minuten aktualisiert, andere Börsen zum Schluss – ein Alarm kann also etwas nach der Kursbewegung kommen. Wenn es öfter passiert, schreib mir über Einstellungen, Support kontaktieren."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprueba en Ajustes › Alertas que las notificaciones estén activadas. Los precios van con 15 minutos de retraso y, con Dipwise cerrado, iOS decide cada cuánto se comprueban, así que un aviso puede llegar un poco tarde. Si se repite, escríbeme desde Ajustes › Contactar con soporte."
+            "value": "Comprueba que las notificaciones estén permitidas en Ajustes, Alertas. Los precios de EE. UU. se actualizan cada 15 minutos y otros mercados al cierre, así que una alerta puede llegar un poco después del movimiento. Si se repite, escríbeme desde Ajustes, Contactar con soporte."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifie dans Réglages › Alertes que les notifications sont autorisées. Les cours sont différés de 15 minutes, et quand Dipwise est fermé, iOS décide de la fréquence des vérifications : une alerte peut donc arriver un peu en retard. Si ça se répète, écris-moi via Réglages › Contacter le support."
+            "value": "Vérifie que les notifications sont autorisées dans Réglages, Alertes. Les cours américains sont mis à jour toutes les 15 minutes et les autres marchés à la clôture : une alerte peut donc arriver un peu après le mouvement. Si cela se répète, écris-moi depuis Réglages, Contacter le support."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controlla in Impostazioni › Avvisi che le notifiche siano consentite. I prezzi sono ritardati di 15 minuti e, con Dipwise chiuso, è iOS a decidere ogni quanto controllare, quindi un avviso può arrivare un po' in ritardo. Se succede spesso, scrivimi da Impostazioni › Contatta il supporto."
+            "value": "Controlla che le notifiche siano consentite in Impostazioni, Avvisi. I prezzi USA si aggiornano ogni 15 minuti e gli altri mercati alla chiusura, quindi un avviso può arrivare poco dopo il movimento. Se succede spesso, scrivimi da Impostazioni, Contatta il supporto."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veja em Ajustes › Alertas se as notificações estão permitidas. Os preços têm 15 minutos de atraso e, com o Dipwise fechado, o iOS decide a frequência das verificações, então um alerta pode chegar um pouco atrasado. Se continuar, me escreva em Ajustes › Falar com o suporte."
+            "value": "Confira se as notificações estão permitidas em Ajustes, Alertas. Os preços dos EUA atualizam a cada 15 minutos e outros mercados no fechamento, então um alerta pode chegar um pouco depois do movimento. Se acontecer sempre, escreva para mim em Ajustes, Contatar suporte."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定 › アラートで通知が許可されているか確認してください。価格は15分遅れで、Dipwiseを閉じているときはiOSがチェック頻度を決めるため、少し遅れることがあります。続く場合は設定 › サポートに連絡からご連絡ください。"
+            "value": "設定のアラートで通知が許可されているか確認してください。米国の価格は15分ごと、その他の市場は終値で更新されるため、アラートは値動きの少しあとに届くことがあります。何度も起きる場合は、設定の「サポートに連絡」から知らせてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "설정 › 알림에서 알림이 허용되어 있는지 확인하세요. 가격은 15분 지연되고, Dipwise가 닫혀 있으면 iOS가 확인 빈도를 정해서 알림이 조금 늦을 수 있어요. 계속되면 설정 › 지원 문의로 알려 주세요."
+            "value": "설정의 알림에서 알림이 허용되어 있는지 확인하세요. 미국 가격은 15분마다, 다른 시장은 장 마감 때 업데이트되므로 알림이 가격 변동보다 조금 늦게 올 수 있어요. 계속 그러면 설정의 지원 문의로 알려주세요."
           }
         }
       }
@@ -18151,6 +18151,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mais perto das suas zonas"
+          }
+        }
+      }
+    },
+    "Closing price on %@ · Alerts checked at the close": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlusskurs an der %@ · Alarme werden zum Börsenschluss geprüft"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precio de cierre en %@ · Alertas revisadas al cierre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cours de clôture sur %@ · Alertes vérifiées à la clôture"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prezzo di chiusura su %@ · Avvisi controllati alla chiusura"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preço de fechamento na %@ · Alertas verificados no fechamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@の終値 · アラートは終値で確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 종가 · 알림은 장 마감 때 확인"
+          }
+        }
+      }
+    },
+    "Closing price · Alerts checked at the close": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlusskurs · Alarme werden zum Börsenschluss geprüft"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precio de cierre · Alertas revisadas al cierre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cours de clôture · Alertes vérifiées à la clôture"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prezzo di chiusura · Avvisi controllati alla chiusura"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preço de fechamento · Alertas verificados no fechamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終値 · アラートは終値で確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종가 · 알림은 장 마감 때 확인"
           }
         }
       }
@@ -50770,98 +50862,6 @@
         }
       }
     },
-    "Prices are 15 minutes delayed, which is plenty for buying dips with a plan. The time of the last update is at the bottom of each screen.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurse sind 15 Minuten verzögert – für Dip-Käufe mit Plan völlig ausreichend. Die Uhrzeit der letzten Aktualisierung steht unten auf jeder Seite."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los precios llevan 15 minutos de retraso, más que suficiente para comprar caídas con un plan. La hora de la última actualización aparece al final de cada pantalla."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les cours sont différés de 15 minutes, largement suffisant pour acheter les baisses avec un plan. L'heure de la dernière mise à jour figure en bas de chaque écran."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I prezzi sono ritardati di 15 minuti, più che sufficienti per comprare sui ribassi con un piano. L'ora dell'ultimo aggiornamento è in fondo a ogni schermata."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os preços têm 15 minutos de atraso, o suficiente para comprar quedas com um plano. O horário da última atualização fica no fim de cada tela."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "価格は15分遅れですが、プランに沿った押し目買いには十分です。最終更新時刻は各画面の下部に表示されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "가격은 15분 지연되지만, 계획적인 하락 매수엔 충분해요. 마지막 업데이트 시간은 각 화면 하단에 있어요."
-          }
-        }
-      }
-    },
-    "Prices are 15 minutes delayed.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurse sind 15 Minuten verzögert."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los precios tienen 15 minutos de retraso."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les cours sont différés de 15 minutes."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I prezzi sono ritardati di 15 minuti."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "価格は15分遅れです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "가격은 15분 지연돼요."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os preços têm 15 minutos de atraso."
-          }
-        }
-      }
-    },
     "Prices are 15 minutes delayed. Real-time with Pro.": {
       "localizations": {
         "de": {
@@ -71109,6 +71109,98 @@
         }
       }
     },
+    "US prices update every 15 minutes. Other markets show their latest close.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "US-Kurse werden alle 15 Minuten aktualisiert. Andere Börsen zeigen ihren letzten Schlusskurs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los precios de EE. UU. se actualizan cada 15 minutos. Otros mercados muestran su último cierre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les cours américains sont mis à jour toutes les 15 minutes. Les autres marchés affichent leur dernière clôture."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I prezzi USA si aggiornano ogni 15 minuti. Gli altri mercati mostrano l'ultima chiusura."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os preços dos EUA atualizam a cada 15 minutos. Outros mercados mostram o último fechamento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "米国の価格は15分ごとに更新。その他の市場は直近の終値を表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미국 가격은 15분마다 업데이트돼요. 다른 시장은 최근 종가를 보여줘요."
+          }
+        }
+      }
+    },
+    "US stocks and ETFs update every 15 minutes while the market is open, which is plenty for buying dips with a plan. Stocks on other exchanges, like Xetra or London, show their latest closing price, and their alerts are checked at the close.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "US-Aktien und -ETFs werden während der Handelszeit alle 15 Minuten aktualisiert – genug, um Rücksetzer mit Plan zu kaufen. Aktien an anderen Börsen wie Xetra oder London zeigen ihren letzten Schlusskurs, und ihre Alarme werden zum Börsenschluss geprüft."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las acciones y ETF de EE. UU. se actualizan cada 15 minutos con el mercado abierto, suficiente para comprar caídas con un plan. Las de otras bolsas, como Xetra o Londres, muestran su último precio de cierre y sus alertas se revisan al cierre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les actions et ETF américains sont mis à jour toutes les 15 minutes pendant la séance, largement assez pour acheter les creux avec un plan. Les actions d'autres places, comme Xetra ou Londres, affichent leur dernier cours de clôture, et leurs alertes sont vérifiées à la clôture."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azioni ed ETF USA si aggiornano ogni 15 minuti a mercato aperto, più che sufficiente per comprare i ribassi con un piano. I titoli di altre borse, come Xetra o Londra, mostrano l'ultimo prezzo di chiusura e i loro avvisi sono controllati alla chiusura."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ações e ETFs dos EUA atualizam a cada 15 minutos com o mercado aberto, o bastante para comprar quedas com um plano. Ações de outras bolsas, como Xetra ou Londres, mostram o último preço de fechamento, e os alertas são verificados no fechamento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "米国の株式とETFは取引時間中15分ごとに更新され、計画的な押し目買いには十分です。Xetraやロンドンなどほかの取引所の銘柄は直近の終値を表示し、アラートは終値で確認します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미국 주식과 ETF는 장중 15분마다 업데이트돼요. 계획적인 저점 매수에는 충분해요. Xetra나 런던 같은 다른 거래소 종목은 최근 종가를 보여주고, 알림은 장 마감 때 확인해요."
+          }
+        }
+      }
+    },
     "Unlimited alerts, 28 smart alert types & odds": {
       "localizations": {
         "de": {
@@ -71752,6 +71844,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atualizado %@ · Preços com 15 minutos de atraso."
+          }
+        }
+      }
+    },
+    "Updates every 15 minutes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiert alle 15 Minuten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se actualiza cada 15 minutos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à jour toutes les 15 minutes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si aggiorna ogni 15 minuti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualiza a cada 15 minutos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15分ごとに更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15분마다 업데이트"
           }
         }
       }

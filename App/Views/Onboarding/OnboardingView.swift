@@ -168,27 +168,52 @@ struct OnboardingView: View {
 // MARK: - Steps
 
 extension View {
-  /// Centers a step on screen at its natural size. On a shorter screen, like iPhone SE, or at a large text size,
-  /// the whole step shrinks evenly to fit, so no step ever scrolls.
+  /// Centers a step on screen at its natural size, on the same stage as every other step. Nothing is ever scaled
+  /// down, so text keeps its Dynamic Type size; at very large text sizes the step scrolls instead.
   fileprivate func fitsScreen() -> some View {
     modifier(FitsScreen())
   }
 }
 
 private struct FitsScreen: ViewModifier {
-  @State private var contentHeight: CGFloat = 0
-
   func body(content: Content) -> some View {
     GeometryReader { geometry in
-      let available = geometry.size.height
-      let scale = contentHeight > available && contentHeight > 0 ? available / contentHeight : 1
-      content
-        .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
-        .frame(width: geometry.size.width)
-        .scaleEffect(scale)
-        .frame(width: geometry.size.width, height: available)
+      ScrollView {
+        content
+          .frame(width: geometry.size.width)
+          .frame(minHeight: geometry.size.height)
+      }
+      .scrollBounceBehavior(.basedOnSize)
+      .scrollIndicators(.hidden)
+      // Every step's hero gets the same stage: the same height on every page, so devices, charts and Dippy never
+      // change size from one step to the next.
+      .environment(\.onboardingStage, CGSize(width: min(geometry.size.width - 48, 520),
+                                              height: min(max(geometry.size.height * 0.52, 260), 480)))
     }
+  }
+}
+
+extension EnvironmentValues {
+  /// The size every intro step's hero fills.
+  @Entry var onboardingStage = CGSize(width: 340, height: 400)
+}
+
+/// Dippy at one size on every step of the intro that stars him.
+enum StepOwl {
+  static let size = CGSize(width: 150, height: 172)
+}
+
+/// Scales a device, drawn at its real size in points, to fill the intro's stage, the same way for every device.
+struct FitsStage: ViewModifier {
+  var natural: CGSize
+  @Environment(\.onboardingStage) private var stage
+
+  func body(content: Content) -> some View {
+    let scale = min(stage.width / natural.width, stage.height / natural.height)
+    content
+      .frame(width: natural.width, height: natural.height)
+      .scaleEffect(scale)
+      .frame(width: natural.width * scale, height: natural.height * scale)
   }
 }
 
@@ -231,7 +256,7 @@ private struct WelcomeStep: View {
       SpeechBubble(text: lines[min(taps, lines.count - 1)])
         .animation(.snappy, value: taps)
       LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 1.5)
-        .frame(width: 180, height: 206)
+        .frame(width: StepOwl.size.width, height: StepOwl.size.height)
         .simultaneousGesture(TapGesture().onEnded {
           taps += 1
           if taps >= 4 { model.complete("welcome") }
@@ -546,7 +571,7 @@ private struct RevealStep: View {
     VStack(spacing: 22) {
       Spacer()
       LivelyOwl(mood: .calm)
-        .frame(width: 130, height: 150)
+        .frame(width: StepOwl.size.width, height: StepOwl.size.height)
         .owlFlight(trigger: shown ? 1 : 0, height: 50)
       StepTitle(title: "Your owl is ready!", message: "Here's what Dippy will watch for you.")
       VStack(spacing: 12) {

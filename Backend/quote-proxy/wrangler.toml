@@ -2,9 +2,10 @@ name = "dipwise-quotes"
 main = "worker.js"
 compatibility_date = "2026-10-01"
 
-# Checks every device's price alerts every 15 minutes on weekdays, matching how often prices refresh.
+# Every 15 minutes on weekdays: US prices (bulk mode) and every device's alerts. 22:15 UTC: closing prices for every
+# exchange people follow (bulk mode), then alerts on European stocks.
 [triggers]
-crons = ["*/15 * * * 1-5"]
+crons = ["*/15 * * * 1-5", "15 22 * * 1-5"]
 
 # Each device's push token and alerts, and accounts. Create it once with:
 #   npx wrangler kv namespace create DEVICES
@@ -24,6 +25,11 @@ BUNDLE_ID = "app.bitrig.lukaskaniansky.dipwise"
 # Marketstack requests a day before the worker serves cached answers only. 3,000 × 31 days stays under the
 # Professional plan's 100,000 a month.
 DAILY_BUDGET = "3000"
+# "1" fetches whole exchanges at once, so the cost stays flat however many people use Dipwise. Check billing first
+# (README, "Bulk mode").
+BULK = "0"
+# "1" adds the latest traded price for stocks outside the US, at one request per stock every 15 minutes.
+EU_LIVE = "0"
 
 # Secrets, never in this file:
 #   npx wrangler secret put MARKETSTACK_KEY

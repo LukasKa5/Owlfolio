@@ -414,10 +414,14 @@ struct TrendingChip: View {
       FlockDetailView(symbol: item.symbol)
     } label: {
       VStack(alignment: .leading, spacing: 8) {
-        HStack {
+        // The company's logo next to its ticker, as everywhere else in the Flock.
+        HStack(spacing: 8) {
+          TickerBadge(symbol: item.symbol, size: 28)
           Text(item.symbol)
             .font(.headline)
-          Spacer()
+            .lineLimit(1)
+            .dipwiseScale(0.7)
+          Spacer(minLength: 0)
         }
         Text("\(item.alertsThisWeek) alerts this week")
           .font(.caption)
@@ -443,7 +447,7 @@ struct DisclaimerFooter: View {
         Text("Prices updated \(lastUpdated, format: .relative(presentation: .named))")
       }
       if !MarketData.offersRealTime {
-        Label("Prices are 15 minutes delayed.", systemImage: "clock")
+        Label("US prices update every 15 minutes. Other markets show their latest close.", systemImage: "clock")
           .font(.caption.weight(.semibold))
       } else if !subscription.isPro {
         Button {

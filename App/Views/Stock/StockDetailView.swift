@@ -186,6 +186,8 @@ struct StockDetailView: View {
               ChangeBadge(change: last / first - 1, caption: period.isCustom ? "in period" : period.title, positiveColor: Palette.gain, negativeColor: Palette.loss)
             }
           }
+          PriceFreshness(symbol: symbol, exchange: quote.exchange)
+            .padding(.top, 2)
         }
       }
 

@@ -31,6 +31,30 @@ Apple says winners aren't chosen by downloads or revenue.
 | Calm, clear hierarchy | Apple Stocks, Things | The most important number first; one action per card |
 | No dark patterns | Award winners rarely run aggressive paywalls | Generous free tier, honest trial text, no pulsing buy buttons |
 
+## Habit and money apps Apple has honored
+
+| App | Recognition | What makes it work | Taken into Dipwise |
+|---|---|---|---|
+| Streaks | Apple Design Award winner | One daily ritual, huge tap targets, nothing else on screen | The one-minute daily brief, and Home starts with what matters |
+| Gentler Streak | Apple Design Award winner | A kind character, rest days that never break your streak, no guilt | Dippy, and weekends are now rest days for the streak |
+| Copilot Money | 2024 finalist, Innovation | Money made calm: clear totals first, an inbox of things to review | Home leads with your value; fired alerts form a short "What next?" list |
+| Opal | 2025 finalist, Social Impact | Turning a habit you want into a gentle daily score | Streaks and achievements tied to checking in, not to trading |
+| Vocabulary | 2025 finalist, Visuals and Graphics | One beautiful card a day, living mostly in widgets | Widgets that read at a glance, with Dippy in the same corner of each one |
+
+The common thread: one calm idea, a character or tone that's kind, the system's own surfaces (widgets, Watch), and nothing that punishes you.
+
+Sources: [Streaks](https://apps.apple.com/us/app/streaks/id963034692), [Gentler Streak](https://go.sketch.com/blog/gentler-streak/), [Copilot Money](https://9to5mac.com/2025/06/26/copilot-money-is-the-budgeting-app-youve-been-looking-for/), [2025 winners and finalists](https://www.macstories.net/news/2025-apple-design-awards-winners-and-finalists-announced/).
+
+## Changed in the latest round (November 8)
+
+- **One stage for the whole intro.** Every step's hero gets the same space. The iPhone on the Home Screen step and the lock-screen step is now identical in size and place, the watch fills the same stage, and Dippy is one size on every step. Steps no longer shrink their text to fit; at very large text sizes they scroll instead, so Dynamic Type always works.
+- **After buying Pro, the same devices.** "Pro, everywhere you are" now shows the real iPhone with the live Home Screen widgets, the real Apple Watch, and the Mac menu bar panel. Before, it showed outline drawings of devices.
+- **Logos in the Flock pulse** on Home, as everywhere else in the Flock.
+- **Honest freshness under every price:** "Updates every 15 minutes" for US stocks, and "Closing price on Xetra · Alerts checked at the close" for other exchanges.
+- **Weekends are rest days for the streak,** like the market's.
+- **German, Austrian and Swiss users** see the world ETFs and big German names first when picking stocks in the intro.
+- **The paywall sells yearly and monthly only.**
+
 ## Changed in this round
 
 - **Home puts your money first.** The portfolio value and chart are now at the top, followed by alerts that need a decision, then the daily brief. Before, two cards pushed the value below the fold.

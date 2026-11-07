@@ -1,7 +1,7 @@
 import StoreKit
 import SwiftUI
 
-/// Dipwise Pro offer with yearly, monthly, and lifetime plans.
+/// Dipwise Pro offer with yearly and monthly plans.
 struct PaywallView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(SubscriptionManager.self) private var subscription
@@ -303,7 +303,7 @@ struct PaywallView: View {
       Label("Test mode: nothing is charged", systemImage: "hammer.fill")
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(Palette.amberText)
-      ForEach([("Yearly", "€49.99 with a 7-day free trial"), ("Monthly", "€6.99"), ("Lifetime", "€149.99 once")], id: \.0) { plan in
+      ForEach([("Yearly", "€49.99 with a 7-day free trial"), ("Monthly", "€6.99")], id: \.0) { plan in
         Button {
           subscription.previewPro = true
           withAnimation(.smooth) { didPurchase = true }
@@ -378,8 +378,8 @@ struct PaywallView: View {
   private func loadProducts() async {
     defer { isLoading = false }
     do {
-      let loaded = try await Product.products(for: SubscriptionManager.productIDs)
-      products = SubscriptionManager.productIDs.compactMap { id in loaded.first { $0.id == id } }
+      let loaded = try await Product.products(for: SubscriptionManager.offeredIDs)
+      products = SubscriptionManager.offeredIDs.compactMap { id in loaded.first { $0.id == id } }
       if selected == nil, let first = products.first { selectedID = first.id }
     } catch {
       errorMessage = error.localizedDescription

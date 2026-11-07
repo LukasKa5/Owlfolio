@@ -71,16 +71,20 @@ final class ProgressStore {
     date.formatted(.iso8601.year().month().day())
   }
 
+  /// Days in a row with a brief. Weekends are rest days, like the market's: a brief then still counts, but skipping
+  /// one never breaks the streak. Today doesn't break it either until it's over.
   var streak: Int {
     let calendar = Calendar.current
     var day = Date.now
-    if !isActive(on: day) {
-      guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day), isActive(on: yesterday) else { return 0 }
-      day = yesterday
-    }
     var count = 0
-    while isActive(on: day) {
-      count += 1
+    var isToday = true
+    for _ in 0..<3660 {
+      if isActive(on: day) {
+        count += 1
+      } else if !calendar.isDateInWeekend(day) && !isToday {
+        break
+      }
+      isToday = false
       guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
       day = previous
     }

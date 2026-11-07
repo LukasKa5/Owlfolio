@@ -3,8 +3,9 @@
 //
 // What the plan gives Dipwise, and how this worker uses it:
 // - US stocks and ETFs: 5-minute intraday bars (IEX-derived, about real time) for the price, the 1D chart and alerts.
-// - Every other exchange (Xetra, London, Amsterdam, Paris, Zurich, Tokyo, …): the latest traded price from
-//   /stockprice, plus end-of-day history. There's no intraday chart outside the US, so the app hides 1D there.
+// - Every other exchange (Xetra, London, Amsterdam, Paris, Zurich, Tokyo, …): closing prices, once a day after the
+//   close, plus end-of-day history. EU_LIVE = "1" adds the latest traded price from /stockprice, at a cost per stock.
+//   There's no intraday chart outside the US, so the app hides 1D there.
 // - End-of-day history back to 2000 for 70+ exchanges, split-adjusted here, with dividends taken from the same bars.
 // - Ticker search across all exchanges.
 // - No earnings, crypto, index levels or logos. Indexes are followed through ETFs that track them (SPY, QQQ, DIA).
@@ -59,7 +60,13 @@ import { signUp, logIn, deleteAccount } from "./accounts.js";
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(checkAlerts(env, ctx));
+    ctx.waitUntil((async () => {
+      if (bulk(env)) {
+        if (event.cron === EOD_CRON) await refreshClosingPrices(env, ctx);
+        else if (usMarketIsOpen(new Date()) || env.ALWAYS_OPEN === "1") await refreshUSPrices(env, ctx);
+      }
+      await checkAlerts(env, ctx);
+    })());
   },
 
   async fetch(request, env, ctx) {
@@ -92,7 +99,7 @@ async function quote(params, env, ctx) {
   const listing = parse(symbol);
   const fiveYears = params.get("fiveYears") === "1";
 
-  const history = await dailyHistory(listing, fiveYears ? 5 : 1, env, ctx);
+  const history = bulk(env) && !fiveYears ? await storedHistory(listing, env, ctx) : await dailyHistory(listing, fiveYears ? 5 : 1, env, ctx);
   if (history.bars.length === 0) throw failure(404, "no data");
   let bars = history.bars;
   if (fiveYears) bars = weekly(bars);
@@ -116,7 +123,8 @@ async function quote(params, env, ctx) {
         opens.push(latest.open || 0);
         volumes.push(0);
       } else {
-        closes[closes.length - 1] = price;
+        // Today's official close is already in the history, and it beats the last snapshot.
+        price = closes[closes.length - 1];
       }
     }
   }
@@ -144,6 +152,13 @@ async function intraday(params, env, ctx) {
   if (!symbol) throw failure(400, "symbol required");
   const listing = parse(symbol);
   if (!listing.isUS) throw failure(404, "intraday is US only");
+  if (bulk(env)) {
+    const lastDay = await kvJSON(env, "us:lastday");
+    const series = lastDay ? await kvJSON(env, `us:day:${lastDay}`) : null;
+    const points = (series && series[listing.vendor]) || [];
+    if (points.length < 2) throw failure(404, "no data");
+    return { values: points.map((point) => point[1]), dates: points.map((point) => point[0]) };
+  }
   const bars = await usBars(listing, env, ctx);
   if (bars.length < 2) throw failure(404, "no data");
   return { values: bars.map((bar) => bar.close), dates: bars.map((bar) => bar.date) };
@@ -200,8 +215,17 @@ async function usage(env) {
 
 // MARK: - Prices
 
-/// The latest price: the last 5-minute bar for US listings, the last trade from /stockprice everywhere else.
+/// The latest price. US listings: from the whole-market snapshot in bulk mode, otherwise their own 5-minute bars.
+/// Everywhere else: the last close, which is already in the history, unless EU_LIVE turns on /stockprice.
 async function latestPrice(listing, env, ctx) {
+  if (listing.isUS && bulk(env)) {
+    const snapshot = await kvJSON(env, "us:latest");
+    const entry = snapshot && snapshot.prices[listing.vendor];
+    if (!entry) return null;
+    const opens = await kvJSON(env, `us:open:${day(entry[1])}`);
+    return { price: entry[0], date: entry[1], open: (opens && opens[listing.vendor]) || null };
+  }
+  if (!listing.isUS && env.EU_LIVE !== "1") return null;
   if (listing.isUS) {
     const bars = await usBars(listing, env, ctx);
     const last = bars[bars.length - 1];
@@ -296,6 +320,148 @@ function weekly(bars) {
   return [...weeks.values()];
 }
 
+// MARK: - Bulk mode: whole markets at once
+
+// Bulk mode asks Marketstack for whole exchanges, 1,000 stocks per page, instead of one stock at a time, so the cost
+// no longer depends on how many people use Dipwise or how many different stocks they follow:
+// - US prices: every 15 minutes while the market is open, about 10 pages a time (XNAS, XNYS, ARCX).
+// - Closing prices for every exchange Dipwise users follow: once a day after the US close.
+// - A stock's own history is fetched once, the first time anyone opens it, then extended every day from the closes.
+// Turn it on with BULK = "1" only after checking that Marketstack counts one exchange page as one request (see
+// README). If it counted every stock on the page, one refresh would use 10,000 requests.
+
+const EOD_CRON = "15 22 * * 1-5";
+const US_MICS = ["XNAS", "XNYS", "ARCX"];
+
+function bulk(env) {
+  return env.BULK === "1";
+}
+
+async function kvJSON(env, key) {
+  return (env.CACHE || env.DEVICES).get(key, "json");
+}
+
+async function kvPut(env, key, value, ttl) {
+  return (env.CACHE || env.DEVICES).put(key, JSON.stringify(value), ttl ? { expirationTtl: ttl } : undefined);
+}
+
+/// Every page of a whole-exchange endpoint. Each page counts as one request against the budget.
+async function exchangePages(env, path) {
+  const rows = [];
+  for (let offset = 0; offset < 50000; offset += 1000) {
+    if ((await usedToday(env)) >= budget(env)) break;
+    const url = new URL(`${VENDOR}/${path}`);
+    url.searchParams.set("limit", "1000");
+    url.searchParams.set("offset", String(offset));
+    if (path.includes("intraday")) url.searchParams.set("interval", "15min");
+    url.searchParams.set("access_key", env.MARKETSTACK_KEY);
+    const response = await fetch(url);
+    const body = await response.json().catch(() => ({}));
+    await countRequests(env, 1);
+    if (!response.ok || body.error) break;
+    const data = body.data || [];
+    rows.push(...data);
+    if (data.length < 1000) break;
+  }
+  return rows;
+}
+
+/// The stocks people have opened, so closing prices and the 1D chart are kept for them.
+async function tracked(env) {
+  return (await kvJSON(env, "tracked")) || [];
+}
+
+async function track(env, vendorSymbol) {
+  const list = await tracked(env);
+  if (list.includes(vendorSymbol)) return;
+  list.push(vendorSymbol);
+  await kvPut(env, "tracked", list);
+}
+
+/// Every 15 minutes during US hours: the latest price of every US stock and ETF, in about ten requests.
+async function refreshUSPrices(env, ctx) {
+  const rows = (await Promise.all(US_MICS.map((mic) => exchangePages(env, `exchanges/${mic}/intraday/latest`)))).flat();
+  if (rows.length === 0) return;
+  const prices = {};
+  for (const row of rows) {
+    const price = Number(row.close ?? row.last ?? row.marketstack_last);
+    if (row.symbol && price > 0) prices[row.symbol] = [price, seconds(row.date)];
+  }
+  const today = day(Date.now() / 1000);
+  await kvPut(env, "us:latest", { at: Math.floor(Date.now() / 1000), prices });
+  // The first price of the day stands in for the open, for the opening-gap alert.
+  const opens = (await kvJSON(env, `us:open:${today}`)) || {};
+  let changed = false;
+  for (const [symbol, entry] of Object.entries(prices)) if (!(symbol in opens)) { opens[symbol] = entry[0]; changed = true; }
+  if (changed) await kvPut(env, `us:open:${today}`, opens, 3 * 86400);
+  // Today's line for the 1D chart, only for stocks someone follows.
+  const series = (await kvJSON(env, `us:day:${today}`)) || {};
+  const now = Math.floor(Date.now() / 1000);
+  for (const symbol of await tracked(env)) {
+    if (!prices[symbol]) continue;
+    (series[symbol] = series[symbol] || []).push([now, prices[symbol][0]]);
+  }
+  await kvPut(env, `us:day:${today}`, series, 5 * 86400);
+  await kvPut(env, "us:lastday", today);
+}
+
+/// Once a day after the US close: closing prices for every exchange Dipwise users follow, added to each stock's history.
+async function refreshClosingPrices(env, ctx) {
+  const symbols = await tracked(env);
+  const mics = new Set();
+  for (const symbol of symbols) {
+    const listing = parse(symbol);
+    if (listing.isUS) US_MICS.forEach((mic) => mics.add(mic));
+    else mics.add(listing.mic);
+  }
+  const closes = {};
+  for (const mic of mics) {
+    for (const row of await exchangePages(env, `exchanges/${mic}/eod/latest`)) if (row.symbol) closes[row.symbol] = row;
+  }
+  for (const symbol of symbols) {
+    const row = closes[symbol];
+    const history = await kvJSON(env, `hist:${symbol}`);
+    if (!row || !history) continue;
+    const scale = isPence(row.price_currency) ? 0.01 : 1;
+    const bar = { date: sessionSeconds(row.date), open: Number(row.open ?? row.close) * scale, close: Number(row.close) * scale,
+                  volume: Number(row.volume || 0), dividend: Number(row.dividend || 0) * scale };
+    const split = Number(row.split_factor || 1);
+    // A split today divides every earlier price, so the history stays continuous.
+    if (split > 0 && split !== 1) {
+      history.bars = history.bars.map((old) => ({ ...old, open: old.open / split, close: old.close / split, dividend: old.dividend / split, volume: old.volume * split }));
+    }
+    const last = history.bars[history.bars.length - 1];
+    if (last && day(last.date) === day(bar.date)) history.bars[history.bars.length - 1] = bar;
+    else history.bars.push(bar);
+    // About fifteen months, enough for every indicator and the 1Y chart.
+    history.bars = history.bars.slice(-320);
+    history.dividends = history.bars.filter((b) => b.dividend > 0).map((b) => ({ date: b.date, amount: b.dividend }));
+    await kvPut(env, `hist:${symbol}`, history);
+  }
+}
+
+/// A stock's history from storage. The first time anyone opens a stock it's fetched once from Marketstack; after that
+/// the daily closing run keeps it current, so opening it again costs nothing.
+async function storedHistory(listing, env, ctx) {
+  const stored = await kvJSON(env, `hist:${listing.vendor}`);
+  // Writes only when the stock is missing, so a lost update from two first opens at once heals on the next open.
+  ctx.waitUntil(track(env, listing.vendor));
+  if (stored && stored.bars && stored.bars.length) return stored;
+  const fresh = await dailyHistory(listing, 1, env, ctx);
+  if (fresh.bars.length) ctx.waitUntil(kvPut(env, `hist:${listing.vendor}`, fresh));
+  return fresh;
+}
+
+/// Regular US hours in New York time, with a little room for the last bar.
+function usMarketIsOpen(date) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hour12: false,
+  }).formatToParts(date).map((part) => [part.type, part.value]));
+  if (parts.weekday === "Sat" || parts.weekday === "Sun") return false;
+  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  return minutes >= 9 * 60 + 30 && minutes <= 16 * 60 + 15;
+}
+
 // MARK: - Instant alerts
 
 /// Stores a device's alerts, keeping when each one last fired so a re-sync doesn't fire it again.
@@ -337,9 +503,18 @@ async function checkAlerts(env, ctx) {
   const symbols = [...new Set(devices.flatMap((device) => device.alerts.map((alert) => alert.symbol)))];
   const prices = {};
   for (const symbol of symbols) {
-    const latest = await latestPrice(parse(symbol), env, ctx).catch(() => null);
+    let listing;
+    try { listing = parse(symbol); } catch { continue; }
+    const latest = await latestPrice(listing, env, ctx).catch(() => null);
     // Only prices from the last hour: a stale price must never fire an alert.
-    if (latest && Date.now() / 1000 - latest.date < 60 * 60) prices[symbol] = latest.price;
+    if (latest && Date.now() / 1000 - latest.date < 60 * 60) {
+      prices[symbol] = latest.price;
+    } else if (!listing.isUS && env.EU_LIVE !== "1") {
+      // Markets followed by their close: the latest close, once it's from the last day and a half.
+      const history = bulk(env) ? await kvJSON(env, `hist:${listing.vendor}`) : await dailyHistory(listing, 1, env, ctx).catch(() => null);
+      const last = history && history.bars && history.bars[history.bars.length - 1];
+      if (last && Date.now() / 1000 - last.date < 36 * 60 * 60) prices[symbol] = last.close;
+    }
   }
 
   const rest = 20 * 60 * 60 * 1000;
