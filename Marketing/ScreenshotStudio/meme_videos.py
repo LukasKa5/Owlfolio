@@ -1,0 +1,303 @@
+"""Meme-format ads for TikTok, Instagram Reels and YouTube Shorts, in English and German: no narrator, big on-screen
+text that lands in the first second, fast cuts, a joke every investor knows, sound effects and music, then the real app.
+That's the format that stops the scroll on those platforms, and it needs no voice (the German voice never sounded
+natural). Reuses the app footage, devices and end card from ad_videos.py.
+
+Run: python meme_videos.py Raw /tmp/dwvid/music ../Ads/Videos/memes [meme] [language]
+"""
+
+import math
+import shutil
+import subprocess
+import sys
+import tempfile
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from PIL import Image, ImageChops, ImageDraw
+
+import ad_videos as base
+import compose as c
+from ad_videos import FPS, H, RATE, RED, W, smooth, spring
+
+GAP = 0.08
+END = 2.6
+
+# (scene, English, German, seconds, sound effects at the start of the beat)
+MEMES = {
+    "bought-the-top": {
+        "music": 738,
+        "end": ("Buy the dip. With a plan.", "Kauf den Dip. Mit Plan."),
+        "beats": [
+            ("pump", "POV: you finally buy NVIDIA", "POV: Du kaufst endlich NVIDIA", 2.3, ["pop"]),
+            ("dump", "NVIDIA, five minutes later:", "NVIDIA, fünf Minuten später:", 2.3, ["scratch"]),
+            ("owl:surprise", "Dippy: “Who taught you to buy like that?”", "Dippy: „Wer hat dir beigebracht, so zu kaufen?“", 2.5, ["boom"]),
+            ("clip:zone", "Set the price you'd actually buy at.", "Leg fest, wo du wirklich kaufen würdest.", 2.7, ["whoosh"]),
+            ("clip:alert", "Dippy taps you the moment it gets there.", "Dippy meldet sich, sobald es so weit ist.", 2.5, ["chime"]),
+        ],
+    },
+    "47-times": {
+        "music": 282,
+        "end": ("Sleep. Dippy's on watch.", "Schlaf. Dippy hält Wache."),
+        "beats": [
+            ("card", "Me: “I invest long-term.”", "Ich: „Ich investiere langfristig.“", 2.1, ["pop"]),
+            ("counter", "Also me, opening my broker today:", "Auch ich, heute in der Broker-App:", 2.9, []),
+            ("owl:look-left", "Dippy: “It moved 0.2%.”", "Dippy: „Sie hat sich um 0,2 % bewegt.“", 2.3, ["boom"]),
+            ("sleep", "Let the owl watch. Go live your life.", "Lass die Eule aufpassen. Leb dein Leben.", 2.5, ["whoosh"]),
+            ("clip:widgets", "Your plans at a glance. No refreshing.", "Deine Pläne auf einen Blick. Ohne Dauer-Refresh.", 2.5, ["pop"]),
+        ],
+    },
+    "savings-plan": {
+        "music": 1168,
+        "end": ("Buy the dip. With a plan.", "Kauf den Dip. Mit Plan."),
+        "beats": [
+            ("split", "The market drops 3%.", "Der Markt fällt 3 %.", 3.0, ["scratch"]),
+            ("owl:wink", "Dippy: “Breathe. You have a plan.”", "Dippy: „Atmen. Du hast einen Plan.“", 2.3, ["pop"]),
+            ("clip:zone", "Decide where you'd buy more, before it drops.", "Leg fest, wo du nachkaufst, bevor es fällt.", 2.8, ["whoosh"]),
+            ("clip:alert", "Then buy the dip calmly when it comes.", "Und kauf den Dip entspannt, wenn er kommt.", 2.5, ["chime"]),
+        ],
+    },
+}
+
+
+def timeline(name, language):
+    lines, now = [], 0.0
+    for scene, en, de, seconds, sfx in MEMES[name]["beats"]:
+        text = en if language == "en" else de
+        words = text.replace(" ", " ").split(" ")
+        # Meme captions land at once: the whole line pops in within a quarter of a second.
+        times = [now + 0.05 + i * min(0.04, 0.25 / max(len(words), 1)) for i in range(len(words))]
+        lines.append({"scene": scene, "start": now, "end": now + seconds, "scene_start": now, "words": list(zip(words, times)), "sfx": sfx})
+        now += seconds + GAP
+    return lines, now + END
+
+
+# MARK: - Sound
+
+
+def scratch():
+    rng = np.random.default_rng(3)
+    n = int(0.45 * RATE)
+    t = np.arange(n) / RATE
+    noise = np.convolve(rng.standard_normal(n), np.ones(12) / 12, mode="same")
+    sweep = np.sin(2 * np.pi * (900 - 1500 * t) * t)
+    return (noise * 0.6 + sweep * 0.4) * np.exp(-t * 5) * 0.5
+
+
+def boom():
+    t = np.arange(int(0.9 * RATE)) / RATE
+    return (np.sin(2 * np.pi * (55 + 40 * np.exp(-t * 12)) * t) * np.exp(-t * 4) * 0.9
+            + np.random.default_rng(5).standard_normal(len(t)) * np.exp(-t * 30) * 0.15)
+
+
+def tick():
+    t = np.arange(int(0.05 * RATE)) / RATE
+    return np.sin(2 * np.pi * 2400 * t) * np.exp(-t * 120) * 0.35
+
+
+EFFECTS = {"pop": base.pop, "chime": base.chime, "whoosh": base.whoosh, "scratch": scratch, "boom": boom}
+
+
+def soundtrack(name, music_dir, lines, total, folder):
+    n = int(total * RATE) + RATE
+    effects = np.zeros(n)
+    for line in lines:
+        for effect in line["sfx"]:
+            sound = EFFECTS[effect]()
+            i = int((line["start"] + (0.35 if effect == "chime" else 0)) * RATE)
+            effects[i:i + len(sound)] += sound[:max(0, n - i)]
+        if line["scene"] == "counter":
+            # A tap for every time the app gets opened, faster and faster.
+            for k in range(1, 48):
+                at = line["start"] + 2.4 * (k / 47) ** 0.7
+                sound = tick()
+                i = int(at * RATE)
+                effects[i:i + len(sound)] += sound
+    bed = base.music_bed(music_dir / f"{MEMES[name]['music']}.wav", n / RATE)[:n]
+    mix = bed * 0.17 + effects * 0.9
+    fade_out = np.clip((total * RATE - np.arange(n)) / (0.9 * RATE), 0, 1)
+    mix = (mix * fade_out)[:int(total * RATE)]
+    mix = np.tanh(mix * (0.2 / (np.sqrt(np.mean(mix ** 2)) + 1e-9))) * 0.97
+    wav, m4a = folder / "mix.wav", folder / "mix.m4a"
+    sf.write(wav, np.stack([mix, mix], axis=1).astype(np.float32), RATE, subtype="PCM_16")
+    subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "256000", str(wav), str(m4a)], check=True)
+    return m4a
+
+
+# MARK: - Scenes
+
+
+def price_line(canvas, points, color, shake=0.0):
+    curve = c.smooth_curve(points, samples=10)
+    curve = [(x + math.sin(i * 1.7 + shake * 50) * shake * 10, y) for i, (x, y) in enumerate(curve)]
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.line(curve, fill=color + (70,), width=40, joint="curve")
+    d.line(curve, fill=color + (255,), width=12, joint="curve")
+    ex, ey = curve[-1]
+    d.ellipse((ex - 18, ey - 18, ex + 18, ey + 18), fill=(255, 255, 255, 255))
+    canvas.alpha_composite(layer)
+    return curve[-1]
+
+
+def tag(canvas, text, x, y, fill, ink=(255, 255, 255)):
+    d = ImageDraw.Draw(canvas)
+    f = c.font(c.ROUNDED, 46, "Heavy")
+    w = d.textlength(text, font=f)
+    d.rounded_rectangle((x - w / 2 - 26, y - 38, x + w / 2 + 26, y + 38), radius=38, fill=fill + (255,))
+    d.text((x, y), text, font=f, fill=ink, anchor="mm")
+
+
+RISE = [(80, 1500), (200, 1430), (310, 1460), (420, 1300), (520, 1330), (620, 1150), (720, 1050), (820, 900), (900, 860)]
+
+
+def pump(canvas, local, language):
+    shown = RISE[:max(2, int(2 + (len(RISE) - 2) * smooth(local / 1.4)))]
+    end = price_line(canvas, shown, c.MINT)
+    if local > 1.4:
+        a = smooth((local - 1.4) / 0.3)
+        if a > 0.05:
+            tag(canvas, "You bought here" if language == "en" else "Hier gekauft", end[0] - 120, end[1] - 110, c.MINT, c.INK)
+
+
+def dump(canvas, local, language):
+    fall = [(900, 860), (950, 1000), (990, 1250), (1010, 1500), (1030, 1650)]
+    progress = smooth(local / 0.9)
+    points = RISE + fall[1:max(1, int(1 + (len(fall) - 1) * progress)) + 1]
+    shake = max(0.0, 1 - local / 0.8) if local > 0.2 else 0
+    price_line(canvas, points, RED if progress > 0.15 else c.MINT, shake)
+    tag(canvas, "You bought here" if language == "en" else "Hier gekauft", 780, 750, c.MINT, c.INK)
+    if local > 0.9:
+        d = ImageDraw.Draw(canvas)
+        d.text((W / 2, 1760), "−18 %" if language == "de" else "−18%", font=c.font(c.ROUNDED, 150, "Heavy"), fill=RED, anchor="mm")
+
+
+def owl(kit, canvas, local, pose):
+    image = kit.owl(pose, 1050)
+    rise = spring(min(1, local / 0.45), 0.4)
+    squash = 1 + 0.04 * math.sin(local * 9) * max(0, 1 - local)
+    frame = image.resize((round(image.width * squash), round(image.height / squash)), Image.BILINEAR)
+    c.paste_clipped(canvas, frame, (W - frame.width) // 2, round(H - frame.height + 120 + (1 - rise) * 700))
+
+
+def card(kit, canvas, local):
+    image = kit.owl("idle", 520)
+    nod = math.sin(local * 5) * 6
+    c.paste_clipped(canvas, image, (W - image.width) // 2, round(H - image.height - 180 + nod))
+
+
+def counter(kit, canvas, local, language):
+    kit.night(canvas, local, language)
+    count = max(1, min(47, round(47 * min(1, local / 2.4) ** 0.7 * 1.0)))
+    d = ImageDraw.Draw(canvas)
+    f = c.font(c.ROUNDED, 220, "Heavy")
+    text = f"{count}×"
+    d.text((W / 2 + 6, 1700 + 8), text, font=f, fill=(0, 0, 0, 160), anchor="mm")
+    d.text((W / 2, 1700), text, font=f, fill=c.MINT if count < 47 else RED, anchor="mm")
+
+
+def split(kit, canvas, local, language):
+    mid = 1180
+    d = ImageDraw.Draw(canvas)
+    d.rectangle((0, mid, W, H), fill=(40, 10, 16, 255))
+    label = c.font(c.ROUNDED, 54, "Heavy")
+    d.text((70, 560), "My savings plan:" if language == "en" else "Mein Sparplan:", font=label, fill=c.WHITE)
+    d.text((70, mid + 50), "Me:" if language == "en" else "Ich:", font=label, fill=c.WHITE)
+    calm = [(80 + i * 115, 980 - i * 18 + math.sin(i + local) * 6) for i in range(9)]
+    price_line(canvas, calm, c.MINT)
+    owl_image = kit.owl("sleep", 260)
+    c.paste_clipped(canvas, owl_image, W - owl_image.width - 60, mid - owl_image.height - 10)
+    shake = 1.0 if local > 0.3 else 0.0
+    panic = [(80 + i * 115, mid + 260 + i * 70 + (math.sin(i * 3 + local * 30) * 30 * shake)) for i in range(9)]
+    price_line(canvas, panic, RED, shake * 0.6)
+    scared = kit.owl("surprise", 260)
+    jitter = math.sin(local * 60) * 8 * shake
+    c.paste_clipped(canvas, scared, round(W - scared.width - 60 + jitter), H - scared.height - 60)
+
+
+def draw_frame(kit, name, language, lines, total, index):
+    now = index / FPS
+    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    ending = lines[-1]["end"] + GAP
+    if now >= ending:
+        canvas.alpha_composite(kit.background)
+        canvas.alpha_composite(kit.glow)
+        tagline = MEMES[name]["end"][0 if language == "en" else 1]
+        base.ADS.setdefault(f"meme-{name}", {"end": MEMES[name]["end"]})
+        kit.end(canvas, now - ending, f"meme-{name}", language)
+        return canvas.convert("RGB")
+    position = max(i for i, line in enumerate(lines) if now >= line["start"] or i == 0)
+    line = lines[position]
+    scene, local = line["scene"], now - line["start"]
+    if scene in ("counter",):
+        counter(kit, canvas, local, language)
+    else:
+        canvas.alpha_composite(kit.background)
+        if scene.startswith("clip:"):
+            canvas.alpha_composite(kit.glow)
+    if scene == "pump":
+        pump(canvas, local, language)
+    elif scene == "dump":
+        dump(canvas, local, language)
+    elif scene.startswith("owl:"):
+        owl(kit, canvas, local, scene[4:])
+    elif scene == "card":
+        card(kit, canvas, local)
+    elif scene == "split":
+        split(kit, canvas, local, language)
+    elif scene == "sleep":
+        kit.sleep(canvas, local)
+    elif scene.startswith("clip:"):
+        kit.place(canvas, kit.phone_with(kit.clip_frame(scene[5:], max(0, local - 0.1))), local, top=560)
+    kit.captions(canvas, line["words"], now, top=260 if scene != "split" else 300)
+    if position and local < 0.14:
+        canvas = base.slide(kit, canvas, local / 0.14)
+    return canvas.convert("RGB")
+
+
+_kit = None
+
+
+def _init(raw_dir, language):
+    global _kit
+    _kit = base.Kit(raw_dir, language)
+
+
+def _render(job):
+    name, language, lines, total, index, folder = job
+    draw_frame(_kit, name, language, lines, total, index).save(folder / f"{index:05d}.png", compress_level=1)
+
+
+def main(raw_dir, music_dir, out_dir, only=None, only_language=None):
+    encoder = Path(tempfile.gettempdir()) / "dipwise-encode-frames"
+    subprocess.run(["swiftc", "-O", str(base.HERE / "encode_frames.swift"), "-o", str(encoder)], check=True, stderr=subprocess.DEVNULL)
+    for language in ("en", "de"):
+        if only_language and language != only_language:
+            continue
+        base.extract_clips(language)
+        for name in MEMES:
+            base.ADS.setdefault(f"meme-{name}", {"end": MEMES[name]["end"]})
+        with Pool(initializer=_init, initargs=(raw_dir, language)) as pool:
+            for name in MEMES:
+                if only and name != only:
+                    continue
+                folder = Path(tempfile.mkdtemp(prefix="dipwise-meme-"))
+                frames = folder / "frames"
+                frames.mkdir()
+                lines, total = timeline(name, language)
+                m4a = soundtrack(name, music_dir, lines, total, folder)
+                jobs = [(name, language, lines, total, i, frames) for i in range(round(total * FPS))]
+                for _ in pool.imap_unordered(_render, jobs, chunksize=8):
+                    pass
+                target = out_dir / language / f"{name}.mov"
+                target.parent.mkdir(parents=True, exist_ok=True)
+                subprocess.run([str(encoder), str(frames), str(target), str(FPS), "social", str(m4a)], check=True)
+                shutil.rmtree(folder)
+                print(language, name, round(total, 1), "s", flush=True)
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:] + [None] * (5 - len(sys.argv[1:]))
+    main(Path(args[0]), Path(args[1]), Path(args[2]), args[3] or None, args[4] or None)

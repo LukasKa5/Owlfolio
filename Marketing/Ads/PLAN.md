@@ -18,6 +18,22 @@ These are planning assumptions, not forecasts. Replace them with real data after
 4. **Reddit and communities.** One honest launch post where the rules allow it, written as the developer. Answer questions, don't advertise.
 5. **Spark Ads / boosted posts.** Only put money behind posts that already did well organically. Check TikTok's and Meta's financial-services ad rules first: they may require verification.
 
+## The meme ads (`Videos/memes/en`, `Videos/memes/de`): post these first
+
+Six 13–15 second ads in the format that wins on TikTok and Reels: big text in the first second, a joke every investor knows, fast cuts, sound effects, music, then the real app. There's no narrator, so the German ones sound as natural as the English ones. Made by `ScreenshotStudio/meme_videos.py`.
+
+| Video | The joke | Why it works |
+|---|---|---|
+| `bought-the-top` | "POV: you finally buy NVIDIA", then "NVIDIA, five minutes later:" (crash), then Dippy: "Who taught you to buy like that?" | Everyone has bought the top once; the POV format is native to TikTok |
+| `47-times` | "Me: I invest long-term." / "Also me, opening my broker today:" (counter to 47×), then Dippy: "It moved 0.2%." | Self-irony about checking the app; very shareable |
+| `savings-plan` | "The market drops 3%": split screen, my savings plan sleeping calmly vs me panicking | Made for German ETF savers (Sparplan) |
+
+**How to post them**
+- Post natively on TikTok, Reels and Shorts.
+- Write the caption as a question, so people comment: "Wer hat auch schon mal das Top gekauft? 🙋".
+- If you swap in a trending sound, keep the sound effects quiet in the app's editor; the joke works on the text alone.
+- Post one meme ad a day for the first two weeks, then double down on the winner.
+
 ## The videos (`Videos/en`, `Videos/de`)
 
 Four ads, each in English and German: 1080 x 1920, 30 fps: 15–22 seconds in English, 21–29 in German. They show real app footage in Apple's iPhone frame, captions that pop word by word with the voice, music that drops under the voice, and an end card. Made by `ScreenshotStudio/ad_videos.py` from the scripts in `ad_scripts.py`. The old cartoon videos with the robot voice are gone.
