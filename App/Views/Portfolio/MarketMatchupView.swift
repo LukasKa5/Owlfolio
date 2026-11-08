@@ -12,9 +12,8 @@ struct MarketMatchupView: View {
   @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500 (SPY)"
   @AppStorage("matchup.span") private var span = MarketMatchup.Span.year
 
-  private var matchup: MarketMatchup? {
-    MarketMatchup.make(holdings: holdings, quotes: quotes, benchmark: benchmark)
-  }
+  /// Worked out once per price update or benchmark change, not on every redraw.
+  @State private var matchup: MarketMatchup?
 
   var body: some View {
     ScrollView {
@@ -45,7 +44,13 @@ struct MarketMatchupView: View {
     .background(Palette.canvas)
     .navigationTitle("You vs the Market")
     .navigationBarTitleDisplayMode(.inline)
-    .task(id: benchmark) { await quotes.refresh(symbols: [benchmark]) }
+    .task(id: benchmark) {
+      await quotes.refresh(symbols: [benchmark])
+      matchup = MarketMatchup.make(holdings: holdings, quotes: quotes, benchmark: benchmark)
+    }
+    .onChange(of: quotes.lastUpdated) {
+      matchup = MarketMatchup.make(holdings: holdings, quotes: quotes, benchmark: benchmark)
+    }
   }
 
   private var shortName: String {
@@ -375,18 +380,22 @@ extension MarketMatchup {
 struct MatchupChart: View {
   var points: [MarketMatchup.Point]
   var marketName: String
+  /// Just the two lines: no shading, no zero line, a quiet solid market line. For small cards.
+  var isCompact = false
 
   var body: some View {
     Chart {
-      ForEach(points) { point in
-        AreaMark(x: .value("Date", point.date), yStart: .value("Market", point.market * 100), yEnd: .value("You", point.you * 100))
+      if !isCompact {
+        ForEach(points) { point in
+          AreaMark(x: .value("Date", point.date), yStart: .value("Market", point.market * 100), yEnd: .value("You", point.you * 100))
           .foregroundStyle(.white.opacity(0.07))
           .interpolationMethod(.monotone)
+        }
       }
       ForEach(points) { point in
         LineMark(x: .value("Date", point.date), y: .value("Change", point.market * 100), series: .value("Series", "market"))
-          .foregroundStyle(.white.opacity(0.75))
-          .lineStyle(StrokeStyle(lineWidth: 1.8, lineCap: .round, dash: [4, 4]))
+          .foregroundStyle(.white.opacity(isCompact ? 0.45 : 0.75))
+          .lineStyle(StrokeStyle(lineWidth: isCompact ? 1.6 : 1.8, lineCap: .round, dash: isCompact ? [] : [4, 4]))
           .interpolationMethod(.monotone)
       }
       ForEach(points) { point in
@@ -395,8 +404,10 @@ struct MatchupChart: View {
           .lineStyle(StrokeStyle(lineWidth: 2.6, lineCap: .round))
           .interpolationMethod(.monotone)
       }
-      RuleMark(y: .value("Start", 0))
-        .foregroundStyle(.white.opacity(0.2))
+      if !isCompact {
+        RuleMark(y: .value("Start", 0))
+          .foregroundStyle(.white.opacity(0.2))
+      }
     }
     .chartXAxis {
       AxisMarks(values: .automatic(desiredCount: 4)) { _ in

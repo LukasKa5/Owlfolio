@@ -84,9 +84,12 @@ struct PortfolioSummary {
 
   /// Combined value over the last `sessions` trading days, using today's exchange rates.
   func history(sessions: Int) -> (values: [Double], dates: [Date]) {
+    // A position without history yet (a fund that just loaded, a new listing) is left out rather than wiping the
+    // whole line: one short series used to cut every other stock down to nothing.
     let series = positions.map { position in
       (position.holding.shares * (convert(1, position.quote.currency) ?? 0), position.quote.recent(sessions))
     }
+    .filter { $0.1.values.count > 20 && $0.1.values.count == $0.1.dates.count }
     guard let length = series.map(\.1.values.count).min(), length > 1,
           let reference = series.max(by: { $0.1.dates.count < $1.1.dates.count }) else { return ([], []) }
     let values = (0..<length).map { index in

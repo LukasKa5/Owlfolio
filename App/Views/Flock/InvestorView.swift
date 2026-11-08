@@ -11,6 +11,7 @@ struct InvestorView: View {
   @Environment(QuoteStore.self) private var quotes
   @Query private var myHoldings: [Holding]
   @State private var showsPaywall = false
+  @State private var mine: FlockPortfolio?
 
   private var isPro: Bool { subscription.isPro }
 
@@ -40,6 +41,7 @@ struct InvestorView: View {
     .navigationTitle(flock.investor(id)?.nickname ?? "Investor")
     .navigationBarTitleDisplayMode(.inline)
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .task(id: quotes.lastUpdated) { mine = flock.myPortfolio(holdings: myHoldings, quotes: quotes.quotes) }
   }
 
   private func header(_ investor: FlockInvestor) -> some View {
@@ -84,7 +86,7 @@ struct InvestorView: View {
   /// Your mix next to theirs, once you have shares to compare.
   @ViewBuilder
   private func compare(_ investor: FlockInvestor) -> some View {
-    if let mine = flock.myPortfolio(holdings: myHoldings, quotes: quotes.quotes), mine.installID != investor.id {
+    if let mine, mine.installID != investor.id {
       VStack(alignment: .leading, spacing: 12) {
         HStack {
           Text("You vs \(investor.nickname)")

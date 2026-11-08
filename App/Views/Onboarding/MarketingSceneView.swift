@@ -62,6 +62,11 @@ struct MarketingSceneView: View {
         HelpSheet(topic: .category(.momentum), isNavy: true)
       } else if scene == "help-light" {
         HelpSheet(topic: .category(.momentum), isNavy: false)
+      } else if scene == "matchup-card" {
+        NavigationStack {
+          ScrollView { MatchupSummaryCard().padding(20) }
+            .background(Palette.canvas)
+        }
       } else if scene == "matchup" {
         NavigationStack { MarketMatchupView() }
       } else if scene == "market-board" {

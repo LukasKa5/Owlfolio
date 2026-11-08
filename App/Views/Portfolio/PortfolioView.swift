@@ -19,6 +19,8 @@ struct PortfolioView: View {
   @State private var showsLivePaywall = false
   /// Volatility, drawdown and beta over a year of prices, worked out once per price update, not on every redraw.
   @State private var cachedRisk: PortfolioRisk?
+  /// The members most like the user, worked out with the risk numbers rather than on every redraw.
+  @State private var twins: [PortfolioComparison] = []
   /// What each ETF in the portfolio holds, for "What You Really Own".
   @State private var fundHoldings: [String: ETFHoldings] = [:]
 
@@ -32,7 +34,6 @@ struct PortfolioView: View {
   /// side-by-side, with what they own that you don't.
   @ViewBuilder
   private var twinsSection: some View {
-    let twins = flock.twins(holdings: holdings, quotes: quotes.quotes)
     if !twins.isEmpty {
       VStack(alignment: .leading, spacing: 14) {
         SectionHeader(title: "Portfolio Twins", subtitle: "Investors whose mix is most like yours") {
@@ -96,7 +97,9 @@ struct PortfolioView: View {
     .background(Palette.canvas)
     .task(id: RiskKey(updated: quotes.lastUpdated, count: holdings.count, currency: quotes.baseCurrency)) {
       cachedRisk = PortfolioRisk.make(summary: summary, benchmark: quotes[Benchmark.symbol])
+      twins = flock.twins(holdings: holdings, quotes: quotes.quotes)
     }
+    .onChange(of: flock.portfolios.count) { twins = flock.twins(holdings: holdings, quotes: quotes.quotes) }
     .task(id: period) {
       if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
     }

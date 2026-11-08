@@ -1,100 +1,102 @@
 import SwiftData
 import SwiftUI
 
-/// "You vs the Market" at a glance: who's ahead this year, both lines, and the gap over every period. Tapping opens
-/// the full comparison.
+/// "You vs the Market" at a glance: two numbers, two lines, one sentence. Everything else lives one tap away in the
+/// full comparison, so the card reads in a second.
 struct MatchupSummaryCard: View {
   @Query(sort: \Holding.addedAt) private var holdings: [Holding]
   @Environment(QuoteStore.self) private var quotes
-  @Environment(SubscriptionManager.self) private var subscription
   @AppStorage(BenchmarkChoice.symbolKey) private var benchmark = Benchmark.symbol
   @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500 (SPY)"
+  /// Worked out once per price update, not on every redraw of Home.
+  @State private var matchup: MarketMatchup?
 
   private var shortName: String { benchmarkName.components(separatedBy: " (").first ?? benchmarkName }
   private let signed = FloatingPointFormatStyle<Double>.Percent.percent.precision(.fractionLength(1)).sign(strategy: .always())
 
   var body: some View {
-    let matchup = MarketMatchup.make(holdings: holdings, quotes: quotes, benchmark: benchmark)
-    VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "You vs the Market", subtitle: "Today's mix against \(shortName)") {
-        if !subscription.isPro { ProBadge() }
-      }
+    // A real container, not a Group: modifiers on an empty Group never run, so the task would never load the card.
+    VStack(spacing: 0) {
       if let matchup {
-        NavigationLink {
-          MarketMatchupView()
-        } label: {
-          content(matchup)
+        VStack(alignment: .leading, spacing: 14) {
+          SectionHeader(title: "You vs the Market")
+          NavigationLink {
+            MarketMatchupView()
+          } label: {
+            card(matchup)
+          }
+          .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
       }
     }
-    .task(id: benchmark) { await quotes.refresh(symbols: [benchmark]) }
-    .opacity(matchup == nil ? 0 : 1)
-    .frame(height: matchup == nil ? 0 : nil)
-    .accessibilityHidden(matchup == nil)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .task(id: MatchupKey(updated: quotes.lastUpdated, holdings: holdings.count, benchmark: benchmark, rates: quotes.rates.count)) {
+      let missing = ([benchmark] + holdings.map(\.symbol)).filter { quotes[$0] == nil }
+      // Prices or exchange rates not loaded yet (the rates come with a refresh): load them, so the card never waits.
+      if !missing.isEmpty || quotes.rates.isEmpty { await quotes.refresh(symbols: missing.isEmpty ? [benchmark] : missing) }
+      matchup = MarketMatchup.make(holdings: holdings, quotes: quotes, benchmark: benchmark)
+    }
   }
 
-  private func content(_ matchup: MarketMatchup) -> some View {
-    let span: MarketMatchup.Span = .year
-    let result = matchup.returns(span)
+  private func card(_ matchup: MarketMatchup) -> some View {
+    let result = matchup.returns(.year)
     let gap = result.you - result.market
-    return VStack(alignment: .leading, spacing: 14) {
-      HStack(alignment: .top, spacing: 12) {
-        Image(systemName: gap >= 0 ? "trophy.fill" : "tortoise.fill")
-          .font(.title3)
-          .foregroundStyle(gap >= 0 ? Palette.amber : .white.opacity(0.82))
-          .frame(width: 44, height: 44)
-          .background(.white.opacity(0.1), in: .circle)
-          .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: 2) {
-          Text(gap >= 0 ? "Ahead of \(shortName)" : "Behind \(shortName)")
-            .font(.headline)
-          Text("You \(result.you.formatted(signed)) · \(shortName) \(result.market.formatted(signed)) in 12 months")
-            .font(.subheadline.monospacedDigit())
-            .foregroundStyle(.white.opacity(0.8))
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        Spacer(minLength: 4)
-        Text(gap, format: signed)
-          .font(.title3.bold().monospacedDigit())
-          .foregroundStyle(gap >= 0 ? Palette.buy : Palette.sell)
+    let points = abs(gap * 100).formatted(.number.precision(.fractionLength(1)))
+    return VStack(alignment: .leading, spacing: 16) {
+      HStack(alignment: .top, spacing: 16) {
+        figure(title: String(localized: "You"), value: result.you, color: Brand.mint)
+        figure(title: shortName, value: result.market, color: .white.opacity(0.75))
       }
-      MatchupChart(points: matchup.points(span), marketName: shortName)
+
+      MatchupChart(points: matchup.points(.year), marketName: shortName, isCompact: true)
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .frame(height: 110)
+        .frame(height: 96)
+        .allowsHitTesting(false)
+
       HStack(spacing: 8) {
-        ForEach(MarketMatchup.Span.allCases.filter(matchup.isAvailable)) { span in
-          let result = matchup.returns(span)
-          let gap = result.you - result.market
-          VStack(spacing: 2) {
-            Text(span.title)
-              .font(.caption2.weight(.semibold))
-              .foregroundStyle(.white.opacity(0.7))
-            Text(gap, format: signed)
-              .font(.caption.weight(.bold).monospacedDigit())
-              .foregroundStyle(gap >= 0 ? Palette.buy : Palette.sell)
-              .lineLimit(1)
-              .dipwiseScale(0.7)
-          }
-          .frame(maxWidth: .infinity)
-          .padding(.vertical, 8)
-          .background(.white.opacity(0.08), in: .rect(cornerRadius: 12, style: .continuous))
-          .accessibilityElement(children: .combine)
-        }
-      }
-      HStack {
-        Text("See the full comparison")
+        Text(gap >= 0 ? "\(points) points ahead over 12 months" : "\(points) points behind over 12 months")
           .font(.subheadline.weight(.semibold))
-          .foregroundStyle(Brand.mint)
-        Spacer()
+          .foregroundStyle(gap >= 0 ? Brand.mint : .white.opacity(0.9))
+        Spacer(minLength: 8)
         Image(systemName: "chevron.forward")
-          .font(.footnote.weight(.semibold))
-          .foregroundStyle(Brand.mint)
+          .font(.footnote.weight(.bold))
+          .foregroundStyle(.white.opacity(0.6))
+          .accessibilityHidden(true)
       }
     }
-    .padding(18)
+    .padding(20)
     .heroCardStyle()
     .contentShape(.rect)
+    .accessibilityElement(children: .combine)
+    .accessibilityHint("Opens the full comparison")
   }
+
+  /// One big number with a line swatch matching the chart, so the legend is the number itself.
+  private func figure(title: String, value: Double, color: Color) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) {
+        Capsule().fill(color).frame(width: 12, height: 4)
+        Text(title)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(.white.opacity(0.75))
+          .lineLimit(1)
+          .dipwiseScale(0.8)
+      }
+      Text(value, format: signed)
+        .font(.system(.title, design: .rounded, weight: .bold).monospacedDigit())
+        .foregroundStyle(.white)
+        .lineLimit(1)
+        .dipwiseScale(0.6)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+private struct MatchupKey: Equatable {
+  var updated: Date?
+  var holdings: Int
+  var benchmark: String
+  /// Exchange rates arrive after prices; until then, foreign positions can't be valued.
+  var rates: Int
 }

@@ -68,7 +68,6 @@ struct HomeView: View {
               hero
               firedAlerts
               briefBanner
-              stocks
               MatchupSummaryCard()
               dipRadar
             } trailing: {
@@ -301,24 +300,6 @@ struct HomeView: View {
     }
   }
 
-  private var stocks: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "Your Stocks")
-      VStack(spacing: 0) {
-        ForEach(holdings) { holding in
-          NavigationLink(value: holding.symbol) {
-            HoldingRow(holding: holding, quote: quotes[holding.symbol])
-          }
-          .buttonStyle(.plain)
-          if holding.id != holdings.last?.id {
-            Divider().padding(.leading, 72)
-          }
-        }
-      }
-      .cardStyle()
-    }
-  }
-
   /// Alerts that fired in the last week and haven't been answered yet, each with the same two choices as the
   /// notification, so nothing that fired gets lost.
   @ViewBuilder
@@ -437,45 +418,6 @@ struct EmptyHint: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(18)
       .cardStyle()
-  }
-}
-
-struct HoldingRow: View {
-  var holding: Holding
-  var quote: Quote?
-
-  var body: some View {
-    HStack(spacing: 14) {
-      TickerBadge(symbol: holding.symbol, size: 42)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(holding.symbol)
-          .font(.headline)
-        Text(holding.isOwned ? "\(holding.shares.formatted()) shares" : "Watching")
-          .font(.subheadline)
-          .foregroundStyle(Palette.secondaryText)
-      }
-      Spacer()
-      if let quote {
-        VStack(alignment: .trailing, spacing: 2) {
-          Text(holding.isOwned ? quote.formatted(holding.value(at: quote.price)) : quote.formatted(quote.price))
-            .lineLimit(1)
-            .dipwiseScale(0.5)
-            .font(.headline)
-            .monospacedDigit()
-          ChangeBadge(change: quote.change)
-            .font(.caption)
-        }
-      } else {
-        ProgressView()
-      }
-      Image(systemName: "chevron.forward")
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
-    }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 12)
-    .contentShape(.rect)
-    .accessibilityElement(children: .combine)
   }
 }
 
