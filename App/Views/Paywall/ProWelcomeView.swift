@@ -70,7 +70,8 @@ struct ProWelcomeView: View {
           .accessibilityHidden(true)
 
           VStack(spacing: 8) {
-            Text("You're Pro")
+            // "Pro" in the brand's mint, like every Pro badge.
+            (Text("You're ") + Text("Pro").foregroundStyle(Brand.mint))
               .font(.largeTitle.bold())
               .foregroundStyle(.white)
             Text("Dippy is watching everything now.")

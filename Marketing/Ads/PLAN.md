@@ -27,6 +27,30 @@ Six 13–15 second ads in the format that wins on TikTok and Reels: big text in 
 | `bought-the-top` | "POV: you finally buy NVIDIA", then "NVIDIA, five minutes later:" (crash), then Dippy: "Who taught you to buy like that?" | Everyone has bought the top once; the POV format is native to TikTok |
 | `47-times` | "Me: I invest long-term." / "Also me, opening my broker today:" (counter to 47×), then Dippy: "It moved 0.2%." | Self-irony about checking the app; very shareable |
 | `savings-plan` | "The market drops 3%": split screen, my savings plan sleeping calmly vs me panicking | Made for German ETF savers (Sparplan) |
+| `job-interview` | Dippy's job interview: "Why should we hire you?" "I watch your stocks so you don't have to." "Weaknesses?" "I sleep when the market is closed." | A mascot with a personality, the way Duolingo's owl made its name |
+| `sold-the-bottom` | "Telling Dippy I sold everything at −20%", then a dramatic zoom on his face | The most shared meme format; the joke needs no words |
+| `iphone-duo` | "POV: you got the new iPhone Duo", then stand it up like a tent and it becomes your stock ticker | New-device curiosity: people search for apps that use the Duo |
+
+Every scene that shows Dipwise is real app footage. The broker app being refreshed in `47-times` is clearly someone else's app, never Dipwise. Dippy peeks in from the corner whenever the app is on screen.
+
+**Which to run first:**
+- **DACH:** `savings-plan`, `bought-the-top`, `job-interview`.
+- **Apple fans and new iPhone Duo owners:** `iphone-duo`.
+- **Then:** whichever has the best 3-second hold rate gets five more versions with new first lines.
+
+## Apple Ads for a low cost per tap
+
+Apple Ads charges per tap, and taps are cheapest where few apps bid and the search matches exactly what the app does. What tends to work for small finance apps:
+
+1. **Germany, Austria and Switzerland first.** Far fewer finance apps bid there than in the US, so taps cost less. Start at €5–10 a day.
+2. **Exact match only.** Turn off Search Match, so Apple doesn't spend on loosely related searches.
+3. **Long, specific German searches:** "kursalarm", "aktien alarm", "kurs alarm app", "aktien benachrichtigung", "dip kaufen", "sparplan nachkaufen", "etf alarm", "dividenden kalender".
+4. **Brand protection:** bid on "dipwise". It's cheap and stops competitors taking your name.
+5. **Competitor names** (Stock Events, getquin, Parqet, Finanzfluss Copilot) only in a separate campaign, with a capped bid. They're usually expensive.
+6. **One custom product page per idea:** "Kursalarm" (first image: the alert), "ETF" (What You Really Own), "iPhone Duo" (Desk Mode). Send each keyword group to its own page; relevance lowers cost and raises conversion.
+7. **Judge by cost per trial, not per tap.** Keep anything under about €15 per started trial. Pause the rest after two weeks.
+8. **Ratings matter most.** Apple favors apps people tap and download, so ask for a rating after an alert worked (already built in) before scaling the budget.
+
 
 **How to post them**
 - Post natively on TikTok, Reels and Shorts.

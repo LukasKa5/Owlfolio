@@ -154,7 +154,7 @@ struct PaywallView: View {
           .foregroundStyle(Brand.owlInk)
           .padding(.horizontal, 10)
           .padding(.vertical, 3)
-          .background(Palette.amber, in: .capsule)
+          .background(Brand.mint, in: .capsule)
           .frame(width: ProFeature.proWidth)
           .padding(.vertical, 10)
           .background(Palette.buy.opacity(0.14), in: UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
@@ -164,7 +164,7 @@ struct PaywallView: View {
           HStack(spacing: 10) {
             Image(systemName: row.systemImage)
               .font(.subheadline.weight(.semibold))
-              .foregroundStyle(Palette.amberText)
+              .foregroundStyle(Palette.buy)
               .frame(width: 22)
             Text(row.title)
               .font(.subheadline.weight(.medium))
@@ -439,7 +439,7 @@ private struct PlanCard: View {
                 .foregroundStyle(Brand.owlInk)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
-                .background(Palette.amber, in: .capsule)
+                .background(Brand.mint, in: .capsule)
             }
           }
           Text(detail)

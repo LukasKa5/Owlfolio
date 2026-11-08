@@ -49,6 +49,41 @@ MEMES = {
             ("clip:widgets", "Your plans at a glance. No refreshing.", "Deine Pläne auf einen Blick. Ohne Dauer-Refresh.", 2.5, ["pop"]),
         ],
     },
+    "job-interview": {
+        "music": 1168,
+        "end": ("Your stock-watching owl.", "Deine Börsen-Eule."),
+        "beats": [
+            ("owl:idle", "Dippy's job interview", "Dippys Vorstellungsgespräch", 2.0, ["pop"]),
+            ("owl:look-left", "“Why should we hire you?”", "„Warum sollten wir dich einstellen?“", 2.0, []),
+            ("owl:wink", "Dippy: “I watch your stocks, so you don't have to.”", "Dippy: „Ich beobachte deine Aktien, damit du es nicht musst.“", 2.6, ["pop"]),
+            ("owl:look-up", "“Any weaknesses?”", "„Irgendwelche Schwächen?“", 1.8, []),
+            ("sleep", "Dippy: “I sleep when the market is closed.”", "Dippy: „Ich schlafe, wenn die Börse zu ist.“", 2.4, ["boom"]),
+            ("clip:zone", "Hired. Set your buy zone.", "Eingestellt. Leg deine Kaufzone fest.", 2.5, ["whoosh"]),
+            ("clip:alert", "He taps you when it's time.", "Er meldet sich, wenn es so weit ist.", 2.3, ["chime"]),
+        ],
+    },
+    "sold-the-bottom": {
+        "music": 738,
+        "end": ("Buy the dip. With a plan.", "Kauf den Dip. Mit Plan."),
+        "beats": [
+            ("card", "Telling Dippy I sold everything at −20%", "Wenn ich Dippy erzähle, dass ich bei −20 % alles verkauft habe", 2.4, ["pop"]),
+            ("zoom:surprise", "", "", 2.2, ["boom"]),
+            ("owl:look-down", "Dippy: “Next time, tell me your plan first.”", "Dippy: „Sag mir nächstes Mal vorher deinen Plan.“", 2.5, []),
+            ("clip:zone", "Where you'd buy. Where you'd sell.", "Wo du kaufst. Wo du verkaufst.", 2.6, ["whoosh"]),
+            ("clip:alert", "Then let the owl watch.", "Dann lass die Eule aufpassen.", 2.3, ["chime"]),
+        ],
+    },
+    "iphone-duo": {
+        "music": 175,
+        "end": ("Built for iPhone Duo.", "Gemacht für das iPhone Duo."),
+        "beats": [
+            ("duo:inner", "POV: you got the new iPhone Duo", "POV: Du hast das neue iPhone Duo", 2.4, ["pop"]),
+            ("duo:desk", "Stand it up like a tent…", "Stell es auf wie ein Zelt …", 2.3, ["whoosh"]),
+            ("duo:desk", "…and it's your stock ticker.", "… und es ist dein Börsenticker.", 2.5, []),
+            ("duo:plans", "Your plans, live on your desk.", "Deine Pläne, live auf dem Schreibtisch.", 2.4, ["whoosh"]),
+            ("duo:flock", "And what the whole Flock thinks.", "Und was der ganze Schwarm denkt.", 2.4, ["whoosh"]),
+        ],
+    },
     "savings-plan": {
         "music": 1168,
         "end": ("Buy the dip. With a plan.", "Kauf den Dip. Mit Plan."),
@@ -182,14 +217,83 @@ def owl(kit, canvas, local, pose):
     c.paste_clipped(canvas, frame, (W - frame.width) // 2, round(H - frame.height + 120 + (1 - rise) * 700))
 
 
+def zoom(kit, canvas, local, pose):
+    """The dramatic zoom: Dippy's face, closer and closer, with a boom."""
+    image = kit.owl(pose, 1200)
+    k = 1 + 1.6 * smooth(local / 1.6)
+    frame = image.resize((round(image.width * k), round(image.height * k)), Image.BILINEAR)
+    shake = math.sin(local * 70) * 10 * max(0, 1 - local / 0.6)
+    # Centered on his eyes, which sit about a third of the way down.
+    c.paste_clipped(canvas, frame, round((W - frame.width) / 2 + shake), round(H * 0.42 - frame.height * 0.36))
+
+
+def corner_owl(kit, canvas, local, pose="look-left"):
+    """Dippy peeking in from the corner, watching the app with you."""
+    image = kit.owl(pose, 330)
+    rise = spring(min(1, max(0, local - 0.3) / 0.5), 0.4)
+    c.paste_clipped(canvas, image, W - image.width - 10, round(H - image.height * rise + 30))
+
+
+def duo(kit, canvas, local, part):
+    key = ("duo", part)
+    if key not in kit.cache:
+        if part == "inner":
+            bezel = c.Bezel("iphone-duo-inner-portrait")
+            device, _ = bezel.device(kit.raw("duo-inner-home"), 1180)
+        else:
+            bezel = c.Bezel("iphone-duo-outer-landscape", upside_down=True)
+            name = {"desk": "desk-mode", "plans": "desk-mode-plans", "flock": "desk-mode-flock"}[part]
+            device, _ = bezel.device(kit.raw(name), 640)
+        kit.cache[key] = device
+    device = kit.cache[key]
+    rise = spring(min(1, local / 0.5), 0.25)
+    k = 1 + 0.04 * smooth(local / 3)
+    frame = device.resize((round(device.width * k), round(device.height * k)), Image.BILINEAR)
+    top = 640 if part == "inner" else 980
+    y = round(top + (H - top) * (1 - rise))
+    if part != "inner":
+        c.desk_shadow(canvas, W / 2, y + frame.height, frame.width * 0.9)
+    c.shadowed(canvas, frame, (W - frame.width) // 2, y, blur=30, offset=18, opacity=150)
+
+
 def card(kit, canvas, local):
     image = kit.owl("idle", 520)
     nod = math.sin(local * 5) * 6
     c.paste_clipped(canvas, image, (W - image.width) // 2, round(H - image.height - 180 + nod))
 
 
+def broker_screen(local, language):
+    """Somebody's broker app, not Dipwise: plain, red, and being refreshed again and again."""
+    screen = Image.new("RGB", (660, 1434), (246, 247, 249))
+    d = ImageDraw.Draw(screen)
+    d.text((44, 130), "Depot" if language == "de" else "Portfolio", font=c.font(c.TEXT, 34, "Semibold"), fill=(90, 96, 110))
+    d.text((44, 175), "12.480,22 €" if language == "de" else "$12,480.22", font=c.font(c.TEXT, 64, "Bold"), fill=(20, 22, 28))
+    d.text((44, 255), "−0,2 % heute" if language == "de" else "−0.2% today", font=c.font(c.TEXT, 32, "Semibold"), fill=(210, 50, 60))
+    points = [(44 + i * 19, 520 + math.sin(i * 0.9 + local * 3) * 26 + i * 1.2) for i in range(31)]
+    d.line(points, fill=(210, 50, 60), width=5)
+    for row in range(5):
+        y = 720 + row * 120
+        d.rounded_rectangle((44, y, 616, y + 96), radius=16, fill=(255, 255, 255))
+        d.rectangle((70, y + 30, 200, y + 44), fill=(210, 214, 222))
+        d.rectangle((70, y + 56, 150, y + 66), fill=(226, 229, 235))
+        d.rectangle((520, y + 34, 590, y + 50), fill=(232, 160, 165))
+    # The pull-to-refresh spinner, spinning forever.
+    phase = (local * 1.4) % 1
+    cx, cy, r = 330, 70, 22
+    for i in range(8):
+        ang = i / 8 * 2 * math.pi + phase * 12
+        a = round(80 + 175 * (i + 1) / 8)
+        d.line([(cx + math.cos(ang) * r * 0.45, cy + math.sin(ang) * r * 0.45), (cx + math.cos(ang) * r, cy + math.sin(ang) * r)],
+               fill=(255 - a, 255 - a, 255 - a), width=5)
+    return screen
+
+
 def counter(kit, canvas, local, language):
-    kit.night(canvas, local, language)
+    canvas.alpha_composite(kit.dark)
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse((140, 700, 940, 1700), fill=(120, 170, 255, 50))
+    canvas.alpha_composite(glow)
+    kit.place(canvas, kit.phone_with(broker_screen(local, language)), local, top=600)
     count = max(1, min(47, round(47 * min(1, local / 2.4) ** 0.7 * 1.0)))
     d = ImageDraw.Draw(canvas)
     f = c.font(c.ROUNDED, 220, "Heavy")
@@ -243,6 +347,11 @@ def draw_frame(kit, name, language, lines, total, index):
         dump(canvas, local, language)
     elif scene.startswith("owl:"):
         owl(kit, canvas, local, scene[4:])
+    elif scene.startswith("zoom:"):
+        zoom(kit, canvas, local, scene[5:])
+    elif scene.startswith("duo:"):
+        canvas.alpha_composite(kit.glow)
+        duo(kit, canvas, local, scene[4:])
     elif scene == "card":
         card(kit, canvas, local)
     elif scene == "split":
@@ -251,7 +360,9 @@ def draw_frame(kit, name, language, lines, total, index):
         kit.sleep(canvas, local)
     elif scene.startswith("clip:"):
         kit.place(canvas, kit.phone_with(kit.clip_frame(scene[5:], max(0, local - 0.1))), local, top=560)
-    kit.captions(canvas, line["words"], now, top=260 if scene != "split" else 300)
+        corner_owl(kit, canvas, local, "wink" if scene == "clip:alert" else "look-left")
+    if any(word for word, _ in line["words"]):
+        kit.captions(canvas, line["words"], now, top=260 if scene != "split" else 300)
     if position and local < 0.14:
         canvas = base.slide(kit, canvas, local / 0.14)
     return canvas.convert("RGB")

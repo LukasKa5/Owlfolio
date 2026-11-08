@@ -1,20 +1,29 @@
 import SwiftUI
 
+/// What iPhone Duo's hinge is doing, as far as Dipwise cares.
+struct HingePose: Equatable {
+  /// The device folds: only iPhone Duo.
+  var isFoldable = false
+  /// Partly open, standing like a tent or a little laptop: the pose Desk Mode is made for.
+  var isInDeskPose = false
+}
+
 extension View {
-  /// Reports whether iPhone Duo stands in its desk pose: partly open, like a tent or a laptop. Desk Mode only makes
-  /// sense then, so it's offered only then. Every other device always reports false.
-  func onDeskPoseChange(_ action: @escaping (Bool) -> Void) -> some View {
+  /// Reports iPhone Duo's hinge pose as it changes. Every other device reports a pose that doesn't fold.
+  func onHingePoseChange(_ action: @escaping (HingePose) -> Void) -> some View {
     modifier(HingeObserver(action: action))
   }
 }
 
 private struct HingeObserver: ViewModifier {
-  var action: (Bool) -> Void
+  var action: (HingePose) -> Void
 
   func body(content: Content) -> some View {
     #if os(iOS)
     if #available(iOS 27.1, *) {
-      content.onHingeChange { _, context in action(context.hinge?.status == .partiallyOpen) }
+      content.onHingeChange { _, context in
+        action(HingePose(isFoldable: context.hinge != nil, isInDeskPose: context.hinge?.status == .partiallyOpen))
+      }
     } else {
       content
     }

@@ -19,7 +19,7 @@ struct OnboardingView: View {
   @State private var showsPaywall = false
   @State private var celebration = 0
 
-  private let pageCount = 11
+  private let pageCount = 10
 
   private var isRegular: Bool { sizeClass == .regular }
 
@@ -49,7 +49,6 @@ struct OnboardingView: View {
     case 5: model.vote == nil ? "Cast your vote" : "Continue"
     case 8: "Allow Notifications"
     case 9: "Start Watching"
-    case 10: "Continue without account"
     default: "Continue"
     }
   }
@@ -70,7 +69,6 @@ struct OnboardingView: View {
           case 6: WidgetShowcaseStep(model: model).fitsScreen()
           case 7: WatchShowcaseStep(model: model).fitsScreen()
           case 8: NotifyStep(model: model).fitsScreen()
-          case 10: AccountStep { showsPaywall = true }.fitsScreen()
           default: RevealStep(model: model, streak: max(1, progress.streak)).fitsScreen()
           }
         }
@@ -154,7 +152,8 @@ struct OnboardingView: View {
       }
       progress.record(.onboarding)
       SnapshotPublisher.publish(context: modelContext)
-    case 10:
+      // Straight to Pro, with no account first: the plan is ready, and that's the moment people decide.
+      // Signing in comes later, after buying or from Settings.
       showsPaywall = true
       return
     default: break

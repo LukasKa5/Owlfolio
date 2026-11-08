@@ -50,6 +50,52 @@
         }
       }
     },
+    " you are": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", wo du bist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " donde estés"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " où que tu sois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " dove sei"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " onde você estiver"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ""
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ""
+          }
+        }
+      }
+    },
     "#%lld in the flock": {
       "localizations": {
         "de": {
@@ -31385,6 +31431,52 @@
         }
       }
     },
+    "Got It": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstanden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compris"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ho capito"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "了解"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알겠어요"
+          }
+        }
+      }
+    },
     "Got it": {
       "localizations": {
         "de": {
@@ -33598,6 +33690,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Como uso o Dipwise no Mac?"
+          }
+        }
+      }
+    },
+    "How do I use Dipwise on my iPhone, Watch and Mac?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie nutze ich Dipwise auf iPhone, Watch und Mac?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo uso Dipwise en mi iPhone, Watch y Mac?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment utiliser Dipwise sur mon iPhone, ma Watch et mon Mac ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come uso Dipwise su iPhone, Watch e Mac?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como uso o Dipwise no meu iPhone, Watch e Mac?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone、Watch、MacでDipwiseを使うには?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone, Watch, Mac에서 Dipwise를 어떻게 써요?"
           }
         }
       }
@@ -36801,6 +36939,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Logo acima da zona de compra"
+          }
+        }
+      }
+    },
+    "Just sign in, and your stocks, plans and alerts follow you to every device. Pro already does.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich einfach an, und deine Aktien, Pläne und Alarme sind auf jedem Gerät. Pro ist es schon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo inicia sesión y tus acciones, planes y alertas te siguen a cada dispositivo. Pro ya lo hace."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte-toi, et tes actions, plans et alertes te suivent sur chaque appareil. Pro le fait déjà."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basta accedere e azioni, piani e avvisi ti seguono su ogni dispositivo. Pro lo fa già."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É só entrar, e suas ações, planos e alertas seguem você em todo dispositivo. O Pro já segue."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインするだけで、銘柄・プラン・アラートがすべてのデバイスに。Proはもうついてきています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인만 하면 종목, 플랜, 알림이 모든 기기에 따라와요. Pro는 이미 따라와요."
           }
         }
       }
@@ -46191,6 +46375,52 @@
         }
       }
     },
+    "On all your devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf all deinen Geräten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En todos tus dispositivos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur tous tes appareils"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su tutti i tuoi dispositivi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em todos os seus dispositivos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのデバイスで"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 기기에서"
+          }
+        }
+      }
+    },
     "On cost": {
       "localizations": {
         "de": {
@@ -47257,6 +47487,52 @@
         }
       }
     },
+    "Open it partway and set it on a table like a little tent, with the outer screen facing you. Desk Mode starts on its own.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne es ein Stück und stell es wie ein kleines Zelt auf den Tisch, mit dem Außendisplay zu dir. Der Schreibtischmodus startet von selbst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ábrelo un poco y ponlo en la mesa como una tienda pequeña, con la pantalla exterior hacia ti. El modo escritorio se inicia solo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre-le à moitié et pose-le sur la table comme une petite tente, l'écran extérieur face à toi. Le mode Bureau démarre tout seul."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprilo a metà e appoggialo sul tavolo come una piccola tenda, con lo schermo esterno verso di te. La modalità Scrivania parte da sola."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra-o um pouco e coloque-o na mesa como uma pequena tenda, com a tela externa voltada para você. O modo Mesa começa sozinho."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少しだけ開いて、外側の画面を自分に向けて小さなテントのように机に置くと、デスクモードが自動で始まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "조금 펼쳐서 바깥 화면이 나를 향하도록 작은 텐트처럼 책상에 세우면 데스크 모드가 저절로 시작돼요."
+          }
+        }
+      }
+    },
     "Open the Flock in Dipwise once, and I'll tell you how it feels.": {
       "comment": "Text displayed in a notification when the user has not opened the Flock in Dipwise.",
       "isCommentAutoGenerated": true,
@@ -48042,6 +48318,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcional. O Pro já acompanha sua Conta Apple."
+          }
+        }
+      }
+    },
+    "Optional. Without signing in, everything stays on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Ohne Anmeldung bleibt alles auf diesem Gerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Sin iniciar sesión, todo se queda en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facultatif. Sans connexion, tout reste sur cet appareil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facoltativo. Senza accesso, tutto resta su questo dispositivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Sem entrar, tudo fica neste dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意です。サインインしなければ、すべてこのデバイスに保存されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택 사항이에요. 로그인하지 않으면 모든 것이 이 기기에만 남아요."
           }
         }
       }
@@ -52198,6 +52520,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Pro calcula isso para cada alerta."
+          }
+        }
+      }
+    },
+    "Pro, ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, "
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, "
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, "
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, "
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, "
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro、"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro, "
           }
         }
       }
@@ -62674,6 +63042,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Distribuir a atenção entre várias empresas evita que um dia ruim defina sua carteira."
+          }
+        }
+      }
+    },
+    "Stand your iPhone Duo up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stell dein iPhone Duo auf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon de pie tu iPhone Duo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mets ton iPhone Duo debout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metti in piedi il tuo iPhone Duo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloque seu iPhone Duo em pé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Duoを立てましょう"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Duo를 세워 보세요"
           }
         }
       }
@@ -79854,6 +80268,52 @@
         }
       }
     },
+    "You're ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist "
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya eres "
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu es "
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei "
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você é "
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたは"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "당신은 "
+          }
+        }
+      }
+    },
     "You're %@ short of funding every planned buy.": {
       "localizations": {
         "de": {
@@ -79990,6 +80450,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 관심 종목이 없어요."
+          }
+        }
+      }
+    },
+    "You're signed in, so you're all set: your stocks, plans and alerts are already on every device with your Apple Account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist angemeldet, alles erledigt: Deine Aktien, Pläne und Alarme sind schon auf jedem Gerät mit deinem Apple Account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya has iniciado sesión, todo listo: tus acciones, planes y alertas ya están en cada dispositivo con tu cuenta de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu es connecté, tout est prêt : tes actions, plans et alertes sont déjà sur chaque appareil avec ton compte Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai già effettuato l'accesso: azioni, piani e avvisi sono già su ogni dispositivo con il tuo Account Apple."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você já entrou, tudo pronto: suas ações, planos e alertas já estão em todo dispositivo com sua Conta Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン済みなので準備完了。銘柄・プラン・アラートは同じAppleアカウントのすべてのデバイスにあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 로그인했으니 준비 끝이에요. 종목, 플랜, 알림이 같은 Apple 계정의 모든 기기에 있어요."
           }
         }
       }
@@ -85039,6 +85545,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "em queda hoje"
+          }
+        }
+      }
+    },
+    "everywhere": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "überall"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en todas partes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "partout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ovunque"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em todo lugar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どこでも"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어디서나"
           }
         }
       }

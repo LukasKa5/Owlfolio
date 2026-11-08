@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// Right after "You're Pro": the same Pro on every Apple device, one device at a time, drawn with the same real
-/// devices and live screens as the intro and the App Store, then an optional sign-in.
+/// Right after "You're Pro": Pro on every Apple device, one device at a time, with the same real devices and live
+/// screens as the intro and the App Store. It ends in a little chat with Dippy, whose answer holds the sign-in.
+/// One pager for iPhone, iPad and Mac: swipe, click a dot, or press Next.
 struct ProEverywhereView: View {
   var onDone: () -> Void
   @State private var page = Self.startPage
   @State private var shown = false
+  @State private var direction = 1.0
   /// The same sample stocks the intro shows, for the devices' screens.
   @State private var model = OnboardingModel()
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -21,99 +23,88 @@ struct ProEverywhereView: View {
     return 0
   }
 
+  private func go(to target: Int) {
+    guard pages.indices.contains(target), target != page else { return }
+    direction = target > page ? 1 : -1
+    withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.45)) { page = target }
+  }
+
   var body: some View {
     VStack(spacing: 0) {
-      Text("Pro, everywhere you are")
-        .font(.title.bold())
+      (Text("Pro, ") + Text("everywhere").foregroundStyle(Brand.mint) + Text(" you are"))
+        .font(.largeTitle.bold())
         .multilineTextAlignment(.center)
-        .padding(.top, 56)
-      Text("Same plans, same alerts, same Dippy. Bought once, on every device with your Apple Account.")
-        .font(.subheadline)
-        .foregroundStyle(.white.opacity(0.82))
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 32)
-        .padding(.top, 8)
+        .padding(.top, 48)
+        .padding(.horizontal, 24)
 
       GeometryReader { geometry in
-        TabView(selection: $page) {
-          ForEach(pages) { item in
-            EcosystemCard(page: item, isShown: shown && page == item.rawValue, model: model)
-              .tag(item.rawValue)
-              .padding(.horizontal, 24)
-          }
+        ZStack {
+          EcosystemCard(page: pages[page], isShown: shown, model: model)
+            .id(page)
+            .transition(.asymmetric(insertion: .move(edge: direction > 0 ? .trailing : .leading).combined(with: .opacity),
+                                    removal: .move(edge: direction > 0 ? .leading : .trailing).combined(with: .opacity)))
         }
-        #if os(iOS)
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        #endif
+        .padding(.horizontal, 24)
+        .frame(width: geometry.size.width, height: geometry.size.height)
+        .clipped()
+        .contentShape(.rect)
+        .gesture(DragGesture(minimumDistance: 30).onEnded { value in
+          guard abs(value.translation.width) > abs(value.translation.height) else { return }
+          go(to: page + (value.translation.width < 0 ? 1 : -1))
+        })
         // The same stage as the intro: every device fills the same space.
-        .environment(\.onboardingStage, CGSize(width: min(geometry.size.width - 48, 520), height: max(geometry.size.height - 150, 220)))
+        .environment(\.onboardingStage, CGSize(width: min(geometry.size.width - 48, 560), height: max(geometry.size.height - 170, 220)))
       }
       .frame(maxHeight: .infinity)
 
       HStack(spacing: 6) {
         ForEach(pages) { item in
-          Capsule()
-            .fill(item.rawValue == page ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(0.3)))
-            .frame(width: item.rawValue == page ? 22 : 8, height: 8)
-            .frame(height: 30)
-            .contentShape(.rect)
-            .onTapGesture { withAnimation(.smooth) { page = item.rawValue } }
-            .accessibilityLabel(item.title)
-            .accessibilityAddTraits(item.rawValue == page ? [.isButton, .isSelected] : .isButton)
-        }
-      }
-      .padding(.bottom, 8)
-
-      if page == pages.count - 1 {
-        VStack(spacing: 10) {
-          if AccountStore.shared.account == nil {
-            SignInButtons(isOnDark: true)
-              .frame(maxWidth: 360)
-            Text("Optional. Pro already follows your Apple Account.")
-              .font(.caption)
-              .foregroundStyle(.white.opacity(0.7))
+          Button { go(to: item.rawValue) } label: {
+            Capsule()
+              .fill(item.rawValue == page ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(0.3)))
+              .frame(width: item.rawValue == page ? 22 : 8, height: 8)
+              .frame(width: 30, height: 44)
+              .contentShape(.rect)
           }
+          .buttonStyle(.plain)
+          .accessibilityLabel(item.title)
+          .accessibilityAddTraits(item.rawValue == page ? [.isSelected] : [])
         }
-        .padding(.horizontal, 24)
-        .transition(.opacity)
       }
 
       Button {
-        if page < pages.count - 1 {
-          withAnimation(.smooth) { page += 1 }
-        } else {
-          onDone()
-        }
+        if page < pages.count - 1 { go(to: page + 1) } else { onDone() }
       } label: {
         Text(page < pages.count - 1 ? "Next" : "Start Using Pro")
           .font(.headline)
           .foregroundStyle(Palette.onTint)
-          .frame(maxWidth: 516, minHeight: 54)
+          .frame(maxWidth: 420, minHeight: 54)
           .background(Brand.mint, in: .capsule)
+          .contentShape(.capsule)
       }
       .buttonStyle(.plain)
+      .keyboardShortcut(.defaultAction)
       .padding(.horizontal, 22)
-      .padding(.vertical, 12)
+      .padding(.top, 4)
+      .padding(.bottom, 16)
     }
     .foregroundStyle(.white)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    #if os(macOS)
+    .frame(minWidth: 620, minHeight: 680)
+    #endif
     .background(Brand.nightMiddle.ignoresSafeArea())
     .environment(\.colorScheme, .dark)
-    .animation(.smooth, value: page)
     .sensoryFeedback(.selection, trigger: page)
     .onAppear {
       withAnimation(reduceMotion ? .none : .smooth(duration: 0.8).delay(0.2)) { shown = true }
     }
     .task { await model.loadQuotes() }
-    .onChange(of: page) {
-      shown = false
-      withAnimation(reduceMotion ? .none : .smooth(duration: 0.8).delay(0.15)) { shown = true }
-    }
   }
 }
 
 private enum EcosystemPage: Int, CaseIterable, Identifiable {
-  case iPhone, watch, mac, siri
+  case iPhone, watch, mac, together
 
   var id: Int { rawValue }
 
@@ -122,25 +113,16 @@ private enum EcosystemPage: Int, CaseIterable, Identifiable {
     case .iPhone: "iPhone and iPad"
     case .watch: "Apple Watch"
     case .mac: "Mac"
-    case .siri: "Siri and Ask Dippy"
+    case .together: "On all your devices"
     }
   }
 
-  var detail: LocalizedStringKey {
+  var detail: LocalizedStringKey? {
     switch self {
     case .iPhone: "Your odds and the Dip Radar on your Home Screen, and your whole portfolio live on the Lock Screen."
     case .watch: "Your closest plan on your wrist, and a tap the moment a stock enters your zone."
     case .mac: "Your portfolio in the menu bar all day, with every chart and report a click away."
-    case .siri: "Ask “How's my portfolio in Dipwise?” anywhere, or chat with Dippy about your plans."
-    }
-  }
-
-  var symbol: String {
-    switch self {
-    case .iPhone: "iphone"
-    case .watch: "applewatch"
-    case .mac: "macbook"
-    case .siri: "waveform"
+    case .together: nil
     }
   }
 }
@@ -153,24 +135,24 @@ private struct EcosystemCard: View {
   var body: some View {
     VStack(spacing: 22) {
       hero
-        .frame(maxHeight: .infinity, alignment: .bottom)
+        .frame(maxHeight: .infinity, alignment: page == .together ? .center : .bottom)
         .scaleEffect(isShown ? 1 : 0.94)
         .opacity(isShown ? 1 : 0.5)
-        .accessibilityHidden(true)
-      VStack(spacing: 8) {
-        Text(page.title).font(.title2.bold())
-        Text(page.detail)
-          .font(.body)
-          .foregroundStyle(.white.opacity(0.82))
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
+      if let detail = page.detail {
+        VStack(spacing: 8) {
+          Text(page.title).font(.title2.bold())
+          Text(detail)
+            .font(.body)
+            .foregroundStyle(.white.opacity(0.82))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: 460)
       }
-      .frame(maxWidth: 440)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
-  /// The same devices and the same screens as the intro and the App Store, so Pro looks like the app people chose.
   @ViewBuilder
   private var hero: some View {
     switch page {
@@ -179,107 +161,170 @@ private struct EcosystemCard: View {
         WidgetShowcaseStep(model: model, showsScreenOnly: true)
       }
       .modifier(FitsStage(natural: PhoneMockup<EmptyView>.naturalSize(visibleHeight: 470)))
+      .accessibilityHidden(true)
     case .watch:
       WatchShowcaseStep(model: model, showsDeviceOnly: true)
+        .accessibilityHidden(true)
     case .mac:
-      MacPanelShowcase(model: model)
-        .modifier(FitsStage(natural: MacPanelShowcase.natural))
-    case .siri:
-      VStack(alignment: .leading, spacing: 14) {
-        LivelyOwl(mood: .calm)
-          .frame(width: StepOwl.size.width * 0.7, height: StepOwl.size.height * 0.7)
-          .frame(maxWidth: .infinity)
-        bubble("How's my portfolio in Dipwise?", isDippy: false)
-        bubble("$122,064, up 0.5% today. NVDA is 4.7% from your buy zone.", isDippy: true)
-      }
-      .frame(maxWidth: 320)
-    }
-  }
-
-  private func bubble(_ text: LocalizedStringKey, isDippy: Bool) -> some View {
-    HStack {
-      if !isDippy { Spacer(minLength: 0) }
-      Text(text)
-        .font(.body.weight(.semibold))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(isDippy ? AnyShapeStyle(Brand.nightTop) : AnyShapeStyle(Brand.mint),
-                    in: .rect(cornerRadius: 20, style: .continuous))
-        .foregroundStyle(isDippy ? AnyShapeStyle(.white) : AnyShapeStyle(Brand.owlInk))
-      if isDippy { Spacer(minLength: 0) }
+      MacBookShowcase(model: model)
+        .modifier(FitsStage(natural: MacBookShowcase.natural))
+        .accessibilityHidden(true)
+    case .together:
+      DippyChat()
     }
   }
 }
 
-/// The Mac menu bar with Dipwise's panel open, drawn like the real one: the same navy, rows and tabs.
-struct MacPanelShowcase: View {
+/// "How do I use Dipwise on all my devices?" Dippy answers, with the sign-in right in his message.
+private struct DippyChat: View {
+  @State private var account = AccountStore.shared
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      HStack {
+        Spacer(minLength: 40)
+        Text("How do I use Dipwise on my iPhone, Watch and Mac?")
+          .font(.body.weight(.semibold))
+          .padding(.horizontal, 16)
+          .padding(.vertical, 12)
+          .background(Brand.mint, in: .rect(cornerRadius: 20, style: .continuous))
+          .foregroundStyle(Brand.owlInk)
+      }
+      HStack(alignment: .bottom, spacing: 10) {
+        LivelyOwl(hopsOnTap: false, mood: .calm)
+          .frame(width: 46, height: 54)
+        VStack(alignment: .leading, spacing: 12) {
+          if account.account == nil {
+            Text("Just sign in, and your stocks, plans and alerts follow you to every device. Pro already does.")
+              .font(.body)
+              .fixedSize(horizontal: false, vertical: true)
+            SignInButtons(isOnDark: true)
+            Text("Optional. Without signing in, everything stays on this device.")
+              .font(.caption)
+              .foregroundStyle(.white.opacity(0.7))
+          } else {
+            Text("You're signed in, so you're all set: your stocks, plans and alerts are already on every device with your Apple Account.")
+              .font(.body)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+        .padding(14)
+        .background(Brand.nightTop, in: .rect(cornerRadius: 20, style: .continuous))
+        Spacer(minLength: 0)
+      }
+    }
+    .frame(maxWidth: 480)
+  }
+}
+
+/// A MacBook on a desk: its desktop, the macOS menu bar with Dipwise's item (an arrow and today's change, like the real
+/// one), and Dipwise's panel dropping down from it.
+struct MacBookShowcase: View {
   var model: OnboardingModel
-  static let natural = CGSize(width: 360, height: 300)
+  static let natural = CGSize(width: 560, height: 380)
 
   private var rows: [Quote] {
-    model.previewSymbols.compactMap { model.quotes[$0] }.sorted { abs($0.change) > abs($1.change) }.prefix(4).map { $0 }
+    model.previewSymbols.compactMap { model.quotes[$0] }.sorted { abs($0.change) > abs($1.change) }.prefix(3).map { $0 }
   }
 
   var body: some View {
-    VStack(spacing: 8) {
-      HStack(spacing: 10) {
-        Image(systemName: "apple.logo")
-        Text("Finder").fontWeight(.semibold)
-        Spacer()
-        HStack(spacing: 5) {
-          OwlMark().frame(width: 14, height: 16)
-          Text("+0.5%").font(.caption.weight(.bold).monospacedDigit())
-        }
-        .padding(.horizontal, 7)
-        .padding(.vertical, 3)
-        .background(.white.opacity(0.18), in: .rect(cornerRadius: 5))
-        Text("9:41").monospacedDigit()
-      }
-      .font(.caption)
-      .padding(.horizontal, 12)
-      .frame(height: 28)
-      .background(.white.opacity(0.1), in: .rect(cornerRadius: 9))
-
-      VStack(alignment: .leading, spacing: 12) {
-        HStack(alignment: .top) {
-          VStack(alignment: .leading, spacing: 2) {
-            Text("Portfolio").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.7))
-            Text("$122,064").font(.title2.bold().monospacedDigit())
-            Text("+0.5% today").font(.caption.weight(.semibold)).foregroundStyle(Palette.buy)
-          }
-          Spacer()
-          OwlMark().frame(width: 38, height: 44)
-        }
-        HStack(spacing: 0) {
-          ForEach(["Movers", "Plans", "Dividends"], id: \.self) { tab in
-            Text(LocalizedStringKey(tab))
-              .font(.caption.weight(.semibold))
-              .frame(maxWidth: .infinity, minHeight: 26)
-              .background(tab == "Movers" ? .white.opacity(0.16) : .clear, in: .capsule)
-          }
-        }
-        .padding(3)
-        .background(.white.opacity(0.07), in: .capsule)
-        ForEach(rows, id: \.symbol) { quote in
-          HStack(spacing: 10) {
-            TickerBadge(symbol: quote.symbol, size: 26)
-            Text(quote.symbol).font(.subheadline.weight(.bold))
-            Text(quote.formatted(quote.price)).font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.7))
+    VStack(spacing: 0) {
+      // The lid: black bezel, the desktop inside.
+      ZStack(alignment: .top) {
+        DipwiseWallpaper()
+        VStack(spacing: 0) {
+          menuBar
+          HStack {
             Spacer()
-            Text(quote.change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))
-              .font(.subheadline.weight(.bold).monospacedDigit())
-              .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
+            panel.padding(.trailing, 70)
           }
+          .padding(.top, 4)
+          Spacer(minLength: 0)
         }
       }
-      .padding(16)
-      .frame(width: 300)
-      .background(Brand.nightMiddle, in: .rect(cornerRadius: 16, style: .continuous))
-      .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.14)) }
-      .shadow(color: DeviceFinish.shadow, radius: 24, y: 14)
-      .frame(maxWidth: .infinity, alignment: .trailing)
+      .frame(width: 520, height: 330)
+      .clipShape(.rect(cornerRadius: 8, style: .continuous))
+      .padding(10)
+      .background(Color(white: 0.06), in: UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18))
+      .overlay(alignment: .top) {
+        // The notch.
+        UnevenRoundedRectangle(bottomLeadingRadius: 6, bottomTrailingRadius: 6).fill(Color(white: 0.06)).frame(width: 64, height: 12).padding(.top, 10)
+      }
+      // The base.
+      UnevenRoundedRectangle(bottomLeadingRadius: 14, bottomTrailingRadius: 14)
+        .fill(LinearGradient(colors: [Color(white: 0.78), Color(white: 0.55)], startPoint: .top, endPoint: .bottom))
+        .frame(width: 560, height: 16)
+        .overlay(alignment: .top) {
+          UnevenRoundedRectangle(bottomLeadingRadius: 6, bottomTrailingRadius: 6).fill(Color(white: 0.45)).frame(width: 90, height: 6)
+        }
     }
+    .shadow(color: DeviceFinish.shadow, radius: 24, y: 14)
+    .frame(width: Self.natural.width, height: Self.natural.height)
+  }
+
+  private var menuBar: some View {
+    HStack(spacing: 12) {
+      Image(systemName: "apple.logo")
+      Text("Dipwise").fontWeight(.bold)
+      Text("File")
+      Text("View")
+      Spacer()
+      HStack(spacing: 3) {
+        Image(systemName: "arrow.up.right")
+        Text("+0.5%").monospacedDigit()
+      }
+      .fontWeight(.semibold)
+      .padding(.horizontal, 6)
+      .padding(.vertical, 1)
+      .background(.white.opacity(0.25), in: .rect(cornerRadius: 4))
+      Image(systemName: "wifi")
+      Image(systemName: "switch.2")
+      Text("Mon 9:41")
+    }
+    .font(.system(size: 11))
     .foregroundStyle(.white)
-    .frame(width: Self.natural.width, height: Self.natural.height, alignment: .top)
+    .padding(.horizontal, 12)
+    .frame(height: 22)
+    .background(.black.opacity(0.28))
+  }
+
+  private var panel: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(alignment: .top) {
+        VStack(alignment: .leading, spacing: 1) {
+          Text("Portfolio").font(.system(size: 9, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
+          Text("$122,064").font(.system(size: 17, weight: .bold).monospacedDigit())
+          Text("+0.5% today").font(.system(size: 9, weight: .semibold)).foregroundStyle(Palette.buy)
+        }
+        Spacer()
+        OwlMark().frame(width: 26, height: 30)
+      }
+      HStack(spacing: 0) {
+        ForEach(["Movers", "Plans", "Dividends"], id: \.self) { tab in
+          Text(LocalizedStringKey(tab))
+            .font(.system(size: 9, weight: .semibold))
+            .frame(maxWidth: .infinity, minHeight: 18)
+            .background(tab == "Movers" ? .white.opacity(0.16) : .clear, in: .capsule)
+        }
+      }
+      .padding(2)
+      .background(.white.opacity(0.07), in: .capsule)
+      ForEach(rows, id: \.symbol) { quote in
+        HStack(spacing: 6) {
+          TickerBadge(symbol: quote.symbol, size: 18)
+          Text(quote.symbol).font(.system(size: 10, weight: .bold))
+          Spacer()
+          Text(quote.change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))
+            .font(.system(size: 10, weight: .bold).monospacedDigit())
+            .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
+        }
+      }
+    }
+    .padding(10)
+    .frame(width: 190)
+    .background(Brand.nightMiddle, in: .rect(cornerRadius: 10, style: .continuous))
+    .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.white.opacity(0.18)) }
+    .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
+    .foregroundStyle(.white)
   }
 }

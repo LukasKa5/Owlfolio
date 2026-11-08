@@ -17,7 +17,8 @@ struct HomeView: View {
   @State private var showsImport = false
   @State private var showsDesk = false
   /// Desk Mode is made for iPhone Duo standing like a tent on a desk, so it's offered only there.
-  @State private var isInDeskPose = HomeView.forcesFoldable
+  @State private var hinge = HingePose(isFoldable: HomeView.forcesFoldable, isInDeskPose: HomeView.forcesFoldable)
+  @State private var showsDeskGuide = false
   @State private var period: ChartPeriod = .preset(.day)
   @Environment(\.requestReview) private var requestReview
 
@@ -82,18 +83,28 @@ struct HomeView: View {
           }
         }
         ToolbarItemGroup(placement: .dipwiseTrailing) {
-          if isInDeskPose {
-            Button("Desk Mode", systemImage: "chart.xyaxis.line") { showsDesk = true }
+          if hinge.isFoldable {
+            // Standing partly open, Desk Mode starts; otherwise the guide shows how to stand the phone.
+            Button("Desk Mode", systemImage: "chart.xyaxis.line") {
+              if hinge.isInDeskPose { showsDesk = true } else { showsDeskGuide = true }
+            }
           }
           Button("Add Stock", systemImage: "plus") { showsAddStock = true }
         }
       }
       .dipwiseSheet(isPresented: $showsProgress) { ProgressHubView() }
       .dipwiseCover(isPresented: $showsDesk) { DeskModeView() }
-      .onDeskPoseChange { pose in
-        isInDeskPose = pose || HomeView.forcesFoldable
-        // Folded shut or opened flat, Desk Mode has nothing to stand on.
-        if !isInDeskPose { showsDesk = false }
+      .dipwiseSheet(isPresented: $showsDeskGuide) { DeskPoseGuide() }
+      .onHingePoseChange { pose in
+        hinge = HomeView.forcesFoldable ? HingePose(isFoldable: true, isInDeskPose: true) : pose
+        if pose.isInDeskPose && showsDeskGuide {
+          // Stood up while the guide was open: straight into Desk Mode.
+          showsDeskGuide = false
+          showsDesk = true
+        } else if !hinge.isInDeskPose {
+          // Folded shut or opened flat, Desk Mode has nothing to stand on.
+          showsDesk = false
+        }
       }
       .dipwiseCover(isPresented: $router.showsBrief) { DailyBriefView() }
       .navigationDestination(for: String.self) { symbol in

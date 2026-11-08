@@ -19,6 +19,8 @@ final class OwlWake {
   }
 
   private var wakeTask: Task<Void, Never>?
+  /// Asks every owl on screen to wake up the cute way: one eye first. They call `wake()` when they're done.
+  private(set) var wakeRequests = 0
 
   /// Call when the app comes to the foreground.
   func appDidBecomeActive() {
@@ -29,6 +31,10 @@ final class OwlWake {
     }
     guard !isAwake else { return }
     wakeTask = Task { [weak self] in
+      try? await Task.sleep(for: .seconds(3))
+      guard !Task.isCancelled else { return }
+      self?.wakeRequests += 1
+      // If no owl is on screen to play it, he's simply awake.
       try? await Task.sleep(for: .seconds(3))
       guard !Task.isCancelled else { return }
       self?.wake()
