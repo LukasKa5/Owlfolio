@@ -68,12 +68,16 @@ struct HomeView: View {
               hero
               firedAlerts
               briefBanner
+              stocks
+              MatchupSummaryCard()
               dipRadar
             } trailing: {
               nearTargets
               // Never while an alert waits for a decision: Pro can wait, the alert can't.
               if Self.unansweredFired(in: holdings).isEmpty { ProNudgeCard() }
               MarketBoard(heldSymbols: Set(holdings.map(\.symbol))) { router.selectedTab = .flock }
+              flockPulse
+              flockMood
             }
           }
           DisclaimerFooter(lastUpdated: quotes.lastUpdated)
@@ -157,7 +161,10 @@ struct HomeView: View {
         }
       }
       .onChange(of: router.addStockRequests) { showsAddStock = true }
-      .task { await flock.loadOverview() }
+      .task {
+        await flock.loadOverview()
+        if flock.sentiment == nil { await flock.loadSentiment() }
+      }
       #if DEBUG
       .task {
         if Router.startSheet == "income" { router.show(.income) }
@@ -343,6 +350,37 @@ struct HomeView: View {
     }
   }
 
+  @ViewBuilder
+  private var flockPulse: some View {
+    if !flock.overview.trending.isEmpty {
+      VStack(alignment: .leading, spacing: 14) {
+        SectionHeader(title: "Flock Pulse", subtitle: "Most new alerts this week") {
+          Button("Explore") { router.selectedTab = .flock }
+            .font(.subheadline.weight(.semibold))
+        }
+        CardShelf(cardWidth: 170) {
+          ForEach(flock.overview.trending.prefix(8)) { item in
+            TrendingChip(item: item)
+          }
+        }
+      }
+    }
+  }
+
+  /// How the flock feels about the market this week, from the daily check-ins.
+  @ViewBuilder
+  private var flockMood: some View {
+    if let sentiment = flock.sentiment {
+      VStack(alignment: .leading, spacing: 14) {
+        SectionHeader(title: "The Flock's Mood", subtitle: "From this week's check-ins")
+        Button { router.selectedTab = .flock } label: {
+          FlockSentimentCard(sentiment: sentiment, mine: flock.myCheckIn)
+        }
+        .buttonStyle(.plain)
+      }
+    }
+  }
+
   private static func unansweredFired(in holdings: [Holding]) -> [PriceAlert] {
     let weekAgo = Date.now.addingTimeInterval(-7 * 86_400)
     let all: [PriceAlert] = holdings.flatMap { $0.alerts ?? [] }
@@ -438,6 +476,36 @@ struct HoldingRow: View {
     .padding(.vertical, 12)
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
+  }
+}
+
+struct TrendingChip: View {
+  var item: TrendingSymbol
+
+  var body: some View {
+    NavigationLink {
+      FlockDetailView(symbol: item.symbol)
+    } label: {
+      VStack(alignment: .leading, spacing: 8) {
+        // The company's logo next to its ticker, as everywhere else in the Flock.
+        HStack(spacing: 8) {
+          TickerBadge(symbol: item.symbol, size: 28)
+          Text(item.symbol)
+            .font(.headline)
+            .lineLimit(1)
+            .dipwiseScale(0.7)
+          Spacer(minLength: 0)
+        }
+        Text("\(item.alertsThisWeek) alerts this week")
+          .font(.caption)
+          .foregroundStyle(Palette.secondaryText)
+        BuySellBar(buyShare: item.buyShare)
+      }
+      .frame(width: 130, alignment: .leading)
+      .padding(14)
+      .cardStyle(cornerRadius: 20)
+    }
+    .buttonStyle(.plain)
   }
 }
 

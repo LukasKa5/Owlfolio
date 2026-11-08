@@ -130,3 +130,44 @@ struct PortfolioRiskTests {
     #expect(PortfolioRisk.make(summary: summary(closes: [100, 101, 102]), benchmark: nil) == nil)
   }
 }
+
+@Suite("You vs the market")
+@MainActor
+struct MarketMatchupTests {
+  private func quote(_ closes: [Double]) -> Quote {
+    var quote = makeQuote(price: closes.last ?? 0, closes: closes)
+    quote.dates = closes.indices.map { Date(timeIntervalSince1970: 1_700_000_000 + Double($0) * 86_400) }
+    return quote
+  }
+
+  private func matchup(mine: [Double], market: [Double]) throws -> MarketMatchup {
+    let holding = Holding(symbol: "TEST", name: "Test Inc.", shares: 1, averageCost: 100)
+    let summary = PortfolioSummary(holdings: [holding], quotes: ["TEST": quote(mine)], baseCurrency: "USD", convert: { value, _ in value })
+    return try #require(MarketMatchup(portfolio: summary.history(sessions: 260), benchmark: quote(market), positions: summary.positions))
+  }
+
+  @Test("Doubling while the market rises half as much is 100% against 50%")
+  func returns() throws {
+    let mine = (0...100).map { 100 + Double($0) }
+    let market = (0...100).map { 100 + Double($0) / 2 }
+    let result = try matchup(mine: mine, market: market).returns(.year)
+    #expect(abs(result.you - 1) < 0.0001)
+    #expect(abs(result.market - 0.5) < 0.0001)
+  }
+
+  @Test("Moving exactly like the market captures 100% of its falls and rises")
+  func capture() throws {
+    let closes = (0..<120).map { 100 + 10 * sin(Double($0) / 3) }
+    let capture = try #require(try matchup(mine: closes, market: closes).capture)
+    #expect(abs(capture.down - 1) < 0.0001)
+    #expect(abs(capture.up - 1) < 0.0001)
+  }
+
+  @Test("The only stock explains the whole gap")
+  func contribution() throws {
+    let mine = (0...100).map { 100 + Double($0) }
+    let market = Array(repeating: 100.0, count: 101)
+    let item = try #require(try matchup(mine: mine, market: market).contributions(.year).first)
+    #expect(abs(item.points - 1) < 0.0001)
+  }
+}
