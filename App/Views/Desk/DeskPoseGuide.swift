@@ -6,31 +6,16 @@ import SwiftUI
 struct DeskPoseGuide: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  /// 0: closed in the hand. 1: turning. 2: standing as a tent.
-  @State private var stage = 0
+  @State private var open = 0.0
+  @State private var turn = 0.0
 
   var body: some View {
     VStack(spacing: 0) {
       Spacer(minLength: 12)
-      ZStack {
-        Image("DuoClosed")
-          .resizable()
-          .scaledToFit()
-          .frame(height: 300)
-          .rotationEffect(.degrees(stage == 0 ? 0 : -90))
-          .scaleEffect(stage == 0 ? 1 : 0.8)
-          .opacity(stage == 2 ? 0 : 1)
-        Image("DuoTent")
-          .resizable()
-          .scaledToFit()
-          .frame(maxWidth: 380, maxHeight: 280)
-          .scaleEffect(stage == 2 ? 1 : 0.86, anchor: .bottom)
-          .offset(y: stage == 2 ? 0 : 30)
-          .opacity(stage == 2 ? 1 : 0)
-      }
-      .frame(height: 320)
-      .accessibilityElement()
-      .accessibilityLabel("iPhone Duo standing partly open like a tent, with Desk Mode on its outer display")
+      DuoTent3D(open: open, turn: turn, width: 300)
+        .frame(height: 300)
+        .accessibilityElement()
+        .accessibilityLabel("iPhone Duo opening partway and standing like a tent, with Desk Mode on its outer display")
 
       VStack(spacing: 10) {
         Text("Stand your iPhone Duo up")
@@ -63,17 +48,25 @@ struct DeskPoseGuide: View {
     .foregroundStyle(.white)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Brand.nightMiddle.ignoresSafeArea())
+    // In a dark sheet, so the green is the same mint as every other dark Dipwise sheet.
+    .environment(\.colorScheme, .dark)
     .task {
-      guard !reduceMotion else { stage = 2; return }
+      guard !reduceMotion else { open = 1; turn = 28; return }
       while !Task.isCancelled {
-        stage = 0
-        try? await Task.sleep(for: .seconds(1.4))
-        withAnimation(.smooth(duration: 0.7)) { stage = 1 }
-        try? await Task.sleep(for: .seconds(0.55))
-        withAnimation(.spring(duration: 0.7, bounce: 0.2)) { stage = 2 }
-        try? await Task.sleep(for: .seconds(3.2))
-        withAnimation(.smooth(duration: 0.4)) { stage = 0 }
-        try? await Task.sleep(for: .seconds(0.4))
+        // Closed and facing you, then it opens like a tent while turning so you see its shape.
+        open = 0
+        turn = 0
+        try? await Task.sleep(for: .seconds(1.2))
+        withAnimation(.spring(duration: 1.6, bounce: 0.15)) {
+          open = 1
+          turn = 28
+        }
+        try? await Task.sleep(for: .seconds(3.4))
+        withAnimation(.smooth(duration: 0.9)) {
+          open = 0
+          turn = 0
+        }
+        try? await Task.sleep(for: .seconds(1.0))
       }
     }
   }
