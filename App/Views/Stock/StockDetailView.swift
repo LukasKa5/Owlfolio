@@ -76,7 +76,7 @@ struct StockDetailView: View {
   var body: some View {
     Group {
       if let holding {
-        content(for: holding)
+        SmoothLoad(heroHeight: 380) { content(for: holding) }
       } else {
         ContentUnavailableView("Not Watching \(symbol)", systemImage: "binoculars", description: Text("This stock was removed."))
       }

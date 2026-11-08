@@ -16,6 +16,7 @@ struct MarketMatchupView: View {
   @State private var matchup: MarketMatchup?
 
   var body: some View {
+    SmoothLoad(heroHeight: 420) {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if let matchup {
@@ -40,6 +41,7 @@ struct MarketMatchupView: View {
       .dipwiseReadableColumn()
       .frame(maxWidth: .infinity)
       .proLocked(!subscription.isPro, message: "Compare your portfolio with any ETF, index, or stock with Pro", feature: .compare)
+    }
     }
     .background(Palette.canvas)
     .navigationTitle("You vs the Market")

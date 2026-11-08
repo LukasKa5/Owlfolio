@@ -20,6 +20,7 @@ struct AlertInsightsView: View {
 
   var body: some View {
     let insights = insights
+    SmoothLoad(heroHeight: 160) {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         health(insights)
@@ -38,6 +39,7 @@ struct AlertInsightsView: View {
       .padding(20)
       .dipwiseReadableColumn()
       .frame(maxWidth: .infinity)
+    }
     }
     .background(Palette.canvas)
     .navigationTitle("Insights")

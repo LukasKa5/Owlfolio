@@ -11,6 +11,7 @@ struct RootView: View {
   @Environment(Router.self) private var router
   @Environment(FlockService.self) private var flock
   @State private var showsSplash = true
+  @State private var settles = false
 
   var body: some View {
     #if DEBUG
@@ -34,14 +35,18 @@ struct RootView: View {
         }
       }
     }
+    // The app settles from slightly closer as Dippy opens into it.
+    .scaleEffect(settles ? 1 : 1.06)
     .overlay { ToastOverlay(center: ToastCenter.shared) }
     .overlay {
       // Shown once per launch, over the app so it can load underneath.
       if showsSplash {
         SplashView {
-          withAnimation(.easeInOut(duration: 0.3)) { showsSplash = false }
+          withAnimation(.smooth(duration: 0.5)) { settles = true }
+        } onFinish: {
+          settles = true
+          showsSplash = false
         }
-        .transition(.opacity)
       }
     }
     .tint(Palette.green)

@@ -16,6 +16,7 @@ struct InvestorView: View {
   private var isPro: Bool { subscription.isPro }
 
   var body: some View {
+    SmoothLoad(heroHeight: 120) {
     ScrollView {
       if let investor = flock.investor(id) {
         VStack(alignment: .leading, spacing: 20) {
@@ -36,6 +37,7 @@ struct InvestorView: View {
         ContentUnavailableView("Investor Not Found", systemImage: "person.crop.circle.badge.questionmark",
                                description: Text("This investor stopped sharing their portfolio."))
       }
+    }
     }
     .background(Palette.canvas)
     .navigationTitle(flock.investor(id)?.nickname ?? "Investor")

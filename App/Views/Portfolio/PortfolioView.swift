@@ -60,6 +60,7 @@ struct PortfolioView: View {
 
   var body: some View {
     let summary = summary
+    SmoothLoad(heroHeight: 300) {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if summary.hasPositions {
@@ -93,6 +94,7 @@ struct PortfolioView: View {
       .padding(.horizontal, 20)
       .padding(.bottom, 32)
       .dipwiseContentWidth()
+    }
     }
     .background(Palette.canvas)
     .task(id: RiskKey(updated: quotes.lastUpdated, count: holdings.count, currency: quotes.baseCurrency)) {

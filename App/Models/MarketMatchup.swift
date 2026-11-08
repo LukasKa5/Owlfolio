@@ -69,15 +69,15 @@ struct MarketMatchup {
   init?(portfolio: (values: [Double], dates: [Date]), benchmark: Quote, positions: [PortfolioSummary.Position]) {
     guard portfolio.values.count == portfolio.dates.count, benchmark.closes.count == benchmark.dates.count,
           !benchmark.closes.isEmpty else { return nil }
-    let calendar = Calendar.current
     var dates: [Date] = []
+    let benchmarkDays = benchmark.dates.map { Self.day($0) }
     var you: [Double] = []
     var market: [Double] = []
     var cursor = 0
     for (date, value) in zip(portfolio.dates, portfolio.values) where value > 0 {
-      let day = calendar.startOfDay(for: date)
-      while cursor + 1 < benchmark.dates.count, calendar.startOfDay(for: benchmark.dates[cursor + 1]) <= day { cursor += 1 }
-      guard calendar.startOfDay(for: benchmark.dates[cursor]) <= day, benchmark.closes[cursor] > 0 else { continue }
+      let day = Self.day(date)
+      while cursor + 1 < benchmarkDays.count, benchmarkDays[cursor + 1] <= day { cursor += 1 }
+      guard benchmarkDays[cursor] <= day, benchmark.closes[cursor] > 0 else { continue }
       dates.append(date)
       you.append(value)
       market.append(benchmark.closes[cursor])
@@ -86,15 +86,24 @@ struct MarketMatchup {
     self.dates = dates
     self.you = you
     self.market = market
+    // One forward pass per position, comparing whole days by number: searching every date for every day, with a
+    // calendar call each time, took long enough to stutter Home whenever prices refreshed.
+    let days = dates.map { Self.day($0) }
     self.positions = positions.map { position in
       let quote = position.quote
-      let closes = dates.map { date -> Double in
-        let day = calendar.startOfDay(for: date)
-        let index = quote.dates.lastIndex { calendar.startOfDay(for: $0) <= day }
-        return index.map { quote.closes.indices.contains($0) ? quote.closes[$0] : 0 } ?? 0
+      let quoteDays = quote.dates.map { Self.day($0) }
+      var index = -1
+      let closes = days.map { day -> Double in
+        while index + 1 < quoteDays.count, quoteDays[index + 1] <= day { index += 1 }
+        return index >= 0 && quote.closes.indices.contains(index) ? quote.closes[index] : 0
       }
       return (position.holding.symbol, position.weight, closes)
     }
+  }
+
+  /// A date as a whole day number in the user's time zone, cheap to compare.
+  private static func day(_ date: Date) -> Int {
+    Int((date.timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT(for: date))) / 86_400)
   }
 
   // MARK: Periods

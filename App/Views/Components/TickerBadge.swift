@@ -6,7 +6,14 @@ import SwiftUI
 struct TickerBadge: View {
   var symbol: String
   var size: CGFloat = 44
+  /// Starts with a logo already loaded this session, so a screen never flashes monograms before its logos.
   @State private var logo: StockLogo?
+
+  init(symbol: String, size: CGFloat = 44) {
+    self.symbol = symbol
+    self.size = size
+    _logo = State(initialValue: LogoMemory.logos[symbol.uppercased()])
+  }
 
   private var hue: Double {
     var hash: UInt64 = 5381
@@ -42,10 +49,22 @@ struct TickerBadge: View {
     }
     .accessibilityHidden(true)
     .task(id: symbol) {
+      if let ready = LogoMemory.logos[symbol.uppercased()] {
+        if logo != ready { logo = ready }
+        return
+      }
       let loaded = await StockLogoStore.shared.logo(for: symbol)
+      if let loaded { LogoMemory.logos[symbol.uppercased()] = loaded }
       withAnimation(.smooth(duration: 0.2)) { logo = loaded }
     }
   }
+}
+
+/// Logos already loaded this session, readable at once on the main thread, so badges draw their logo in the first
+/// frame instead of a monogram that then fades.
+@MainActor
+enum LogoMemory {
+  static var logos: [String: StockLogo] = [:]
 }
 
 /// A downloaded logo and whether it's mostly white, so it can sit on a dark tile instead.
@@ -101,10 +120,17 @@ actor StockLogoStore {
       }
     }
     #endif
-    guard let data, let image = PlatformImage(data: data) else {
+    guard let data, let decoded = PlatformImage(data: data) else {
       missing.insert(key)
       return nil
     }
+    // Decoded here, off the main thread: a lazily decoded image is unpacked the first time it's drawn, which made
+    // every list with new logos hitch while it scrolled in.
+    #if os(iOS)
+    let image = await decoded.byPreparingForDisplay() ?? decoded
+    #else
+    let image = decoded
+    #endif
     let opaque = image.cgImage.map(LogoFile.hasOpaqueCorners) ?? false
     let logo = StockLogo(image: image, isLight: !opaque && (image.cgImage.map(LogoFile.isMostlyLight) ?? false), hasBackground: opaque)
     memory[key] = logo
