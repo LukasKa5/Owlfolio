@@ -22,11 +22,16 @@ struct HomeView: View {
   @Environment(\.horizontalSizeClass) private var widthClass
   @Environment(\.verticalSizeClass) private var heightClass
   @State private var isLandscape = false
+  /// The hinge says tent, but the screen hasn't turned yet.
+  @State private var pendingDesk = false
 
   /// Desk Mode is for the outer display turned sideways, which is what standing the Duo up as a tent shows. That's
   /// known from the screen itself, the moment it happens, even if the hinge hasn't reported anything yet.
   private var isReadyForDesk: Bool {
-    hinge.isInDeskPose || (hinge.isFoldable && widthClass == .compact && heightClass == .compact && isLandscape)
+    // Desk Mode is a landscape screen. The hinge can report the tent a moment before the screen turns, so it waits
+    // for the screen: opening earlier drew Desk Mode upright on a phone lying on its side.
+    if HomeView.forcesFoldable { return true }
+    return hinge.isFoldable && isLandscape && (hinge.isInDeskPose || (widthClass == .compact && heightClass == .compact))
   }
   @State private var period: ChartPeriod = .preset(.day)
   @Environment(\.requestReview) private var requestReview
@@ -68,7 +73,7 @@ struct HomeView: View {
               nearTargets
               // Never while an alert waits for a decision: Pro can wait, the alert can't.
               if Self.unansweredFired(in: holdings).isEmpty { ProNudgeCard() }
-              flockPulse
+              MarketBoard(heldSymbols: Set(holdings.map(\.symbol))) { router.selectedTab = .flock }
             }
           }
           DisclaimerFooter(lastUpdated: quotes.lastUpdated)
@@ -106,17 +111,25 @@ struct HomeView: View {
       .dipwiseSheet(isPresented: $showsDeskGuide) { DeskPoseGuide() }
       .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { landscape in
         isLandscape = landscape
-        if isReadyForDesk && showsDeskGuide {
+        if isReadyForDesk && (showsDeskGuide || pendingDesk) {
           showsDeskGuide = false
+          pendingDesk = false
           showsDesk = true
+        } else if !landscape && showsDesk && !HomeView.forcesFoldable {
+          // Turned upright: Desk Mode never shows sideways.
+          showsDesk = false
         }
       }
       .onHingePoseChange { pose in
         hinge = HomeView.forcesFoldable ? HingePose(isFoldable: true, isInDeskPose: true) : pose
         if pose.isInDeskPose && showsDeskGuide {
-          // Stood up while the guide was open: straight into Desk Mode.
-          showsDeskGuide = false
-          showsDesk = true
+          // Stood up while the guide was open: straight into Desk Mode once the screen has turned to landscape.
+          if isReadyForDesk {
+            showsDeskGuide = false
+            showsDesk = true
+          } else {
+            pendingDesk = true
+          }
         } else if pose.isFoldable && !isReadyForDesk {
           // Folded shut in portrait or opened flat, Desk Mode has nothing to stand on.
           showsDesk = false
@@ -339,23 +352,6 @@ struct HomeView: View {
     }
     return waiting.sorted { ($0.triggeredAt ?? .now) > ($1.triggeredAt ?? .now) }
   }
-
-  @ViewBuilder
-  private var flockPulse: some View {
-    if !flock.overview.trending.isEmpty {
-      VStack(alignment: .leading, spacing: 14) {
-        SectionHeader(title: "Flock Pulse", subtitle: "Most new alerts this week") {
-          Button("Explore") { router.selectedTab = .flock }
-            .font(.subheadline.weight(.semibold))
-        }
-        CardShelf(cardWidth: 170) {
-          ForEach(flock.overview.trending.prefix(8)) { item in
-            TrendingChip(item: item)
-          }
-        }
-      }
-    }
-  }
 }
 
 // MARK: - Supporting views
@@ -442,36 +438,6 @@ struct HoldingRow: View {
     .padding(.vertical, 12)
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
-  }
-}
-
-struct TrendingChip: View {
-  var item: TrendingSymbol
-
-  var body: some View {
-    NavigationLink {
-      FlockDetailView(symbol: item.symbol)
-    } label: {
-      VStack(alignment: .leading, spacing: 8) {
-        // The company's logo next to its ticker, as everywhere else in the Flock.
-        HStack(spacing: 8) {
-          TickerBadge(symbol: item.symbol, size: 28)
-          Text(item.symbol)
-            .font(.headline)
-            .lineLimit(1)
-            .dipwiseScale(0.7)
-          Spacer(minLength: 0)
-        }
-        Text("\(item.alertsThisWeek) alerts this week")
-          .font(.caption)
-          .foregroundStyle(Palette.secondaryText)
-        BuySellBar(buyShare: item.buyShare)
-      }
-      .frame(width: 130, alignment: .leading)
-      .padding(14)
-      .cardStyle(cornerRadius: 20)
-    }
-    .buttonStyle(.plain)
   }
 }
 

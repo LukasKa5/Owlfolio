@@ -62,6 +62,15 @@ struct MarketingSceneView: View {
         HelpSheet(topic: .category(.momentum), isNavy: true)
       } else if scene == "help-light" {
         HelpSheet(topic: .category(.momentum), isNavy: false)
+      } else if scene == "market-board" {
+        NavigationStack {
+          ScrollView {
+            MarketBoard(heldSymbols: []) {}
+              .padding(20)
+          }
+          .background(Palette.canvas)
+          .navigationTitle("Dipwise")
+        }
       } else if scene == "email-sign-in" {
         CreateAccountView()
       } else if scene == "pro-everywhere" {

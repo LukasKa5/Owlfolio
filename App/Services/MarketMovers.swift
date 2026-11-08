@@ -1,0 +1,29 @@
+import Foundation
+import Observation
+
+/// Today's biggest winners and losers among the stocks people actually follow: well-known names plus whatever the
+/// flock is busy with. One shared list for every user, so the quote proxy answers it from its cache.
+@MainActor
+@Observable
+final class MarketMovers {
+  static let shared = MarketMovers()
+
+  private(set) var quotes: [Quote] = []
+  private var loadedAt: Date?
+
+  /// Household names on both sides of the Atlantic, so the board is never empty before the flock is big.
+  static let popular = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AVGO", "AMD", "NFLX", "PLTR", "JPM",
+                        "V", "COST", "KO", "DIS", "UBER", "INTC", "SAP.DE", "SIE.DE", "ALV.DE", "RHM.DE", "MBG.DE", "DTE.DE"]
+
+  var winners: [Quote] { Array(quotes.filter { $0.change > 0 }.sorted { $0.change > $1.change }.prefix(5)) }
+  var losers: [Quote] { Array(quotes.filter { $0.change < 0 }.sorted { $0.change < $1.change }.prefix(5)) }
+
+  /// Loads at most every 15 minutes, the pace the data updates at.
+  func load(adding symbols: [String]) async {
+    if let loadedAt, Date.now.timeIntervalSince(loadedAt) < 15 * 60, !quotes.isEmpty { return }
+    loadedAt = .now
+    let universe = Array(Set(Self.popular + symbols.prefix(16))).filter(MarketData.isSupported)
+    let fresh = await QuoteService().quotes(for: universe)
+    quotes = fresh.values.filter { $0.price > 0 }
+  }
+}

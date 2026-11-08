@@ -66,32 +66,20 @@ struct AlertInsightsView: View {
           .font(.system(size: 30, weight: .heavy, design: .rounded))
       }
       .frame(width: 92, height: 92)
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 2) {
           Text("Plan health")
-            .font(.subheadline)
-            .foregroundStyle(Palette.secondaryText)
+            .font(.title2.bold())
           InfoButton(topic: .planHealth)
         }
-        Text(insights.healthLabel)
-          .font(.title2.bold())
-          .fixedSize(horizontal: false, vertical: true)
         Text("Every stock needs a buy zone, a sell zone, and protection.")
-          .font(.footnote)
+          .font(.subheadline)
           .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.trailing, 30)
     }
     .padding(20)
-    .overlay(alignment: .topTrailing) {
-      // Dippy sits in the corner, clear of the score and the text.
-      LivelyOwl()
-        .frame(width: 36, height: 42)
-        .padding(.top, 14)
-        .padding(.trailing, 16)
-    }
     .heroCardStyle()
     .accessibilityElement(children: .combine)
   }

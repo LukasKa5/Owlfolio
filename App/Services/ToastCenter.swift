@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Short celebratory messages from Dippy, shown at the top of the app.
+/// Short confirmations, shown at the top of the app.
 @MainActor
 @Observable
 final class ToastCenter {
@@ -17,7 +17,7 @@ final class ToastCenter {
   func show(_ message: String, systemImage: String = "sparkles") {
     let toast = Toast(message: message, systemImage: systemImage)
     current = toast
-    OwlCue.shared.play(systemImage == "bell.badge.fill" ? .surprise : .dance)
+    if systemImage == "bell.badge.fill" { OwlCue.shared.play(.surprise) }
     Task {
       try? await Task.sleep(for: .seconds(2.6))
       if current?.id == toast.id { current = nil }

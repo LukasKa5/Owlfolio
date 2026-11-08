@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// One anonymous investor from the flock: how they've done, how they invest, what they hold, and what they did lately.
@@ -7,6 +8,8 @@ struct InvestorView: View {
 
   @Environment(FlockService.self) private var flock
   @Environment(SubscriptionManager.self) private var subscription
+  @Environment(QuoteStore.self) private var quotes
+  @Query private var myHoldings: [Holding]
   @State private var showsPaywall = false
 
   private var isPro: Bool { subscription.isPro }
@@ -17,6 +20,7 @@ struct InvestorView: View {
         VStack(alignment: .leading, spacing: 20) {
           header(investor)
           stats(investor)
+          compare(investor)
           holdings(investor)
           moves(investor)
           Text("Investors are anonymous members who chose to share their portfolio mix. Results are for today's holdings over the past 12 months and aren't advice.")
@@ -74,6 +78,24 @@ struct InvestorView: View {
       MiniStat(title: "Risk", value: "\(investor.riskScore) of 7")
       MiniStat(title: "Holdings", value: "\(investor.portfolio.positions.count)")
       MiniStat(title: "Moves this month", value: "\(thisMonth.count)")
+    }
+  }
+
+  /// Your mix next to theirs, once you have shares to compare.
+  @ViewBuilder
+  private func compare(_ investor: FlockInvestor) -> some View {
+    if let mine = flock.myPortfolio(holdings: myHoldings, quotes: quotes.quotes), mine.installID != investor.id {
+      VStack(alignment: .leading, spacing: 12) {
+        HStack {
+          Text("You vs \(investor.nickname)")
+            .font(.headline)
+            .accessibilityAddTraits(.isHeader)
+          Spacer()
+          if !isPro { ProBadge() }
+        }
+        PortfolioCompareCard(comparison: PortfolioComparison(mine: mine, theirs: investor.portfolio), theirName: investor.nickname)
+          .proLocked(!isPro, message: "Compare your portfolio with any investor with Pro", feature: .investors)
+      }
     }
   }
 

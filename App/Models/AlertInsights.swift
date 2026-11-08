@@ -53,15 +53,6 @@ struct AlertInsights {
     return Int((scores.reduce(0, +) / Double(scores.count)).rounded())
   }
 
-  var healthLabel: String {
-    switch planHealth {
-    case 85...: String(localized: "Excellent")
-    case 60..<85: String(localized: "Solid")
-    case 35..<60: String(localized: "Getting there")
-    default: String(localized: "Needs a plan")
-    }
-  }
-
   /// Active alerts most likely to fire within a month.
   var mostLikely: [Likely] {
     active.compactMap { alert in

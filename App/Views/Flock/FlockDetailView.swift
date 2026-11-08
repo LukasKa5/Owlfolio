@@ -543,7 +543,7 @@ struct FlockDetailView: View {
       if let quote { alert.prime(with: quote) }
       modelContext.insert(alert)
       Task { await flock.share(alert) }
-      ToastCenter.shared.show("Dippy is watching \(holding.symbol)", systemImage: "binoculars.fill")
+      ToastCenter.shared.show("Alert set for \(holding.symbol)", systemImage: "bell.fill")
     }
     try? modelContext.save()
     SnapshotPublisher.publish(context: modelContext)

@@ -147,6 +147,17 @@ final class FlockService {
     }
   }
 
+  /// The user's own mix, worked out on the device whether or not they share it, for comparing with others.
+  func myPortfolio(holdings: [Holding], quotes: [String: Quote]) -> FlockPortfolio? {
+    FlockInsights.snapshot(installID: FlockConfiguration.installID, holdings: holdings.map { ($0.symbol, $0.shares) }, quotes: quotes)
+  }
+
+  /// The members whose mix is most like the user's.
+  func twins(holdings: [Holding], quotes: [String: Quote]) -> [PortfolioComparison] {
+    guard let mine = myPortfolio(holdings: holdings, quotes: quotes) else { return [] }
+    return PortfolioComparison.twins(of: mine, among: portfolios)
+  }
+
   func ownership(of symbol: String) -> OwnershipStat? {
     ownership.first { $0.symbol == symbol }
   }

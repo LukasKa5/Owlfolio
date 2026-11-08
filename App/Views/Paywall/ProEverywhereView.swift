@@ -34,7 +34,8 @@ struct ProEverywhereView: View {
       (Text("Pro, ") + Text("everywhere").foregroundStyle(Brand.mint) + Text(" you are"))
         .font(.largeTitle.bold())
         .multilineTextAlignment(.center)
-        .padding(.top, 48)
+        .minimumScaleFactor(0.7)
+        .padding(.top, 40)
         .padding(.horizontal, 24)
 
       GeometryReader { geometry in
@@ -172,58 +173,63 @@ private struct EcosystemCard: View {
   }
 }
 
-/// "How do I use Dipwise on all my devices?" Dippy answers, with the sign-in right in his message.
+/// The last page: the three devices, one sentence, and the sign-in. Calm and centered, so it reads at a glance even on
+/// iPhone Duo's short outer display, where it scrolls instead of squeezing.
 private struct DippyChat: View {
   @State private var account = AccountStore.shared
   @State private var showsEmail = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      HStack {
-        Spacer(minLength: 40)
-        Text("How do I use Dipwise on my iPhone, Watch and Mac?")
-          .font(.body.weight(.semibold))
-          .padding(.horizontal, 16)
-          .padding(.vertical, 12)
-          .background(Brand.mint, in: .rect(cornerRadius: 20, style: .continuous))
-          .foregroundStyle(Brand.owlInk)
-      }
-      HStack(alignment: .bottom, spacing: 10) {
-        LivelyOwl(hopsOnTap: false, mood: .calm)
-          .frame(width: 46, height: 54)
-        VStack(alignment: .leading, spacing: 12) {
-          if account.account == nil {
-            Text("Just sign in, and your stocks, plans and alerts follow you to every device. Pro already does.")
+    GeometryReader { geometry in
+      ScrollView {
+        VStack(spacing: 20) {
+          HStack(spacing: 14) {
+            ForEach(["iphone", "applewatch", "laptopcomputer"], id: \.self) { symbol in
+              Image(systemName: symbol)
+                .font(.system(size: 26, weight: .medium))
+                .foregroundStyle(Brand.mint)
+                .frame(width: 60, height: 60)
+                .background(Brand.nightTop, in: .circle)
+            }
+          }
+          .accessibilityHidden(true)
+
+          VStack(spacing: 8) {
+            Text(account.account == nil ? "Your stocks on every device" : "You're all set")
+              .font(.title2.bold())
+              .multilineTextAlignment(.center)
+            Text(account.account == nil
+                 ? "Sign in once, and your stocks, plans and alerts follow you. Pro already does."
+                 : "Your stocks, plans and alerts are already on every device with your Apple Account.")
               .font(.body)
+              .foregroundStyle(.white.opacity(0.82))
+              .multilineTextAlignment(.center)
               .fixedSize(horizontal: false, vertical: true)
-            SignInButtons(isOnDark: true)
-            Button {
-              showsEmail = true
-            } label: {
-              Text("Use Email Instead")
+          }
+
+          if account.account == nil {
+            VStack(spacing: 4) {
+              SignInButtons(isOnDark: true)
+              Button("Use Email Instead") { showsEmail = true }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Brand.mint)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(.rect)
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
             Text("Optional. Without signing in, everything stays on this device.")
-              .font(.caption)
-              .foregroundStyle(.white.opacity(0.7))
-              .fixedSize(horizontal: false, vertical: true)
-              .frame(maxWidth: .infinity, alignment: .leading)
-          } else {
-            Text("You're signed in, so you're all set: your stocks, plans and alerts are already on every device with your Apple Account.")
-              .font(.body)
+              .font(.footnote)
+              .foregroundStyle(.white.opacity(0.65))
+              .multilineTextAlignment(.center)
               .fixedSize(horizontal: false, vertical: true)
           }
         }
-        .padding(14)
-        .background(Brand.nightTop, in: .rect(cornerRadius: 20, style: .continuous))
-        Spacer(minLength: 0)
+        .frame(maxWidth: 400)
+        .frame(maxWidth: .infinity, minHeight: geometry.size.height)
       }
+      .scrollIndicators(.hidden)
+      .scrollBounceBehavior(.basedOnSize)
     }
-    .frame(maxWidth: 480)
     .dipwiseSheet(isPresented: $showsEmail) { CreateAccountView(onDone: {}) }
   }
 }
