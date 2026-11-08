@@ -544,6 +544,7 @@ private struct FlockStep: View {
         Text("Your alert levels and portfolio percentages, never your name or amounts.")
           .font(.caption)
           .foregroundStyle(.white.opacity(0.8))
+          .fixedSize(horizontal: false, vertical: true)
       }
       .padding(14)
       .background(.white.opacity(0.07), in: .rect(cornerRadius: 16))

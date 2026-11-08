@@ -31,7 +31,10 @@ struct HeroCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      header
+      HStack(alignment: .top, spacing: 4) {
+        header
+        listenButton
+      }
 
       if values.count > 1 {
         // On one day the line takes the color of the day's change, so a day that's up never draws red because it
@@ -78,6 +81,36 @@ struct HeroCard: View {
     }
     .padding(20)
     .heroCardStyle()
+  }
+
+  /// Dippy reads the card aloud: the total, how it changed, the three numbers below, and what he's watching.
+  private var listenButton: some View {
+    let voice = DippyVoice.shared
+    return Button(voice.isSpeaking ? "Stop Reading" : "Listen", systemImage: voice.isSpeaking ? "stop.fill" : "speaker.wave.2.fill") {
+      voice.toggle(spokenSummary)
+    }
+    .labelStyle(.iconOnly)
+    .font(.subheadline.weight(.semibold))
+    .foregroundStyle(.tint)
+    .frame(width: 44, height: 44)
+    .background(.quaternary.opacity(0.5), in: .circle)
+    .contentShape(.circle)
+    .buttonStyle(.plain)
+    .contentTransition(.symbolEffect(.replace))
+    .accessibilityHint("Dippy reads your summary aloud")
+    .accessibilityInputLabels(["Listen", "Read Aloud", "Speak"])
+    .onDisappear { voice.stop() }
+  }
+
+  private var spokenSummary: String {
+    var parts = [title, value]
+    if let change {
+      let percent = change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
+      parts.append(String(localized: "\(percent) \(changeCaption)"))
+    }
+    parts += stats.map { "\(String(localized: String.LocalizationValue($0.label))): \($0.value)" }
+    if let status { parts.append(status.text) }
+    return parts.joined(separator: ". ")
   }
 
   private var header: some View {

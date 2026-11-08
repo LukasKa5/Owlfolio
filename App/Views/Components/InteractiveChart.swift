@@ -170,7 +170,11 @@ struct InteractiveChart: View {
         }
       }
     }
-    .sensoryFeedback(.selection, trigger: selectedIndex)
+    // A tick for every point, and a firm tap on the period's high and low, so the shape can be felt, not just seen.
+    .sensoryFeedback(trigger: selectedIndex) { _, index in
+      guard let index, values.indices.contains(index) else { return nil }
+      return values[index] == values.max() || values[index] == values.min() ? .impact(weight: .heavy) : .selection
+    }
     .onChange(of: selectedIndex) { _, index in
       if let index { scareOwl(near: index) }
     }
@@ -199,6 +203,10 @@ struct InteractiveChart: View {
       @unknown default: break
       }
     }
+    // Shortcuts from the VoiceOver rotor, so nobody has to swipe through hundreds of points to find the extremes.
+    .accessibilityAction(named: "Jump to High") { selectedIndex = values.indices.max { values[$0] < values[$1] } }
+    .accessibilityAction(named: "Jump to Low") { selectedIndex = values.indices.min { values[$0] < values[$1] } }
+    .accessibilityAction(named: "Back to Now") { selectedIndex = nil }
   }
 
   /// If the finger comes near the owl, it flies to the farthest other dip.

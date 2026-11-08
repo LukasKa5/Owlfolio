@@ -47,12 +47,16 @@ struct DuoTent3D: View, Animatable {
   }
 
   /// Around the hinge (the top edge): pitch tilts the half, turn rotates the whole phone, with real perspective.
+  /// Positive pitch swings a half's bottom edge toward the viewer: the front half's foot comes forward, so its screen
+  /// leans back like a picture frame; the back half's foot goes away from the viewer, behind it. The camera looks down a
+  /// little, as at a phone standing on a desk.
   private func transform(pitch: Double) -> ProjectionTransform {
     var t = CATransform3DIdentity
-    t.m34 = -1 / 700
+    t.m34 = -1 / 800
     t = CATransform3DTranslate(t, size.width / 2, 0, 0)
+    t = CATransform3DRotate(t, (14 * open) * .pi / 180, 1, 0, 0)
     t = CATransform3DRotate(t, turn * .pi / 180, 0, 1, 0)
-    t = CATransform3DRotate(t, -pitch * .pi / 180, 1, 0, 0)
+    t = CATransform3DRotate(t, pitch * .pi / 180, 1, 0, 0)
     t = CATransform3DTranslate(t, -size.width / 2, 0, 0)
     return ProjectionTransform(t)
   }

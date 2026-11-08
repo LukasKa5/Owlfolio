@@ -210,6 +210,8 @@ private struct DippyChat: View {
             Text("Optional. Without signing in, everything stays on this device.")
               .font(.caption)
               .foregroundStyle(.white.opacity(0.7))
+              .fixedSize(horizontal: false, vertical: true)
+              .frame(maxWidth: .infinity, alignment: .leading)
           } else {
             Text("You're signed in, so you're all set: your stocks, plans and alerts are already on every device with your Apple Account.")
               .font(.body)

@@ -3,9 +3,8 @@ import Observation
 import SwiftUI
 
 /// Whether Dippy is awake, shared by every owl in the app.
-/// Dippy falls asleep when the app is closed while the market is closed. Coming back, you find him asleep, and a few
-/// seconds later he wakes up to say hello (or straight away if you tap him). Once he's awake he stays awake until the
-/// app is closed.
+/// Dippy falls asleep when the app is closed while the market is closed. Coming back, you find him asleep until you tap
+/// him. Once he's awake he stays awake until the app is closed.
 @MainActor
 @Observable
 final class OwlWake {
@@ -29,16 +28,7 @@ final class OwlWake {
       isAwake = true
       return
     }
-    guard !isAwake else { return }
-    wakeTask = Task { [weak self] in
-      try? await Task.sleep(for: .seconds(3))
-      guard !Task.isCancelled else { return }
-      self?.wakeRequests += 1
-      // If no owl is on screen to play it, he's simply awake.
-      try? await Task.sleep(for: .seconds(3))
-      guard !Task.isCancelled else { return }
-      self?.wake()
-    }
+
   }
 
   /// Call when the app is closed. Dippy goes to sleep if the market is closed.

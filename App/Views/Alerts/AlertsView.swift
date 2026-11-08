@@ -277,6 +277,14 @@ private struct StockAlertsCard: View {
           }
           Button("Delete", systemImage: "trash", role: .destructive) { delete(alert) }
         }
+        // The same choices for VoiceOver and Switch Control, without opening a menu first.
+        .accessibilityAction(named: alert.isActive ? "Edit" : "Log Decision") { edit(alert) }
+        .accessibilityActions {
+          if !alert.isActive {
+            Button("Re-arm") { rearm(alert) }
+          }
+          Button("Delete", role: .destructive) { delete(alert) }
+        }
       }
 
       Button(action: plan) {

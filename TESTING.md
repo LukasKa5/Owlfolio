@@ -90,7 +90,7 @@ Use **Device A** and **Device B** on the same Apple Account, signed in to iCloud
 - [ ] **Mac:** the window, the menu bar panel (Movers, Plans, Dividends), sheets close with X, keyboard shortcuts ⌘N, ⌘R, ⌘1–3.
 - [ ] **iPhone Duo** (if you can): closed, opened flat, and standing partly open. Desk Mode appears only when it stands partly open and closes when you fold it.
 - [ ] **Siri:** "How's my portfolio in Dipwise?", "Who pays me next in Dipwise?".
-- [ ] **Dippy:** with the market closed, open the app. He's asleep, then wakes up after about three seconds.
+- [ ] **Dippy:** with the market closed, open the app. He stays asleep until you tap him, then opens one eye once and wakes up.
 
 ## 6. Accessibility (30 minutes)
 
@@ -98,6 +98,9 @@ Use **Device A** and **Device B** on the same Apple Account, signed in to iCloud
 - [ ] **Largest text** (Settings › Accessibility › Display & Text Size › Larger Text, maximum): nothing is cut off; the intro scrolls instead of shrinking.
 - [ ] **Reduce Motion** on: no bouncing or flying, Dippy stays still.
 - [ ] **Voice Control:** say "Tap Add Stock", "Tap 1M".
+- [ ] **Listen:** on Home, tap the speaker on the top card. Dippy reads the total, the change and what he's watching, in the phone's language; tap again to stop.
+- [ ] **Chart by feel:** scrub a chart. Every point ticks, and the period's high and low tap firmly. With VoiceOver, the Actions rotor offers Jump to High, Jump to Low and Back to Now.
+- [ ] **Row actions:** with VoiceOver on an alert, the Actions rotor offers Edit (or Log Decision), Re-arm and Delete; on a watchlist row, Remove from Watchlist.
 - [ ] **Dark and light mode** on every screen.
 
 ## 7. Languages

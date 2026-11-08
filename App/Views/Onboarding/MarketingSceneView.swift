@@ -62,6 +62,8 @@ struct MarketingSceneView: View {
         HelpSheet(topic: .category(.momentum), isNavy: true)
       } else if scene == "help-light" {
         HelpSheet(topic: .category(.momentum), isNavy: false)
+      } else if scene == "email-sign-in" {
+        CreateAccountView()
       } else if scene == "pro-everywhere" {
         ProEverywhereView {}
       } else if scene == "pro-welcome" {

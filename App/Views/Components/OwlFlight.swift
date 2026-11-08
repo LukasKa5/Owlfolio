@@ -219,9 +219,6 @@ struct LivelyOwl: View {
     }
     .contentShape(.rect)
     .onTapGesture { handleTap(isAsleep: isAsleep) }
-    .onChange(of: OwlWake.shared.wakeRequests) {
-      if effectiveMood == .sleeping && mood == nil { wakeUp(slowly: true) }
-    }
     .onLongPressGesture(minimumDuration: 0.45) { cuddle() }
     .onChange(of: cue.count) {
       guard let reaction = cue.reaction, !reduceMotion, effectiveMood != .sleeping else { return }
@@ -546,8 +543,8 @@ struct LivelyOwl: View {
 
   /// Waking up: one sleepy eye peeks, then both pop open, a shiver, a big stretch,
   /// a look around, and a happy little hop. He then stays awake until the app is closed.
-  /// `slowly` is for waking by himself: one eye first, a sleepy blink, a peek. A tap wakes him the quick way.
-  private func wakeUp(slowly: Bool = false) {
+  /// One sleepy eye opens, just once, then both, with a stretch and a hop.
+  private func wakeUp() {
     guard !isWaking else { return }
     isWaking = true
     guard !reduceMotion else {
@@ -556,18 +553,8 @@ struct LivelyOwl: View {
       return
     }
     Task {
-      if slowly {
-        // One sleepy eye opens slowly, blinks, and peeks again before the other one dares.
-        withAnimation(.smooth(duration: 0.5)) { peek = 1 }
-        try? await Task.sleep(for: .seconds(0.75))
-        withAnimation(.easeIn(duration: 0.12)) { peek = 0.15 }
-        try? await Task.sleep(for: .seconds(0.2))
-        withAnimation(.smooth(duration: 0.3)) { peek = 1 }
-        try? await Task.sleep(for: .seconds(0.55))
-      } else {
-        withAnimation(.snappy(duration: 0.25)) { peek = 1 }
-        try? await Task.sleep(for: .seconds(0.6))
-      }
+      withAnimation(.smooth(duration: 0.35)) { peek = 1 }
+      try? await Task.sleep(for: .seconds(0.6))
       wakeUps += 1
       OwlWake.shared.wake()
       withAnimation(.snappy(duration: 0.2)) { peek = 0 }
@@ -575,9 +562,6 @@ struct LivelyOwl: View {
       withAnimation(.smooth(duration: 0.5)) { stretch = 1 }
       try? await Task.sleep(for: .seconds(0.75))
       withAnimation(.smooth(duration: 0.45)) { stretch = 0 }
-      blinkOnce()
-      try? await Task.sleep(for: .seconds(0.25))
-      blinkOnce()
       try? await Task.sleep(for: .seconds(0.3))
       withAnimation(.snappy(duration: 0.3)) { look = CGSize(width: -1, height: -0.2) }
       try? await Task.sleep(for: .seconds(0.45))

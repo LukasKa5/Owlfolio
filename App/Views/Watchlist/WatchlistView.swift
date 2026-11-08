@@ -107,6 +107,8 @@ struct WatchlistView: View {
               .contextMenu {
                 Button("Remove from Watchlist", systemImage: "trash", role: .destructive) { remove([holding]) }
               }
+              .accessibilityAction(named: "Remove from Watchlist") { remove([holding]) }
+              .accessibilityInputLabels([holding.symbol])
               if holding.id != sorted.last?.id {
                 Divider().padding(.leading, 72)
               }
