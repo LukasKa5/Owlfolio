@@ -56,6 +56,8 @@ struct MarketingSceneView: View {
           Spacer()
         }
         #endif
+      } else if scene == "desk-guide" {
+        DeskPoseGuide()
       } else if scene == "help" {
         HelpSheet(topic: .category(.momentum), isNavy: true)
       } else if scene == "help-light" {
