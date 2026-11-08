@@ -22,6 +22,16 @@ struct OnboardingView: View {
   private let pageCount = 10
 
   private var isRegular: Bool { sizeClass == .regular }
+  @State private var showsAccount = false
+
+  /// The steps people see, in order. "What brings you here?" and the chart warm-up are left out to keep the tour
+  /// short; the Flock joins once it's live.
+  private var steps: [Int] { [0, 2, 4] + (flock.isAvailable ? [5] : []) + [6, 7, 8, 9] }
+
+  private func move(by delta: Int) {
+    guard let index = steps.firstIndex(of: page), steps.indices.contains(index + delta) else { return }
+    page = steps[index + delta]
+  }
 
   /// Development only: `-onboardingPage 4` opens the tour at that step, for checking layouts on every device.
   private static var startPage: Int {
@@ -78,7 +88,7 @@ struct OnboardingView: View {
         // iPad has room to spare, so the whole tour reads a size larger there.
         .dynamicTypeSize(isRegular ? max(dynamicTypeSize, .xxLarge) : dynamicTypeSize)
 
-        PageDots(count: pageCount - 1, page: page > 1 ? page - 1 : page)
+        PageDots(count: steps.count, page: steps.firstIndex(of: page) ?? 0)
           .padding(.bottom, 14)
         Button(action: advance) {
           Text(buttonTitle)
@@ -106,17 +116,25 @@ struct OnboardingView: View {
     .task { await model.loadQuotes() }
     .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
       SnapshotPublisher.publish(context: modelContext)
-      onFinish()
+      // Bought Pro: the Pro tour already offered signing in. Didn't buy: offer it once now, so their stocks can
+      // follow them to other devices, then into the app either way.
+      if subscription.isPro || AccountStore.shared.account != nil {
+        onFinish()
+      } else {
+        showsAccount = true
+      }
     }) {
       PaywallView()
+    }
+    .dipwiseSheet(isPresented: $showsAccount, onDismiss: onFinish) {
+      OnboardingAccountSheet()
     }
   }
 
   private var topBar: some View {
     HStack(spacing: 14) {
       Button("Back", systemImage: "chevron.backward") {
-        // "What brings you here?" (page 1) is left out of the tour, so going back from page 2 lands on the welcome.
-        withAnimation(.smooth) { page -= (page == 6 && !flock.isAvailable) || page == 2 ? 2 : 1 }
+        withAnimation(.smooth) { move(by: -1) }
       }
       .labelStyle(.iconOnly)
       .font(.title3.weight(.semibold))
@@ -137,11 +155,10 @@ struct OnboardingView: View {
 
   private func advance() {
     switch page {
-    case 3: model.prepareZone()
     case 8:
       Task {
         await NotificationManager.requestAuthorization()
-        withAnimation(.smooth) { page += 1 }
+        withAnimation(.smooth) { move(by: 1) }
         celebration += 1
       }
       return
@@ -159,8 +176,7 @@ struct OnboardingView: View {
     default: break
     }
     if page == 2 { model.prepareZone() }
-    // The Flock step is skipped until the Flock is live.
-    withAnimation(reduceMotion ? .easeInOut : .smooth) { page += (page == 4 && !flock.isAvailable) || page == 0 ? 2 : 1 }
+    withAnimation(reduceMotion ? .easeInOut : .smooth) { move(by: 1) }
   }
 }
 

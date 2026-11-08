@@ -42,6 +42,8 @@ struct AddPositionSheet: View {
                       .fixedSize()
                   }
                 }
+                // The whole row clicks on the Mac, not just its text.
+                .contentShape(.rect)
               }
               .buttonStyle(.plain)
               #else
@@ -87,6 +89,7 @@ struct AddPositionSheet: View {
       }
       .dipwiseListStyle()
       .navigationTitle("Add to Portfolio")
+      .dipwiseMacSheet(width: 520, height: 600)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

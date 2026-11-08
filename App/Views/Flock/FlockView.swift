@@ -305,7 +305,7 @@ struct FlockView: View {
         }
         .buttonStyle(.plain)
         if index < flock.overview.trending.count - 1 {
-          Divider().padding(.leading, 56)
+          Divider().padding(.leading, 100)
         }
       }
     }
@@ -417,7 +417,8 @@ private struct TrendingRow: View {
       Text("\(rank)")
         .font(.headline.monospacedDigit())
         .foregroundStyle(Palette.secondaryText)
-        .frame(width: 26)
+        .frame(width: 22)
+      TickerBadge(symbol: item.symbol, size: 36)
       VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 6) {
           Text(item.symbol).font(.headline)

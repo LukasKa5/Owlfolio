@@ -192,3 +192,36 @@ private final class AppleSignInDelegate: NSObject, ASAuthorizationControllerDele
   }
 }
 #endif
+
+/// After the intro, for people who didn't buy Pro: one calm offer to sign in, so their stocks can follow them to
+/// other devices, and an equally clear way to carry on without an account.
+struct OnboardingAccountSheet: View {
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    VStack(spacing: 0) {
+      Spacer(minLength: 12)
+      AccountStep { dismiss() }
+      Spacer(minLength: 12)
+      Button {
+        dismiss()
+      } label: {
+        Text("Continue Without Account")
+          .font(.headline)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 6)
+      }
+      .buttonStyle(.dipwisePrimary)
+      .tint(Palette.buy)
+      .foregroundStyle(Brand.owlInk)
+      .padding(.horizontal, 22)
+      .padding(.bottom, 16)
+    }
+    .foregroundStyle(.white)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(Brand.nightMiddle.ignoresSafeArea())
+    .environment(\.colorScheme, .dark)
+    .dipwiseMacSheet(width: 480, height: 620)
+    .interactiveDismissDisabled(false)
+  }
+}

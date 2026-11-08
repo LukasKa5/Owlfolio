@@ -9,8 +9,6 @@ struct ShowcaseLayout<Hero: View>: View {
   var eyebrow: LocalizedStringKey
   var title: LocalizedStringKey
   var message: LocalizedStringKey
-  var mission: LocalizedStringKey
-  var isMissionDone: Bool
   @ViewBuilder var hero: Hero
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -25,7 +23,6 @@ struct ShowcaseLayout<Hero: View>: View {
         .scaleEffect(isShown || reduceMotion ? 1 : 0.92)
         .offset(y: isShown || reduceMotion ? 0 : 30)
         .opacity(isShown || reduceMotion ? 1 : 0)
-      MissionChip(text: mission, isDone: isMissionDone)
       VStack(spacing: 8) {
         Text(eyebrow)
           .font(.caption.weight(.heavy))
@@ -174,8 +171,6 @@ struct WidgetShowcaseStep: View {
       eyebrow: "Home Screen",
       title: "Your plans, always in sight",
       message: "Your portfolio and every buy zone on your Home Screen, spelled out so a glance is enough.",
-      mission: "Tap a widget",
-      isMissionDone: model.completedMissions.contains("widget")
     ) {
       PhoneMockup(visibleHeight: 470, scale: 1) {
         homeScreen
@@ -334,8 +329,6 @@ struct WatchShowcaseStep: View {
       eyebrow: "Apple Watch",
       title: "A glance is enough",
       message: "Your portfolio, closest plans, and today's movers on your wrist, with a gentle tap when a stock reaches your zone.",
-      mission: "Tap Dippy on the watch",
-      isMissionDone: model.completedMissions.contains("watch")
     ) {
       watch
         .modifier(FitsStage(natural: Size.device))
@@ -517,8 +510,6 @@ struct NotifyStep: View {
       eyebrow: "Notifications",
       title: "Never miss your moment",
       message: "Dippy taps you the second a stock reaches your zone, with your plan right in the alert.",
-      mission: "Tap an alert",
-      isMissionDone: model.completedMissions.contains("alert")
     ) {
       PhoneMockup(visibleHeight: 470, scale: 1) {
         lockScreen

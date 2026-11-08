@@ -135,7 +135,13 @@ struct HomeView: View {
       .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
 
       .dipwiseSheet(isPresented: $showsAddPosition) {
-        AddPositionSheet { showsAddStock = true }
+        AddPositionSheet {
+          // After this sheet has gone, or the Mac drops the next one.
+          Task {
+            try? await Task.sleep(for: .seconds(0.5))
+            showsAddStock = true
+          }
+        }
       }
       .onChange(of: router.addStockRequests) { showsAddStock = true }
       .task { await flock.loadOverview() }

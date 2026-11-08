@@ -86,8 +86,10 @@ struct PlanBuilderForm: View {
         if isNewStock {
           Section {
             HStack(spacing: 14) {
-              LivelyOwl(hopsOnTap: true)
+              // Watching means awake: he never sleeps here, whatever the market's hours.
+              OwlMark()
                 .frame(width: 48, height: 55)
+                .accessibilityHidden(true)
               VStack(alignment: .leading, spacing: 3) {
                 Text("Dippy is watching \(holding.symbol)")
                   .font(.headline)

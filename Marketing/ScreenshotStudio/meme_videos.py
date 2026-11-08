@@ -106,6 +106,17 @@ MEMES = {
             ("clip:zone", "Drag the handles. Done.", "Griffe ziehen. Fertig.", 2.4, ["whoosh"]),
         ],
     },
+    "did-you-know": {
+        "music": 175,
+        "end": ("Dips are normal. Have a plan.", "Dips sind normal. Hab einen Plan."),
+        "beats": [
+            ("owl:look-up", "Did you know?", "Wusstest du?", 1.8, ["pop"]),
+            ("stat:drop", "In an average year since 1980, the S&P 500 fell about 14% at some point…", "In einem durchschnittlichen Jahr seit 1980 fiel der S&P 500 irgendwann um etwa 14 % …", 3.4, ["whoosh"]),
+            ("stat:up", "…and still ended most of those years higher.", "… und schloss die meisten dieser Jahre trotzdem im Plus.", 2.8, ["chime"]),
+            ("owl:wink", "Dippy: “Dips are normal. Panic is optional.”", "Dippy: „Dips sind normal. Panik ist optional.“", 2.6, ["pop"]),
+            ("clip:zone", "Have a plan for the next one.", "Hab einen Plan für den nächsten.", 2.4, ["whoosh"]),
+        ],
+    },
     "savings-plan": {
         "music": 1168,
         "end": ("Buy the dip. With a plan.", "Kauf den Dip. Mit Plan."),
@@ -278,6 +289,20 @@ def duo(kit, canvas, local, part):
     c.shadowed(canvas, frame, (W - frame.width) // 2, y, blur=30, offset=18, opacity=150)
 
 
+def stat(canvas, local, part, language):
+    """A big number with its source underneath, the way a "did you know" fact should be told."""
+    d = ImageDraw.Draw(canvas)
+    pop_in = spring(min(1, local / 0.5), 0.35)
+    if part == "drop":
+        text, color = ("−14%" if language == "en" else "−14 %"), RED
+    else:
+        text, color = ("Most years up" if language == "en" else "Meist im Plus"), c.MINT
+    size = round((230 if part == "drop" else 120) * (0.7 + 0.3 * pop_in))
+    d.text((W / 2, 1150), text, font=c.font(c.ROUNDED, size, "Heavy"), fill=color, anchor="mm")
+    source = "Source: J.P. Morgan, Guide to the Markets" if language == "en" else "Quelle: J.P. Morgan, Guide to the Markets"
+    d.text((W / 2, 1720), source, font=c.font(c.ROUNDED, 34, "Semibold"), fill=(190, 206, 220), anchor="mm")
+
+
 def rsi(canvas, local, part, language):
     """A price line and its RSI meter below it, falling under 30 or rising over 70."""
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -432,6 +457,8 @@ def draw_frame(kit, name, language, lines, total, index):
         card(kit, canvas, local)
     elif scene == "split":
         split(kit, canvas, local, language)
+    elif scene.startswith("stat:"):
+        stat(canvas, local, scene[5:], language)
     elif scene.startswith("rsi:"):
         rsi(canvas, local, scene[4:], language)
     elif scene.startswith("zone:"):

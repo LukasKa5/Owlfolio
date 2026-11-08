@@ -19,8 +19,21 @@ struct PositionForm: View {
   var onDone: () -> Void
 
   @Environment(\.modelContext) private var modelContext
-  @State private var shares: Double?
-  @State private var averageCost: Double?
+  // Text, not number fields: on the Mac a number field only hands over what was typed after Return, so clicking
+  // Save straight after typing used to save nothing.
+  @State private var sharesText = ""
+  @State private var costText = ""
+
+  private var shares: Double? { Self.number(sharesText) }
+  private var averageCost: Double? { Self.number(costText) }
+
+  /// "12,5" or "12.5" or "1,200", whatever the person's locale and habit.
+  static func number(_ text: String) -> Double? {
+    let trimmed = text.trimmingCharacters(in: .whitespaces)
+    guard !trimmed.isEmpty else { return nil }
+    if let value = try? Double(trimmed, format: .number) { return value }
+    return Double(trimmed.replacingOccurrences(of: ",", with: "."))
+  }
 
   var body: some View {
     Form {
@@ -40,12 +53,12 @@ struct PositionForm: View {
         }
         Section {
           LabeledContent("Shares") {
-            TextField("0", value: $shares, format: .number)
+            TextField("0", text: $sharesText)
               .keyboardType(.decimalPad)
               .multilineTextAlignment(.trailing)
           }
           LabeledContent("Average cost") {
-            TextField("Optional", value: $averageCost, format: .number.precision(.fractionLength(2)))
+            TextField("Optional", text: $costText)
               .keyboardType(.decimalPad)
               .multilineTextAlignment(.trailing)
           }
@@ -75,8 +88,8 @@ struct PositionForm: View {
       }
     }
     .onAppear {
-      shares = holding.shares > 0 ? holding.shares : nil
-      averageCost = holding.averageCost > 0 ? holding.averageCost : nil
+      sharesText = holding.shares > 0 ? holding.shares.formatted(.number.precision(.fractionLength(0...6)).grouping(.never)) : ""
+      costText = holding.averageCost > 0 ? holding.averageCost.formatted(.number.precision(.fractionLength(2)).grouping(.never)) : ""
     }
   }
 }

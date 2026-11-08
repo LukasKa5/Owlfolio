@@ -47,6 +47,24 @@ Use **Device A** and **Device B** on the same Apple Account, signed in to iCloud
 **Deleting:**
 - [ ] On B: Settings › Your Data › Delete All My Data. An alert asks first. After deleting, B starts at the intro; A loses the synced data too, and the Flock no longer has your shares.
 
+## 2b. Edge cases with the intro, accounts and Pro (what should happen)
+
+| Situation | Expected |
+|---|---|
+| Finish the intro, close Pro without buying | The sign-in screen appears once, with "Continue Without Account"; either way you land on Home with your stocks |
+| Finish the intro and buy Pro | "You're Pro", the four device pages, and sign-in offered in Dippy's chat |
+| Tap Skip in the intro | Straight to the Pro offer, then the sign-in screen if not bought |
+| Buy Pro without signing in, sign in later | Pro stays (it belongs to the Apple Account); stocks start syncing |
+| Signed in on a second device with the **same** Apple Account | Pro is there without buying again; stocks arrive through iCloud |
+| Signed in on a device with a **different** Apple Account | Stocks arrive, but Pro doesn't: Pro follows the Apple Account that bought it. Restore Purchases explains this |
+| Sign out | Stocks stay on this device; Pro stays; syncing stops |
+| Delete the account while subscribed | Everything is deleted; the subscription keeps running until cancelled in Settings › Apple Account |
+| Trial cancelled before day 7 | No charge; Pro locks when the trial ends; nothing is deleted |
+| Intro offline | Stock picks show "—" for prices, everything else works; prices appear once back online |
+| Notifications denied in the intro | The intro continues; Settings shows "Turn On in Settings" |
+| Reinstall while signed in | The intro runs again; after signing in, iCloud brings the old stocks back without duplicates |
+| Paywall can't load prices (offline) | It says so, with Close; nothing is charged |
+
 ## 3. Pro and purchases (Sandbox account)
 
 - [ ] Settings › App Store (or the purchase sheet) uses the **Sandbox** account.
