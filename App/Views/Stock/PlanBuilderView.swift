@@ -37,6 +37,13 @@ struct PlanBuilderForm: View {
   @Environment(SubscriptionManager.self) private var subscription
   @Environment(ProgressStore.self) private var progress
   @State private var draft = PlanDraft()
+
+  /// Every smart alert this stock can use: position alerts only once shares are owned, the Flock's once it's live.
+  private var allAvailableKinds: [AlertKind] {
+    AlertKind.smart.filter { kind in
+      (holding.isOwned || !kind.needsCost) && (kind.category != .crowd || flock.isAvailable)
+    }
+  }
   @State private var budget: Double?
   @State private var showsPaywall = false
   @State private var didLoad = false
@@ -148,6 +155,29 @@ struct PlanBuilderForm: View {
             }
             .buttonStyle(.plain)
             .disabled(isAllOn)
+
+            // Everything at once, for people who'd rather turn alerts off than on.
+            let every = allAvailableKinds
+            let isEveryOn = draft.buyZone && every.allSatisfy { draft.smart.contains($0) }
+            Button {
+              withAnimation(.snappy) {
+                if isEveryOn {
+                  draft.smart.subtract(every)
+                } else {
+                  draft.buyZone = true
+                  if holding.isOwned { draft.sellZone = true }
+                  draft.smart.formUnion(every)
+                }
+              }
+            } label: {
+              Label(isEveryOn ? "Turn Off Every Smart Alert" : "Turn On Every Alert (\(every.count))",
+                    systemImage: isEveryOn ? "bell.slash" : "bell.and.waves.left.and.right")
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
           }
         }
 
@@ -211,9 +241,20 @@ struct PlanBuilderForm: View {
               }
             }
           } header: {
-            HStack {
+            HStack(spacing: 4) {
               Text(category.title).dipwiseSectionTitle()
               Spacer()
+              let allInGroup = kinds.allSatisfy { draft.smart.contains($0) }
+              Button(allInGroup ? "Clear" : "Select All") {
+                withAnimation(.snappy) {
+                  if allInGroup { draft.smart.subtract(kinds) } else { draft.smart.formUnion(kinds) }
+                }
+              }
+              .font(.subheadline.weight(.semibold))
+              .textCase(nil)
+              .frame(minHeight: 44)
+              .contentShape(.rect)
+              .accessibilityLabel(allInGroup ? "Clear \(category.title)" : "Select all \(category.title)")
               InfoButton(topic: .category(category))
             }
           }

@@ -56,6 +56,8 @@ struct PaywallView: View {
     .dipwiseManageSubscriptions(isPresented: $showsManage)
     .foregroundStyle(.white)
     .background(Brand.nightMiddle.ignoresSafeArea())
+    // A proper Mac window, wide enough for the devices on the Pro pages that follow a purchase.
+    .dipwiseMacSheet(width: 640, height: 760)
     .environment(\.colorScheme, .dark)
     .overlay(alignment: .topLeading) {
       DipwiseCloseButton { dismiss() }
@@ -154,7 +156,7 @@ struct PaywallView: View {
           .foregroundStyle(Brand.owlInk)
           .padding(.horizontal, 10)
           .padding(.vertical, 3)
-          .background(Brand.mint, in: .capsule)
+          .background(Palette.amber, in: .capsule)
           .frame(width: ProFeature.proWidth)
           .padding(.vertical, 10)
           .background(Palette.buy.opacity(0.14), in: UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
@@ -164,7 +166,7 @@ struct PaywallView: View {
           HStack(spacing: 10) {
             Image(systemName: row.systemImage)
               .font(.subheadline.weight(.semibold))
-              .foregroundStyle(Palette.buy)
+              .foregroundStyle(Palette.amberText)
               .frame(width: 22)
             Text(row.title)
               .font(.subheadline.weight(.medium))
@@ -439,7 +441,7 @@ private struct PlanCard: View {
                 .foregroundStyle(Brand.owlInk)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
-                .background(Brand.mint, in: .capsule)
+                .background(Palette.amber, in: .capsule)
             }
           }
           Text(detail)

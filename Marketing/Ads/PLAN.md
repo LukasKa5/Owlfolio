@@ -38,6 +38,32 @@ Every scene that shows Dipwise is real app footage. The broker app being refresh
 - **Apple fans and new iPhone Duo owners:** `iphone-duo`.
 - **Then:** whichever has the best 3-second hold rate gets five more versions with new first lines.
 
+## Learning videos (`memes/*/rsi-explained`, `memes/*/buy-zone-explained`)
+
+"Dippy explains" is the series that grows a following: short, useful and easy to save. Saves and shares tell TikTok and Instagram a video is worth showing to more people. Make one a week:
+- What's a buy zone?
+- RSI in 15 seconds.
+- Golden cross vs death cross.
+- What a stop loss really does.
+- Why a savings plan and dip buying go together.
+- What "52-week low" means.
+
+## How brands like this get big views without paying
+
+What the accounts that grow organically have in common (Duolingo, Finanzfluss, finance meme pages, faceless explainer channels):
+
+1. **A character people recognize in one second.** Duolingo's owl is the brand. Dippy can be the same, but only if he appears in every post, in the same look, reacting to things investors feel.
+2. **Volume and consistency.** 1–3 posts a day for months, not one perfect video. Most posts flop, and the algorithm rewards accounts that keep posting.
+3. **Three formats, rotating:**
+   - **Memes:** relatable pain, like buying the top or checking 47 times. They bring reach.
+   - **Learning:** "Dippy explains". It brings saves and followers.
+   - **Real moments:** "Dippy caught this dip today". It brings trust and downloads.
+4. **Trends and comments.** Use trending sounds and formats within a day or two. Reply to comments with videos. Duolingo grew by being part of the conversation, not by posting ads.
+5. **The first second decides.** Text on screen at frame one, a question or a pain, no logo intro.
+6. **No hard selling.** The app appears in the last third, as the natural answer to the joke.
+
+**Can it go viral without a real person?** Yes, faceless meme and explainer accounts do. But a human face or voice usually doubles the reach of finance content, and Duolingo's owl became famous through a person in an owl costume. The cheapest way to add that: a Dippy plush or hand puppet filmed with your iPhone, reacting to real charts, or your own face for 2 seconds in "stitch" and "reply" videos. Use the rendered ads here for paid placements and for the meme feed, and add human videos on top.
+
 ## Apple Ads for a low cost per tap
 
 Apple Ads charges per tap, and taps are cheapest where few apps bid and the search matches exactly what the app does. What tends to work for small finance apps:

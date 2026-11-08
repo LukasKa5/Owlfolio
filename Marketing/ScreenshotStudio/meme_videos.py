@@ -84,6 +84,28 @@ MEMES = {
             ("duo:flock", "And what the whole Flock thinks.", "Und was der ganze Schwarm denkt.", 2.4, ["whoosh"]),
         ],
     },
+    "rsi-explained": {
+        "music": 1168,
+        "end": ("Dippy explains. You decide.", "Dippy erklärt. Du entscheidest."),
+        "beats": [
+            ("owl:wave", "RSI in 15 seconds, explained by an owl", "RSI in 15 Sekunden, erklärt von einer Eule", 2.4, ["pop"]),
+            ("rsi:low", "Below 30: the stock fell fast. Traders call it oversold.", "Unter 30: Die Aktie ist schnell gefallen. Man nennt das überverkauft.", 3.2, ["whoosh"]),
+            ("rsi:high", "Above 70: it rose fast. Overbought.", "Über 70: Sie ist schnell gestiegen. Überkauft.", 2.8, ["whoosh"]),
+            ("owl:wink", "Dippy: “A hint to look closer. Not a buy button.”", "Dippy: „Ein Hinweis, genauer hinzusehen. Kein Kaufknopf.“", 2.8, ["pop"]),
+            ("clip:smart", "Dipwise taps you when it happens.", "Dipwise meldet sich, wenn es passiert.", 2.5, ["chime"]),
+        ],
+    },
+    "buy-zone-explained": {
+        "music": 282,
+        "end": ("Buy the dip. With a plan.", "Kauf den Dip. Mit Plan."),
+        "beats": [
+            ("owl:idle", "What's a buy zone? 15 seconds.", "Was ist eine Kaufzone? 15 Sekunden.", 2.2, ["pop"]),
+            ("zone:draw", "The price range where you'd happily buy.", "Der Preisbereich, in dem du gerne kaufen würdest.", 3.0, ["whoosh"]),
+            ("zone:enter", "When the price dips into it, that's your moment.", "Fällt der Kurs hinein, ist dein Moment gekommen.", 3.0, ["chime"]),
+            ("owl:wink", "Dippy: “You decide once. I watch every day.”", "Dippy: „Du entscheidest einmal. Ich passe jeden Tag auf.“", 2.6, ["pop"]),
+            ("clip:zone", "Drag the handles. Done.", "Griffe ziehen. Fertig.", 2.4, ["whoosh"]),
+        ],
+    },
     "savings-plan": {
         "music": 1168,
         "end": ("Buy the dip. With a plan.", "Kauf den Dip. Mit Plan."),
@@ -256,6 +278,54 @@ def duo(kit, canvas, local, part):
     c.shadowed(canvas, frame, (W - frame.width) // 2, y, blur=30, offset=18, opacity=150)
 
 
+def rsi(canvas, local, part, language):
+    """A price line and its RSI meter below it, falling under 30 or rising over 70."""
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    low = part == "low"
+    progress = smooth(local / 1.6)
+    base_y = 1050
+    points = [(90 + i * 45, base_y + (i * i * 0.9 if low else -i * i * 0.9) * progress) for i in range(21)]
+    price_line(canvas, points, RED if low else c.MINT)
+    top, bottom = 1420, 1660
+    d.rounded_rectangle((90, top, 990, bottom), radius=28, fill=(255, 255, 255, 18))
+    for level in (30, 70):
+        y = bottom - (bottom - top) * level / 100
+        for x in range(110, 970, 30):
+            d.line([(x, y), (x + 16, y)], fill=(255, 255, 255, 120), width=3)
+        d.text((975, y), str(level), font=c.font(c.ROUNDED, 34, "Bold"), fill=(255, 255, 255, 200), anchor="rm")
+    value = 50 + (-28 if low else 26) * progress
+    y = bottom - (bottom - top) * value / 100
+    color = c.MINT if low else RED
+    d.ellipse((520 - 22, y - 22, 520 + 22, y + 22), fill=color + (255,))
+    d.text((90, top - 60), f"RSI {value:.0f}", font=c.font(c.ROUNDED, 52, "Heavy"), fill=color + (255,))
+    canvas.alpha_composite(layer)
+
+
+def zone(canvas, local, part, language):
+    """A buy zone drawn across a chart, and the price dipping into it."""
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    zone_top, zone_bottom = 1330, 1470
+    grow = smooth(local / 0.8) if part == "draw" else 1
+    d.rectangle((90, zone_top, 90 + 900 * grow, zone_bottom), fill=c.MINT + (60,))
+    d.line([(90, zone_top), (90 + 900 * grow, zone_top)], fill=c.MINT + (255,), width=5)
+    d.line([(90, zone_bottom), (90 + 900 * grow, zone_bottom)], fill=c.MINT + (255,), width=5)
+    canvas.alpha_composite(layer)
+    label = "Buy zone" if language == "en" else "Kaufzone"
+    if grow > 0.5:
+        tag(canvas, label, 250, zone_top - 60, c.MINT, c.INK)
+    fall = [(90, 900), (230, 960), (360, 930), (490, 1080), (620, 1060), (750, 1200), (860, 1300), (960, 1400)]
+    count = len(fall) if part == "enter" else 5
+    if part == "enter":
+        count = max(2, int(2 + (len(fall) - 2) * smooth(local / 1.4)))
+    end = price_line(canvas, fall[:count], c.WHITE)
+    if part == "enter" and local > 1.4:
+        a = smooth((local - 1.4) / 0.3)
+        if a > 0.1:
+            tag(canvas, "Dippy taps you" if language == "en" else "Dippy meldet sich", end[0] - 200, end[1] + 120, c.WHITE, c.INK)
+
+
 def card(kit, canvas, local):
     image = kit.owl("idle", 520)
     nod = math.sin(local * 5) * 6
@@ -288,11 +358,16 @@ def broker_screen(local, language):
     return screen
 
 
+def forest(kit):
+    if "forest" not in kit.cache:
+        kit.cache["forest"] = c.ForestStory((W, H), 1, 760).canvas.convert("RGBA")
+    return kit.cache["forest"]
+
+
 def counter(kit, canvas, local, language):
-    canvas.alpha_composite(kit.dark)
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse((140, 700, 940, 1700), fill=(120, 170, 255, 50))
-    canvas.alpha_composite(glow)
+    # Late at night: the sky without the forest, a little darker, the phone the only light.
+    canvas.alpha_composite(forest(kit))
+    canvas.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, 90)))
     kit.place(canvas, kit.phone_with(broker_screen(local, language)), local, top=600)
     count = max(1, min(47, round(47 * min(1, local / 2.4) ** 0.7 * 1.0)))
     d = ImageDraw.Draw(canvas)
@@ -338,7 +413,8 @@ def draw_frame(kit, name, language, lines, total, index):
     if scene in ("counter",):
         counter(kit, canvas, local, language)
     else:
-        canvas.alpha_composite(kit.background)
+        # The same night sky and forest as the App Store images, so every ad looks like the store page it leads to.
+        canvas.alpha_composite(forest(kit))
         if scene.startswith("clip:"):
             canvas.alpha_composite(kit.glow)
     if scene == "pump":
@@ -356,6 +432,10 @@ def draw_frame(kit, name, language, lines, total, index):
         card(kit, canvas, local)
     elif scene == "split":
         split(kit, canvas, local, language)
+    elif scene.startswith("rsi:"):
+        rsi(canvas, local, scene[4:], language)
+    elif scene.startswith("zone:"):
+        zone(canvas, local, scene[5:], language)
     elif scene == "sleep":
         kit.sleep(canvas, local)
     elif scene.startswith("clip:"):

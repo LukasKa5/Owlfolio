@@ -36,76 +36,50 @@ struct InfoButton: View {
 
 struct HelpSheet: View {
   var topic: HelpTopic
-  /// Navy when opened from a navy card, otherwise the app's normal colors.
+  /// Navy when opened from a navy card or in dark mode, otherwise the app's light sheet.
   var isNavy = false
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
     VStack(spacing: 0) {
       ScrollView {
-        VStack(spacing: 20) {
-          VStack(spacing: 12) {
-            ZStack {
-              Circle()
-                .fill(Brand.nightTop)
-                .frame(width: 104, height: 104)
-              LivelyOwl(mood: .calm)
-                .frame(width: 62, height: 72)
-                .offset(y: 4)
-              Image(systemName: topic.systemImage)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .background(Palette.amber, in: .circle)
-                .overlay { Circle().strokeBorder(isNavy ? Brand.nightMiddle : .white, lineWidth: 3) }
-                .offset(x: 38, y: 36)
-            }
-            Text("Dippy explains")
-              .font(.caption.weight(.bold))
-              .textCase(.uppercase)
-              .foregroundStyle(Palette.amberText)
+        VStack(alignment: .leading, spacing: 18) {
+          // Dippy and the question, centered like the top of an Apple sheet.
+          VStack(spacing: 10) {
+            LivelyOwl(mood: .calm)
+              .frame(width: 66, height: 76)
+              .accessibilityHidden(true)
             Text(topic.title)
               .font(.title2.bold())
               .multilineTextAlignment(.center)
           }
+          .frame(maxWidth: .infinity)
           .padding(.top, 28)
 
           Text(topic.body)
             .font(.body)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(.primary)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(18)
-            .background(cardFill, in: .rect(cornerRadius: 20))
 
-          if !topic.alertKinds.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-              ForEach(topic.alertKinds) { kind in
-                AlertKindExplanation(kind: kind)
-                if kind != topic.alertKinds.last {
-                  Divider().padding(.leading, 62)
-                }
-              }
-            }
-            .background(cardFill, in: .rect(cornerRadius: 20))
+          ForEach(topic.alertKinds) { kind in
+            AlertKindExplanation(kind: kind)
+              .padding(16)
+              .background(cardFill, in: .rect(cornerRadius: 20, style: .continuous))
           }
 
           if let example = topic.example {
-            HStack(alignment: .top, spacing: 12) {
-              Image(systemName: "lightbulb.fill")
-                .foregroundStyle(Palette.amberText)
-              VStack(alignment: .leading, spacing: 4) {
-                Text("For example")
-                  .font(.caption.weight(.bold))
-                  .foregroundStyle(Palette.secondaryText)
-                Text(example)
-                  .font(.callout)
-                  .fixedSize(horizontal: false, vertical: true)
-              }
-              Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 6) {
+              Label("For example", systemImage: "lightbulb.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.tint)
+              Text(example)
+                .font(.body)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Palette.amber.opacity(0.12), in: .rect(cornerRadius: 18))
+            .background(cardFill, in: .rect(cornerRadius: 20, style: .continuous))
           }
         }
         .padding(.horizontal, 22)
@@ -128,44 +102,50 @@ struct HelpSheet: View {
     .background(HelpSheet.background(isNavy: isNavy).ignoresSafeArea())
     .environment(\.isOnNavyCard, false)
     .environment(\.colorScheme, isNavy ? .dark : .light)
+    .tint(isNavy ? Brand.mint : Palette.buy)
   }
 
   /// White, or, when opened from a navy card, exactly the card's own navy.
   static func background(isNavy: Bool) -> some View {
-    Rectangle().fill(isNavy ? Brand.nightMiddle : Color.white)
+    Rectangle().fill(isNavy ? Brand.nightMiddle : Color(white: 0.97))
   }
 
   private var cardFill: AnyShapeStyle {
-    isNavy ? AnyShapeStyle(.white.opacity(0.1)) : AnyShapeStyle(Color(white: 0.96))
+    isNavy ? AnyShapeStyle(Brand.nightTop) : AnyShapeStyle(Color.white)
   }
 }
 
-/// One alert type with what it watches for, in plain language.
+/// One alert type: what it watches for, then how it works, both in full-strength text so nothing reads faded.
 struct AlertKindExplanation: View {
   var kind: AlertKind
 
   var body: some View {
-    HStack(alignment: .top, spacing: 14) {
-      Image(systemName: kind.systemImage)
-        .font(.subheadline.weight(.bold))
-        .foregroundStyle(kind.side.color)
-        .frame(width: 34, height: 34)
-        .background(kind.side.color.opacity(0.16), in: .circle)
-      VStack(alignment: .leading, spacing: 3) {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 12) {
+        Image(systemName: kind.systemImage)
+          .font(.body.weight(.bold))
+          .foregroundStyle(.white)
+          .frame(width: 38, height: 38)
+          .background(kind.side.color, in: .rect(cornerRadius: 11, style: .continuous))
         Text(kind.title)
-          .font(.subheadline.weight(.semibold))
-        Text(kind.explanation)
-          .font(.footnote.weight(.medium))
-          .fixedSize(horizontal: false, vertical: true)
-        Text(kind.howItWorks)
-          .font(.footnote)
-          .foregroundStyle(Palette.secondaryText)
-          .fixedSize(horizontal: false, vertical: true)
-          .padding(.top, 2)
+          .font(.headline)
+        Spacer(minLength: 0)
       }
-      Spacer(minLength: 0)
+      Text(kind.explanation)
+        .font(.body)
+        .foregroundStyle(.primary)
+        .fixedSize(horizontal: false, vertical: true)
+      VStack(alignment: .leading, spacing: 4) {
+        Text("How it works")
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(.tint)
+        Text(kind.howItWorks)
+          .font(.subheadline)
+          .foregroundStyle(.primary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
     }
-    .padding(14)
+    .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .combine)
   }
 }

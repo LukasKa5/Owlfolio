@@ -37,12 +37,6 @@ struct ImportPortfolioView: View {
         ToolbarItem(placement: .cancellationAction) {
           Button("Close", systemImage: "xmark") { dismiss() }
         }
-        if case .review = phase {
-          ToolbarItem(placement: .confirmationAction) {
-            Button("Import", action: importSelected)
-              .disabled(included.isEmpty)
-          }
-        }
       }
       .fileImporter(isPresented: $showsFilePicker, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText, .text]) { result in
         switch result {
@@ -135,9 +129,22 @@ struct ImportPortfolioView: View {
             }
           }
         } header: {
-          Text("Found \(found.count) \(found.count == 1 ? "position" : "positions")")
+          HStack {
+            Text("Found \(found.count) \(found.count == 1 ? "position" : "positions")")
+            Spacer()
+            let allOn = found.allSatisfy(\.isIncluded)
+            Button(allOn ? "Select None" : "Select All") {
+              withAnimation(.snappy) {
+                for index in positions.indices where positions[index].symbol != nil { positions[index].isIncluded = !allOn }
+              }
+            }
+            .font(.subheadline.weight(.semibold))
+            .textCase(nil)
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+          }
         } footer: {
-          Text("Stocks you already watch get their shares and average cost updated. Tap a row to leave it out.")
+          Text("Tick the positions you want to add. Stocks you already watch get their shares and average cost updated.")
         }
 
         if !missing.isEmpty {

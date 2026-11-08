@@ -22,7 +22,11 @@ private struct HingeObserver: ViewModifier {
     #if os(iOS)
     if #available(iOS 27.1, *) {
       content.onHingeChange { _, context in
-        action(HingePose(isFoldable: context.hinge != nil, isInDeskPose: context.hinge?.status == .partiallyOpen))
+        guard let hinge = context.hinge else { return action(HingePose()) }
+        // Partly open by status, or by angle: a tent leans well short of flat and well past closed.
+        let degrees = hinge.angle.degrees
+        let isTent = hinge.status == .partiallyOpen || (degrees > 15 && degrees < 165)
+        action(HingePose(isFoldable: true, isInDeskPose: isTent))
       }
     } else {
       content

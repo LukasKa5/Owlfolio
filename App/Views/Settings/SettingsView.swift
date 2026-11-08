@@ -356,15 +356,22 @@ struct SettingsView: View {
         HStack(spacing: 14) {
           ProfileAvatar(size: 56)
           VStack(alignment: .leading, spacing: 2) {
-            Text(AccountStore.shared.account?.displayName ?? String(localized: "Your Profile"))
-              .font(.headline)
+            HStack(spacing: 8) {
+              Text(AccountStore.shared.account?.displayName ?? String(localized: "Your Profile"))
+                .font(.headline)
+              if subscription.isPro { ProBadge() }
+            }
             Text(AccountStore.shared.account?.email ?? String(localized: "Sign in, your progress, and your plan"))
               .font(.subheadline)
               .foregroundStyle(Palette.secondaryText)
               .lineLimit(3)
           }
+          Spacer(minLength: 0)
         }
         .padding(.vertical, 4)
+        // The whole card opens the profile, not just its text.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
       }
     }
   }

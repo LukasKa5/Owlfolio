@@ -19,6 +19,15 @@ struct HomeView: View {
   /// Desk Mode is made for iPhone Duo standing like a tent on a desk, so it's offered only there.
   @State private var hinge = HingePose(isFoldable: HomeView.forcesFoldable, isInDeskPose: HomeView.forcesFoldable)
   @State private var showsDeskGuide = false
+  @Environment(\.horizontalSizeClass) private var widthClass
+  @Environment(\.verticalSizeClass) private var heightClass
+  @State private var isLandscape = false
+
+  /// Desk Mode is for the outer display turned sideways, which is what standing the Duo up as a tent shows. That's
+  /// known from the screen itself, the moment it happens, even if the hinge hasn't reported anything yet.
+  private var isReadyForDesk: Bool {
+    hinge.isInDeskPose || (hinge.isFoldable && widthClass == .compact && heightClass == .compact && isLandscape)
+  }
   @State private var period: ChartPeriod = .preset(.day)
   @Environment(\.requestReview) private var requestReview
 
@@ -86,7 +95,7 @@ struct HomeView: View {
           if hinge.isFoldable {
             // Standing partly open, Desk Mode starts; otherwise the guide shows how to stand the phone.
             Button("Desk Mode", systemImage: "chart.xyaxis.line") {
-              if hinge.isInDeskPose { showsDesk = true } else { showsDeskGuide = true }
+              if isReadyForDesk { showsDesk = true } else { showsDeskGuide = true }
             }
           }
           Button("Add Stock", systemImage: "plus") { showsAddStock = true }
@@ -95,14 +104,21 @@ struct HomeView: View {
       .dipwiseSheet(isPresented: $showsProgress) { ProgressHubView() }
       .dipwiseCover(isPresented: $showsDesk) { DeskModeView() }
       .dipwiseSheet(isPresented: $showsDeskGuide) { DeskPoseGuide() }
+      .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { landscape in
+        isLandscape = landscape
+        if isReadyForDesk && showsDeskGuide {
+          showsDeskGuide = false
+          showsDesk = true
+        }
+      }
       .onHingePoseChange { pose in
         hinge = HomeView.forcesFoldable ? HingePose(isFoldable: true, isInDeskPose: true) : pose
         if pose.isInDeskPose && showsDeskGuide {
           // Stood up while the guide was open: straight into Desk Mode.
           showsDeskGuide = false
           showsDesk = true
-        } else if !hinge.isInDeskPose {
-          // Folded shut or opened flat, Desk Mode has nothing to stand on.
+        } else if pose.isFoldable && !isReadyForDesk {
+          // Folded shut in portrait or opened flat, Desk Mode has nothing to stand on.
           showsDesk = false
         }
       }

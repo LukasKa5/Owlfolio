@@ -90,9 +90,6 @@ struct ProEverywhereView: View {
     }
     .foregroundStyle(.white)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    #if os(macOS)
-    .frame(minWidth: 620, minHeight: 680)
-    #endif
     .background(Brand.nightMiddle.ignoresSafeArea())
     .environment(\.colorScheme, .dark)
     .sensoryFeedback(.selection, trigger: page)
@@ -178,6 +175,7 @@ private struct EcosystemCard: View {
 /// "How do I use Dipwise on all my devices?" Dippy answers, with the sign-in right in his message.
 private struct DippyChat: View {
   @State private var account = AccountStore.shared
+  @State private var showsEmail = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
@@ -199,6 +197,16 @@ private struct DippyChat: View {
               .font(.body)
               .fixedSize(horizontal: false, vertical: true)
             SignInButtons(isOnDark: true)
+            Button {
+              showsEmail = true
+            } label: {
+              Text("Use Email Instead")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Brand.mint)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
             Text("Optional. Without signing in, everything stays on this device.")
               .font(.caption)
               .foregroundStyle(.white.opacity(0.7))
@@ -214,6 +222,7 @@ private struct DippyChat: View {
       }
     }
     .frame(maxWidth: 480)
+    .dipwiseSheet(isPresented: $showsEmail) { CreateAccountView(onDone: {}) }
   }
 }
 
