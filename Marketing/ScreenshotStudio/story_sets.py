@@ -291,7 +291,144 @@ def dippys_day(raw_dir):
     return [(f"{i + 1:02d}", canvas.crop((W * i, 0, W * (i + 1), H))) for i in range(COUNT)]
 
 
+# MARK: - Night Pop: the icon's own night, cards lifted out exactly at their edges
+
+# Exact outer edges of the cards, measured from the screens, and their corner radii at 3×.
+HOME_HERO_CARD = (60, 528, 1260, 2204)
+PLAN_ZONE_CARD = (60, 1549, 1260, 2761)
+MATCHUP_CARD = (60, 408, 1260, 1926)
+WIDGETS = {"portfolio": (117, 219, 1203, 723), "zones": (117, 1069, 1203, 1573),
+           "stock": (117, 1919, 621, 2423), "zone": (699, 1919, 1203, 2423)}
+HERO_RADIUS, CARD_RADIUS, WIDGET_RADIUS = 84, 72, 64
+
+
+def exact(screen, box, radius, width):
+    """A card cut out exactly at its own rounded edges, so nothing of what's around it comes along."""
+    crop = screen.convert("RGB").crop(box)
+    k = width / crop.width
+    crop = crop.resize((round(width), round(crop.height * k)), Image.LANCZOS).convert("RGBA")
+    crop.putalpha(C.rounded_mask(crop.size, round(radius * k)))
+    return crop
+
+
+def lifted_phone(screen, box, radius, height, scale=1.1):
+    """A phone with one of its own cards lifted straight out of its place, larger, with a shadow and a fine rim."""
+    bezel = C.Bezel("iphone-18-pro-max")
+    device, k = bezel.device(screen, height)
+    left, top, right, bottom = bezel.box
+    sx = (right - left) / 1320 * k
+    pad = 280
+    layer = Image.new("RGBA", (device.width + pad * 2, device.height + pad * 2), (0, 0, 0, 0))
+    layer.alpha_composite(device, (pad, pad))
+    x0, y0, x1, y1 = box
+    card = exact(screen, box, radius, (x1 - x0) * sx * scale)
+    cx = pad + left * k + (x0 + x1) / 2 * sx
+    cy = pad + top * k + (y0 + y1) / 2 * sx
+    C.shadowed(layer, card, cx - card.width / 2, cy - card.height / 2, blur=44, offset=36, opacity=180)
+    rim = Image.new("RGBA", card.size, (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rounded_rectangle((1, 1, card.width - 2, card.height - 2), radius=round(radius * sx * scale), outline=(255, 255, 255, 90), width=3)
+    layer.alpha_composite(rim, (round(cx - card.width / 2), round(cy - card.height / 2)))
+    return layer, (cx - card.width / 2, cy - card.height / 2, cx + card.width / 2), pad
+
+
+def night_pop(raw_dir):
+    get, raw = K.screens(raw_dir)
+    story = C.ForestStory((W, H), COUNT, 1500)
+    canvas = story.canvas
+    x = story.x
+    rawobj = C.Raw(raw_dir)
+
+    def title(i, text, top=170, size=166):
+        story.title(i, text, top, size)
+
+    def float_card(i, card, cx, top, tilt=0, opacity=170):
+        layer = K.rotated(card, tilt) if tilt else card
+        K.place(canvas, layer, x(i, cx), top, blur=60, offset=44, opacity=opacity)
+        return layer
+
+    # 1 · Hi, I'm Dippy: Dippy himself, big, waving from the forest, his Home card floating above him.
+    title(0, "Hi, I'm *Dippy.*", 170, 180)
+    ImageDraw.Draw(canvas).text((x(0, W / 2), 400), "I watch your stocks, day and night.", font=C.font(C.ROUNDED, 70, "Semibold"), fill=(214, 228, 238), anchor="ma")
+    hero = exact(get("iphone-home"), HOME_HERO_CARD, HERO_RADIUS, 900)
+    float_card(0, hero, W / 2 + 40, 640, tilt=-3)
+    dippy = K.owl(raw_dir, "wave", 1020)
+    canvas.alpha_composite(dippy, (round(x(0, W / 2 - 60) - dippy.width / 2), round(H - 250 - dippy.height)))
+
+    # 2 · Tell me what you'd pay: the buy zone lifted out of the phone.
+    title(1, "Tell me what\nyou'd *pay.*")
+    layer, (cl, ct, cr), pad = lifted_phone(get("iphone-plan"), PLAN_ZONE_CARD, CARD_RADIUS, 1990, scale=1.12)
+    dippy = K.owl(raw_dir, "look-down", 250)
+    # On the phone's top edge, looking down at the zone.
+    layer.alpha_composite(dippy, (round(layer.width - pad - 210 - dippy.width / 2), round(pad + 8 - dippy.height * 0.95)))
+    K.place(canvas, layer, x(1, W / 2), 760 - pad, blur=70, offset=44, opacity=170)
+
+    # 3 · The odds, drawn into the night sky, no phone at all.
+    title(2, "I'll show your\n*odds* first.")
+    C.night_odds(story, 2, rawobj, raw_dir)
+
+    # 4 · The alert itself, big, ringing, with Dippy flapping on top of it.
+    title(3, "*It dipped!*\nI'll tap you.")
+    card = C.lock_alert_card(raw_dir, "en", width=1180)
+    cy = 1420
+    ring = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    rd = ImageDraw.Draw(ring)
+    for r, a in [(520, 40), (420, 70), (320, 110)]:
+        rd.ellipse((x(3, W / 2) - r * 1.25, cy - r, x(3, W / 2) + r * 1.25, cy + r), outline=MINT + (a,), width=9)
+    canvas.alpha_composite(ring)
+    K.place(canvas, card, x(3, W / 2), cy - card.height / 2, blur=50, offset=34, opacity=170)
+    dippy = K.owl(raw_dir, "wings", 420)
+    canvas.alpha_composite(dippy, (round(x(3, W / 2 + 330) - dippy.width / 2), round(cy - card.height / 2 - dippy.height * 0.9)))
+    wrist = K.rotated(watch_device(raw, 900), 8)
+    K.place(canvas, wrist, x(3, W / 2 - 300), 1760, blur=60, offset=40, opacity=150)
+
+    # 5 · The flock's fear and greed, one big gauge in the sky.
+    title(4, "Is the crowd\n*scared or greedy?*")
+    C.night_gauge(story, 4, raw_dir)
+
+    # 6 · Are you beating the market: the answer lifted out of the phone.
+    title(5, "Are you beating\nthe *market?*")
+    layer, (cl, ct, cr), pad = lifted_phone(get("iphone-matchup"), MATCHUP_CARD, HERO_RADIUS, 1990, scale=1.08)
+    dippy = K.owl(raw_dir, "blush", 250)
+    layer.alpha_composite(dippy, (round(cr - 170 - dippy.width / 2), round(ct - dippy.height * 0.9)))
+    K.place(canvas, layer, x(5, W / 2), 760 - pad, blur=70, offset=44, opacity=170)
+
+    # 7 · iPad, Dippy sitting on its top edge.
+    title(6, "Everything,\n*big on iPad.*")
+    tablet = ipad_device(raw, 1700)
+    K.place(canvas, tablet, x(6, W / 2), 900, blur=80, offset=50, opacity=150)
+    C.perch(canvas, raw_dir, "look-down", x(6, W / 2 + tablet.width / 2 - 230), 900 + 14, 300)
+
+    # 8 · The widgets on their own, floating at different depths, no phone.
+    title(7, "I live on your\n*Home Screen.*")
+    home = raw("iphone-home-widgets").convert("RGB")
+    float_card(7, exact(home, WIDGETS["portfolio"], WIDGET_RADIUS, 1080), W / 2 - 30, 640, tilt=-3)
+    float_card(7, exact(home, WIDGETS["zones"], WIDGET_RADIUS, 1040), W / 2 + 40, 1190, tilt=2)
+    float_card(7, exact(home, WIDGETS["stock"], WIDGET_RADIUS, 520), W / 2 - 290, 1740, tilt=-4)
+    float_card(7, exact(home, WIDGETS["zone"], WIDGET_RADIUS, 520), W / 2 + 290, 1780, tilt=4)
+    dippy = K.owl(raw_dir, "look-up", 360)
+    canvas.alpha_composite(dippy, (round(x(7, W / 2) - dippy.width / 2), round(H - 170 - dippy.height)))
+
+    # 9 · Apple Watch, big.
+    title(8, "And on\nyour *wrist.*")
+    wrist = watch_device(raw, 1950)
+    K.place(canvas, wrist, x(8, W / 2), 720, blur=70, offset=50, opacity=150)
+
+    # 10 · Asleep under the moon, the promises big.
+    title(9, "Sleep well.\n*I'm on watch.*")
+    C.promises_stacked(canvas, x(9, W / 2), 690, ["No login", "No ads", "Any broker"])
+    C.full_moon(canvas, x(9, W - 200), 1420, 84)
+    sleeper = K.owl(raw_dir, "sleep", 1150)
+    top = round(H - sleeper.height * 0.72)
+    C.paste_clipped(canvas, sleeper, round(x(9, W / 2 - sleeper.width / 2)), top)
+    C.sleepy_zs(canvas, x(9, W / 2 + 400), top - 110, unit=1.4)
+    return story.frames([f"{i + 1:02d}" for i in range(COUNT)])
+
+
 def main(raw_dir, out_dir):
+    if "--night" in sys.argv:
+        K.save(night_pop(raw_dir), out_dir / "A3-Night-Pop-10")
+        print("rendered Night Pop")
+        return
     K.save(color_pop(raw_dir), out_dir / "A2-Color-Pop-10")
     print("rendered Color Pop")
     K.save(dippys_day(raw_dir), out_dir / "C2-Dippys-Day-10")

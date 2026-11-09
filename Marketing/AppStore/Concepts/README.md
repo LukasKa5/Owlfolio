@@ -16,7 +16,9 @@ Render them again with `python3 ScreenshotStudio/concepts.py ScreenshotStudio/Ra
 - **A2 · Color Pop** (`A2-Color-Pop-10`, `preview-A2-Color-Pop-10.png`): the app's own colors (mint, the header's teal, amber, red) at the top of each image, settling into the same navy night and Dippy's forest along the bottom, unbroken across all ten. It covers iPhone, a floating Flock card, iPad, iPhone Duo in Desk Mode and Apple Watch, and ends in the night with the promises and Dippy asleep.
 - **C2 · Dippy's Day** (`C2-Dippys-Day-10`, `preview-C2-Dippys-Day-10.png`): the header video's day and night as a set. It uses the video's teal day, long dusk and navy night skies and the same forest recolored the same way, with the sun rising, at noon and setting, the stars coming out, and the full moon. It runs from 7:30 coffee to 23:00 bedtime: buy zone, odds, the flock, the alert, the market, widgets, Desk Mode, the watch and sleep.
 
-Render: `python3 ScreenshotStudio/story_sets.py ScreenshotStudio/Raw AppStore/Concepts`
+- **A3 · Night Pop** (`A3-Night-Pop-10`, `preview-A3-Night-Pop-10.png`): Color Pop on the icon's own navy night and forest, with no colored backgrounds. Every lifted card is cut exactly at its own rounded edge, so nothing around it comes along. Half the images show features without a phone: the odds in the sky, the alert ringing with the watch, the flock's gauge, and floating Home Screen widgets. It opens with "Hi, I'm Dippy." and Dippy sits on the iPad's edge. There's no iPhone Duo.
+
+Render: `python3 ScreenshotStudio/story_sets.py ScreenshotStudio/Raw AppStore/Concepts` (add `--night` for A3 only)
 
 ## Recommendation
 
