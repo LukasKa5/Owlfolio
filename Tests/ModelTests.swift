@@ -171,3 +171,22 @@ struct MarketMatchupTests {
     #expect(abs(item.points - 1) < 0.0001)
   }
 }
+
+@Suite("Home chart")
+struct HomeChartTests {
+  @Test("Thinning a year keeps today's value, the high and the low, and stays within the limit")
+  func thinning() {
+    let values: [Double] = (0..<260).map { index in
+      let wave: Double = 20 * sin(Double(index) / 9)
+      let spike: Double = index == 137 ? 60 : 0
+      return 100 + wave + spike
+    }
+    let dates = values.indices.map { Date(timeIntervalSince1970: Double($0) * 86_400) }
+    let thin = HomeSnapshot.thinned((values, dates), to: 120)
+    #expect(thin.values.count <= 123)
+    #expect(thin.values.last == values.last)
+    #expect(thin.values.max() == values.max())
+    #expect(thin.values.min() == values.min())
+    #expect(thin.dates == thin.dates.sorted())
+  }
+}

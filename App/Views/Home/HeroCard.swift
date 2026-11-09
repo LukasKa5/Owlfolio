@@ -129,7 +129,17 @@ struct HeroCard: View {
   }
 }
 
-struct HeroStat: Identifiable {
+/// Equal when everything it shows is equal, so Home's redraws skip the chart when nothing in it changed. The actions
+/// aren't compared: they do the same thing every time.
+extension HeroCard: Equatable {
+  static func == (lhs: HeroCard, rhs: HeroCard) -> Bool {
+    lhs.title == rhs.title && lhs.value == rhs.value && lhs.change == rhs.change && lhs.changeCaption == rhs.changeCaption
+      && lhs.values == rhs.values && lhs.dates == rhs.dates && lhs.stats == rhs.stats && lhs.period == rhs.period
+      && lhs.earliest == rhs.earliest && lhs.mood == rhs.mood && lhs.status == rhs.status
+  }
+}
+
+struct HeroStat: Identifiable, Equatable {
   var value: String
   var label: String
   var systemImage: String

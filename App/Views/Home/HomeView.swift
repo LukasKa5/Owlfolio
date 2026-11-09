@@ -46,8 +46,27 @@ struct HomeView: View {
   }
   @Environment(\.requestReview) private var requestReview
 
+  /// The portfolio and the chart's line, worked out once whenever prices, rates, holdings, alerts or the period
+  /// change, not on every redraw: Home redraws often (Dippy waking, the Flock, the market board), and rebuilding the
+  /// whole summary each time is what made scrolling and switching tabs stutter.
+  @State private var snapshot: HomeSnapshot?
+
   private var summary: PortfolioSummary {
+    snapshot?.summary ?? freshSummary()
+  }
+
+  private func freshSummary() -> PortfolioSummary {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase, intraday: quotes.intraday)
+  }
+
+  private var snapshotKey: HomeSnapshot.Key {
+    var stamp = holdings.count
+    for holding in holdings {
+      stamp = stamp &* 31 &+ Int(holding.shares * 1000) &+ (holding.alerts?.count ?? 0) &* 7
+      for alert in holding.alerts ?? [] where alert.isActive { stamp = stamp &+ 1 }
+    }
+    return HomeSnapshot.Key(updated: quotes.lastUpdated, intraday: quotes.intraday.values.reduce(0) { $0 + $1.values.count },
+                            currency: quotes.baseCurrency, rates: quotes.rates.count, period: period, holdings: stamp)
   }
 
   @ViewBuilder
@@ -182,6 +201,11 @@ struct HomeView: View {
       .task(id: period) {
         if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
       }
+      .task(id: snapshotKey) {
+        let key = snapshotKey
+        let summary = freshSummary()
+        snapshot = HomeSnapshot(key: key, summary: summary, history: HomeSnapshot.line(summary, period: key.period))
+      }
     }
   }
 
@@ -206,8 +230,7 @@ struct HomeView: View {
   private var hero: some View {
     let summary = summary
     if summary.hasPositions {
-      let history = Self.withFallback(summary.history(period: period), value: summary.totalValue, isToday: period == .preset(.day),
-                                      awaiting: summary.positions.contains { $0.quote.isAwaitingSession })
+      let history = snapshot.flatMap { $0.key.period == period ? $0.history : nil } ?? HomeSnapshot.line(summary, period: period)
       let format: (Double) -> String = { quotes.formatBase($0) }
       // The line under the total follows the chosen period: today's change on 1D, that period's return otherwise.
       let periodReturn = period == .preset(.day) ? nil : history.values.first.flatMap { first in
@@ -232,6 +255,7 @@ struct HomeView: View {
         mood: OwlMood.current(dayChange: summary.dayChange, isAwake: OwlWake.shared.isAwake),
         status: status(for: summary)
       )
+      .equatable()
     } else {
       FirstPositionCard(
         greeting: greeting,
