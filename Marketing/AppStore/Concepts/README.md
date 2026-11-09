@@ -20,6 +20,8 @@ Render them again with `python3 ScreenshotStudio/concepts.py ScreenshotStudio/Ra
 
 Render: `python3 ScreenshotStudio/story_sets.py ScreenshotStudio/Raw AppStore/Concepts` (add `--night` for A3 only)
 
+- **E · Editorial** (`E-Editorial-10`, `preview-E-Editorial-10.png`): a clean break from the original layout. The icon's navy with a drifting mint glow instead of the forest; big left-aligned headlines with a small mint label; real devices huge and turned, running off the edges, fanned in a pair or seen in perspective; Dippy enormous at the start and the end. No lenses, no lifted cards, no line. Render: `python3 ScreenshotStudio/editorial.py ScreenshotStudio/Raw AppStore/Concepts`
+
 ## Recommendation
 
 - **First three images:** use **C · Dippy's Day** for the first image, then **B · Big Numbers** for the next two (66% odds and +41.6 vs the S&P 500). Most people only see the first three in search: Dippy makes them stop, and the numbers make them believe.
