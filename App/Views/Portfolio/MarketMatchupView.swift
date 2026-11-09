@@ -10,24 +10,47 @@ struct MarketMatchupView: View {
   @Environment(SubscriptionManager.self) private var subscription
   @AppStorage(BenchmarkChoice.symbolKey) private var benchmark = Benchmark.symbol
   @AppStorage(BenchmarkChoice.nameKey) private var benchmarkName = "S&P 500 (SPY)"
-  @AppStorage("matchup.span") private var span = MarketMatchup.Span.year
+  /// The same choices as Home's chart: 1W to 5Y, or any dates.
+  @State private var period: ChartPeriod = Self.startPeriod
+
+  /// Development only: `-matchupPeriod 5y` opens on that range, for checking and screenshots.
+  private static var startPeriod: ChartPeriod {
+    #if DEBUG
+    let arguments = ProcessInfo.processInfo.arguments
+    if let index = arguments.firstIndex(of: "-matchupPeriod"), arguments.indices.contains(index + 1),
+       let range = ChartRange(rawValue: arguments[index + 1]) { return .preset(range) }
+    #endif
+    return .preset(.year)
+  }
 
   /// Worked out once per price update or benchmark change, not on every redraw.
   @State private var matchup: MarketMatchup?
+  /// Five years of history, loaded only when 5Y or a custom range before last year is picked.
+  @State private var longMatchup: MarketMatchup?
+  @State private var isLoadingLong = false
+  /// Set after the first attempt, so a portfolio without shares shows its explanation instead of loading forever.
+  @State private var hasTried = false
+
+  private var needsLong: Bool { period.needsLongHistory(earliestDaily: matchup?.dates.first) }
+  /// The matchup the chart, the €10,000 and the contributions read: five years when needed, otherwise the year.
+  private var active: MarketMatchup? { needsLong ? longMatchup : matchup }
 
   var body: some View {
-    SmoothLoad(placeholder: MatchupSkeleton()) {
+    SmoothLoad(isDataReady: matchup != nil || hasTried, placeholder: MatchupSkeleton()) {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if let matchup {
-          let span = matchup.isAvailable(span) ? span : .year
-          verdict(matchup, span: span)
+          verdict(active)
           periods(matchup)
-          growth(matchup, span: span)
+          if let active {
+            growth(active, window: active.window(period))
+          }
           months(matchup)
           capture(matchup)
           risk(matchup)
-          contributions(matchup, span: span)
+          if let active {
+            contributions(active, window: active.window(period))
+          }
           Text("Based on today's positions held over the whole period, in your currency at today's exchange rates, and the benchmark's closing prices. Past results don't predict future ones. Not investment advice.")
             .font(.caption)
             .foregroundStyle(Palette.secondaryText)
@@ -49,9 +72,32 @@ struct MarketMatchupView: View {
     .task(id: benchmark) {
       await quotes.refresh(symbols: [benchmark])
       matchup = MarketMatchup.make(holdings: holdings, quotes: quotes, benchmark: benchmark)
+      hasTried = true
     }
     .onChange(of: quotes.lastUpdated) {
       matchup = MarketMatchup.make(holdings: holdings, quotes: quotes, benchmark: benchmark)
+    }
+    .task(id: LongKey(needed: needsLong, benchmark: benchmark, holdings: holdings.count)) {
+      guard needsLong, longMatchup == nil || longMatchup?.benchmarkSymbol != benchmark else { return }
+      isLoadingLong = true
+      longMatchup = await MarketMatchup.makeLong(holdings: holdings, quotes: quotes, benchmark: benchmark)
+      isLoadingLong = false
+    }
+  }
+
+  /// "12 months", "5 years", or the custom dates, for the verdict and the €10,000.
+  private var periodText: String {
+    switch period {
+    case .preset(let range):
+      switch range {
+      case .day: String(localized: "today")
+      case .week: String(localized: "1 week")
+      case .month: String(localized: "1 month")
+      case .threeMonths: String(localized: "3 months")
+      case .year: String(localized: "12 months")
+      case .fiveYears: String(localized: "5 years")
+      }
+    case .custom: period.title
     }
   }
 
@@ -63,8 +109,9 @@ struct MarketMatchupView: View {
 
   // MARK: Verdict and chart
 
-  private func verdict(_ matchup: MarketMatchup, span: MarketMatchup.Span) -> some View {
-    let result = matchup.returns(span)
+  private func verdict(_ matchup: MarketMatchup?) -> some View {
+    let window = matchup.map { $0.window(period) }
+    let result = zip2(matchup, window).map { $0.returns(in: $1) } ?? (you: 0, market: 0)
     let gap = result.you - result.market
     let isAhead = gap >= 0
     return VStack(alignment: .leading, spacing: 16) {
@@ -72,23 +119,36 @@ struct MarketMatchupView: View {
         BenchmarkMenu().tint(Brand.mint)
         Spacer()
       }
-      VStack(alignment: .leading, spacing: 4) {
-        Text(isAhead ? "Ahead of \(shortName)" : "Behind \(shortName)")
-          .font(.title.bold())
-        Text("by \(abs(gap * 100).formatted(.number.precision(.fractionLength(1)))) points over \(span.longTitle.lowercased())")
-          .font(.headline)
-          .foregroundStyle(isAhead ? Palette.buy : Palette.sell)
+      if let matchup, let window {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(isAhead ? "Ahead of \(shortName)" : "Behind \(shortName)")
+            .font(.title.bold())
+          Text("by \(abs(gap * 100).formatted(.number.precision(.fractionLength(1)))) points over \(periodText)")
+            .font(.headline)
+            .foregroundStyle(isAhead ? Palette.buy : Palette.sell)
+        }
+        HStack(spacing: 10) {
+          legendTile(title: String(localized: "You"), value: result.you, color: Brand.mint)
+          legendTile(title: shortName, value: result.market, color: .white.opacity(0.82))
+        }
+        MatchupChart(points: matchup.points(in: window), marketName: shortName)
+          .frame(height: 210)
+      } else {
+        // Five years are on their way.
+        ProgressView()
+          .tint(.white)
+          .frame(maxWidth: .infinity, minHeight: 330)
       }
-      HStack(spacing: 10) {
-        legendTile(title: "You", value: result.you, color: Brand.mint)
-        legendTile(title: shortName, value: result.market, color: .white.opacity(0.82))
-      }
-      MatchupChart(points: matchup.points(span), marketName: shortName)
-        .frame(height: 210)
-      PillPicker(selection: $span, options: MarketMatchup.Span.allCases.filter(matchup.isAvailable)) { $0.title }
+      PeriodPicker(period: $period, presets: [.week, .month, .threeMonths, .year, .fiveYears],
+                   earliest: Calendar.current.date(byAdding: .year, value: -5, to: .now) ?? .now)
     }
     .padding(18)
     .heroCardStyle()
+  }
+
+  private func zip2<A, B>(_ a: A?, _ b: B?) -> (A, B)? {
+    guard let a, let b else { return nil }
+    return (a, b)
   }
 
   private func legendTile(title: String, value: Double, color: Color) -> some View {
@@ -157,11 +217,11 @@ struct MarketMatchupView: View {
 
   // MARK: €10,000
 
-  private func growth(_ matchup: MarketMatchup, span: MarketMatchup.Span) -> some View {
+  private func growth(_ matchup: MarketMatchup, window: ClosedRange<Int>) -> some View {
     let amount = 10_000.0
-    let result = matchup.growth(of: amount, span)
+    let result = matchup.growth(of: amount, in: window)
     return VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "If You'd Put In \(quotes.formatBase(amount))", subtitle: "\(span.longTitle) ago, in your mix or in \(shortName)")
+      SectionHeader(title: "If You'd Put In \(quotes.formatBase(amount))", subtitle: "Over \(periodText), in your mix or in \(shortName)")
       HStack(spacing: 12) {
         growthTile(title: "Your mix", value: result.you, isWinner: result.you >= result.market)
         growthTile(title: shortName, value: result.market, isWinner: result.market > result.you)
@@ -317,13 +377,13 @@ struct MarketMatchupView: View {
   // MARK: What made the difference
 
   @ViewBuilder
-  private func contributions(_ matchup: MarketMatchup, span: MarketMatchup.Span) -> some View {
-    let all = matchup.contributions(span)
+  private func contributions(_ matchup: MarketMatchup, window: ClosedRange<Int>) -> some View {
+    let all = matchup.contributions(in: window)
     let helped = all.filter { $0.points > 0.0005 }.prefix(3)
     let hurt = all.filter { $0.points < -0.0005 }.suffix(3).reversed()
     if !helped.isEmpty || !hurt.isEmpty {
       VStack(alignment: .leading, spacing: 14) {
-        SectionHeader(title: "What Made the Difference", subtitle: "Points each stock added or cost against \(shortName), \(span.longTitle.lowercased())")
+        SectionHeader(title: "What Made the Difference", subtitle: "Points each stock added or cost against \(shortName) over \(periodText)")
         VStack(spacing: 0) {
           ForEach(Array(helped) + Array(hurt)) { item in
             NavigationLink {
@@ -363,6 +423,12 @@ struct MarketMatchupView: View {
   }
 }
 
+private struct LongKey: Equatable {
+  var needed: Bool
+  var benchmark: String
+  var holdings: Int
+}
+
 extension MarketMatchup {
   /// The matchup for today's holdings against the chosen benchmark, when both have history.
   @MainActor
@@ -372,6 +438,26 @@ extension MarketMatchup {
     guard summary.hasPositions else { return nil }
     return MarketMatchup(portfolio: summary.history(sessions: 260), benchmark: market, positions: summary.positions)
   }
+
+  /// The same over five years: every owned stock's and the benchmark's long history, loaded once, side by side.
+  @MainActor
+  static func makeLong(holdings: [Holding], quotes: QuoteStore, benchmark: String) async -> MarketMatchup? {
+    let symbols = Set(holdings.filter(\.isOwned).map(\.symbol) + [benchmark])
+    let long = await withTaskGroup(of: Quote?.self) { group in
+      for symbol in symbols { group.addTask { try? await QuoteService().quote(for: symbol, fiveYears: true) } }
+      var result: [String: Quote] = [:]
+      for await quote in group { if let quote { result[quote.symbol] = quote } }
+      return result
+    }
+    guard let market = long[benchmark] else { return nil }
+    // Today's prices from the live store, the long closes from the five-year request.
+    let merged = quotes.quotes.merging(long) { _, history in history }
+    let summary = PortfolioSummary(holdings: holdings, quotes: merged, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
+    guard summary.hasPositions else { return nil }
+    var matchup = MarketMatchup(portfolio: summary.history(sessions: 1_300), benchmark: market, positions: summary.positions)
+    matchup?.benchmarkSymbol = benchmark
+    return matchup
+  }
 }
 
 /// Your line and the benchmark's from the same starting point, the gap shaded between them.
@@ -380,6 +466,11 @@ struct MatchupChart: View {
   var marketName: String
   /// Just the two lines: no shading, no zero line, a quiet solid market line. For small cards.
   var isCompact = false
+
+  private var isLong: Bool {
+    guard let first = points.first?.date, let last = points.last?.date else { return false }
+    return last.timeIntervalSince(first) > 400 * 86_400
+  }
 
   var body: some View {
     Chart {
@@ -409,7 +500,8 @@ struct MatchupChart: View {
     }
     .chartXAxis {
       AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-        AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+        // Years on long ranges, where every label would otherwise read "Jan 1".
+        AxisValueLabel(format: isLong ? .dateTime.year() : .dateTime.month(.abbreviated).day())
           .foregroundStyle(.white.opacity(0.7))
       }
     }

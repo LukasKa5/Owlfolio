@@ -728,6 +728,31 @@ def promises(canvas, cx, top, labels, unit=1.0):
         x += w + gap
 
 
+def promises_stacked(canvas, cx, top, labels, unit=1.0):
+    """The promises as big mint pills stacked in the middle of the image, all one width, each with a dark check, so
+    they read from across the room and even in a search result thumbnail. Returns the bottom edge."""
+    draw = ImageDraw.Draw(canvas)
+    label_font = font(ROUNDED, 86 * unit, "Heavy")
+    height, gap, d = round(176 * unit), round(34 * unit), round(78 * unit)
+    width = round(max(draw.textlength(label, font=label_font) for label in labels) + d + 200 * unit)
+    y = top
+    for label in labels:
+        pill = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        pill.paste(MINT, (0, 0), rounded_mask(pill.size, height // 2))
+        pd = ImageDraw.Draw(pill)
+        x0, y0 = round(48 * unit), (height - d) // 2
+        pd.ellipse((x0, y0, x0 + d, y0 + d), fill=INK)
+        k = d / 46
+        pd.line([(x0 + 12 * k, y0 + 24 * k), (x0 + 20 * k, y0 + 32 * k), (x0 + 34 * k, y0 + 15 * k)], fill=MINT, width=round(9 * unit), joint="curve")
+        tw = pd.textlength(label, font=label_font)
+        text_left = x0 + d + (width - x0 - d - tw) / 2 - 24 * unit
+        bbox = pd.textbbox((0, 0), label, font=label_font)
+        pd.text((text_left, (height - (bbox[3] + bbox[1])) / 2), label, font=label_font, fill=INK)
+        shadowed(canvas, pill, cx - width / 2, y, blur=round(30 * unit), offset=round(16 * unit), opacity=150)
+        y += height + gap
+    return y
+
+
 def finger(canvas, x, y, unit=1.0):
     """A clear touch: a soft white fingertip with a mint ring and two fading ripples, like a screen recording shows."""
     layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
@@ -1145,9 +1170,32 @@ def iphone_story(raw, raw_dir):
     W, H = 1320, 2868
     u = W / 1320
     story = ForestStory((W, H), 9, 1500)
+    # One price line through all nine images, behind the phones, so swiping follows a single chart: it drifts down
+    # into the buy zone, fires the alert, climbs past the market, and comes to rest next to Dippy asleep.
+    from types import SimpleNamespace
+    line = IconLine(SimpleNamespace(W=W, canvas=story.canvas, unit=u), [
+        [(0, 2010), (420, 1960), (900, 1990), (1320, 2040)],
+        [(380, 2120), (820, 2210), (1240, 2290)],
+        [(420, 2350), (860, 2400), (1260, 2420)],
+        [(170, 2440), (640, 2300), (1150, 2140)],
+        [(380, 2040), (820, 1990), (1240, 1920)],
+        [(380, 1840), (820, 1760), (1220, 1700)],
+        [(380, 1650), (820, 1630), (1240, 1600)],
+        [(380, 1580), (820, 1560), (1240, 1550)],
+        [(300, 1545), (640, 1540)],
+    ])
+    line.draw(until=W * 8 + 640)
+    line.dot(W * 3 + 170, rings=True)
+    line.dot(W * 8 + 640)
     phone = Bezel("iphone-18-pro-max")
     phone_height, phone_top, owl_height = 1990, 740, 230
     x = story.x
+    captured = raw
+
+    def raw(name):
+        # Fresh captures come from a simulator with a 24-hour clock; a US iPhone shows 9:41.
+        image = captured(name)
+        return fix_iphone_clock(image) if name in ("iphone-home", "iphone-matchup") else image
 
     def page(index, text, screen, pose, owl_side=1, top=phone_top, height=phone_height, cx=W / 2, owl=True):
         if text:
@@ -1202,8 +1250,8 @@ def iphone_story(raw, raw_dir):
 
     # 10 · Asleep under the moon, rising from the bottom edge like on the header.
     story.title(8, "Sleep well.\n*I'm on watch.*", 170)
-    promises(story.canvas, x(8, W / 2), 590, ["No login", "No ads", "Any broker"], unit=0.86)
-    full_moon(story.canvas, x(8, W - 260), 900, 92)
+    promises_stacked(story.canvas, x(8, W / 2), 640, ["No login", "No ads", "Any broker"])
+    full_moon(story.canvas, x(8, W - 190), 1390, 84)
     sleeper = owl_image(raw_dir, "sleep", 1150)
     sleeper_top = round(H - sleeper.height * 0.72)
     paste_clipped(story.canvas, sleeper, round(x(8, W / 2 - sleeper.width / 2)), sleeper_top)

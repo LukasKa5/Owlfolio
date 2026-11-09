@@ -63,6 +63,8 @@ struct MarketMatchup {
   let dates: [Date]
   let you: [Double]
   let market: [Double]
+  /// Which benchmark this was worked out against, so a changed choice reloads.
+  var benchmarkSymbol: String?
   /// Each position's share and its own closes on the same days.
   let positions: [(symbol: String, weight: Double, closes: [Double])]
 
@@ -114,7 +116,7 @@ struct MarketMatchup {
     case .month: 21
     case .threeMonths: 63
     case .sixMonths: 126
-    case .year: nil
+    case .year: 252
     case .ytd: nil
     }
     if span == .ytd {
@@ -146,6 +148,51 @@ struct MarketMatchup {
     return (start..<dates.count).map { index in
       Point(date: dates[index], you: you[index] / you[start] - 1, market: market[index] / market[start] - 1)
     }
+  }
+
+  // MARK: Any chart period
+
+  /// The sessions a chart period covers: the last n for a preset, everything for 5Y, the chosen days for a custom range.
+  func window(_ period: ChartPeriod) -> ClosedRange<Int> {
+    let last = dates.count - 1
+    switch period {
+    case .preset(let range):
+      guard let sessions = range.sessions else { return 0...last }
+      return max(0, last - sessions)...last
+    case .custom(let span):
+      let from = Calendar.current.startOfDay(for: span.lowerBound)
+      let to = Calendar.current.startOfDay(for: span.upperBound).addingTimeInterval(86_400)
+      let start = dates.firstIndex { $0 >= from } ?? 0
+      let end = dates.lastIndex { $0 < to } ?? last
+      return start < end ? start...end : max(0, end - 1)...max(end, 1)
+    }
+  }
+
+  func returns(in window: ClosedRange<Int>) -> (you: Double, market: Double) {
+    let a = window.lowerBound, b = window.upperBound
+    guard you.indices.contains(b), you[a] > 0, market[a] > 0 else { return (0, 0) }
+    return (you[b] / you[a] - 1, market[b] / market[a] - 1)
+  }
+
+  func points(in window: ClosedRange<Int>) -> [Point] {
+    let a = window.lowerBound
+    return window.map { Point(date: dates[$0], you: you[$0] / you[a] - 1, market: market[$0] / market[a] - 1) }
+  }
+
+  func contributions(in window: ClosedRange<Int>) -> [Contribution] {
+    let a = window.lowerBound, b = window.upperBound
+    let market = returns(in: window).market
+    return positions.compactMap { position in
+      guard position.closes.indices.contains(b), position.closes[a] > 0, position.closes[b] > 0 else { return nil }
+      let stockReturn = position.closes[b] / position.closes[a] - 1
+      return Contribution(symbol: position.symbol, stockReturn: stockReturn, points: position.weight * (stockReturn - market))
+    }
+    .sorted { $0.points > $1.points }
+  }
+
+  func growth(of amount: Double, in window: ClosedRange<Int>) -> (you: Double, market: Double) {
+    let result = returns(in: window)
+    return (amount * (1 + result.you), amount * (1 + result.market))
   }
 
   // MARK: Months

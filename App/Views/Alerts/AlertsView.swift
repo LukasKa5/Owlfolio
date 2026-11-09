@@ -287,13 +287,16 @@ private struct StockAlertsCard: View {
         }
       }
 
+      // Filled like the selected filter above: deep green with white text in light mode, mint with ink in dark.
       Button(action: plan) {
         Label("Add alerts", systemImage: "plus")
           .font(.subheadline.weight(.semibold))
-          .frame(maxWidth: .infinity)
+          .foregroundStyle(Palette.onTint)
+          .frame(maxWidth: .infinity, minHeight: 44)
+          .background(Palette.buy, in: .capsule)
+          .contentShape(.capsule)
       }
-      .buttonStyle(.bordered)
-      .tint(Palette.buy)
+      .buttonStyle(.plain)
       .padding(12)
     }
     .cardStyle(cornerRadius: 26)

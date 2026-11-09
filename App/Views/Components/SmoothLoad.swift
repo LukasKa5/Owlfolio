@@ -4,18 +4,32 @@ import SwiftUI
 /// charts, so a push or a tab switch slides at full speed; the real content then fades in over it, in the same places,
 /// the way Apple's own apps fill in after a transition. Each screen pays this once.
 struct SmoothLoad<Content: View, Placeholder: View>: View {
-  /// How long to wait before building: about a push's length, so the work never lands mid-slide.
-  var delay: Duration = .milliseconds(280)
-  @ViewBuilder var content: () -> Content
-  @ViewBuilder var placeholder: () -> Placeholder
-  @State private var isReady = false
+  var delay: Duration
+  /// False while the screen's own data is still on its way; the outline shows until it arrives.
+  var isDataReady: Bool
+  var content: () -> Content
+  var placeholder: () -> Placeholder
+  @State private var isReady: Bool
+  /// Data that never arrives (offline, an unknown ticker) doesn't keep the outline up forever.
+  @State private var stopsWaiting = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  /// Only when needed: the first time this kind of screen opens in a session (when its charts are built from
+  /// scratch), or while its data is loading. After that it opens straight to its content.
+  init(delay: Duration = .milliseconds(280), isDataReady: Bool = true, placeholder: Placeholder,
+       @ViewBuilder content: @escaping () -> Content) {
+    self.delay = delay
+    self.isDataReady = isDataReady
+    self.content = content
+    self.placeholder = { placeholder }
+    _isReady = State(initialValue: SmoothLoadMemory.opened.contains(String(describing: Placeholder.self)))
+  }
 
   var body: some View {
     // The canvas goes behind, not inside: a child that ignores the safe area would stretch the whole stack under the
     // screen's curved corners and the Duo's controls, and the content with it.
     ZStack(alignment: .top) {
-      if isReady {
+      if isReady && (isDataReady || stopsWaiting) {
         content()
           .transition(.opacity)
       } else {
@@ -34,19 +48,25 @@ struct SmoothLoad<Content: View, Placeholder: View>: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .background { Rectangle().fill(Palette.canvas).ignoresSafeArea() }
+    .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: isDataReady)
     .task {
-      guard !isReady else { return }
-      try? await Task.sleep(for: delay)
-      withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { isReady = true }
+      if !isReady {
+        try? await Task.sleep(for: delay)
+        SmoothLoadMemory.opened.insert(String(describing: Placeholder.self))
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { isReady = true }
+      }
+      if !isDataReady {
+        try? await Task.sleep(for: .seconds(4))
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { stopsWaiting = true }
+      }
     }
   }
 }
 
-extension SmoothLoad {
-  /// The screen's own placeholder first, then its content.
-  init(delay: Duration = .milliseconds(280), placeholder: Placeholder, @ViewBuilder content: @escaping () -> Content) {
-    self.init(delay: delay, content: content) { placeholder }
-  }
+/// The kinds of screens already opened this session, which no longer need their outline.
+@MainActor
+enum SmoothLoadMemory {
+  static var opened: Set<String> = []
 }
 
 // MARK: - The pieces every placeholder is built from
