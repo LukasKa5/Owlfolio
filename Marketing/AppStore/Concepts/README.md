@@ -22,6 +22,8 @@ Render: `python3 ScreenshotStudio/story_sets.py ScreenshotStudio/Raw AppStore/Co
 
 - **E · Editorial** (`E-Editorial-10`, `preview-E-Editorial-10.png`): a clean break from the original layout. The icon's navy with a drifting mint glow instead of the forest; big left-aligned headlines with a small mint label; real devices huge and turned, running off the edges, fanned in a pair or seen in perspective; Dippy enormous at the start and the end. No lenses, no lifted cards, no line. Render: `python3 ScreenshotStudio/editorial.py ScreenshotStudio/Raw AppStore/Concepts`
 
+- **E2 · Editorial Forest** (`E2-Editorial-Forest-10`, `preview-E2-Editorial-Forest-10.png`): the Editorial direction finished: Dippy's forest and the icon's night unbroken across all ten, headlines alone (no labels), one device per image turned gently and never cut, Dippy only on device edges where he covers nothing, the promises once. Render: `python3 ScreenshotStudio/editorial.py ScreenshotStudio/Raw AppStore/Concepts`
+
 ## Recommendation
 
 - **First three images:** use **C · Dippy's Day** for the first image, then **B · Big Numbers** for the next two (66% odds and +41.6 vs the S&P 500). Most people only see the first three in search: Dippy makes them stop, and the numbers make them believe.

@@ -167,6 +167,118 @@ def editorial(raw_dir):
     return [(f"{i + 1:02d}", frame) for i, frame in enumerate(frames)]
 
 
+def title(frame, text, top, size=176):
+    """The headline alone: big, left-aligned, *mint* words."""
+    draw = ImageDraw.Draw(frame)
+    head = C.font(C.ROUNDED, size, "Heavy")
+    widest = max(draw.textlength(line.replace("*", ""), font=head) for line in text.split("\n"))
+    if widest > W - MARGIN * 2:
+        size = size * (W - MARGIN * 2) / widest
+        head = C.font(C.ROUNDED, size, "Heavy")
+    y = top
+    for line in text.split("\n"):
+        x = MARGIN
+        for i, part in enumerate(line.split("*")):
+            draw.text((x, y), part, font=head, fill=MINT if i % 2 else WHITE)
+            x += draw.textlength(part, font=head)
+        y += round(size * 1.02)
+    return y
+
+
+def perch_on(frame, raw_dir, pose, layer_center, size, angle, along=0.72, height=300):
+    """Dippy sitting on the top edge of a turned device, his feet on the edge, so he covers none of the screen."""
+    w, h = size
+    a = math.radians(angle)
+    dx, dy = -w / 2 + w * along, -h / 2
+    # PIL turns counterclockwise for positive angles, with y pointing down.
+    px = layer_center[0] + dx * math.cos(a) + dy * math.sin(a)
+    py = layer_center[1] - dx * math.sin(a) + dy * math.cos(a)
+    owl = K.owl(raw_dir, pose, height)
+    owl = owl.rotate(angle, resample=Image.BICUBIC, expand=True)
+    frame.alpha_composite(owl, (round(px - owl.width / 2), round(py - owl.height * 0.93)))
+
+
+def editorial_forest(raw_dir):
+    """The approved direction, finished: Dippy's forest and the icon's night, unbroken across all ten; one device per
+    image, gently turned and never cut; headlines alone, big and left-aligned; Dippy only where he covers nothing."""
+    get, raw = K.screens(raw_dir)
+    story = C.ForestStory((W, H), COUNT, 1500)
+    glow = Image.new("RGBA", (W * COUNT // 8, H // 8), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for i in range(COUNT):
+        cx, cy, r = (W * i + W * (0.62 if i % 2 else 0.4)) / 8, H * 0.55 / 8, W * 0.42 / 8
+        gd.ellipse((cx - r, cy - r * 1.3, cx + r, cy + r * 1.3), fill=MINT + (34,))
+    story.canvas.alpha_composite(glow.filter(ImageFilter.GaussianBlur(60)).resize(story.canvas.size, Image.BICUBIC))
+    # The trees in front of the glow again, crisp.
+    story.canvas.alpha_composite(C.forest((W * COUNT, 1500), -10 ** 9, moon=False, drop=0.1, sky=False), (0, H - 1500))
+    frames = [story.canvas.crop((W * i, 0, W * (i + 1), H)) for i in range(COUNT)]
+
+    def phone_page(i, text, screen, angle, owl_pose=None, top_title=200, center_y=1760, height=1800, along=0.72):
+        f = frames[i]
+        title(f, text, top_title)
+        plain = K.phone(screen, height)
+        turned = K.rotated(plain, angle)
+        center = (W / 2, center_y)
+        put(f, turned, *center)
+        if owl_pose:
+            perch_on(f, raw_dir, owl_pose, center, plain.size, angle, along=along)
+
+    # 1 · Hi, I'm Dippy, on your Home screen.
+    f = frames[0]
+    end = title(f, "Hi, I'm *Dippy.*", 200, size=184)
+    ImageDraw.Draw(f).text((MARGIN, end + 34), "Your stock-watching owl.", font=C.font(C.ROUNDED, 66, "Semibold"), fill=SOFT)
+    plain = K.phone(get("iphone-home"), 1760)
+    put(f, K.rotated(plain, -6), W / 2, 1800)
+    perch_on(f, raw_dir, "wave", (W / 2, 1800), plain.size, -6, along=0.7, height=330)
+
+    phone_page(1, "Tell me what\nyou'd *pay.*", get("iphone-plan"), 6, "look-down", along=0.3)
+
+    # 3 · The alert: the lock screen up high, the headline low over the trees.
+    f = frames[2]
+    put(f, K.rotated(K.phone(raw("scene-lock").convert("RGB"), 1800), -6), W / 2, 1200)
+    title(f, "It dipped!\n*I'll tap you.*", 2270)
+
+    phone_page(3, "See the odds\n*before you buy.*", get("iphone-odds"), 6, "surprise", along=0.28)
+    phone_page(4, "Are you beating\nthe *market?*", get("iphone-matchup"), -6, "blush")
+    phone_page(5, "Is the crowd\n*scared or greedy?*", get("iphone-flock"), 6)
+    phone_page(6, "Always on your\n*Home Screen.*", C.fill_black_bottom(raw("iphone-home-widgets")), -6)
+
+    # 8 · iPad, whole, Dippy on its top edge.
+    f = frames[7]
+    title(f, "Everything,\n*big on iPad.*", 200)
+    tablet, _ = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 1440)
+    put(f, K.rotated(tablet, -5), W / 2, 1800)
+    perch_on(f, raw_dir, "look-down", (W / 2, 1800), tablet.size, -5, along=0.78, height=300)
+
+    # 9 · Apple Watch, whole.
+    f = frames[8]
+    title(f, "Right on\nyour *wrist.*", 200)
+    wrist, _ = C.Bezel("watch-series-11").device(C.watch_screen(raw("watch-today"), scroll=565), 1950)
+    put(f, K.rotated(wrist, -6), W / 2, 1760)
+
+    # 10 · The promise once, big; Dippy asleep in the corner under the moon.
+    f = frames[9]
+    title(f, "Sleep well.\n*I'm on watch.*", 200, size=170)
+    bottom = 690
+    pill_font = C.font(C.ROUNDED, 76, "Heavy")
+    d = ImageDraw.Draw(f)
+    for label in ["No login", "No ads", "Any broker"]:
+        w = d.textlength(label, font=pill_font) + 156
+        pill = Image.new("RGBA", (round(w), 140), (0, 0, 0, 0))
+        pill.paste(MINT, (0, 0), C.rounded_mask(pill.size, 70))
+        pd = ImageDraw.Draw(pill)
+        pd.ellipse((36, 39, 98, 101), fill=(10, 27, 46))
+        pd.line([(52, 70), (63, 82), (82, 58)], fill=MINT, width=8, joint="curve")
+        pd.text((120, 27), label, font=pill_font, fill=(10, 27, 46))
+        C.shadowed(f, pill, MARGIN, bottom, blur=24, offset=14, opacity=140)
+        bottom += 170
+    C.full_moon(f, W - 250, 1000, 110)
+    sleeper = K.owl(raw_dir, "sleep", 1500)
+    C.paste_clipped(f, sleeper, round(W - sleeper.width * 0.86), H - round(sleeper.height * 0.74))
+    C.sleepy_zs(f, W - 420, H - sleeper.height * 0.74 - 150, unit=1.4)
+    return [(f"{i + 1:02d}", frame) for i, frame in enumerate(frames)]
+
+
 if __name__ == "__main__":
-    K.save(editorial(Path(sys.argv[1])), Path(sys.argv[2]) / "E-Editorial-10")
-    print("rendered Editorial")
+    K.save(editorial_forest(Path(sys.argv[1])), Path(sys.argv[2]) / "E2-Editorial-Forest-10")
+    print("rendered Editorial Forest")
