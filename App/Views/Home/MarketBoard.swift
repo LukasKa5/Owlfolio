@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Today's Market" on Home: the day's biggest winners and losers, and what Dipwise investors add and set alerts on
+/// "Today's Market" on Home: the day's biggest winners and losers, and what Dipwise investors add
 /// most. One card, one switch, five rows, the way Apple's Stocks keeps a list calm.
 struct MarketBoard: View {
   var heldSymbols: Set<String>
@@ -16,7 +16,7 @@ struct MarketBoard: View {
   }
 
   enum Board: String, CaseIterable, Identifiable {
-    case winners, losers, added, alerts
+    case winners, losers, added
     var id: Self { self }
 
     var title: LocalizedStringKey {
@@ -24,7 +24,6 @@ struct MarketBoard: View {
       case .winners: "Winners"
       case .losers: "Losers"
       case .added: "Most Added"
-      case .alerts: "Most Alerts"
       }
     }
   }
@@ -41,7 +40,6 @@ struct MarketBoard: View {
     var boards: [Board] = []
     if !movers.quotes.isEmpty { boards += [.winners, .losers] }
     if !flock.flows.isEmpty { boards.append(.added) }
-    if !flock.overview.trending.isEmpty { boards.append(.alerts) }
     return boards
   }
 
@@ -60,11 +58,6 @@ struct MarketBoard: View {
         Row(symbol: flow.symbol, detail: String(localized: "\(flow.buyShare.formatted(.percent.precision(.fractionLength(0)))) buying"),
             value: String(localized: "\(flow.buyers) added"), color: Palette.buy)
       }
-    case .alerts:
-      return flock.overview.trending.prefix(5).map { item in
-        Row(symbol: item.symbol, detail: String(localized: "\(item.buyShare.formatted(.percent.precision(.fractionLength(0)))) buy zones"),
-            value: String(localized: "\(item.alertsThisWeek) alerts"), color: .primary)
-      }
     }
   }
 
@@ -72,7 +65,6 @@ struct MarketBoard: View {
     switch shown {
     case .winners, .losers: "Popular stocks, by today's move"
     case .added: "Added to portfolios by Dipwise investors this week"
-    case .alerts: "New alerts by Dipwise investors this week"
     }
   }
 

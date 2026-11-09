@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Builds a heavy screen only once it's on screen. The first frame is a light placeholder in the screen's own shapes,
-/// so a push or a tab switch slides at full speed; the charts and numbers then fade in, the way Apple's own apps
-/// fill in after a transition. Each screen pays this once: after that its content stays built.
+/// Builds a heavy screen only once it's on screen. The first frame is the screen's own layout without its text and
+/// charts, so a push or a tab switch slides at full speed; the real content then fades in over it, in the same places,
+/// the way Apple's own apps fill in after a transition. Each screen pays this once.
 struct SmoothLoad<Content: View, Placeholder: View>: View {
   /// How long to wait before building: about a push's length, so the work never lands mid-slide.
   var delay: Duration = .milliseconds(280)
@@ -12,17 +12,28 @@ struct SmoothLoad<Content: View, Placeholder: View>: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    // The canvas goes behind, not inside: a child that ignores the safe area would stretch the whole stack under the
+    // screen's curved corners and the Duo's controls, and the content with it.
     ZStack(alignment: .top) {
-      Rectangle().fill(Palette.canvas).ignoresSafeArea()
       if isReady {
         content()
           .transition(.opacity)
       } else {
-        placeholder()
-          .transition(.opacity)
-          .accessibilityLabel("Loading")
+        ScrollView {
+          placeholder()
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
+            .dipwiseContentWidth()
+        }
+        .scrollDisabled(true)
+        .shimmering()
+        .transition(.opacity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Loading")
       }
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .background { Rectangle().fill(Palette.canvas).ignoresSafeArea() }
     .task {
       guard !isReady else { return }
       try? await Task.sleep(for: delay)
@@ -31,47 +42,225 @@ struct SmoothLoad<Content: View, Placeholder: View>: View {
   }
 }
 
-extension SmoothLoad where Placeholder == SkeletonCards {
-  init(delay: Duration = .milliseconds(280), heroHeight: CGFloat = 300, cards: Int = 3, @ViewBuilder content: @escaping () -> Content) {
-    self.init(delay: delay, content: content) { SkeletonCards(heroHeight: heroHeight, cards: cards) }
+extension SmoothLoad {
+  /// The screen's own placeholder first, then its content.
+  init(delay: Duration = .milliseconds(280), placeholder: Placeholder, @ViewBuilder content: @escaping () -> Content) {
+    self.init(delay: delay, content: content) { placeholder }
   }
 }
 
-/// The placeholder: a navy hero and a few cards in the app's own shapes, gently shimmering.
-struct SkeletonCards: View {
-  var heroHeight: CGFloat = 300
-  var cards = 3
+// MARK: - The pieces every placeholder is built from
+
+/// A bar where a line of text will be.
+struct SkeletonLine: View {
+  var width: CGFloat? = nil
+  var height: CGFloat = 14
+  var onNavy = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      RoundedRectangle(cornerRadius: 28, style: .continuous)
-        .fill(Brand.nightMiddle)
-        .frame(height: heroHeight)
-        .overlay(alignment: .topLeading) {
-          VStack(alignment: .leading, spacing: 10) {
-            Capsule().fill(.white.opacity(0.12)).frame(width: 110, height: 12)
-            Capsule().fill(.white.opacity(0.16)).frame(width: 180, height: 30)
-          }
-          .padding(20)
+    Capsule()
+      .fill(onNavy ? AnyShapeStyle(.white.opacity(0.14)) : AnyShapeStyle(.quaternary))
+      .frame(width: width, height: height)
+      .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
+  }
+}
+
+/// A section title and its subtitle, the size SectionHeader draws them.
+struct SkeletonHeader: View {
+  var titleWidth: CGFloat = 150
+  var subtitleWidth: CGFloat? = 220
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      SkeletonLine(width: titleWidth, height: 22)
+      if let subtitleWidth { SkeletonLine(width: subtitleWidth, height: 12) }
+    }
+    .padding(.vertical, 2)
+  }
+}
+
+/// A card of a given height, the shape of cardStyle.
+struct SkeletonCard: View {
+  var height: CGFloat
+  var cornerRadius: CGFloat = 24
+
+  var body: some View {
+    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+      .fill(Palette.card)
+      .frame(height: height)
+  }
+}
+
+/// A row inside a card: a logo tile, two lines, and a value on the right.
+struct SkeletonRow: View {
+  var body: some View {
+    HStack(spacing: 14) {
+      RoundedRectangle(cornerRadius: 11, style: .continuous).fill(.quaternary).frame(width: 40, height: 40)
+      VStack(alignment: .leading, spacing: 8) {
+        SkeletonLine(width: 70, height: 13)
+        SkeletonLine(width: 120, height: 10)
+      }
+      Spacer()
+      SkeletonLine(width: 60, height: 14)
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+  }
+}
+
+/// The navy hero with a title, a big number, a change line, a chart's grid and the period pills.
+struct SkeletonHero: View {
+  var chartHeight: CGFloat = 230
+  var showsPills = true
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      VStack(alignment: .leading, spacing: 10) {
+        SkeletonLine(width: 110, height: 12, onNavy: true)
+        SkeletonLine(width: 200, height: 34, onNavy: true)
+        SkeletonLine(width: 130, height: 12, onNavy: true)
+      }
+      VStack(spacing: chartHeight / 4) {
+        ForEach(0..<4, id: \.self) { _ in Rectangle().fill(.white.opacity(0.06)).frame(height: 1) }
+      }
+      .frame(height: chartHeight)
+      if showsPills {
+        Capsule().fill(.white.opacity(0.08)).frame(height: 50)
+      }
+    }
+    .padding(20)
+    .background(Brand.nightMiddle, in: .rect(cornerRadius: 28, style: .continuous))
+  }
+}
+
+// MARK: - One placeholder per heavy screen, laid out like the screen itself
+
+struct StockDetailSkeleton: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 28) {
+      SkeletonHero()
+        .padding(.top, 8)
+      VStack(alignment: .leading, spacing: 14) {
+        SkeletonHeader(titleWidth: 120, subtitleWidth: 230)
+        SkeletonCard(height: 200)
+      }
+      VStack(alignment: .leading, spacing: 14) {
+        SkeletonHeader(titleWidth: 110, subtitleWidth: 180)
+        SkeletonCard(height: 160)
+      }
+    }
+  }
+}
+
+struct PortfolioSkeleton: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 28) {
+      LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+        ForEach(0..<4, id: \.self) { _ in SkeletonCard(height: 92, cornerRadius: 20) }
+      }
+      .padding(.top, 8)
+      VStack(alignment: .leading, spacing: 14) {
+        SkeletonHeader(titleWidth: 150, subtitleWidth: 230)
+        SkeletonHero(chartHeight: 200)
+      }
+      VStack(alignment: .leading, spacing: 14) {
+        SkeletonHeader(titleWidth: 200, subtitleWidth: nil)
+        SkeletonHero(chartHeight: 96, showsPills: false)
+      }
+    }
+  }
+}
+
+struct MatchupSkeleton: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 28) {
+      VStack(alignment: .leading, spacing: 16) {
+        SkeletonLine(width: 150, height: 14, onNavy: true)
+        SkeletonLine(width: 240, height: 30, onNavy: true)
+        SkeletonLine(width: 190, height: 16, onNavy: true)
+        HStack(spacing: 10) {
+          RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.08)).frame(height: 64)
+          RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.08)).frame(height: 64)
         }
-      ForEach(0..<cards, id: \.self) { _ in
-        VStack(alignment: .leading, spacing: 12) {
-          Capsule().fill(.quaternary).frame(width: 150, height: 18)
-          RoundedRectangle(cornerRadius: 24, style: .continuous)
-            .fill(Palette.card)
-            .frame(height: 120)
+        Color.clear.frame(height: 210)
+        Capsule().fill(.white.opacity(0.08)).frame(height: 50)
+      }
+      .padding(18)
+      .background(Brand.nightMiddle, in: .rect(cornerRadius: 28, style: .continuous))
+      VStack(alignment: .leading, spacing: 14) {
+        SkeletonHeader(titleWidth: 140, subtitleWidth: 240)
+        SkeletonCard(height: 260)
+      }
+    }
+    .padding(.top, 8)
+  }
+}
+
+struct InsightsSkeleton: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 24) {
+      HStack(spacing: 18) {
+        Circle().stroke(.white.opacity(0.12), lineWidth: 10).frame(width: 92, height: 92)
+        VStack(alignment: .leading, spacing: 10) {
+          SkeletonLine(width: 130, height: 22, onNavy: true)
+          SkeletonLine(height: 12, onNavy: true)
+          SkeletonLine(width: 140, height: 12, onNavy: true)
+        }
+      }
+      .padding(20)
+      .background(Brand.nightMiddle, in: .rect(cornerRadius: 28, style: .continuous))
+      ForEach(0..<3, id: \.self) { _ in
+        VStack(alignment: .leading, spacing: 14) {
+          SkeletonHeader()
+          SkeletonCard(height: 140)
         }
       }
     }
-    .shimmering()
-    .padding(.horizontal, 20)
-    .padding(.top, 12)
-    .frame(maxWidth: 700)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    .background(Palette.canvas)
-    .accessibilityHidden(true)
+    .padding(.top, 20)
   }
 }
+
+struct InvestorSkeleton: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 20) {
+      HStack(spacing: 16) {
+        Circle().fill(.quaternary).frame(width: 72, height: 72)
+        VStack(alignment: .leading, spacing: 10) {
+          SkeletonLine(width: 120, height: 22)
+          SkeletonLine(width: 150, height: 14)
+        }
+      }
+      .padding(.top, 8)
+      HStack(spacing: 10) {
+        ForEach(0..<3, id: \.self) { _ in SkeletonCard(height: 70, cornerRadius: 16) }
+      }
+      SkeletonCard(height: 300)
+    }
+  }
+}
+
+struct FlockDetailSkeleton: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 20) {
+      HStack(spacing: 14) {
+        RoundedRectangle(cornerRadius: 15, style: .continuous).fill(.quaternary).frame(width: 54, height: 54)
+        VStack(alignment: .leading, spacing: 10) {
+          SkeletonLine(width: 90, height: 20)
+          SkeletonLine(width: 160, height: 12)
+        }
+      }
+      .padding(.top, 8)
+      SkeletonCard(height: 180)
+      VStack(spacing: 0) {
+        ForEach(0..<3, id: \.self) { _ in SkeletonRow() }
+      }
+      .background(Palette.card, in: .rect(cornerRadius: 24, style: .continuous))
+      SkeletonCard(height: 160)
+    }
+  }
+}
+
+// MARK: - Shimmer
 
 extension View {
   /// A soft light sweeping across, so a placeholder reads as "loading", not "empty".
@@ -87,17 +276,17 @@ private struct Shimmer: ViewModifier {
       .overlay {
         if !reduceMotion {
           GeometryReader { geometry in
-            LinearGradient(colors: [.clear, .white.opacity(0.12), .clear], startPoint: .leading, endPoint: .trailing)
-              .frame(width: geometry.size.width * 0.6)
-              .offset(x: phase * geometry.size.width * 1.6)
+            LinearGradient(colors: [.clear, .white.opacity(0.10), .clear], startPoint: .leading, endPoint: .trailing)
+              .frame(width: geometry.size.width * 0.5)
+              .offset(x: phase * geometry.size.width * 1.5)
           }
-          .mask(content)
           .allowsHitTesting(false)
+          .blendMode(.plusLighter)
         }
       }
       .onAppear {
         guard !reduceMotion else { return }
-        withAnimation(.linear(duration: 1.3).repeatForever(autoreverses: false)) { phase = 1 }
+        withAnimation(.linear(duration: 1.4).repeatForever(autoreverses: false)) { phase = 1 }
       }
   }
 }

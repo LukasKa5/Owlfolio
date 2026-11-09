@@ -33,7 +33,17 @@ struct HomeView: View {
     if HomeView.forcesFoldable { return true }
     return hinge.isFoldable && isLandscape && (hinge.isInDeskPose || (widthClass == .compact && heightClass == .compact))
   }
-  @State private var period: ChartPeriod = .preset(.day)
+  @State private var period: ChartPeriod = HomeView.startPeriod
+
+  /// Development only: `-homePeriod 1mo` opens Home's chart on that range, for screenshots.
+  private static var startPeriod: ChartPeriod {
+    #if DEBUG
+    let arguments = ProcessInfo.processInfo.arguments
+    if let index = arguments.firstIndex(of: "-homePeriod"), arguments.indices.contains(index + 1),
+       let range = ChartRange(rawValue: arguments[index + 1]) { return .preset(range) }
+    #endif
+    return .preset(.day)
+  }
   @Environment(\.requestReview) private var requestReview
 
   private var summary: PortfolioSummary {
@@ -240,7 +250,7 @@ struct HomeView: View {
 
   /// What Dippy says under the chart: the market's moment and the user's closest plan or biggest mover.
   private func status(for summary: PortfolioSummary) -> DippyStatus {
-    let leader = summary.positions.max { abs($0.quote.change) < abs($1.quote.change) }
+    let leader = summary.positions.max { $0.quote.change < $1.quote.change }
       .map { DippyStatus.Mover(symbol: $0.holding.symbol, change: $0.quote.change) }
     let closest = summary.nearestAlerts.first.flatMap { alert in
       quotes[alert.symbol].flatMap { quote in

@@ -37,15 +37,4 @@ struct PortfolioComparison: Hashable {
     guard let theirs = theirs.yearReturn, let mine = mine.yearReturn else { return nil }
     return theirs - mine
   }
-
-  /// The members whose mix is most like yours, most alike first. Your own shared portfolio is left out.
-  static func twins(of mine: FlockPortfolio, among portfolios: [FlockPortfolio], limit: Int = 3) -> [PortfolioComparison] {
-    portfolios
-      .filter { $0.installID != mine.installID && $0.positions.count >= FlockInsights.minimumHoldings }
-      .map { PortfolioComparison(mine: mine, theirs: $0) }
-      .filter { $0.overlap > 0.05 }
-      .sorted { $0.overlap > $1.overlap }
-      .prefix(limit)
-      .map { $0 }
-  }
 }

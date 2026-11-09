@@ -40,7 +40,8 @@ struct DippyStatus: Equatable {
         return DippyStatus(text: String(localized: "\(closest.symbol) is just \(percent(closest.distance)) from your \(zone). Dippy has his eyes on it."), systemImage: "scope")
       }
       if let dayChange, dayChange >= 0.01 {
-        let lead = leader.map { String(localized: " \($0.symbol) leads with \(signed($0.change)).") } ?? ""
+        // Only a stock that's actually up can lead a green day.
+        let lead = leader.flatMap { $0.change > 0 ? String(localized: " \($0.symbol) leads with \(signed($0.change)).") : nil } ?? ""
         return DippyStatus(text: String(localized: "A green day, \(signed(dayChange)) so far.") + lead, systemImage: "sun.max.fill")
       }
       if let dayChange, dayChange <= -0.01 {

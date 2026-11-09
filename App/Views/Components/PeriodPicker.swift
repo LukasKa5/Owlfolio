@@ -19,8 +19,9 @@ struct PeriodPicker: View {
         } label: {
           Text(range.title)
             .font(.subheadline.weight(.semibold))
+            // Height gives the 44-point target; the width is shared, so seven choices fit a narrow screen
+            // (iPhone Duo's outer display) instead of pushing the whole page past its edges.
             .frame(maxWidth: .infinity, minHeight: 44)
-            .frame(minWidth: 44)
             .background(isSelected ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
             .contentShape(.rect)
         }
@@ -36,7 +37,6 @@ struct PeriodPicker: View {
           .lineLimit(1)
           .dipwiseScale(0.5)
           .frame(maxWidth: period.isCustom ? 140 : .infinity, minHeight: 44)
-          .frame(minWidth: 44)
           .padding(.horizontal, period.isCustom ? 8 : 0)
           .background(period.isCustom ? AnyShapeStyle(.white.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
           .contentShape(.rect)

@@ -29,7 +29,7 @@ struct FlockDetailView: View {
   private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.number.precision(.fractionLength(2))) }
 
   var body: some View {
-    SmoothLoad(heroHeight: 300) {
+    SmoothLoad(placeholder: FlockDetailSkeleton()) {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
         header

@@ -16,7 +16,7 @@ struct MarketMatchupView: View {
   @State private var matchup: MarketMatchup?
 
   var body: some View {
-    SmoothLoad(heroHeight: 420) {
+    SmoothLoad(placeholder: MatchupSkeleton()) {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if let matchup {
@@ -85,14 +85,10 @@ struct MarketMatchupView: View {
       }
       MatchupChart(points: matchup.points(span), marketName: shortName)
         .frame(height: 210)
-      Picker("Period", selection: $span) {
-        ForEach(MarketMatchup.Span.allCases.filter(matchup.isAvailable)) { Text($0.title).tag($0) }
-      }
-      .pickerStyle(.segmented)
+      PillPicker(selection: $span, options: MarketMatchup.Span.allCases.filter(matchup.isAvailable)) { $0.title }
     }
     .padding(18)
     .heroCardStyle()
-    .sensoryFeedback(.selection, trigger: span)
   }
 
   private func legendTile(title: String, value: Double, color: Color) -> some View {

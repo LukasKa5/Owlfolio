@@ -19,8 +19,6 @@ struct PortfolioView: View {
   @State private var showsLivePaywall = false
   /// Volatility, drawdown and beta over a year of prices, worked out once per price update, not on every redraw.
   @State private var cachedRisk: PortfolioRisk?
-  /// The members most like the user, worked out with the risk numbers rather than on every redraw.
-  @State private var twins: [PortfolioComparison] = []
   /// What each ETF in the portfolio holds, for "What You Really Own".
   @State private var fundHoldings: [String: ETFHoldings] = [:]
 
@@ -30,37 +28,11 @@ struct PortfolioView: View {
 
   private func money(_ value: Double) -> String { quotes.formatBase(value) }
 
-  /// The anonymous members whose mix is most like yours: how alike, and how their mix did. Tap one for the full
-  /// side-by-side, with what they own that you don't.
-  @ViewBuilder
-  private var twinsSection: some View {
-    if !twins.isEmpty {
-      VStack(alignment: .leading, spacing: 14) {
-        SectionHeader(title: "Portfolio Twins", subtitle: "Investors whose mix is most like yours") {
-          if !subscription.isPro { ProBadge() }
-        }
-        VStack(spacing: 0) {
-          ForEach(twins, id: \.theirs.installID) { twin in
-            NavigationLink {
-              InvestorView(id: twin.theirs.installID)
-            } label: {
-              TwinRow(comparison: twin)
-            }
-            .buttonStyle(.plain)
-            if twin.theirs.installID != twins.last?.theirs.installID {
-              Divider().padding(.leading, 72)
-            }
-          }
-        }
-        .cardStyle()
-        .proLocked(!subscription.isPro, message: "See who invests like you with Pro", feature: .investors)
-      }
-    }
-  }
+
 
   var body: some View {
     let summary = summary
-    SmoothLoad(heroHeight: 300) {
+    SmoothLoad(placeholder: PortfolioSkeleton()) {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if summary.hasPositions {
@@ -74,7 +46,6 @@ struct PortfolioView: View {
             if let profile = InvestorProfile.make(summary: summary, holdings: holdings, quotes: quotes.quotes, flock: flock.portfolios) {
               InvestorProfileCard(profile: profile)
             }
-            twinsSection
             allocationSection(summary)
             exposureSection(summary)
             riskSection(summary)
@@ -99,9 +70,7 @@ struct PortfolioView: View {
     .background(Palette.canvas)
     .task(id: RiskKey(updated: quotes.lastUpdated, count: holdings.count, currency: quotes.baseCurrency)) {
       cachedRisk = PortfolioRisk.make(summary: summary, benchmark: quotes[Benchmark.symbol])
-      twins = flock.twins(holdings: holdings, quotes: quotes.quotes)
     }
-    .onChange(of: flock.portfolios.count) { twins = flock.twins(holdings: holdings, quotes: quotes.quotes) }
     .task(id: period) {
       if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
     }
@@ -590,43 +559,4 @@ private struct RiskKey: Equatable {
   var updated: Date?
   var count: Int
   var currency: String
-}
-
-/// One portfolio twin: their owl, how alike you are, and how their mix did over a year.
-private struct TwinRow: View {
-  var comparison: PortfolioComparison
-
-  var body: some View {
-    let theirs = comparison.theirs
-    HStack(spacing: 14) {
-      InvestorAvatar(investor: FlockInvestor(portfolio: theirs, moves: []), size: 42)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(theirs.nickname)
-          .font(.headline)
-        Text("\(comparison.overlap.formatted(.percent.precision(.fractionLength(0)))) alike · \(comparison.onlyTheirs.count) stocks you don't own")
-          .font(.subheadline)
-          .foregroundStyle(Palette.secondaryText)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      Spacer(minLength: 8)
-      if let yearReturn = theirs.yearReturn {
-        VStack(alignment: .trailing, spacing: 2) {
-          Text(yearReturn, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
-            .font(.headline.monospacedDigit())
-            .foregroundStyle(yearReturn >= 0 ? Palette.gain : Palette.loss)
-          Text("12 months")
-            .font(.caption)
-            .foregroundStyle(Palette.secondaryText)
-        }
-      }
-      Image(systemName: "chevron.forward")
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
-        .accessibilityHidden(true)
-    }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 12)
-    .contentShape(.rect)
-    .accessibilityElement(children: .combine)
-  }
 }

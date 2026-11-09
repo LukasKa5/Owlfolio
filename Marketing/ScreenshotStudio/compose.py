@@ -1185,7 +1185,7 @@ def iphone_story(raw, raw_dir):
     story.title(4, "Is the crowd\n*scared or greedy?*", 170)
     night_gauge(story, 4, raw_dir)
 
-    page(5, "*28* alerts,\nin plain words.", raw("iphone-plan-smart"), "blush")
+    page(5, "Are you beating\nthe *market*?", raw("iphone-matchup"), "look-down")
     page(6, "I live on your\n*Home Screen*.", fill_black_bottom(raw("iphone-home-widgets")), "look-down", owl_side=-1)
 
     # 9 · Apple Watch on its own: big, with its band running off the page, the app filling the display.
@@ -1209,7 +1209,7 @@ def iphone_story(raw, raw_dir):
     paste_clipped(story.canvas, sleeper, round(x(8, W / 2 - sleeper.width / 2)), sleeper_top)
     sleepy_zs(story.canvas, x(8, W / 2 + 400), sleeper_top - 110, unit=1.4)
 
-    frames = story.frames(["01-meet-dippy", "02-buy-zone", "03-odds", "04-alert", "05-flock", "06-smart-alerts",
+    frames = story.frames(["01-meet-dippy", "02-buy-zone", "03-odds", "04-alert", "05-flock", "06-you-vs-market",
                            "07-widgets", "08-apple-watch", "09-sleep-well"])
     return frames, story.canvas
 

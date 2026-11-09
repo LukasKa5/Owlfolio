@@ -16,7 +16,7 @@ struct InvestorView: View {
   private var isPro: Bool { subscription.isPro }
 
   var body: some View {
-    SmoothLoad(heroHeight: 120) {
+    SmoothLoad(placeholder: InvestorSkeleton()) {
     ScrollView {
       if let investor = flock.investor(id) {
         VStack(alignment: .leading, spacing: 20) {
