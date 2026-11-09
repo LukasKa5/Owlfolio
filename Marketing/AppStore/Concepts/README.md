@@ -24,6 +24,8 @@ Render: `python3 ScreenshotStudio/story_sets.py ScreenshotStudio/Raw AppStore/Co
 
 - **E2 · Editorial Forest** (`E2-Editorial-Forest-10`, `preview-E2-Editorial-Forest-10.png`): the Editorial direction finished: Dippy's forest and the icon's night unbroken across all ten, headlines alone (no labels), one device per image turned gently and never cut, Dippy only on device edges where he covers nothing, the promises once. Render: `python3 ScreenshotStudio/editorial.py ScreenshotStudio/Raw AppStore/Concepts`
 
+- **F · Playful** (`F-Playful-10`, `preview-F-Playful-10.png`): Dippy as a friend, using the seams between images. He peeks over his phone to say hi; a giant Dippy rises from the trees across images 2 and 3, eyes on your buy zone; the real notification is his speech bubble; he gets excited about the odds; he peeks out from behind the phone ("We are! +41.6 points."); a whole flock of owls looks up at the crowd's mood; he flies across the seam from the Home Screen to the iPad; he stands on your watch; he sleeps under the moon. Every screen stays whole. Render: `python3 ScreenshotStudio/playful.py ScreenshotStudio/Raw AppStore/Concepts`
+
 ## Recommendation
 
 - **First three images:** use **C · Dippy's Day** for the first image, then **B · Big Numbers** for the next two (66% odds and +41.6 vs the S&P 500). Most people only see the first three in search: Dippy makes them stop, and the numbers make them believe.
