@@ -11,6 +11,13 @@ Render them again with `python3 ScreenshotStudio/concepts.py ScreenshotStudio/Ra
 | **C** | **Dippy's Day**: one day from sunrise to midnight across the set, no phones, Dippy holding the app's real cards | Duolingo, Gentler Streak (Apple Design Award) | Personality, shareability, remembering the brand; the strongest fit for Delight and Fun | Shows less of the full app; best paired with an App Preview video |
 | **D** | **Carousel**: one ribbon of screens gliding through the set, the next screen already sliding in across each edge | Halide, Craft, Apple's own feature carousels | Connection: swiping feels like scrolling the app | The closest to the current set; the least surprising |
 
+## Full sets (10 images each)
+
+- **A2 · Color Pop** (`A2-Color-Pop-10`, `preview-A2-Color-Pop-10.png`): the app's own colors (mint, the header's teal, amber, red) at the top of each image, settling into the same navy night and Dippy's forest along the bottom, unbroken across all ten. It covers iPhone, a floating Flock card, iPad, iPhone Duo in Desk Mode and Apple Watch, and ends in the night with the promises and Dippy asleep.
+- **C2 · Dippy's Day** (`C2-Dippys-Day-10`, `preview-C2-Dippys-Day-10.png`): the header video's day and night as a set. It uses the video's teal day, long dusk and navy night skies and the same forest recolored the same way, with the sun rising, at noon and setting, the stars coming out, and the full moon. It runs from 7:30 coffee to 23:00 bedtime: buy zone, odds, the flock, the alert, the market, widgets, Desk Mode, the watch and sleep.
+
+Render: `python3 ScreenshotStudio/story_sets.py ScreenshotStudio/Raw AppStore/Concepts`
+
 ## Recommendation
 
 - **First three images:** use **C · Dippy's Day** for the first image, then **B · Big Numbers** for the next two (66% odds and +41.6 vs the S&P 500). Most people only see the first three in search: Dippy makes them stop, and the numbers make them believe.
