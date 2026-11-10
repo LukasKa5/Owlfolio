@@ -46,29 +46,52 @@ def outlined(canvas, shape, fill_layer):
     canvas.alpha_composite(fill_layer)
 
 
-def speech(canvas, text, x, y, tip, max_width=560, size=56):
-    """Dippy's speech bubble: white, rounded, a tail to his head. (x, y) is its top-left corner."""
+def speech(canvas, text, x, y, tip, max_width=440, size=60):
+    """Dippy's speech bubble in the set's own style: the mint of the promise pills, the app's ink, the rounded heavy
+    type of the headlines, a soft shadow, and a short tail to his head. (x, y) is its top-left corner."""
     draw = ImageDraw.Draw(canvas)
     f = C.font(C.ROUNDED, size, "Heavy")
-    lines = C.balanced(draw, text, f, max_width)
-    w = round(max(draw.textlength(line, font=f) for line in lines) + 84)
-    lh = round(size * 1.18)
-    h = round(len(lines) * lh + 52)
-    bx = min(max(tip[0], x + 70), x + w - 70)
+    lines = text.split("\n") if "\n" in text else C.balanced(draw, text, f, max_width)
+    w = round(max(draw.textlength(line, font=f) for line in lines) + 96)
+    lh = round(size * 1.14)
+    h = round(len(lines) * lh + 58)
+    bx = min(max(tip[0], x + 80), x + w - 80)
     base_y = y + h if tip[1] > y + h else y
     shape = Image.new("L", canvas.size, 0)
     sd = ImageDraw.Draw(shape)
-    sd.rounded_rectangle((x, y, x + w, y + h), radius=46, fill=255)
-    sd.polygon([(bx - 38, base_y), (bx + 38, base_y), tip], fill=255)
+    sd.rounded_rectangle((x, y, x + w, y + h), radius=min(56, h // 2), fill=255)
+    sd.polygon([(bx - 34, base_y - 2), (bx + 34, base_y - 2), tip], fill=255)
     shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    shadow.paste((0, 0, 0, 120), (0, 0), shape)
-    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(20)), (0, 14))
-    fill = Image.new("RGBA", canvas.size, WHITE + (255,))
+    shadow.paste((0, 0, 0, 130), (0, 0), shape)
+    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(22)), (0, 16))
+    fill = Image.new("RGBA", canvas.size, MINT + (255,))
     fill.putalpha(shape)
     canvas.alpha_composite(fill)
     for i, line in enumerate(lines):
         lw = draw.textlength(line, font=f)
-        draw.text((x + (w - lw) / 2, y + 22 + i * lh), line, font=f, fill=INK)
+        draw.text((x + (w - lw) / 2, y + 26 + i * lh), line, font=f, fill=INK)
+
+
+def macbook(screen, width):
+    """A MacBook seen from the front: the black lid with the screen, the notch, and the aluminium base."""
+    k = width / 1200
+    lid_w, lid_h = round(1100 * k), round(700 * k)
+    border = round(22 * k)
+    lid = Image.new("RGBA", (lid_w, lid_h), (0, 0, 0, 0))
+    ImageDraw.Draw(lid).rounded_rectangle((0, 0, lid_w - 1, lid_h - 1), radius=round(40 * k), fill=(14, 15, 18, 255))
+    inner = (lid_w - border * 2, lid_h - border * 2)
+    shot = screen.convert("RGB").resize(inner, Image.LANCZOS).convert("RGBA")
+    shot.putalpha(C.rounded_mask(inner, round(14 * k)))
+    lid.alpha_composite(shot, (border, border))
+    ImageDraw.Draw(lid).rounded_rectangle((lid_w / 2 - 60 * k, border - 2, lid_w / 2 + 60 * k, border + 18 * k), radius=round(8 * k), fill=(14, 15, 18, 255))
+    base_h = round(40 * k)
+    base = C.vertical_gradient((round(width), base_h), [(0, (214, 216, 222)), (0.5, (176, 178, 186)), (1, (120, 122, 130))])
+    base.putalpha(C.rounded_mask(base.size, round(18 * k)))
+    ImageDraw.Draw(base).rounded_rectangle((width / 2 - 110 * k, 0, width / 2 + 110 * k, 12 * k), radius=round(6 * k), fill=(150, 152, 160, 255))
+    out = Image.new("RGBA", (round(width), lid_h + base_h - round(4 * k)), (0, 0, 0, 0))
+    out.alpha_composite(lid, (round((width - lid_w) / 2), 0))
+    out.alpha_composite(base, (0, lid_h - round(4 * k)))
+    return out
 
 
 def medallion(raw_dir, pose, diameter):
@@ -155,8 +178,9 @@ def magnified_dippy(raw_dir, screen, spot, owl_box, diameter, zoom):
     bx0, by0, bx1, by1 = owl_box
     scale = d / side
     cover = Image.new("L", view.size, 0)
-    ImageDraw.Draw(cover).ellipse(((bx0 - spot[0] + side / 2) * scale - 10 * k, (by0 - spot[1] + side / 2) * scale - 10 * k,
-                                   (bx1 - spot[0] + side / 2) * scale + 10 * k, (by1 - spot[1] + side / 2) * scale + 6 * k), fill=255)
+    ImageDraw.Draw(cover).rounded_rectangle(((bx0 - spot[0] + side / 2) * scale - 22 * k, (by0 - spot[1] + side / 2) * scale - 18 * k,
+                                             (bx1 - spot[0] + side / 2) * scale + 22 * k, (by1 - spot[1] + side / 2) * scale + 26 * k),
+                                            radius=60 * k, fill=255)
     navy = view.getpixel((20 * k, d - 20 * k))
     view.paste(navy, (0, 0), cover.filter(ImageFilter.GaussianBlur(6 * k)))
     waving = K.owl(raw_dir, "wave", round((by1 - by0) * scale * 1.12))
@@ -324,7 +348,7 @@ def playful(raw_dir):
 
     # 1 · Hi, I'm Dippy: a magnifier right over the Dippy on his chart, and in it he waves.
     end = headline(0, "Hi, I'm *Dippy.*", 210, 190)
-    subline(0, "Your stock-watching owl.", end + 10, 70)
+    subline(0, "Your stock-watching owl.", end + 6, 88)
     home = get("iphone-home")
     bezel = C.Bezel("iphone-18-pro-max")
     device, k = bezel.device(home, 1700)
@@ -338,7 +362,7 @@ def playful(raw_dir):
     lx_ = pad + left_b * k + spot[0] * sx
     ly_ = pad + top_b * k + spot[1] * sx
     C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
-    put(K.rotated(layer, -3), gx(0, W / 2), 1930)
+    put(K.rotated(layer, -3), gx(0, W / 2), 1800)
 
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone, the giant Dippy's eyes on it.
     headline(1, "Tell me where\nyou'd *buy.*")
@@ -356,35 +380,43 @@ def playful(raw_dir):
     lifted(3, get("iphone-odds"), (60, 383, 1260, 2226), 84, 1.08, -4, center)
     plain = K.phone(get("iphone-odds"), 1640)
     E.perch_on(canvas, raw_dir, "surprise", (gx(3, center[0]), center[1]), plain.size, -4, along=0.24, height=280)
-    speech(canvas, "66% chance? I like it!", gx(3, 790), 600, (gx(3, 730), 830), max_width=380)
+    speech(canvas, "66% chance?\nI like it!", gx(3, 800), 620, (gx(3, 720), 790), max_width=420)
 
     # 5 · You vs the market lifted out; Dippy leans out from behind the phone, blushing.
     headline(4, "Are you beating\nthe *market?*")
     peek = K.rotated(owl("blush", 740), -16)
     canvas.alpha_composite(peek, (round(gx(4, 950) - peek.width / 2), 1160))
-    lifted(4, get("iphone-matchup"), (60, 408, 1260, 1926), 84, 1.08, 4, (520, 1800))
-    speech(canvas, "We are! +41.6 points.", gx(4, 640), 660, (gx(4, 1030), 1180), max_width=420)
+    lifted(4, get("iphone-matchup"), (60, 408, 1260, 1926), 84, 1.08, 4, (500, 1840))
+    speech(canvas, "We are!\n+41.6 points.", gx(4, 780), 820, (gx(4, 1010), 1220), max_width=400)
 
     # 6 · The crowd: the investors card lifted out, large; the rest of the screen as it is.
     headline(5, "Is the crowd\n*scared or greedy?*", size=160)
     lifted(5, get("iphone-flock"), (60, 528, 1260, 1624), 84, 1.2, -3, (W / 2, 1700), height=1620)
 
-    # 7 · A Home Screen laid out like a real one, Dippy taking off toward the iPad.
+    # 7 · A Home Screen laid out like a real one; Dippy hops toward the watch, his feet already over the edge.
     headline(6, "Always on your\n*Home Screen.*", size=168)
     plain, turned = phone(realistic_home(raw), 1640, -4)
-    put(turned, gx(6, 540), 1840)
-    flyer = owl("wings", 480)
-    canvas.alpha_composite(flyer, (round(gx(7, 0) - flyer.width / 2), 640))
+    put(turned, gx(6, 500), 1880)
+    hopper = K.rotated(owl("look-right", 560), 28)
+    canvas.alpha_composite(hopper, (round(gx(7, 0) - hopper.width * 0.8), 640))
 
-    # 8 · iPad, where he's landing.
-    headline(7, "Everything,\n*big on iPad.*")
-    tablet, _ = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 1400)
-    put(K.rotated(tablet, -4), gx(7, 700), 1920)
-
-    # 9 · The watch app's own first screen, Dippy saying good morning.
-    headline(8, "Right on\nyour *wrist.*")
+    # 8 · The watch app's own first screen, Dippy saying good morning.
+    headline(7, "Right on\nyour *wrist.*")
     wrist, _ = C.Bezel("watch-series-11").device(watch_home(raw), 1760)
-    put(K.rotated(wrist, -5), gx(8, W / 2), 1800)
+    put(K.rotated(wrist, -5), gx(7, W / 2 + 40), 1820)
+
+    # 9 · Every device at once: the Mac behind, iPad, iPhone and watch in front, Dippy on the Mac.
+    headline(8, "One owl,\n*every device.*")
+    mac_screen = raw("mac-home").convert("RGB").crop((290, 0, 2360, 1344))
+    laptop = macbook(mac_screen, 1180)
+    put(laptop, gx(8, W / 2), 1260)
+    C.perch(canvas, raw_dir, "wink", gx(8, W / 2 + 380), 1260 - laptop.height / 2 + 6, 250)
+    tablet, _ = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 940)
+    put(K.rotated(tablet, 3), gx(8, 400), 2120)
+    small_phone = K.phone(get("iphone-home"), 900)
+    put(K.rotated(small_phone, -4), gx(8, 1010), 2130)
+    watch_small, _ = C.Bezel("watch-series-11").device(watch_home(raw), 480)
+    put(K.rotated(watch_small, -5), gx(8, 680), 2480)
 
     # 10 · Asleep under the moon, the promises once.
     headline(9, "Sleep well.\n*I'm on watch.*", size=170)
