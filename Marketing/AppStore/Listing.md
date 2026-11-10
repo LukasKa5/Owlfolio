@@ -120,11 +120,11 @@ One set per device, all in the same world: Dippy's forest under the icon's navy 
 | 4 | See the odds before you buy. | The odds card lifted out; "66% chance? I like it!" |
 | 5 | Are you beating the market? | The 5-year comparison lifted out; Dippy peeks from behind: "We are! +41.6 points." |
 | 6 | Is the crowd scared or greedy? | The Flock's investors card lifted out; owl eyes in the trees |
-| 7 | Always on your Home Screen. | A real-looking Home Screen with widgets and apps; Dippy hops toward the next image |
-| 8 | One owl, every device. | Mac, iPad, iPhone and Apple Watch; Dippy lands from image 7 |
+| 7 | Always on your Home Screen. | A real-looking Home Screen with widgets and apps; Dippy on the phone's corner, looking on |
+| 8 | One owl, every device. | Mac, iPad, iPhone and Apple Watch; Dippy winking on the MacBook |
 | 9 | Sleep well. I'm on watch. | No login · No ads · Any broker; Dippy asleep under the moon |
 
-Images 2–3 and 7–8 share Dippy across the seam, so keep them in this order.
+Images 2 and 3 share the giant Dippy across their seam, so keep them in this order. The App Store shows a gap between screenshots, so nothing else crosses an edge.
 
 ### iPad 13-inch (`iPad-13/`, 2064 × 2752)
 
@@ -132,11 +132,11 @@ Hi, I'm Dippy · Tell me where you'd buy · It dipped! I'll alert you · See the
 
 ### Mac (`Mac-2880x1800/`)
 
-Hi, I'm Dippy, always on your Mac's screen (the menu bar panel open) · Tell me where you'd buy · See the odds before you buy · Is the crowd scared or greedy? · Are you beating the market? · Sleep well. Every window is a real capture of the Mac app (`Raw/macreal-*.png`, taken with `screencapture -l` from the debug build launched with `-demoPortfolio -previewPro YES -marketingDate 2026-10-13 -appearanceMode light`), and the card that matters on each is lifted out of its own place, larger.
+Hi, I'm Dippy, always on your Mac's screen (the menu bar panel open) · Tell me where you'd buy · See the odds before you buy · Is the crowd scared or greedy? · Are you beating the market? · One owl, every device · Sleep well. Every window is a real capture of the Mac app (`Raw/macreal-*.png`, taken with `screencapture -l` from the debug build launched with `-demoPortfolio -previewPro YES -marketingDate 2026-10-13 -appearanceMode light`), and the card that matters on each is lifted out of its own place, larger.
 
 ### iPhone Duo (`iPhone-Duo-2007x2853/`, `iPhone-Duo-1398x2034/`)
 
-Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (Dippy sitting on the folded Duo) · It dipped! (outer display) · See the odds · Is the crowd scared or greedy? · Sleep well. The wording says "made for it" rather than "best", because Apple asks not to make claims that can't be verified.
+Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (Dippy sitting on the folded Duo) · It dipped! (outer display) · See the odds · Is the crowd scared or greedy? · One owl, every device · Sleep well. The wording says "made for it" rather than "best", because Apple asks not to make claims that can't be verified.
 
 ### Apple Watch Series 11 (`AppleWatch-Series-11/`, 416 × 496)
 

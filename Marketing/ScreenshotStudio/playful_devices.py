@@ -178,7 +178,7 @@ def mac_window(raw_dir, name, width, lift=None, scale=1.14, radius=46):
 
 def mac(raw_dir):
     raw = Path(raw_dir)
-    s = Set(raw_dir, (2880, 1800), 6, 760)
+    s = Set(raw_dir, (2880, 1800), 7, 760)
     W, H = s.W, s.H
     TOP = 480
 
@@ -222,13 +222,28 @@ def mac(raw_dir):
     s.headline(4, "Are you beating the *market?*", 110, 128)
     peek = K.rotated(s.owl("blush", 560), -16)
     s.canvas.alpha_composite(peek, (round(s.gx(4, 2520) - peek.width / 2), 700))
-    layer, pad, size, _ = mac_window(raw, "matchup", 1940, (503, 68, 1823, 1050), scale=1.1)
+    layer, pad, size, _ = mac_window(raw, "matchup", 1940, (647, 172, 1967, 1154), scale=1.1)
     center = (s.gx(4, W / 2 - 160), TOP + size[1] / 2)
     s.put(layer, *center)
     s.bubble("We are!\n+48 points.", s.gx(4, 2060), TOP + 120, (s.gx(4, 2420), 760))
 
-    # 6 · Sleep well.
-    i = 5
+    # 6 · Every device: the MacBook in the middle with Dippy on its lid, iPad, iPhone and watch beside it.
+    s.headline(5, "One owl, *every device.*", 110, 128)
+    mac_shot = Image.open(raw / "macreal-home.png").convert("RGB")
+    laptop = P.macbook(mac_shot, 1420)
+    lc = (s.gx(5, 1120), 500 + laptop.height / 2)
+    s.put(laptop, *lc)
+    C.perch(s.canvas, raw_dir, "wink", s.gx(5, 1120 - 480), 500 + 8, 180)
+    graw = C.Raw(raw)
+    tablet = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(graw("ipad-home")), 1060)[0]
+    s.put(K.rotated(tablet, 3), s.gx(5, 2160), 1120)
+    phone = K.phone(K.screens(raw)[0]("iphone-home"), 860)
+    s.put(K.rotated(phone, -4), s.gx(5, 2560), 1220)
+    watch, _ = C.Bezel("watch-series-11").device(P.watch_home(graw), 460)
+    s.put(K.rotated(watch, -5), s.gx(5, 1880), 1470)
+
+    # 7 · Sleep well.
+    i = 6
     s.headline(i, "Sleep well. *I'm on watch.*", 120, 140)
     C.promises(s.canvas, s.gx(i, W / 2), 340, ["No login", "No ads", "Any broker"], unit=1.5)
     C.full_moon(s.canvas, s.gx(i, W - 300), 640, 80)
@@ -241,7 +256,7 @@ def mac(raw_dir):
 
 def duo(raw_dir):
     raw = C.Raw(raw_dir)
-    s = Set(raw_dir, (2007, 2853), 6, 1500)
+    s = Set(raw_dir, (2007, 2853), 7, 1500)
     W, H = s.W, s.H
     inner = lambda name, height: C.Bezel("iphone-duo-inner-portrait").device(raw(name), round(height))[0]
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]
@@ -285,8 +300,21 @@ def duo(raw_dir):
     device = inner("duo-inner-flock", 1880)
     s.put(K.rotated(device, 3), s.gx(4, W / 2), 1760)
 
-    # 6 · Sleep well.
-    s.promises_and_sleep(5, 210, 740, 1450, (W - 260, 1240))
+    # 6 · Every device: the Mac at the back with Dippy on its lid, iPad, the open Duo and the watch in front.
+    s.headline(5, "One owl,\n*every device.*", 190, 200)
+    mac_screen = raw("mac-home").convert("RGB").crop((290, 0, 2360, 1344))
+    laptop = P.macbook(mac_screen, 1560)
+    s.put(laptop, s.gx(5, W / 2), 1420)
+    C.perch(s.canvas, raw_dir, "wink", s.gx(5, W / 2 - 560), 1420 - laptop.height / 2 + 8, 220)
+    tablet = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 1150)[0]
+    s.put(K.rotated(tablet, 3), s.gx(5, W / 2 - 360), 2200)
+    open_duo = inner("duo-inner-home", 1080)
+    s.put(K.rotated(open_duo, -4), s.gx(5, W / 2 + 470), 2220)
+    watch, _ = C.Bezel("watch-series-11").device(P.watch_home(raw), 540)
+    s.put(K.rotated(watch, -5), s.gx(5, W / 2 + 70), 2500)
+
+    # 7 · Sleep well.
+    s.promises_and_sleep(6, 210, 740, 1450, (W - 260, 1240))
     return s.frames()
 
 

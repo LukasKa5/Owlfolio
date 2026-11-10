@@ -13,6 +13,8 @@ struct HomeView: View {
   @AppStorage(AlertSettings.showsBriefKey) private var showsBrief = true
   @AppStorage(AlertSettings.briefHiddenDayKey) private var briefHiddenDay = ""
   @State private var showsAddStock = Router.startSheet == "add"
+  /// Development only: `-show matchup` opens You vs the Market inside Home, for screenshots.
+  @State private var showsMatchup = Router.startSheet == "matchup"
   @State private var showsAddPosition = false
   @State private var showsImport = false
   @State private var showsDesk = false
@@ -168,6 +170,7 @@ struct HomeView: View {
         }
       }
       .dipwiseCover(isPresented: $router.showsBrief) { DailyBriefView() }
+      .navigationDestination(isPresented: $showsMatchup) { MarketMatchupView() }
       .navigationDestination(for: String.self) { symbol in
         StockDetailView(symbol: symbol)
       }

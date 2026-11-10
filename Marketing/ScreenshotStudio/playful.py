@@ -406,26 +406,21 @@ def playful(raw_dir):
     headline(5, "Is the crowd\n*scared or greedy?*", size=160)
     lifted(5, get("iphone-flock"), (60, 528, 1260, 1624), 84, 1.2, -3, (W / 2, 1700), height=1620)
 
-    # 7 → 8 · From the Home Screen to every device: Dippy hops across the seam, his head still in 7 and his feet
-    # landing on the MacBook's lid in 8.
+    # 7 · The Home Screen, Dippy sitting on the phone's corner, looking on toward every device. App Store pages
+    # put a gap between screenshots, so he stays whole inside this image.
     headline(6, "Always on your\n*Home Screen.*", size=168)
     plain, turned = phone(realistic_home(raw), 1640, -4)
     put(turned, gx(6, 560), 1880)
+    E.perch_on(canvas, raw_dir, "look-right", (gx(6, 560), 1880), plain.size, -4, along=0.8, height=300)
 
+    # 8 · Every device: the Mac at the back with Dippy winking on top, iPad, iPhone and watch in front.
     headline(7, "One owl,\n*every device.*")
     mac_screen = raw("mac-home").convert("RGB").crop((290, 0, 2360, 1344))
     laptop = macbook(mac_screen, 1180)
     mac_center = (gx(7, W / 2 + 30), 1470)
     put(laptop, *mac_center)
     lid_top = mac_center[1] - laptop.height / 2
-    import math
-    angle, size = 34, 500
-    hopper = K.rotated(owl("look-right", size), angle)
-    a = math.radians(angle)
-    feet = (hopper.width / 2 + size / 2 * math.sin(a), hopper.height / 2 + size / 2 * math.cos(a))
-    # Only his feet cross into image 8; his body and both eyes stay in image 7.
-    target = (gx(7, 34), lid_top + 6)
-    canvas.alpha_composite(hopper, (round(target[0] - feet[0]), round(target[1] - feet[1])))
+    C.perch(canvas, raw_dir, "wink", gx(7, W / 2 + 400), lid_top + 6, 250)
     tablet, _ = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 900)
     put(K.rotated(tablet, 3), gx(7, 400), 2260)
     small_phone = K.phone(get("iphone-home"), 860)
