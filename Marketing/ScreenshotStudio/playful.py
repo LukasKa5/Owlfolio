@@ -19,14 +19,14 @@ Usage: python3 playful.py Raw ../AppStore/Concepts
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import compose as C
 import concepts as K
 import editorial as E
 
 W, H = 1320, 2868
-COUNT = 10
+COUNT = 9
 MINT = (47, 230, 160)
 WHITE = (255, 255, 255)
 NAVY = (11, 26, 46)
@@ -221,11 +221,24 @@ def realistic_home(raw):
     """A Home Screen laid out on iOS's own grid: the portfolio widget on top, two rows of apps, a small Dipwise widget
     beside two more apps, a last row, page dots and the dock, on the capture's own wallpaper."""
     source = raw("iphone-home-widgets").convert("RGB")
-    screen = source.copy()
-    # Clear everything below the status bar back to the wallpaper, sampled from the capture's own empty edge.
-    wall = source.crop((0, 0, 40, source.height)).resize((1, source.height)).resize(source.size)
-    screen.paste(wall.crop((0, 150, source.width, source.height)), (0, 150))
-    screen = screen.convert("RGBA")
+    # One wallpaper from top to bottom: the capture's own four corner colors blended smoothly, so the status bar and
+    # the rest are the same sky with no band between them.
+    corners = [source.getpixel(p) for p in ((24, 170), (1296, 170), (24, 2840), (1296, 2840))]
+    small = Image.new("RGB", (2, 2))
+    small.putdata(corners)
+    screen = small.resize((source.width, source.height), Image.BILINEAR).convert("RGBA")
+    # The status bar's clock and icons back on top, taken from the capture by their brightness and the green battery.
+    bar = source.crop((0, 0, source.width, 150))
+    r, g, b = bar.split()
+    lum = bar.convert("L")
+    bright = Image.eval(lum, lambda v: 255 if v > 175 else 0)
+    # The battery's green: strong green, little red.
+    battery = ImageChops.multiply(Image.eval(g, lambda v: 255 if v > 150 else 0), Image.eval(r, lambda v: 255 if v < 140 else 0))
+    mask = ImageChops.lighter(bright, battery)
+    mask = mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    glyphs = bar.convert("RGBA")
+    glyphs.putalpha(mask)
+    screen.alpha_composite(glyphs, (0, 0))
     xs = [117 + j * 300 for j in range(4)]
     size = 186
     label_font = C.font(C.TEXT, 34, "Medium")
@@ -362,7 +375,7 @@ def playful(raw_dir):
     lx_ = pad + left_b * k + spot[0] * sx
     ly_ = pad + top_b * k + spot[1] * sx
     C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
-    put(K.rotated(layer, -3), gx(0, W / 2), 1800)
+    put(K.rotated(layer, -3), gx(0, W / 2), 1700)
 
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone, the giant Dippy's eyes on it.
     headline(1, "Tell me where\nyou'd *buy.*")
@@ -393,43 +406,49 @@ def playful(raw_dir):
     headline(5, "Is the crowd\n*scared or greedy?*", size=160)
     lifted(5, get("iphone-flock"), (60, 528, 1260, 1624), 84, 1.2, -3, (W / 2, 1700), height=1620)
 
-    # 7 · A Home Screen laid out like a real one; Dippy hops toward the watch, his feet already over the edge.
+    # 7 → 8 · From the Home Screen to every device: Dippy hops across the seam, his head still in 7 and his feet
+    # landing on the MacBook's lid in 8.
     headline(6, "Always on your\n*Home Screen.*", size=168)
     plain, turned = phone(realistic_home(raw), 1640, -4)
-    put(turned, gx(6, 500), 1880)
-    hopper = K.rotated(owl("look-right", 560), 28)
-    canvas.alpha_composite(hopper, (round(gx(7, 0) - hopper.width * 0.8), 640))
+    put(turned, gx(6, 560), 1880)
 
-    # 8 · The watch app's own first screen, Dippy saying good morning.
-    headline(7, "Right on\nyour *wrist.*")
-    wrist, _ = C.Bezel("watch-series-11").device(watch_home(raw), 1760)
-    put(K.rotated(wrist, -5), gx(7, W / 2 + 40), 1820)
-
-    # 9 · Every device at once: the Mac behind, iPad, iPhone and watch in front, Dippy on the Mac.
-    headline(8, "One owl,\n*every device.*")
+    headline(7, "One owl,\n*every device.*")
     mac_screen = raw("mac-home").convert("RGB").crop((290, 0, 2360, 1344))
     laptop = macbook(mac_screen, 1180)
-    put(laptop, gx(8, W / 2), 1260)
-    C.perch(canvas, raw_dir, "wink", gx(8, W / 2 + 380), 1260 - laptop.height / 2 + 6, 250)
-    tablet, _ = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 940)
-    put(K.rotated(tablet, 3), gx(8, 400), 2120)
-    small_phone = K.phone(get("iphone-home"), 900)
-    put(K.rotated(small_phone, -4), gx(8, 1010), 2130)
-    watch_small, _ = C.Bezel("watch-series-11").device(watch_home(raw), 480)
-    put(K.rotated(watch_small, -5), gx(8, 680), 2480)
+    mac_center = (gx(7, W / 2 + 30), 1470)
+    put(laptop, *mac_center)
+    lid_top = mac_center[1] - laptop.height / 2
+    import math
+    angle, size = 30, 520
+    hopper = K.rotated(owl("look-right", size), angle)
+    a = math.radians(angle)
+    feet = (hopper.width / 2 + size / 2 * math.sin(a), hopper.height / 2 + size / 2 * math.cos(a))
+    target = (gx(7, 70), lid_top + 6)
+    canvas.alpha_composite(hopper, (round(target[0] - feet[0]), round(target[1] - feet[1])))
+    tablet, _ = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 900)
+    put(K.rotated(tablet, 3), gx(7, 400), 2260)
+    small_phone = K.phone(get("iphone-home"), 860)
+    put(K.rotated(small_phone, -4), gx(7, 1010), 2270)
+    watch_small, _ = C.Bezel("watch-series-11").device(watch_home(raw), 460)
+    put(K.rotated(watch_small, -5), gx(7, 690), 2590)
 
-    # 10 · Asleep under the moon, the promises once.
-    headline(9, "Sleep well.\n*I'm on watch.*", size=170)
-    C.promises_stacked(canvas, gx(9, W / 2), 700, ["No login", "No ads", "Any broker"])
-    C.full_moon(canvas, gx(9, W - 210), 1430, 96)
+    # 9 · Asleep under the moon, the promises once.
+    headline(8, "Sleep well.\n*I'm on watch.*", size=170)
+    C.promises_stacked(canvas, gx(8, W / 2), 700, ["No login", "No ads", "Any broker"])
+    C.full_moon(canvas, gx(8, W - 210), 1430, 96)
     sleeper = owl("sleep", 1300)
     top = H - round(sleeper.height * 0.74)
-    C.paste_clipped(canvas, sleeper, round(gx(9, W / 2) - sleeper.width / 2), top)
-    C.sleepy_zs(canvas, gx(9, W / 2 + 380), top - 140, unit=1.4)
+    C.paste_clipped(canvas, sleeper, round(gx(8, W / 2) - sleeper.width / 2), top)
+    C.sleepy_zs(canvas, gx(8, W / 2 + 380), top - 140, unit=1.4)
 
     return story.frames([f"{i + 1:02d}" for i in range(COUNT)])
 
 
 if __name__ == "__main__":
-    K.save(playful(Path(sys.argv[1])), Path(sys.argv[2]) / "F-Playful-10")
-    print("rendered Playful")
+    # The official iPhone set, in the three sizes App Store Connect takes.
+    raw_dir, out = Path(sys.argv[1]), Path(sys.argv[2])
+    shots = playful(raw_dir)
+    C.save(shots, out / "iPhone-6.9")
+    C.save(shots, out / "iPhone-6.5", size=(1284, 2778))
+    C.save(shots, out / "iPhone-6.3", size=(1206, 2622))
+    C.contact_sheet(shots, out / "preview-iphone.png", height=900)

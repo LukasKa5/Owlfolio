@@ -108,49 +108,46 @@ The app is translated into German, Spanish, French, Italian, Brazilian Portugues
 
 ## Screenshots
 
-**Mac (`Mac-2880x1800/`, 8 images, regenerate with `python3 Marketing/ScreenshotStudio/compose_mac.py Marketing/ScreenshotStudio/Raw Marketing/AppStore`):** the same forest, selling what a phone can't: the portfolio in the menu bar, two columns in a big window, keyboard shortcuts. Window contents are real captures of the Mac app with the demo portfolio and the sample Flock, like the iPhone set. The sidebar, window frame and menu bar are redrawn, because a window snapshot can't record macOS's glass; check them against the running app before upload.
+One set per device, all in the same world: Dippy's forest under the icon's navy night, centered white headlines with mint words, real screens kept whole, and Dippy as a friend on the devices' edges. Every device is Apple's own product bezel from `ScreenshotStudio/Bezels/`. U.S. English, dollars, New York time, and prices frozen on one day so every screen agrees. `preview-iphone.png`, `preview-ipad.png`, `preview-mac.png`, `preview-duo.png` and `preview-watch.png` show each set.
 
-The whole set lives in the header's world: one forest panorama at night runs under all ten images without a break, under the icon's navy sky with its faint lines and stars. The first image opens with the header's own line, "Your stock-watching owl.", with the moon as the "o". Where a card says it better than a phone (the odds, the Flock), the card stands on its own. The alert is drawn exactly as iOS shows it, and iPhone Duo stands upright on its edge like a bedside clock, labeled "The stock tracker made for iPhone Duo". The watch is Apple Watch Series 11 in silver with a black Sport Band, and the set ends with Dippy asleep under the moon, rising from the bottom edge like on the header. Every device is Apple's own product bezel from `ScreenshotStudio/Bezels/`, and the app's intro uses the same iPhone and Apple Watch. Stock logos come from Parqet's public logo service, with financialmodelingprep.com as a fallback; check both services' terms before launch.
+### iPhone (`iPhone-6.9/` 1320 × 2868, `iPhone-6.5/` 1284 × 2778, `iPhone-6.3/` 1206 × 2622)
 
-The captures show the app as it ships with the Flock live, using sample members. The Flock's iCloud container is connected; **before submitting, deploy its schema to Production in the CloudKit Console.** U.S. English, dollars, New York time, and prices and clocks frozen on one day so every screen agrees. `preview-iphone.png` and `preview-ipad.png` show each whole strip; `preview-watch.png` shows the watch set.
+| # | Headline | Shows |
+|---|---|---|
+| 1 | Hi, I'm Dippy. Your stock-watching owl. | Home, a magnifier on the Dippy sitting on the chart, waving |
+| 2 | Tell me where you'd buy. | The buy zone lifted out of the phone; a giant Dippy rises from the trees across images 2 and 3 |
+| 3 | It dipped! I'll alert you. 28 kinds of alerts | The real lock screen alert, big |
+| 4 | See the odds before you buy. | The odds card lifted out; "66% chance? I like it!" |
+| 5 | Are you beating the market? | The 5-year comparison lifted out; Dippy peeks from behind: "We are! +41.6 points." |
+| 6 | Is the crowd scared or greedy? | The Flock's investors card lifted out; owl eyes in the trees |
+| 7 | Always on your Home Screen. | A real-looking Home Screen with widgets and apps; Dippy hops toward the next image |
+| 8 | One owl, every device. | Mac, iPad, iPhone and Apple Watch; Dippy lands from image 7 |
+| 9 | Sleep well. I'm on watch. | No login · No ads · Any broker; Dippy asleep under the moon |
 
-### iPhone 6.9-inch (1320 × 2868), from `iPhone-6.9/`
+Images 2–3 and 7–8 share Dippy across the seam, so keep them in this order.
 
-| # | File | Dippy says | Shows |
-|---|------|------------|-------|
-| 1 | 01-meet-dippy.png | Hi, I'm Dippy. I watch the dips. | No login · No ads · Any broker, then Home |
-| 2 | 02-buy-zone.png | Show me where you'd buy. | A finger on the zone's handle, "Drag to your price" |
-| 3 | 03-odds.png | I'll show your odds first. | The stock screen, its Your Odds card lifting off the glass |
-| 4 | 04-alert.png | Get alerted the moment it dips. | The lock screen, the alert ("buy 3 shares") lifting off it exactly as iOS shows it |
-| 5 | 05-flock.png | Meet the flock. All anonymous. | The Flock, its Fear & Greed card lifting off the glass |
-| 6 | 06-smart-alerts.png | 28 alerts, in plain words. | Smart alerts, Dippy blushing |
-| 7 | 07-widgets.png | I live on your Home Screen. | Six widgets |
-| 8 | 08-desk-mode.png | Your stocks, live on your desk. | iPhone Duo standing on a desk, turned like a product photo, "Optimized for iPhone Duo" |
-| 9 | 09-apple-watch.png | Or keep me on your wrist. | Apple Watch Series 11, large, with its band |
-| 10 | 10-sleep-well.png | Sleep well. I'm on watch. | Dippy asleep on the glowing line under the moon |
+### iPad 13-inch (`iPad-13/`, 2064 × 2752)
 
-Apple scales the 6.9-inch set down for every smaller iPhone. `iPhone-6.5/` has the same images at 1284 × 2778, and `iPhone-6.3/` at 1206 × 2622 for the 6.1" and 6.3" slot. Desk Mode is shown only in the iPhone Duo set.
+Hi, I'm Dippy · Tell me where you'd buy · It dipped! I'll alert you · See the odds before you buy · One owl, every device · Sleep well.
 
-### iPad 13-inch (2064 × 2752), from `iPad-13/`
+### Mac (`Mac-2880x1800/`)
 
-| # | File | Dippy says |
-|---|------|------------|
-| 1 | 01-meet-dippy.png | Hi, I'm Dippy. I watch the dips. |
-| 2 | 02-buy-zone.png | Show me where you'd buy. |
-| 3 | 03-odds.png | I'll show your odds first. |
-| 4 | 04-alert.png | Get alerted the moment it dips. |
-| 5 | 05-sleep-well.png | Sleep well. I'm on watch. |
+Hi, I'm Dippy (the menu bar panel, always on screen) · Tell me where you'd buy · See the odds before you buy · Is the crowd scared or greedy? · Are you beating the market? · Sleep well. Window frames and the menu bar are redrawn around real captures, because a window snapshot can't record macOS's glass; check them against the running app before upload.
 
-### Apple Watch Series 11 (416 × 496), from `AppleWatch-Series-11/`
+### iPhone Duo (`iPhone-Duo-2007x2853/`, `iPhone-Duo-1398x2034/`)
 
-01-today, 02-plans, 03-stock, 04-watchlist. Each page is rendered from the watch app's own components at 6× and scaled down, so text and charts stay sharp.
+Hi, I'm Dippy (inner display) · Stand it up. Desk Mode. · It dipped! (outer display) · See the odds · Is the crowd scared or greedy? · Sleep well. The wording says "made for it" rather than "best", because Apple asks not to make claims that can't be verified.
 
+### Apple Watch Series 11 (`AppleWatch-Series-11/`, 416 × 496)
+
+01-today, 02-plans, 03-stock, 04-watchlist, rendered from the watch app's own components.
 
 ### Regenerating
 
-1. Capture iPhone screens on the iPhone 6.9-inch simulator and iPad screens on the iPad Pro 13-inch simulator, launching the debug build with `-AppleLanguages "(en)" -AppleLocale en_US -marketingDate 2026-10-13` and the environment variable `SIMCTL_CHILD_TZ=America/New_York`. The date freezes every quote at that day's close, so all screens show the same prices; New York time makes the market hours read right. Add `-previewPro YES -shareWithFlock YES` for Pro screens and the Flock, `-openStock NVDA -scrollToOdds` for the odds, and `-marketingScene home-widgets`, `lock`, or `watch` for the Home Screen, the lock screen, and the high-resolution renders (watch pages, Dippy's poses, the "Try it" chip, and Desk Mode). Save them into `ScreenshotStudio/Raw/` with the same names (`iphone-*.png`, `ipad-*.png`).
-2. Launch with `-marketingScene watch` to render `watch-*.png` and Dippy's `owl-*.png` poses into the app's Documents folder, and copy them into `Raw/` (trim the owls to their visible edges).
-3. Run `python3 Marketing/ScreenshotStudio/compose.py Marketing/ScreenshotStudio/Raw Marketing/AppStore`.
+1. Capture screens on the iPhone 6.9-inch and iPad Pro 13-inch simulators with `-AppleLanguages "(en)" -AppleLocale en_US -demoPortfolio -previewPro YES`, using the `-marketingScene`, `-openStock`, `-homePeriod` and `-matchupPeriod` debug arguments, and save them into `ScreenshotStudio/Raw/` with the same names.
+2. iPhone: `python3 Marketing/ScreenshotStudio/playful.py Marketing/ScreenshotStudio/Raw Marketing/AppStore`
+3. iPad, Mac and iPhone Duo: `python3 Marketing/ScreenshotStudio/playful_devices.py Marketing/ScreenshotStudio/Raw Marketing/AppStore`
+4. Headers and Apple Watch: `python3 Marketing/ScreenshotStudio/compose.py Marketing/ScreenshotStudio/Raw Marketing/AppStore`
 
 ## Before you submit
 
@@ -193,6 +190,3 @@ Regenerate with the same command as the screenshots; `compose.py` writes `Header
 
 28.6 seconds of the real app filmed on the simulator, opening with "Meet Dippy." and placed first on the product page. 886 x 1920, 30 fps, H.264, silent stereo AAC. It fits the iPhone 6.9", 6.5", and 6.3" slots. The poster frame is `poster-886x1920.png`. Film with `Scripts/record_preview.sh <simulator id>`, then cut with `Marketing/ScreenshotStudio/app_preview.py`. English footage only for now.
 
-## iPhone Duo screenshots
-
-Eight images in `iPhone-Duo-2007x2853/` and `iPhone-Duo-1398x2034/`: Desk Mode, its plans and flock pages, the inner display with Home, the odds and the Flock, and the buy zone, alert and smart alert screens on the outer display. The wording is "made specifically for it" rather than "best", because Apple asks not to make claims that can't be verified.

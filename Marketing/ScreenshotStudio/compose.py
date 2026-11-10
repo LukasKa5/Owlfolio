@@ -1979,20 +1979,10 @@ def headers(raw, raw_dir, folder):
 
 
 def main(raw_dir, out_dir):
+    """Headers, search images and the Apple Watch set. The iPhone, iPad, Mac and iPhone Duo screenshots come from
+    playful.py and playful_devices.py."""
     raw = Raw(raw_dir)
     headers(raw, raw_dir, out_dir / "Header")
-    phone, phone_canvas = iphone_story(raw, raw_dir)
-    save(phone, out_dir / "iPhone-6.9")
-    save(phone, out_dir / "iPhone-6.5", size=(1284, 2778))
-    save(phone, out_dir / "iPhone-6.3", size=(1206, 2622))
-    panorama(phone_canvas, out_dir / "preview-iphone.png")
-    duo_frames, duo_canvas = duo_story(raw, raw_dir)
-    save(duo_frames, out_dir / "iPhone-Duo-2007x2853")
-    save(duo_frames, out_dir / "iPhone-Duo-1398x2034", size=(1398, 2034))
-    panorama(duo_canvas, out_dir / "preview-duo.png")
-    tablet, tablet_canvas = ipad_story(raw, raw_dir)
-    save(tablet, out_dir / "iPad-13")
-    panorama(tablet_canvas, out_dir / "preview-ipad.png")
     wrist = watch_set(raw)
     save(wrist, out_dir / "AppleWatch-Series-11")
     contact_sheet(wrist, out_dir / "preview-watch.png", height=514)

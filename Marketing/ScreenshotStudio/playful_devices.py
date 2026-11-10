@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""The Playful App Store sets for iPad, Mac and iPhone Duo, in the same world as the iPhone set: Dippy's forest under
+the icon's night, centered white headlines with mint words, real screens kept whole, Dippy as a friend on the
+devices' edges, the flock's eyes in the trees, mint speech bubbles, and the promises at the end. Each set shows what
+that device does best.
+
+Usage: python3 playful_devices.py Raw ../AppStore
+"""
+
+import math
+import random
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+import compose as C
+import compose_mac as M
+import concepts as K
+import editorial as E
+import playful as P
+
+
+class Set:
+    """One device's set on a single wide canvas, with the helpers every image uses."""
+
+    def __init__(self, raw_dir, size, count, forest):
+        self.raw_dir = raw_dir
+        self.W, self.H = size
+        self.u = min(self.W / 1320, self.H / 2868 * 1.0) if self.H > self.W else self.H / 1800
+        self.count = count
+        self.forest_height = forest
+        self.story = C.ForestStory(size, count, forest)
+        self.canvas = self.story.canvas
+        self.land = C.forest((self.W * count, forest), -10 ** 9, moon=False, drop=0.1, sky=False)
+
+    def gx(self, i, local):
+        return self.W * i + local
+
+    def headline(self, i, text, top, size):
+        return self.story.title(i, text, round(top), round(size))
+
+    def subline(self, i, text, y, size):
+        ImageDraw.Draw(self.canvas).text((self.gx(i, self.W / 2), y), text, font=C.font(C.ROUNDED, round(size), "Semibold"),
+                                         fill=P.WHITE, anchor="ma")
+
+    def put(self, layer, cx, cy, shadow=170):
+        C.shadowed(self.canvas, layer, cx - layer.width / 2, cy - layer.height / 2, blur=round(80 * self.u),
+                   offset=round(50 * self.u), opacity=shadow)
+
+    def owl(self, pose, height):
+        return K.owl(self.raw_dir, pose, round(height))
+
+    def perch(self, pose, center, size, angle, along, height):
+        E.perch_on(self.canvas, self.raw_dir, pose, center, size, angle, along=along, height=round(height))
+
+    def bubble(self, text, x, y, tip):
+        P.speech(self.canvas, text, round(x), round(y), (round(tip[0]), round(tip[1])), max_width=round(440 * self.u),
+                 size=round(60 * self.u))
+
+    def eyes(self, i, avoid, count=7):
+        """The flock's eyes, only where the trees are solid all around them, clear of the device in the middle."""
+        alpha = self.land.getchannel("A")
+        rng = random.Random(3 + i)
+        spots = []
+        top = self.H - self.forest_height
+        for _ in range(6000):
+            lx, y = rng.uniform(40, self.W - 40), rng.uniform(top + self.forest_height * 0.3, self.H - 60)
+            size = rng.choice([16, 18, 20, 22, 26]) * self.u
+            ax, ay = round(self.W * i + lx), round(y - top)
+            if not all(alpha.getpixel((min(alpha.width - 1, max(0, round(ax + dx))), min(alpha.height - 1, max(0, round(ay + dy))))) > 250
+                       for dx in (-size * 3, 0, size * 3) for dy in (-size * 2, 0, size * 2)):
+                continue
+            if avoid[0] < lx < avoid[2] and avoid[1] < y < avoid[3]:
+                continue
+            if any(abs(lx - sx) < 170 * self.u and abs(y - sy) < 140 * self.u for sx, sy, _ in spots):
+                continue
+            spots.append((lx, y, size))
+            if len(spots) == count:
+                break
+        for lx, y, size in spots:
+            C.glowing_eyes(self.canvas, self.gx(i, lx), y, size, look=rng.uniform(-0.6, 0.6))
+
+    def promises_and_sleep(self, i, headline_size, pills_top, owl_height, moon):
+        self.headline(i, "Sleep well.\n*I'm on watch.*", 200 * self.u, headline_size)
+        C.promises_stacked(self.canvas, self.gx(i, self.W / 2), pills_top, ["No login", "No ads", "Any broker"], unit=self.u)
+        C.full_moon(self.canvas, self.gx(i, moon[0]), moon[1], 96 * self.u)
+        sleeper = self.owl("sleep", owl_height)
+        top = self.H - round(sleeper.height * 0.74)
+        C.paste_clipped(self.canvas, sleeper, round(self.gx(i, self.W / 2) - sleeper.width / 2), top)
+        C.sleepy_zs(self.canvas, self.gx(i, self.W / 2 + sleeper.width * 0.42), top - 140 * self.u, unit=1.4 * self.u)
+
+    def frames(self):
+        return self.story.frames([f"{i + 1:02d}" for i in range(self.count)])
+
+
+def ipad(raw_dir):
+    raw = C.Raw(raw_dir)
+    s = Set(raw_dir, (2064, 2752), 6, 1400)
+    W, H, u = s.W, s.H, s.u
+    tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
+
+    # 1 · Hi, I'm Dippy, waving from the top of his iPad.
+    end = s.headline(0, "Hi, I'm *Dippy.*", 190, 210)
+    s.subline(0, "Your stock-watching owl, big on iPad.", end + 10, 92)
+    device = tablet("ipad-home", 1620)
+    center = (s.gx(0, W / 2), 1860)
+    s.put(K.rotated(device, -3), *center)
+    s.perch("wave", center, device.size, -3, 0.8, 250)
+
+    # 2 · Tell me where you'd buy: the stock page with its plan; Dippy looking down at it.
+    s.headline(1, "Tell me where\nyou'd *buy.*", 190, 200)
+    device = tablet("ipad-stock", 1700)
+    center = (s.gx(1, W / 2), 1800)
+    s.put(K.rotated(device, 3), *center)
+    s.perch("look-down", center, device.size, 3, 0.2, 250)
+
+    # 3 · It dipped: the alert over the Alerts page.
+    end = s.headline(2, "It dipped!\nI'll *alert* you.", 190, 200)
+    s.subline(2, "28 kinds of alerts", end + 20, 100)
+    device = tablet("ipad-alerts", 1520)
+    s.put(K.rotated(device, -3), s.gx(2, W / 2), 1960)
+    card = C.lock_alert_card(raw_dir, "en", width=1500)
+    C.shadowed(s.canvas, card, s.gx(2, W / 2) - card.width / 2, end + 230, blur=40, offset=28, opacity=180)
+
+    # 4 · The odds, Dippy thrilled on the corner.
+    s.headline(3, "See the odds\n*before you buy.*", 190, 200)
+    device = tablet("ipad-odds", 1660)
+    center = (s.gx(3, W / 2 + 40), 1840)
+    s.put(K.rotated(device, -3), *center)
+    s.perch("surprise", center, device.size, -3, 0.2, 250)
+    s.bubble("66% chance?\nI like it!", s.gx(3, 900), 700, (s.gx(3, 760), 880))
+
+    # 5 · Every device.
+    s.headline(4, "One owl,\n*every device.*", 190, 200)
+    mac_screen = raw("mac-home").convert("RGB").crop((290, 0, 2360, 1344))
+    laptop = P.macbook(mac_screen, 1640)
+    s.put(laptop, s.gx(4, W / 2), 1340)
+    C.perch(s.canvas, raw_dir, "wink", s.gx(4, W / 2 + 600), 1340 - laptop.height / 2 + 8, 240)
+    phone = K.phone(K.screens(raw_dir)[0]("iphone-home"), 1100)
+    s.put(K.rotated(phone, -4), s.gx(4, W / 2 + 520), 2130)
+    small_tablet = tablet("ipad-home", 1150)
+    s.put(K.rotated(small_tablet, 3), s.gx(4, W / 2 - 330), 2120)
+    watch, _ = C.Bezel("watch-series-11").device(P.watch_home(raw), 560)
+    s.put(K.rotated(watch, -5), s.gx(4, W / 2 + 120), 2420)
+
+    # 6 · Sleep well.
+    s.promises_and_sleep(5, 200, 720, 1400, (W - 260, 1180))
+    return s.frames()
+
+
+def mac(raw_dir):
+    raw = Path(raw_dir)
+    s = Set(raw_dir, (2880, 1800), 6, 760)
+    W, H = s.W, s.H
+    win = lambda capture, selected, title, width: M.window(raw, capture, selected, title, width)
+
+    def window_page(i, text, capture, selected, title, width, top, pose, along=0.82, angle=0):
+        s.headline(i, text, 110, 128)
+        w = win(capture, selected, title, width)
+        center = (s.gx(i, W / 2), top + w.height / 2)
+        layer = K.rotated(w, angle) if angle else w
+        s.put(layer, *center)
+        if pose:
+            s.perch(pose, center, w.size, angle, along, 190)
+        return w, center
+
+    # 1 · Hi, I'm Dippy: always on screen, the menu bar's panel open, Dippy waving on the window.
+    ox = s.gx(0, 0)
+    w = win("home", "Home", "Dipwise", 1760)
+    center = (s.gx(0, 1000), 560 + w.height / 2)
+    s.put(w, *center)
+    s.perch("wave", center, w.size, 0, 0.84, 210)
+    d = ImageDraw.Draw(s.canvas)
+    head = C.font(C.ROUNDED, 150, "Bold")
+    d.text((ox + 140, 150), "Hi, I'm ", font=head, fill=P.WHITE)
+    d.text((ox + 140 + d.textlength("Hi, I'm ", font=head), 150), "Dippy.", font=head, fill=P.MINT)
+    d.text((ox + 144, 330), "Your portfolio, always on screen.", font=C.font(C.ROUNDED, 70, "Semibold"), fill=P.WHITE)
+    pop = M.panel(raw, 840)
+    C.shadowed(s.canvas, pop, s.gx(0, 1980), 74, blur=40, offset=26, opacity=170)
+    M.menu_bar(s.canvas, ox, raw)
+
+    # 2 · Tell me where you'd buy.
+    window_page(1, "Tell me where you'd *buy.*", "alerts", "Alerts", "Alerts", 1940, 420, "look-down", along=0.94)
+
+    # 3 · The odds on every stock, Dippy thrilled.
+    w, center = window_page(2, "See the odds *before you buy.*", "stock", "Home", "NVDA", 1940, 420, "surprise", along=0.95)
+    s.bubble("66% chance?\nI like it!", s.gx(2, 2440), 620, (s.gx(2, 2380), 400))
+
+    # 4 · The crowd, the flock's eyes in the trees.
+    s.eyes(3, (300, 0, W - 300, H), count=6)
+    window_page(3, "Is the crowd *scared or greedy?*", "flock", "Flock", "Flock", 1940, 420, None)
+
+    # 5 · Are you beating the market: Dippy peeking from behind the window.
+    s.headline(4, "Are you beating the *market?*", 110, 128)
+    peek = K.rotated(s.owl("blush", 560), -16)
+    s.canvas.alpha_composite(peek, (round(s.gx(4, 2500) - peek.width / 2), 720))
+    w = win("portfolio", "Home", "Portfolio", 1940)
+    s.put(w, s.gx(4, W / 2 - 160), 420 + w.height / 2)
+    s.bubble("We are!\n+41.6 points.", s.gx(4, 2330), 360, (s.gx(4, 2480), 760))
+
+    # 6 · Sleep well.
+    i = 5
+    s.headline(i, "Sleep well. *I'm on watch.*", 120, 140)
+    C.promises(s.canvas, s.gx(i, W / 2), 340, ["No login", "No ads", "Any broker"], unit=1.5)
+    C.full_moon(s.canvas, s.gx(i, W - 300), 640, 80)
+    sleeper = s.owl("sleep", 1050)
+    top = H - round(sleeper.height * 0.68)
+    C.paste_clipped(s.canvas, sleeper, round(s.gx(i, W / 2) - sleeper.width / 2), top)
+    C.sleepy_zs(s.canvas, s.gx(i, W / 2 + 420), top - 100, unit=1.2)
+    return s.frames()
+
+
+def duo(raw_dir):
+    raw = C.Raw(raw_dir)
+    s = Set(raw_dir, (2007, 2853), 6, 1500)
+    W, H = s.W, s.H
+    inner = lambda name, height: C.Bezel("iphone-duo-inner-portrait").device(raw(name), round(height))[0]
+    outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]
+
+    # 1 · Hi, I'm Dippy, on the open Duo.
+    end = s.headline(0, "Hi, I'm *Dippy.*", 190, 220)
+    s.subline(0, "Your stock-watching owl, open wide.", end + 10, 96)
+    device = inner("duo-inner-home", 1640)
+    center = (s.gx(0, W / 2), 1900)
+    s.put(K.rotated(device, -3), *center)
+    s.perch("wave", center, device.size, -3, 0.8, 250)
+
+    # 2 · Desk Mode: the Duo standing like a tent on the forest floor, Dippy beside it.
+    s.headline(1, "Stand it up.\n*Desk Mode.*", 190, 210)
+    front, _ = C.Bezel("iphone-duo-outer-landscape", upside_down=True).device(raw("desk-mode"), 1100)
+    standing = C.tent(front)
+    floor = 2200
+    C.standing_shadow(s.canvas, s.gx(1, W / 2 - 120), floor, standing.width * 0.9)
+    C.shadowed(s.canvas, standing, s.gx(1, W / 2 - 120) - standing.width / 2, floor - standing.height, blur=50, offset=30, opacity=110)
+    friend = s.owl("look-left", 520)
+    s.canvas.alpha_composite(friend, (round(s.gx(1, W - 260) - friend.width / 2), floor + 20 - friend.height))
+    s.subline(1, "A live ticker on your desk, all day.", floor + 140, 80)
+
+    # 3 · Closed: the alert on the outside.
+    end = s.headline(2, "It dipped!\nI'll *alert* you.", 190, 210)
+    s.subline(2, "28 kinds of alerts", end + 20, 100)
+    device = outer("duo-outer-lock", 1600)
+    s.put(K.rotated(device, -3), s.gx(2, W / 2), 1880)
+
+    # 4 · The odds, Dippy thrilled.
+    s.headline(3, "See the odds\n*before you buy.*", 190, 200)
+    device = inner("duo-inner-odds", 1660)
+    center = (s.gx(3, W / 2 + 40), 1880)
+    s.put(K.rotated(device, -3), *center)
+    s.perch("surprise", center, device.size, -3, 0.2, 250)
+    s.bubble("66% chance?\nI like it!", s.gx(3, 900), 720, (s.gx(3, 760), 900))
+
+    # 5 · The crowd, the flock's eyes in the trees.
+    s.headline(4, "Is the crowd\n*scared or greedy?*", 190, 190)
+    s.eyes(4, (330, 0, W - 330, 2620))
+    device = inner("duo-inner-flock", 1880)
+    s.put(K.rotated(device, 3), s.gx(4, W / 2), 1760)
+
+    # 6 · Sleep well.
+    s.promises_and_sleep(5, 210, 740, 1450, (W - 260, 1240))
+    return s.frames()
+
+
+def main(raw_dir, out):
+    for name, make, size in [("iPad-13", ipad, None), ("Mac-2880x1800", mac, None), ("iPhone-Duo-2007x2853", duo, None)]:
+        shots = make(raw_dir)
+        C.save(shots, out / name)
+        if name.startswith("iPhone-Duo"):
+            C.save(shots, out / "iPhone-Duo-1398x2034", size=(1398, 2034))
+            C.contact_sheet(shots, out / "preview-duo.png", height=900)
+        else:
+            C.contact_sheet(shots, out / f"preview-{'ipad' if name.startswith('iPad') else 'mac'}.png", height=900 if name.startswith("iPad") else 600)
+        print("rendered", name)
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), Path(sys.argv[2]))
