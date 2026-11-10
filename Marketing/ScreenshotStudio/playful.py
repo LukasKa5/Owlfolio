@@ -60,9 +60,12 @@ def speech(canvas, text, x, y, tip, max_width=560, size=56):
     sd = ImageDraw.Draw(shape)
     sd.rounded_rectangle((x, y, x + w, y + h), radius=46, fill=255)
     sd.polygon([(bx - 38, base_y), (bx + 38, base_y), tip], fill=255)
+    shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    shadow.paste((0, 0, 0, 120), (0, 0), shape)
+    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(20)), (0, 14))
     fill = Image.new("RGBA", canvas.size, WHITE + (255,))
     fill.putalpha(shape)
-    outlined(canvas, shape, fill)
+    canvas.alpha_composite(fill)
     for i, line in enumerate(lines):
         lw = draw.textlength(line, font=f)
         draw.text((x + (w - lw) / 2, y + 22 + i * lh), line, font=f, fill=INK)
@@ -112,6 +115,157 @@ def home_screen_with_apps(screen):
     return screen.convert("RGB")
 
 
+def lifted_layer(screen, box, radius, height, scale, card=None):
+    """A real phone with one card lifted straight out of its own place, larger, with a soft shadow and a fine rim.
+    Returns the layer (unturned) and its padding."""
+    bezel = C.Bezel("iphone-18-pro-max")
+    device, k = bezel.device(screen, height)
+    left, top, right, _ = bezel.box
+    sx = (right - left) / 1320 * k
+    pad = 320
+    layer = Image.new("RGBA", (device.width + pad * 2, device.height + pad * 2), (0, 0, 0, 0))
+    layer.alpha_composite(device, (pad, pad))
+    x0, y0, x1, y1 = box
+    width = (x1 - x0) * sx * scale
+    if card is None:
+        crop = screen.convert("RGB").crop(box)
+        card = crop.resize((round(width), round(crop.height * width / crop.width)), Image.LANCZOS).convert("RGBA")
+        card.putalpha(C.rounded_mask(card.size, round(radius * width / (x1 - x0))))
+    else:
+        card = card.convert("RGBA").resize((round(width), round(card.height * width / card.width)), Image.LANCZOS)
+    cx = pad + left * k + (x0 + x1) / 2 * sx
+    cy = pad + top * k + (y0 + y1) / 2 * sx
+    C.shadowed(layer, card, cx - card.width / 2, cy - card.height / 2, blur=46, offset=38, opacity=200)
+    rim = Image.new("RGBA", card.size, (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rounded_rectangle((1, 1, card.width - 2, card.height - 2), radius=round(radius * width / (x1 - x0)),
+                                          outline=(255, 255, 255, 80), width=3)
+    layer.alpha_composite(rim, (round(cx - card.width / 2), round(cy - card.height / 2)))
+    return layer, pad
+
+
+def magnified_dippy(raw_dir, screen, spot, owl_box, diameter, zoom):
+    """A round magnifier for the Dippy sitting on the chart: the chart around him, larger, and him waving in it."""
+    side = diameter / zoom
+    crop = screen.convert("RGB").crop((round(spot[0] - side / 2), round(spot[1] - side / 2),
+                                       round(spot[0] + side / 2), round(spot[1] + side / 2)))
+    k = 3
+    d = diameter * k
+    view = crop.resize((d, d), Image.LANCZOS).convert("RGBA")
+    # Paint over the sitting owl with the card's own navy, then put him back waving, a little larger.
+    bx0, by0, bx1, by1 = owl_box
+    scale = d / side
+    cover = Image.new("L", view.size, 0)
+    ImageDraw.Draw(cover).ellipse(((bx0 - spot[0] + side / 2) * scale - 10 * k, (by0 - spot[1] + side / 2) * scale - 10 * k,
+                                   (bx1 - spot[0] + side / 2) * scale + 10 * k, (by1 - spot[1] + side / 2) * scale + 6 * k), fill=255)
+    navy = view.getpixel((20 * k, d - 20 * k))
+    view.paste(navy, (0, 0), cover.filter(ImageFilter.GaussianBlur(6 * k)))
+    waving = K.owl(raw_dir, "wave", round((by1 - by0) * scale * 1.12))
+    center_x = ((bx0 + bx1) / 2 - spot[0] + side / 2) * scale
+    feet_y = (by1 - spot[1] + side / 2) * scale
+    view.alpha_composite(waving, (round(center_x - waving.width / 2), round(feet_y - waving.height + 4 * k)))
+    mask = Image.new("L", (d, d), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, d - 1, d - 1), fill=255)
+    lens = Image.new("RGBA", (d, d), (0, 0, 0, 0))
+    lens.paste(view, (0, 0), mask)
+    ImageDraw.Draw(lens).ellipse((4 * k, 4 * k, d - 4 * k, d - 4 * k), outline=WHITE, width=10 * k)
+    return lens.resize((diameter, diameter), Image.LANCZOS)
+
+
+def watch_home(raw):
+    """The watch app's own first screen, Dippy and his good morning on top, on the app's exact navy."""
+    content = raw("watch-today").convert("RGB")
+    px = content.load()
+    first = next(y for y in range(content.height) if sum(px[content.width // 2, y]) > 30)
+    content = content.crop((0, first, content.width, content.height))
+    background = content.getpixel((4, 40))
+    k = 4
+    dw, dh = 416 * k, 496 * k
+    display = Image.new("RGBA", (dw, dh), background + (255,))
+    side, page_top = 14 * k, 104 * k
+    page = content.resize((dw - side * 2, round(content.height * (dw - side * 2) / content.width)), Image.LANCZOS)
+    page = page.crop((0, 0, page.width, dh - page_top)).convert("RGBA")
+    display.alpha_composite(page, (side, page_top))
+    draw = ImageDraw.Draw(display)
+    clock = C.font(C.ROUNDED, 34 * k, "Semibold")
+    name = C.font(C.ROUNDED, 38 * k, "Semibold")
+    draw.text((dw - 40 * k - draw.textlength("9:41", font=clock), 18 * k), "9:41", font=clock, fill=WHITE)
+    draw.text((dw - 40 * k - draw.textlength("Dipwise", font=name), 56 * k), "Dipwise", font=name, fill=MINT)
+    return display
+
+
+def realistic_home(raw):
+    """A Home Screen laid out on iOS's own grid: the portfolio widget on top, two rows of apps, a small Dipwise widget
+    beside two more apps, a last row, page dots and the dock, on the capture's own wallpaper."""
+    source = raw("iphone-home-widgets").convert("RGB")
+    screen = source.copy()
+    # Clear everything below the status bar back to the wallpaper, sampled from the capture's own empty edge.
+    wall = source.crop((0, 0, 40, source.height)).resize((1, source.height)).resize(source.size)
+    screen.paste(wall.crop((0, 150, source.width, source.height)), (0, 150))
+    screen = screen.convert("RGBA")
+    xs = [117 + j * 300 for j in range(4)]
+    size = 186
+    label_font = C.font(C.TEXT, 34, "Medium")
+    d = ImageDraw.Draw(screen)
+    palette = [((255, 120, 110), (236, 72, 76)), ((255, 205, 90), (245, 160, 30)), ((90, 220, 130), (40, 170, 90)),
+               ((100, 170, 255), (30, 110, 235)), ((200, 140, 255), (150, 80, 230)), ((255, 140, 180), (230, 70, 120)),
+               ((120, 220, 240), (40, 160, 210)), ((250, 250, 250), (215, 220, 230)), ((255, 170, 90), (240, 110, 40)),
+               ((140, 150, 255), (90, 90, 230)), ((80, 210, 190), (30, 160, 150)), ((60, 70, 90), (30, 36, 50))]
+    names = ["Notes", "Music", "Maps", "Mail", "Camera", "Photos", "Weather", "Clock", "Books", "Podcasts", "Fitness", "Wallet"]
+    counter = [0]
+
+    def icon(x, y, label=True):
+        pair = palette[counter[0] % len(palette)]
+        tile = C.vertical_gradient((size, size), [(0, pair[0]), (1, pair[1])])
+        tile.putalpha(C.rounded_mask((size, size), 44))
+        # A simple white glyph, so each icon reads as an app, not a colored square.
+        g = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(g)
+        kind = counter[0] % 4
+        if kind == 0:
+            gd.ellipse((58, 58, 128, 128), fill=(255, 255, 255, 235))
+        elif kind == 1:
+            gd.rounded_rectangle((52, 62, 134, 124), radius=14, fill=(255, 255, 255, 235))
+        elif kind == 2:
+            gd.polygon([(93, 50), (138, 132), (48, 132)], fill=(255, 255, 255, 235))
+        else:
+            gd.rounded_rectangle((60, 52, 126, 134), radius=30, outline=(255, 255, 255, 235), width=14)
+        tile.alpha_composite(g)
+        screen.alpha_composite(tile, (x, y))
+        if label:
+            name = names[counter[0] % len(names)]
+            w = d.textlength(name, font=label_font)
+            d.text((x + size / 2 - w / 2, y + size + 14), name, font=label_font, fill=(255, 255, 255, 235))
+        counter[0] += 1
+
+    def widget(box, at):
+        crop = source.crop(box).convert("RGBA")
+        crop.putalpha(C.rounded_mask(crop.size, 64))
+        screen.alpha_composite(crop, at)
+        w = d.textlength("Dipwise", font=label_font)
+        d.text((at[0] + crop.width / 2 - w / 2, at[1] + crop.height + 14), "Dipwise", font=label_font, fill=(255, 255, 255, 235))
+
+    widget((117, 219, 1203, 723), (117, 219))
+    for x in xs:
+        icon(x, 830)
+    for x in xs:
+        icon(x, 1130)
+    widget((699, 1919, 1203, 2423), (117, 1430))
+    icon(xs[2], 1430)
+    icon(xs[3], 1430)
+    icon(xs[2], 1730)
+    icon(xs[3], 1730)
+    for x in xs:
+        icon(x, 2030)
+    for j, x in enumerate((618, 650, 682)):
+        d.ellipse((x, 2420, x + 16, 2436), fill=(255, 255, 255, 230 if j == 0 else 110))
+    dock = Image.new("RGBA", (1240, 236), (255, 255, 255, 255))
+    dock.putalpha(C.rounded_mask(dock.size, 96).point(lambda v: round(v * 0.24)))
+    screen.alpha_composite(dock, (40, 2560))
+    for x in xs:
+        icon(x, 2585, label=False)
+    return screen.convert("RGB")
+
+
 def playful(raw_dir):
     get, raw = K.screens(raw_dir)
     story = C.ForestStory((W, H), COUNT, FOREST)
@@ -141,80 +295,83 @@ def playful(raw_dir):
     cut = round(giant_top + giant.height * 0.6)
     canvas.alpha_composite(land.crop((0, cut - (H - FOREST), land.width, FOREST)), (0, cut))
 
-    # --- The flock's eyes in the forest of image 6, among the trees.
-    for lx, y, size, look in [(110, 2330, 26, 0.6), (1215, 2240, 24, -0.6), (250, 2640, 34, 0.4), (1080, 2700, 30, -0.5),
-                              (60, 2010, 18, 0.7), (1270, 1960, 18, -0.7), (640, 2790, 22, 0.0), (420, 2470, 20, 0.5)]:
-        C.glowing_eyes(canvas, gx(5, lx), y, size, look=look)
+    def lifted(i, screen, box, radius, scale, angle, center, height=1640, card=None):
+        layer, pad = lifted_layer(screen, box, radius, height, scale, card=card)
+        put(K.rotated(layer, angle), gx(i, center[0]), center[1])
 
-    # 1 · Hi, I'm Dippy: his Home screen, his waving portrait in a round badge on its corner.
+    # --- The flock's eyes, only inside the trees of image 6: spots where the forest is solid all around.
+    alpha = land.getchannel("A")
+    import random
+    rng = random.Random(3)
+    spots = []
+    for _ in range(4000):
+        lx, y = rng.uniform(40, W - 40), rng.uniform(H - 1150, H - 140)
+        ax, ay = round(W * 5 + lx), round(y - (H - FOREST))
+        size = rng.choice([16, 18, 20, 22, 26])
+        if not all(alpha.getpixel((min(alpha.width - 1, max(0, ax + dx)), min(alpha.height - 1, max(0, ay + dy)))) > 250
+                   for dx in (-size * 3, 0, size * 3) for dy in (-size * 2, 0, size * 2)):
+            continue
+        # Clear of the phone in the middle, and apart from each other.
+        if 230 < lx < 1090 and y < 2560:
+            continue
+        if any(abs(lx - sx_) < 170 and abs(y - sy_) < 140 for sx_, sy_, _ in spots):
+            continue
+        spots.append((lx, y, size))
+        if len(spots) == 7:
+            break
+    for lx, y, size in spots:
+        C.glowing_eyes(canvas, gx(5, lx), y, size, look=rng.uniform(-0.6, 0.6))
+
+    # 1 · Hi, I'm Dippy: a magnifier right over the Dippy on his chart, and in it he waves.
     end = headline(0, "Hi, I'm *Dippy.*", 210, 190)
     subline(0, "Your stock-watching owl.", end + 10, 70)
-    plain, turned = phone(get("iphone-home"), 1700, -3)
-    put(turned, gx(0, W / 2 - 30), 1930)
-    badge = medallion(raw_dir, "wave", 480)
-    C.shadowed(canvas, badge, gx(0, W - 500), 620, blur=40, offset=26, opacity=170)
+    home = get("iphone-home")
+    bezel = C.Bezel("iphone-18-pro-max")
+    device, k = bezel.device(home, 1700)
+    left_b, top_b, right_b, _ = bezel.box
+    sx = (right_b - left_b) / 1320 * k
+    pad = 360
+    layer = Image.new("RGBA", (device.width + pad * 2, device.height + pad * 2), (0, 0, 0, 0))
+    layer.alpha_composite(device, (pad, pad))
+    spot = (530, 1340)
+    lens = magnified_dippy(raw_dir, home, spot, (457, 1278, 604, 1441), 540, 1.45)
+    lx_ = pad + left_b * k + spot[0] * sx
+    ly_ = pad + top_b * k + spot[1] * sx
+    C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
+    put(K.rotated(layer, -3), gx(0, W / 2), 1930)
 
-    # 2 · Tell me what you'd pay: the phone on the left, the giant Dippy's eyes on it from the right.
-    headline(1, "Tell me what\nyou'd *pay.*")
-    plain, turned = phone(get("iphone-plan"), 1660, 4)
-    put(turned, gx(1, 470), 1740)
+    # 2 · Tell me where you'd buy: the buy zone lifted out of the phone, the giant Dippy's eyes on it.
+    headline(1, "Tell me where\nyou'd *buy.*")
+    lifted(1, get("iphone-plan"), (60, 1549, 1260, 2761), 72, 1.1, 4, (470, 1760))
 
-    # 3 · It dipped: the notification is what Dippy says; what the alerts are, in one line.
-    end = headline(2, "It dipped!\n*I'll tap you.*")
-    subline(2, "28 kinds of alerts. 10 free, unlimited with Pro.", end + 20, 50)
-    card = C.lock_alert_card(raw_dir, "en", width=1120)
-    left, top = gx(2, 100), 960
-    tip = (left + 40, top + card.height + 200)
-    shape = Image.new("L", canvas.size, 0)
-    sd = ImageDraw.Draw(shape)
-    sd.rounded_rectangle((left, top, left + card.width, top + card.height), radius=round(card.height * 0.22), fill=255)
-    sd.polygon([(left + 120, top + card.height - 4), (left + 260, top + card.height - 4), tip], fill=255)
-    platter = card.getpixel((card.width // 2, card.height - 8))[:3]
-    tail = Image.new("RGBA", canvas.size, platter + (255,))
-    tail_mask = Image.new("L", canvas.size, 0)
-    ImageDraw.Draw(tail_mask).polygon([(left + 120, top + card.height - 4), (left + 260, top + card.height - 4), tip], fill=255)
-    tail.putalpha(tail_mask)
-    outlined(canvas, shape, tail)
-    canvas.alpha_composite(card, (left, top))
+    # 3 · It dipped: the alert itself, big, and what alerts there are, big enough to read.
+    end = headline(2, "It dipped!\nI'll *alert* you.")
+    subline(2, "28 kinds of alerts", end + 20, 78)
+    card = C.lock_alert_card(raw_dir, "en", width=1180)
+    C.shadowed(canvas, card, gx(2, W / 2) - card.width / 2, end + 210, blur=40, offset=28, opacity=170)
 
-    # 4 · The odds: Dippy on the phone's corner, his words in a bubble beside him.
+    # 4 · The odds lifted out of the phone, closer to you; Dippy on the corner, his words beside him.
     headline(3, "See the odds\n*before you buy.*")
-    plain, turned = phone(get("iphone-odds"), 1640, -4)
-    center = (gx(3, W / 2 + 70), 1840)
-    put(turned, *center)
-    E.perch_on(canvas, raw_dir, "surprise", center, plain.size, -4, along=0.24, height=280)
+    center = (W / 2 + 70, 1840)
+    lifted(3, get("iphone-odds"), (60, 383, 1260, 2226), 84, 1.08, -4, center)
+    plain = K.phone(get("iphone-odds"), 1640)
+    E.perch_on(canvas, raw_dir, "surprise", (gx(3, center[0]), center[1]), plain.size, -4, along=0.24, height=280)
     speech(canvas, "66% chance? I like it!", gx(3, 790), 600, (gx(3, 730), 830), max_width=380)
 
-    # 5 · You vs the market: he leans out from behind the phone, his head on its right, blushing.
+    # 5 · You vs the market lifted out; Dippy leans out from behind the phone, blushing.
     headline(4, "Are you beating\nthe *market?*")
     peek = K.rotated(owl("blush", 740), -16)
     canvas.alpha_composite(peek, (round(gx(4, 950) - peek.width / 2), 1160))
-    plain, turned = phone(get("iphone-matchup"), 1660, 4)
-    put(turned, gx(4, 520), 1800)
+    lifted(4, get("iphone-matchup"), (60, 408, 1260, 1926), 84, 1.08, 4, (520, 1800))
     speech(canvas, "We are! +41.6 points.", gx(4, 640), 660, (gx(4, 1030), 1180), max_width=420)
 
-    # 6 · The crowd: the phone with its Fear & Greed card lifted out of its own place.
+    # 6 · The crowd: the investors card lifted out, large; the rest of the screen as it is.
     headline(5, "Is the crowd\n*scared or greedy?*", size=160)
-    flock = get("iphone-flock")
-    bezel = C.Bezel("iphone-18-pro-max")
-    device, k = bezel.device(flock, 1620)
-    left_b, top_b, right_b, _ = bezel.box
-    sx = (right_b - left_b) / 1320 * k
-    pad = 300
-    layer = Image.new("RGBA", (device.width + pad * 2, device.height + pad * 2), (0, 0, 0, 0))
-    layer.alpha_composite(device, (pad, pad))
-    sentiment = raw("sentiment-card").convert("RGBA")
-    box = (60, 1708, 1260, 1708 + round(sentiment.height * 1200 / sentiment.width))
-    width = (box[2] - box[0]) * sx * 1.16
-    lifted = sentiment.resize((round(width), round(sentiment.height * width / sentiment.width)), Image.LANCZOS)
-    cx = pad + left_b * k + (box[0] + box[2]) / 2 * sx
-    cy = pad + top_b * k + (box[1] + box[3]) / 2 * sx
-    C.shadowed(layer, lifted, cx - lifted.width / 2, cy - lifted.height / 2, blur=44, offset=36, opacity=190)
-    put(K.rotated(layer, -3), gx(5, W / 2), 1680)
+    lifted(5, get("iphone-flock"), (60, 528, 1260, 1624), 84, 1.2, -3, (W / 2, 1700), height=1620)
 
-    # 7 · A Home Screen that looks lived in, Dippy taking off toward the iPad.
+    # 7 · A Home Screen laid out like a real one, Dippy taking off toward the iPad.
     headline(6, "Always on your\n*Home Screen.*", size=168)
-    plain, turned = phone(home_screen_with_apps(raw("iphone-home-widgets")), 1640, -4)
+    plain, turned = phone(realistic_home(raw), 1640, -4)
     put(turned, gx(6, 540), 1840)
     flyer = owl("wings", 480)
     canvas.alpha_composite(flyer, (round(gx(7, 0) - flyer.width / 2), 640))
@@ -224,11 +381,10 @@ def playful(raw_dir):
     tablet, _ = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 1400)
     put(K.rotated(tablet, -4), gx(7, 700), 1920)
 
-    # 9 · He stands on your watch.
+    # 9 · The watch app's own first screen, Dippy saying good morning.
     headline(8, "Right on\nyour *wrist.*")
-    wrist, _ = C.Bezel("watch-series-11").device(C.watch_screen(raw("watch-today"), scroll=565), 1700)
-    put(K.rotated(wrist, -5), gx(8, W / 2), 1900)
-    E.perch_on(canvas, raw_dir, "look-down", (gx(8, W / 2), 1900), wrist.size, -5, along=0.5, height=330)
+    wrist, _ = C.Bezel("watch-series-11").device(watch_home(raw), 1760)
+    put(K.rotated(wrist, -5), gx(8, W / 2), 1800)
 
     # 10 · Asleep under the moon, the promises once.
     headline(9, "Sleep well.\n*I'm on watch.*", size=170)
