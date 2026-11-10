@@ -149,55 +149,83 @@ def ipad(raw_dir):
     return s.frames()
 
 
+def mac_window(raw_dir, name, width, lift=None, scale=1.14, radius=46):
+    """A real window capture of the Mac app (its own sidebar, toolbar and traffic lights), scaled to `width`, with
+    one card lifted straight out of its place, larger and casting a shadow. Returns the layer, its padding, and the
+    lifted card's top-right corner in the layer."""
+    window = Image.open(Path(raw_dir) / f"macreal-{name}.png").convert("RGBA")
+    k = width / window.width
+    window = window.resize((round(width), round(window.height * k)), Image.LANCZOS)
+    pad = 260
+    layer = Image.new("RGBA", (window.width + pad * 2, window.height + pad * 2), (0, 0, 0, 0))
+    layer.alpha_composite(window, (pad, pad))
+    corner = None
+    if lift:
+        x0, y0, x1, y1 = lift
+        crop = Image.open(Path(raw_dir) / f"macreal-{name}.png").convert("RGB").crop(lift)
+        w = (x1 - x0) * k * scale
+        card = crop.resize((round(w), round(crop.height * w / crop.width)), Image.LANCZOS).convert("RGBA")
+        card.putalpha(C.rounded_mask(card.size, round(radius * k * scale)))
+        cx, cy = pad + (x0 + x1) / 2 * k, pad + (y0 + y1) / 2 * k
+        C.shadowed(layer, card, cx - card.width / 2, cy - card.height / 2, blur=46, offset=36, opacity=200)
+        rim = Image.new("RGBA", card.size, (0, 0, 0, 0))
+        ImageDraw.Draw(rim).rounded_rectangle((1, 1, card.width - 2, card.height - 2), radius=round(radius * k * scale),
+                                              outline=(255, 255, 255, 90), width=3)
+        layer.alpha_composite(rim, (round(cx - card.width / 2), round(cy - card.height / 2)))
+        corner = (cx + card.width / 2, cy - card.height / 2)
+    return layer, pad, window.size, corner
+
+
 def mac(raw_dir):
     raw = Path(raw_dir)
     s = Set(raw_dir, (2880, 1800), 6, 760)
     W, H = s.W, s.H
-    win = lambda capture, selected, title, width: M.window(raw, capture, selected, title, width)
+    TOP = 480
 
-    def window_page(i, text, capture, selected, title, width, top, pose, along=0.82, angle=0):
+    def page(i, text, name, lift, width=1820, pose=None, along=0.9, dx=0):
         s.headline(i, text, 110, 128)
-        w = win(capture, selected, title, width)
-        center = (s.gx(i, W / 2), top + w.height / 2)
-        layer = K.rotated(w, angle) if angle else w
+        layer, pad, size, corner = mac_window(raw, name, width, lift)
+        center = (s.gx(i, W / 2 + dx), TOP + size[1] / 2)
         s.put(layer, *center)
         if pose:
-            s.perch(pose, center, w.size, angle, along, 190)
-        return w, center
+            s.perch(pose, center, size, 0, along, 180)
+        return center, size, pad, corner
 
-    # 1 · Hi, I'm Dippy: always on screen, the menu bar's panel open, Dippy waving on the window.
+    # 1 · Hi, I'm Dippy: always on your Mac's screen; the menu bar's panel open, Dippy waving on the window.
     ox = s.gx(0, 0)
-    w = win("home", "Home", "Dipwise", 1760)
-    center = (s.gx(0, 1000), 560 + w.height / 2)
-    s.put(w, *center)
-    s.perch("wave", center, w.size, 0, 0.84, 210)
+    layer, pad, size, _ = mac_window(raw, "home", 1760, (328, 148, 1279, 1240), scale=1.1)
+    center = (s.gx(0, 1000), 560 + size[1] / 2)
+    s.put(layer, *center)
+    s.perch("wave", center, size, 0, 0.86, 210)
     d = ImageDraw.Draw(s.canvas)
     head = C.font(C.ROUNDED, 150, "Bold")
     d.text((ox + 140, 150), "Hi, I'm ", font=head, fill=P.WHITE)
     d.text((ox + 140 + d.textlength("Hi, I'm ", font=head), 150), "Dippy.", font=head, fill=P.MINT)
-    d.text((ox + 144, 330), "Your portfolio, always on screen.", font=C.font(C.ROUNDED, 70, "Semibold"), fill=P.WHITE)
+    d.text((ox + 144, 330), "Always on your Mac's screen.", font=C.font(C.ROUNDED, 72, "Semibold"), fill=P.WHITE)
     pop = M.panel(raw, 840)
     C.shadowed(s.canvas, pop, s.gx(0, 1980), 74, blur=40, offset=26, opacity=170)
     M.menu_bar(s.canvas, ox, raw)
 
-    # 2 · Tell me where you'd buy.
-    window_page(1, "Tell me where you'd *buy.*", "alerts", "Alerts", "Alerts", 1940, 420, "look-down", along=0.94)
+    # 2 · Tell me where you'd buy: a stock's buy and sell zones lifted out of the Alerts window.
+    page(1, "Tell me where you'd *buy.*", "alerts", (1327, 272, 2284, 1062), pose="look-down", along=0.95)
 
-    # 3 · The odds on every stock, Dippy thrilled.
-    w, center = window_page(2, "See the odds *before you buy.*", "stock", "Home", "NVDA", 1940, 420, "surprise", along=0.95)
-    s.bubble("66% chance?\nI like it!", s.gx(2, 2440), 620, (s.gx(2, 2380), 400))
+    # 3 · The odds card lifted out of the stock page; Dippy thrilled on the window, his words over its corner.
+    center, size, pad, corner = page(2, "See the odds *before you buy.*", "odds", (328, 238, 1279, 1386), pose="surprise", along=0.94)
+    owl_x = center[0] - size[0] / 2 + size[0] * 0.94
+    s.bubble("66% chance?\nI like it!", owl_x - 640, TOP + 90, (owl_x - 110, TOP - 30))
 
-    # 4 · The crowd, the flock's eyes in the trees.
-    s.eyes(3, (300, 0, W - 300, H), count=6)
-    window_page(3, "Is the crowd *scared or greedy?*", "flock", "Flock", "Flock", 1940, 420, None)
+    # 4 · The crowd: the investors card lifted out; the flock's eyes in the trees.
+    s.eyes(3, (380, 0, W - 380, H), count=6)
+    page(3, "Is the crowd *scared or greedy?*", "flock", (647, 148, 1967, 708))
 
-    # 5 · Are you beating the market: Dippy peeking from behind the window.
+    # 5 · Are you beating the market: the comparison lifted out; Dippy peeks from behind the window.
     s.headline(4, "Are you beating the *market?*", 110, 128)
     peek = K.rotated(s.owl("blush", 560), -16)
-    s.canvas.alpha_composite(peek, (round(s.gx(4, 2500) - peek.width / 2), 720))
-    w = win("portfolio", "Home", "Portfolio", 1940)
-    s.put(w, s.gx(4, W / 2 - 160), 420 + w.height / 2)
-    s.bubble("We are!\n+41.6 points.", s.gx(4, 2330), 360, (s.gx(4, 2480), 760))
+    s.canvas.alpha_composite(peek, (round(s.gx(4, 2520) - peek.width / 2), 700))
+    layer, pad, size, _ = mac_window(raw, "matchup", 1940, (503, 68, 1823, 1050), scale=1.1)
+    center = (s.gx(4, W / 2 - 160), TOP + size[1] / 2)
+    s.put(layer, *center)
+    s.bubble("We are!\n+48 points.", s.gx(4, 2060), TOP + 120, (s.gx(4, 2420), 760))
 
     # 6 · Sleep well.
     i = 5
@@ -220,7 +248,7 @@ def duo(raw_dir):
 
     # 1 · Hi, I'm Dippy, on the open Duo.
     end = s.headline(0, "Hi, I'm *Dippy.*", 190, 220)
-    s.subline(0, "Your stock-watching owl, open wide.", end + 10, 96)
+    s.subline(0, "Made for iPhone Duo.", end + 10, 104)
     device = inner("duo-inner-home", 1640)
     center = (s.gx(0, W / 2), 1900)
     s.put(K.rotated(device, -3), *center)
@@ -230,11 +258,11 @@ def duo(raw_dir):
     s.headline(1, "Stand it up.\n*Desk Mode.*", 190, 210)
     front, _ = C.Bezel("iphone-duo-outer-landscape", upside_down=True).device(raw("desk-mode"), 1100)
     standing = C.tent(front)
-    floor = 2200
-    C.standing_shadow(s.canvas, s.gx(1, W / 2 - 120), floor, standing.width * 0.9)
-    C.shadowed(s.canvas, standing, s.gx(1, W / 2 - 120) - standing.width / 2, floor - standing.height, blur=50, offset=30, opacity=110)
-    friend = s.owl("look-left", 520)
-    s.canvas.alpha_composite(friend, (round(s.gx(1, W - 260) - friend.width / 2), floor + 20 - friend.height))
+    floor = 2240
+    C.standing_shadow(s.canvas, s.gx(1, W / 2), floor, standing.width * 0.9)
+    C.shadowed(s.canvas, standing, s.gx(1, W / 2) - standing.width / 2, floor - standing.height, blur=50, offset=30, opacity=110)
+    # Dippy sitting on top of the folded Duo, feet on the hinge, blushing.
+    C.perch(s.canvas, raw_dir, "blush", s.gx(1, W / 2), floor - standing.height + 14, 380)
     s.subline(1, "A live ticker on your desk, all day.", floor + 140, 80)
 
     # 3 · Closed: the alert on the outside.

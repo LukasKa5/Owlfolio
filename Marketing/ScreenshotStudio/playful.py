@@ -419,11 +419,12 @@ def playful(raw_dir):
     put(laptop, *mac_center)
     lid_top = mac_center[1] - laptop.height / 2
     import math
-    angle, size = 30, 520
+    angle, size = 34, 500
     hopper = K.rotated(owl("look-right", size), angle)
     a = math.radians(angle)
     feet = (hopper.width / 2 + size / 2 * math.sin(a), hopper.height / 2 + size / 2 * math.cos(a))
-    target = (gx(7, 70), lid_top + 6)
+    # Only his feet cross into image 8; his body and both eyes stay in image 7.
+    target = (gx(7, 34), lid_top + 6)
     canvas.alpha_composite(hopper, (round(target[0] - feet[0]), round(target[1] - feet[1])))
     tablet, _ = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw("ipad-home")), 900)
     put(K.rotated(tablet, 3), gx(7, 400), 2260)

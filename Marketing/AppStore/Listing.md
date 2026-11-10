@@ -132,11 +132,11 @@ Hi, I'm Dippy · Tell me where you'd buy · It dipped! I'll alert you · See the
 
 ### Mac (`Mac-2880x1800/`)
 
-Hi, I'm Dippy (the menu bar panel, always on screen) · Tell me where you'd buy · See the odds before you buy · Is the crowd scared or greedy? · Are you beating the market? · Sleep well. Window frames and the menu bar are redrawn around real captures, because a window snapshot can't record macOS's glass; check them against the running app before upload.
+Hi, I'm Dippy, always on your Mac's screen (the menu bar panel open) · Tell me where you'd buy · See the odds before you buy · Is the crowd scared or greedy? · Are you beating the market? · Sleep well. Every window is a real capture of the Mac app (`Raw/macreal-*.png`, taken with `screencapture -l` from the debug build launched with `-demoPortfolio -previewPro YES -marketingDate 2026-10-13 -appearanceMode light`), and the card that matters on each is lifted out of its own place, larger.
 
 ### iPhone Duo (`iPhone-Duo-2007x2853/`, `iPhone-Duo-1398x2034/`)
 
-Hi, I'm Dippy (inner display) · Stand it up. Desk Mode. · It dipped! (outer display) · See the odds · Is the crowd scared or greedy? · Sleep well. The wording says "made for it" rather than "best", because Apple asks not to make claims that can't be verified.
+Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (Dippy sitting on the folded Duo) · It dipped! (outer display) · See the odds · Is the crowd scared or greedy? · Sleep well. The wording says "made for it" rather than "best", because Apple asks not to make claims that can't be verified.
 
 ### Apple Watch Series 11 (`AppleWatch-Series-11/`, 416 × 496)
 
