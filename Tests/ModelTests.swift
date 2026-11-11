@@ -190,3 +190,30 @@ struct HomeChartTests {
     #expect(thin.dates == thin.dates.sorted())
   }
 }
+
+@Suite("Ask Dippy without Apple Intelligence")
+struct DippyFAQTests {
+  @Test("Common questions get an answer and a place to go", arguments: [
+    ("Why am I not getting alerts?", DippyAction.settingsAlerts),
+    ("How do daily quests work?", DippyAction.progress),
+    ("How do I restore Pro on my new phone?", DippyAction.settingsProfile),
+    ("How do I import from my broker?", DippyAction.settingsPortfolio),
+  ])
+  func reply(question: String, action: DippyAction) {
+    #expect(DippyFAQ.reply(for: question).action == action)
+  }
+}
+
+@Suite("Achievement levels")
+struct AchievementLevelTests {
+  @Test("The outfit comes with the first level; harder levels add stars until mastered")
+  func levels() {
+    var badge = Achievement(id: "flock-voice", title: "", detail: "", explanation: "", systemImage: "", current: 9, goal: 10, more: [50, 200])
+    #expect(!badge.isUnlocked && badge.level == 0)
+    badge.current = 12
+    #expect(badge.isUnlocked && badge.level == 1 && !badge.isMastered)
+    #expect(abs(badge.progress - 12.0 / 50) < 0.0001)
+    badge.current = 250
+    #expect(badge.isMastered && badge.progress == 1)
+  }
+}

@@ -52,7 +52,7 @@ struct AchievementsSection: View {
         .id(equipped)
       VStack(alignment: .leading, spacing: 4) {
         Text(equipped == .none ? String(localized: "Just Dippy")
-             : equipped.flag != nil ? String(localized: "Flying the flag of \(equipped.title)")
+             : equipped.flag != nil ? String(localized: "Wearing the \(equipped.title) pin")
              : String(localized: "Wearing the \(equipped.title)"))
           .font(.headline)
         Text("Unlock an achievement to earn its outfit. Dippy wears it in the app, on widgets, and on your wrist.")
@@ -108,10 +108,24 @@ struct AchievementsSection: View {
           .multilineTextAlignment(.center)
           .lineLimit(2, reservesSpace: true)
           .dipwiseScale(0.8)
-        if item.isUnlocked {
-          Text(isWorn ? "Wearing" : (reward == nil ? "Unlocked" : "Tap to wear"))
+        if item.levels > 1 {
+          HStack(spacing: 2) {
+            ForEach(0..<item.levels, id: \.self) { index in
+              Image(systemName: index < item.level ? "star.fill" : "star")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(index < item.level ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.tertiary))
+            }
+          }
+          .accessibilityHidden(true)
+        }
+        if item.isUnlocked && (item.isMastered || reward != nil && !isWorn) {
+          Text(isWorn ? "Wearing" : (reward == nil || item.isMastered && isWorn ? "Mastered" : "Tap to wear"))
             .font(.caption2.weight(.bold))
             .foregroundStyle(isWorn ? Palette.buy : .secondary)
+        } else if item.isUnlocked && isWorn {
+          Text("Wearing")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(Palette.buy)
         } else {
           ProgressView(value: item.progress)
             .tint(Palette.amber)
@@ -128,13 +142,13 @@ struct AchievementsSection: View {
     .buttonStyle(.plain)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(item.title)
-    .accessibilityValue(item.isUnlocked ? (isWorn ? "Wearing its outfit" : "Unlocked") : "\(item.detail). \(item.progressLabel)")
+    .accessibilityValue(item.isUnlocked ? "\(isWorn ? String(localized: "Wearing its outfit") : String(localized: "Unlocked")). \(item.progressLabel)" : "\(item.detail). \(item.progressLabel)")
   }
 
-  /// Pro members can fly their country's flag.
+  /// Pro members can wear their country's pin.
   private var flags: some View {
     VStack(alignment: .leading, spacing: 12) {
-      SectionHeader(title: "Fly Your Flag", subtitle: "Dippy, from wherever you invest") {
+      SectionHeader(title: "Your Country's Pin", subtitle: "Dippy, from wherever you invest") {
         if !subscription.isPro { ProBadge() }
       }
       .padding(.top, 10)

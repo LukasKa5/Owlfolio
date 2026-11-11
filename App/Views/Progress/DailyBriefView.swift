@@ -18,12 +18,12 @@ struct DailyBriefView: View {
   @State private var didCheckIn = false
 
   private enum Step {
-    case movers, plans, mood, question, lesson, finish
+    case movers, plans, mood, crowd, question, lesson, finish
   }
 
   /// The mood check-in appears once the flock is live, since its answer is the flock's own mood.
   private var stepList: [Step] {
-    flock.isAvailable ? [.movers, .plans, .mood, .question, .lesson, .finish] : [.movers, .plans, .question, .lesson, .finish]
+    flock.isAvailable ? [.movers, .plans, .mood, .crowd, .question, .lesson, .finish] : [.movers, .plans, .question, .lesson, .finish]
   }
 
   private var steps: Int { stepList.count }
@@ -63,6 +63,7 @@ struct DailyBriefView: View {
           case .movers: movers
           case .plans: plans
           case .mood: mood
+          case .crowd: crowd
           case .question: question
           case .lesson: lesson
           case .finish: finish
@@ -81,7 +82,7 @@ struct DailyBriefView: View {
           .padding(.vertical, 8)
       }
       .buttonStyle(.dipwisePrimary)
-      .disabled((current == .question && vote == nil) || (current == .mood && !didCheckIn))
+      .disabled((current == .question && vote == nil) || (current == .mood && !didCheckIn && (feeling == nil || action == nil)))
       .padding(20)
       .frame(maxWidth: 600)
     }
@@ -187,7 +188,7 @@ struct DailyBriefView: View {
 
   private var mood: some View {
     VStack(alignment: .leading, spacing: 18) {
-      OwlSays(text: didCheckIn ? "Here's where the whole flock sees the market heading." : (flock.previousCheckIn != nil && feeling == nil ? "Last time, this is how you saw it. Still the same?" : "Where do you see the market heading this week?"))
+      OwlSays(text: flock.previousCheckIn != nil && feeling == nil ? "Last time, this is how you saw it. Still the same?" : "Where do you see the market heading this week?")
       if !didCheckIn, feeling == nil, let previous = flock.previousCheckIn {
         // Yesterday's answer, one tap to keep it, so the flock's mood moves with real changes of mind.
         VStack(alignment: .leading, spacing: 12) {
@@ -212,10 +213,7 @@ struct DailyBriefView: View {
             Button {
               feeling = previous.feeling
               action = previous.action
-              Task {
-                await flock.checkIn(feeling: previous.feeling, action: previous.action)
-                withAnimation(.smooth) { didCheckIn = true }
-              }
+              next()
             } label: {
               Label("Still the Same", systemImage: "checkmark")
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -234,7 +232,7 @@ struct DailyBriefView: View {
         }
         .opacity(changingMind ? 0 : 1)
       }
-      if !didCheckIn && (flock.previousCheckIn == nil || feeling != nil || changingMind) {
+      if flock.previousCheckIn == nil || feeling != nil || changingMind || didCheckIn {
         HStack(spacing: 8) {
           ForEach(FlockFeeling.allCases) { option in
             Button {
@@ -268,13 +266,9 @@ struct DailyBriefView: View {
             .transition(.opacity)
           FlowLayout(spacing: 8) {
             ForEach(FlockAction.allCases) { option in
+              // Picking only selects; Continue sends it, so nothing on the screen moves under the finger.
               Button {
-                action = option
-                guard let feeling else { return }
-                Task {
-                  await flock.checkIn(feeling: feeling, action: option)
-                  withAnimation(.smooth) { didCheckIn = true }
-                }
+                withAnimation(.snappy) { action = option }
               } label: {
                 Label(option.title, systemImage: option.systemImage)
                   .font(.subheadline.weight(.semibold))
@@ -291,13 +285,6 @@ struct DailyBriefView: View {
         Label("Anonymous. Only your answer counts, never who you are.", systemImage: "lock.fill")
           .font(.caption)
           .foregroundStyle(Palette.secondaryText)
-      } else if let sentiment = flock.sentiment {
-        FlockSentimentCard(sentiment: sentiment, mine: flock.myCheckIn)
-          .transition(.scale(scale: 0.95).combined(with: .opacity))
-      } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, minHeight: 160)
-          .task { await flock.loadSentiment() }
       }
     }
     .task {
@@ -317,6 +304,21 @@ struct DailyBriefView: View {
     let parser = DateFormatter()
     parser.dateFormat = "yyyy-MM-dd"
     return parser.date(from: day).map { $0.formatted(.dateTime.weekday(.wide)) } ?? day
+  }
+
+  /// The flock's answer to the user's own check-in, on its own step after Continue.
+  private var crowd: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      OwlSays(text: "Here's where the whole flock sees the market heading.")
+      if let sentiment = flock.sentiment {
+        FlockSentimentCard(sentiment: sentiment, mine: flock.myCheckIn)
+          .transition(.scale(scale: 0.95).combined(with: .opacity))
+      } else {
+        ProgressView()
+          .frame(maxWidth: .infinity, minHeight: 220)
+      }
+    }
+    .task { if flock.sentiment == nil { await flock.loadSentiment() } }
   }
 
   private var question: some View {
@@ -387,6 +389,7 @@ struct DailyBriefView: View {
           .foregroundStyle(Palette.secondaryText)
       }
       XPToast(points: ProgressStore.Event.brief.points)
+      QuestsCard(progress: progress)
       VStack(alignment: .leading, spacing: 8) {
         HStack {
           Text("Level \(progress.level) · \(progress.levelTitle)")
@@ -406,6 +409,10 @@ struct DailyBriefView: View {
   }
 
   private func next() {
+    if current == .mood, !didCheckIn, let feeling, let action {
+      didCheckIn = true
+      Task { await flock.checkIn(feeling: feeling, action: action) }
+    }
     if step < steps - 1 {
       withAnimation(.smooth) { step += 1 }
       if step == steps - 1, !didRecord {

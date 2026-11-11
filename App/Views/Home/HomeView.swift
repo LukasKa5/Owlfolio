@@ -137,6 +137,7 @@ struct HomeView: View {
               if isReadyForDesk { showsDesk = true } else { showsDeskGuide = true }
             }
           }
+          Button("Ask Dippy", systemImage: "bubble.left.and.text.bubble.right") { router.showsAskDippy = true }
           Button("Add Stock", systemImage: "plus") { showsAddStock = true }
         }
       }

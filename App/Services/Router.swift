@@ -19,6 +19,12 @@ final class Router {
   var selectedTab: AppTab = Router.startTab
   /// Goes up each time the Mac's File > Add Stock is chosen, so Home opens its sheet.
   var addStockRequests = 0
+  /// Sheets any screen can ask for, such as Dippy's chat taking the user somewhere.
+  var showsAskDippy = Router.startSheet == "ask"
+  var showsPaywall = false
+  var showsProgress = false
+  /// The Settings section to scroll to next.
+  var settingsSection: SettingsSection?
 
   /// Development only: `-startTab flock` opens the app on that tab, for checking screens.
   private static var startTab: AppTab {
@@ -81,6 +87,26 @@ final class Router {
     #else
     false
     #endif
+  }
+
+  /// Takes the user where Dippy pointed.
+  func perform(_ action: DippyAction) {
+    switch action {
+    case .home: selectedTab = .home; homePath = NavigationPath()
+    case .watchlist: selectedTab = .watchlist
+    case .alerts: selectedTab = .alerts
+    case .flock: selectedTab = .flock
+    case .portfolio: show(.portfolio)
+    case .investorProfile: show(.profile)
+    case .incomePlanner: show(.income)
+    case .dailyBrief: selectedTab = .home; showsBrief = true
+    case .progress: showsProgress = true
+    case .addStock: selectedTab = .home; addStockRequests += 1
+    case .pro: showsPaywall = true
+    default:
+      selectedTab = .settings
+      settingsSection = action.settingsSection
+    }
   }
 
   func open(symbol: String) {

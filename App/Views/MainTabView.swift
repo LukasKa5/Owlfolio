@@ -30,6 +30,9 @@ struct MainTabView: View {
     .tabViewStyle(.sidebarAdaptable)
     // No blurred band behind the tab bar: content runs cleanly under the floating bar.
     .scrollEdgeEffectHidden(true, for: .bottom)
+    .dipwiseSheet(isPresented: $router.showsAskDippy) { AskDippyView() }
+    .dipwiseSheet(isPresented: $router.showsPaywall) { PaywallView() }
+    .dipwiseSheet(isPresented: $router.showsProgress) { ProgressHubView() }
   }
 }
 

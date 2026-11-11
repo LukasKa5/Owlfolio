@@ -6,6 +6,7 @@ import SwiftUI
 /// device. Where Apple Intelligence isn't available, Dippy answers the common questions from his own notes.
 struct AskDippyView: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(Router.self) private var router
   @Query private var holdings: [Holding]
   @Environment(QuoteStore.self) private var quotes
   @State private var messages: [DippyMessage] = [DippyMessage(isDippy: true, text: String(localized: "Hi, I'm Dippy! Ask me anything about Dipwise or your plans."))]
@@ -63,6 +64,33 @@ struct AskDippyView: View {
   }
 
   private func bubble(_ message: DippyMessage) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      text(message)
+      if let action = message.action {
+        // Dippy takes the user there: the chat closes and the screen opens.
+        Button {
+          dismiss()
+          Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            router.perform(action)
+          }
+        } label: {
+          Label(action.title, systemImage: action.systemImage)
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 14)
+            .frame(minHeight: 40)
+            .background(Palette.buy, in: .capsule)
+            .foregroundStyle(Palette.onTint)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, 38)
+        .accessibilityHint("Closes the chat and opens it")
+      }
+    }
+  }
+
+  private func text(_ message: DippyMessage) -> some View {
     HStack(alignment: .bottom, spacing: 8) {
       if message.isDippy {
         OwlMark().frame(width: 30, height: 34).accessibilityHidden(true)
@@ -136,29 +164,31 @@ struct AskDippyView: View {
     withAnimation(.smooth) { messages.append(DippyMessage(isDippy: false, text: question)) }
     isThinking = true
     Task {
-      let answer = await answer(question)
+      let reply = await answer(question)
       withAnimation(.smooth) {
         isThinking = false
-        messages.append(DippyMessage(isDippy: true, text: answer))
+        messages.append(DippyMessage(isDippy: true, text: reply.text, action: reply.action))
       }
     }
   }
 
-  private func answer(_ question: String) async -> String {
-    guard isModelAvailable else { return DippyFAQ.answer(for: question) }
+  private func answer(_ question: String) async -> (text: String, action: DippyAction?) {
+    let fallback = DippyFAQ.reply(for: question)
+    guard isModelAvailable else { return fallback }
     do {
       let language = Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "English"
       let session = self.session ?? LanguageModelSession(instructions: DippyFAQ.instructions(context: userContext, language: language))
       self.session = session
-      return try await session.respond(to: question).content
+      let reply = try await session.respond(to: question, generating: DippyReply.self).content
+      return (reply.answer, DippyAction(rawValue: reply.destination) ?? fallback.action)
     } catch {
-      return DippyFAQ.answer(for: question)
+      return fallback
     }
   }
 
   /// What Dippy knows about this user, so answers can be about their own plans. It stays on the device.
   private var userContext: String {
-    let lines = holdings.prefix(20).map { holding -> String in
+    let lines = holdings.prefix(12).map { holding -> String in
       let price = quotes[holding.symbol].map { $0.formatted($0.price) } ?? "unknown"
       let plans = holding.activeAlerts.map { alert in
         quotes[alert.symbol].map { alert.summary(for: $0) } ?? alert.kind.title
@@ -173,4 +203,14 @@ struct DippyMessage: Identifiable {
   var id = UUID()
   var isDippy: Bool
   var text: String
+  var action: DippyAction?
+}
+
+/// Dippy's answer and, when it helps, the place in Dipwise he takes the user to.
+@Generable
+struct DippyReply {
+  @Guide(description: "Dippy's answer, two to four short, warm sentences that say exactly where to tap.")
+  var answer: String
+  @Guide(description: "The one place in the app that helps most, or none.", .anyOf(DippyAction.allCases.map(\.rawValue) + ["none"]))
+  var destination: String
 }

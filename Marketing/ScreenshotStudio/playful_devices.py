@@ -225,7 +225,8 @@ def mac(raw_dir):
     layer, pad, size, _ = mac_window(raw, "matchup", 1940, (647, 172, 1967, 1154), scale=1.1)
     center = (s.gx(4, W / 2 - 160), TOP + size[1] / 2)
     s.put(layer, *center)
-    s.bubble("We are!\n+48 points.", s.gx(4, 2060), TOP + 120, (s.gx(4, 2420), 760))
+    # The bubble ends above his head, so its tail always shows, as on every other image.
+    s.bubble("We are!\n+48 points.", s.gx(4, 2040), TOP - 30, (s.gx(4, 2440), 770))
 
     # 6 · Every device: the MacBook in the middle with Dippy on its lid, iPad, iPhone and watch beside it.
     s.headline(5, "One owl, *every device.*", 110, 128)

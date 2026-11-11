@@ -86,6 +86,20 @@ struct MarketingSceneView: View {
         ProWelcomeView {}
       } else if let feature = LockedFeature(rawValue: scene.replacingOccurrences(of: "tour-", with: "")) {
         ProFeatureTour(feature: feature)
+      } else if scene == "wardrobe" {
+        // Every outfit on Dippy at once, for checking the drawings.
+        ScrollView {
+          LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 10) {
+            ForEach(DippyOutfit.allCases) { outfit in
+              VStack(spacing: 2) {
+                OwlMark().environment(\.dippyOutfit, outfit).frame(width: 84, height: 96)
+                Text(outfit.title).font(.caption2).lineLimit(1)
+              }
+            }
+          }
+          .padding(.top, 50)
+        }
+        .background(Palette.canvas)
       } else if scene == "flag" {
         ZStack {
           Rectangle().fill(Palette.canvas)

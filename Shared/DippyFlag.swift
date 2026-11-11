@@ -46,6 +46,24 @@ struct DippyFlag {
     context.stroke(cloth, with: .color(Brand.owlInk.opacity(0.18)), lineWidth: 3)
   }
 
+  /// The country as a round enamel pin on his chest: its colors inside a gold rim, with a soft highlight.
+  func drawPin(in context: inout GraphicsContext) {
+    let center = CGPoint(x: 600, y: 628)
+    let radius: CGFloat = 54
+    let disc = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+    context.fill(Path(ellipseIn: CGRect(x: center.x - radius - 4, y: center.y - radius + 6, width: radius * 2 + 8, height: radius * 2 + 8)),
+                 with: .color(Brand.owlInk.opacity(0.18)))
+    var inside = context
+    inside.clip(to: disc)
+    // The pattern drawn wider than the disc, centered, so its middle (a cross, a sun, a stripe) sits in the middle.
+    paint(in: &inside, rect: CGRect(x: center.x - radius * 1.5, y: center.y - radius, width: radius * 3, height: radius * 2))
+    inside.fill(Path(ellipseIn: CGRect(x: center.x - radius * 0.7, y: center.y - radius * 0.9, width: radius * 0.9, height: radius * 0.5)),
+                with: .color(.white.opacity(0.25)))
+    context.stroke(disc, with: .color(Brand.amber), lineWidth: 10)
+    context.stroke(Path(ellipseIn: CGRect(x: center.x - radius - 5, y: center.y - radius - 5, width: radius * 2 + 10, height: radius * 2 + 10)),
+                   with: .color(Color(red: 0.85, green: 0.55, blue: 0.05)), lineWidth: 3)
+  }
+
   // MARK: Patterns
 
   private func paint(in context: inout GraphicsContext, rect: CGRect) {

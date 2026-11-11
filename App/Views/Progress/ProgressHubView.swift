@@ -17,6 +17,7 @@ struct ProgressHubView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
           streakCard
+          QuestsCard(progress: progress)
           levelCard
           AchievementsSection(achievements: Achievement.all(progress: progress, holdings: holdings, quotes: quotes.quotes))
           journalSection
@@ -48,6 +49,10 @@ struct ProgressHubView: View {
           Text("Longest: \(progress.longestStreak) days")
             .font(.subheadline)
             .foregroundStyle(Palette.secondaryText)
+          // Streak freezes: earned from the daily chest, used up automatically on a missed weekday.
+          Label(progress.freezes == 1 ? "1 streak freeze ready" : "\(progress.freezes) streak freezes ready", systemImage: "snowflake")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(progress.freezes > 0 ? AnyShapeStyle(.cyan) : AnyShapeStyle(Palette.secondaryText))
         }
         Spacer()
         InfoButton(topic: .streak)
@@ -160,6 +165,8 @@ private struct WeekStrip: View {
           Group {
             if progress.wasCheckedIn(on: day) {
               Image(systemName: "flame.fill").foregroundStyle(Palette.amber)
+            } else if progress.wasFrozen(on: day) {
+              Image(systemName: "snowflake").foregroundStyle(.cyan)
             } else {
               Image(systemName: "circle").foregroundStyle(.quaternary)
             }
@@ -169,8 +176,89 @@ private struct WeekStrip: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.formatted(.dateTime.weekday(.wide)))
-        .accessibilityValue(progress.wasCheckedIn(on: day) ? "Done" : "Missed")
+        .accessibilityValue(progress.wasCheckedIn(on: day) ? "Done" : progress.wasFrozen(on: day) ? "Covered by a streak freeze" : "Missed")
       }
     }
+  }
+}
+
+/// Today's three quests, the chest they open, and the week's XP goal: small, clear reasons to come back tomorrow.
+struct QuestsCard: View {
+  var progress: ProgressStore
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    let quests = progress.quests
+    let done = quests.filter(\.isDone).count
+    VStack(alignment: .leading, spacing: 14) {
+      HStack(alignment: .firstTextBaseline) {
+        Text("Daily Quests")
+          .font(.title3.bold())
+          .accessibilityAddTraits(.isHeader)
+        Spacer()
+        Text("New quests tomorrow")
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(Palette.secondaryText)
+      }
+      ForEach(quests) { quest in
+        HStack(spacing: 12) {
+          Image(systemName: quest.isDone ? "checkmark.circle.fill" : quest.systemImage)
+            .font(.title3)
+            .foregroundStyle(quest.isDone ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.amber))
+            .frame(width: 32)
+          VStack(alignment: .leading, spacing: 6) {
+            HStack {
+              Text(quest.title)
+                .font(.subheadline.weight(.semibold))
+                .strikethrough(quest.isDone, color: Palette.secondaryText)
+              Spacer()
+              Text("+\(ProgressStore.questXP) XP")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(quest.isDone ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.amberText))
+            }
+            ProgressView(value: Double(min(quest.current, quest.goal)), total: Double(quest.goal))
+              .tint(quest.isDone ? Palette.buy : Palette.amber)
+          }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue("\(min(quest.current, quest.goal)) of \(quest.goal)")
+      }
+      // The chest: closed until all three are done, then open with its reward.
+      HStack(spacing: 12) {
+        Image(systemName: progress.isChestOpenedToday ? "gift.fill" : "gift")
+          .font(.title2)
+          .foregroundStyle(progress.isChestOpenedToday ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.secondary))
+          .symbolEffect(.bounce, value: progress.isChestOpenedToday && !reduceMotion)
+          .frame(width: 32)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(progress.isChestOpenedToday ? "Chest opened!" : "\(done) of 3 quests done")
+            .font(.subheadline.weight(.semibold))
+          Text(progress.isChestOpenedToday ? "+\(ProgressStore.chestXP) XP, and a streak freeze if you had room for one."
+               : "Finish all three for +\(ProgressStore.chestXP) XP and a streak freeze.")
+            .font(.caption)
+            .foregroundStyle(Palette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      }
+      .padding(12)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(Palette.amber.opacity(0.12), in: .rect(cornerRadius: 14))
+      Divider()
+      VStack(alignment: .leading, spacing: 6) {
+        HStack {
+          Label("This week", systemImage: "calendar")
+            .font(.subheadline.weight(.semibold))
+          Spacer()
+          Text("\(progress.weeklyXP) / \(ProgressStore.weeklyGoal) XP")
+            .font(.subheadline.weight(.bold).monospacedDigit())
+            .foregroundStyle(progress.weeklyXP >= ProgressStore.weeklyGoal ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.amberText))
+        }
+        ProgressView(value: Double(min(progress.weeklyXP, ProgressStore.weeklyGoal)), total: Double(ProgressStore.weeklyGoal))
+          .tint(Palette.buy)
+      }
+      .accessibilityElement(children: .combine)
+    }
+    .padding(18)
+    .cardStyle()
   }
 }

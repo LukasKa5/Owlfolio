@@ -15,6 +15,7 @@ struct SettingsView: View {
   @AppStorage(AlertSettings.cashBalanceKey) private var cash = 0.0
   @AppStorage(AlertSettings.quietHoursKey) private var quietAlerts = false
   @Environment(QuoteStore.self) private var quotes
+  @Environment(Router.self) private var router
   @Environment(ProgressStore.self) private var progress
   @AppStorage(AlertSettings.briefReminderKey) private var briefReminder = true
   @AppStorage(AlertSettings.showsBriefKey) private var showsBrief = true
@@ -41,21 +42,21 @@ struct SettingsView: View {
 
   @State private var exportURL: URL?
   @State private var showsDeleteAll = false
-  @State private var showsAskDippy = false
   var body: some View {
     NavigationStack {
+      ScrollViewReader { reader in
       Form {
         Group {
-          profileSection
+          profileSection.id(SettingsSection.profile)
           proAdSection
-        notificationsSection
-        briefSection
-        portfolioSection
-        flockSection
-        appearanceSection
-        siriSection
-        yourDataSection
-        supportSection
+        notificationsSection.id(SettingsSection.alerts)
+        briefSection.id(SettingsSection.brief)
+        portfolioSection.id(SettingsSection.portfolio)
+        flockSection.id(SettingsSection.flock)
+        appearanceSection.id(SettingsSection.appearance)
+        siriSection.id(SettingsSection.siri)
+        yourDataSection.id(SettingsSection.data)
+        supportSection.id(SettingsSection.support)
         aboutSection
         #if DEBUG
         developerSection
@@ -64,6 +65,14 @@ struct SettingsView: View {
         .dipwiseRows()
       }
       .dipwiseListStyle()
+      // Dippy can point to a section; scroll there once the tab is showing.
+      .task(id: router.settingsSection) {
+        guard let section = router.settingsSection else { return }
+        try? await Task.sleep(for: .milliseconds(350))
+        withAnimation(.smooth) { reader.scrollTo(section, anchor: .top) }
+        router.settingsSection = nil
+      }
+      }
       .navigationTitle("Settings")
       .alert("Language changed", isPresented: $showsLanguageNote) {
         #if os(macOS)
@@ -80,7 +89,6 @@ struct SettingsView: View {
         #endif
       }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
-      .dipwiseSheet(isPresented: $showsAskDippy) { AskDippyView() }
       .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
       .dipwiseManageSubscriptions(isPresented: $showsManageSubscription)
       .offerCodeRedemption(isPresented: $showsRedeemCode)
@@ -280,7 +288,7 @@ struct SettingsView: View {
   private var siriSection: some View {
     Section {
       Button {
-        showsAskDippy = true
+        router.showsAskDippy = true
       } label: {
         Label("Chat with Dippy", systemImage: "bubble.left.and.text.bubble.right")
       }

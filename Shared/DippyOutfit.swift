@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What Dippy wears. Every achievement awards an outfit, the top hat comes with Pro, and Pro members can also fly
-/// their country's flag. Outfits are worn from the Achievements and shown everywhere Dippy appears: the app, the
+/// What Dippy wears. Every achievement awards an outfit, the top hat comes with Pro, and Pro members can also wear
+/// their country's pin. Outfits are worn from the Achievements and shown everywhere Dippy appears: the app, the
 /// widgets, and Apple Watch. Dippy himself never changes underneath.
 enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
   case none
@@ -29,12 +29,12 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     case .captainCap: String(localized: "Captain's Cap")
     case .hardHat: String(localized: "Hard Hat")
     case .beanie: String(localized: "Beanie")
-    case .headphones: String(localized: "Headphones")
+    case .headphones: String(localized: "Explorer's Hat")
     case .partyHat: String(localized: "Party Hat")
     case .pocketWatch: String(localized: "Pocket Watch")
-    case .flockCap: String(localized: "Flock Cap")
+    case .flockCap: String(localized: "Flock Scarf")
     case .beret: String(localized: "Writer's Beret")
-    case .bankerVisor: String(localized: "Banker's Visor")
+    case .bankerVisor: String(localized: "Gardener's Hat")
     case .crown: String(localized: "Crown")
     case .graduationCap: String(localized: "Graduation Cap")
     case .topHat: String(localized: "Top Hat")
@@ -42,7 +42,7 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     }
   }
 
-  /// The achievement that unlocks it: every achievement awards one. The top hat is Pro's; flags come with Pro too.
+  /// The achievement that unlocks it: every achievement awards one. The top hat is Pro's; country pins come with Pro too.
   var achievementID: String? {
     switch self {
     case .bowTie: "first-plan"
@@ -70,18 +70,19 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     case .captainCap: CGRect(x: 380, y: 196, width: 264, height: 1)
     case .hardHat: CGRect(x: 350, y: 166, width: 324, height: 1)
     case .beanie: CGRect(x: 340, y: 114, width: 344, height: 1)
-    case .headphones: CGRect(x: 280, y: 212, width: 464, height: 1)
+    case .headphones: CGRect(x: 318, y: 150, width: 388, height: 1)
     case .partyHat: CGRect(x: 446, y: 110, width: 146, height: 1)
-    case .flockCap: CGRect(x: 392, y: 174, width: 318, height: 1)
+
     case .beret: CGRect(x: 368, y: 188, width: 316, height: 1)
     case .crown: CGRect(x: 420, y: 212, width: 184, height: 1)
     case .graduationCap: CGRect(x: 352, y: 180, width: 320, height: 1)
     case .topHat: CGRect(x: 398, y: 138, width: 228, height: 1)
+    case .bankerVisor: CGRect(x: 300, y: 118, width: 424, height: 1)
     default: nil
     }
   }
 
-  /// The flags Pro members can fly, one per country.
+  /// The country pins Pro members can wear, one per country. (The cases keep their old names, so saved choices stay.)
   static let flags: [DippyOutfit] = allCases.filter { $0.flag != nil }
 
   /// The outfit an achievement awards, if any.
@@ -152,15 +153,28 @@ extension DippyOutfit {
       context.fill(Path(ellipseIn: CGRect(x: 482, y: 116, width: 60, height: 60)), with: .color(.white))
 
     case .headphones:
-      let arc = Path { path in
-        path.move(to: CGPoint(x: 318, y: 476))
-        path.addCurve(to: CGPoint(x: 706, y: 476), control1: CGPoint(x: 300, y: 130), control2: CGPoint(x: 724, y: 130))
+      // An explorer's hat, khaki with a dark band: for the one who spread out across markets.
+      let khaki = Color(red: 0.84, green: 0.74, blue: 0.52)
+      let shade = Color(red: 0.68, green: 0.57, blue: 0.36)
+      let crown = Path { path in
+        path.move(to: CGPoint(x: 404, y: 312))
+        path.addCurve(to: CGPoint(x: 512, y: 176), control1: CGPoint(x: 404, y: 222), control2: CGPoint(x: 450, y: 176))
+        path.addCurve(to: CGPoint(x: 620, y: 312), control1: CGPoint(x: 574, y: 176), control2: CGPoint(x: 620, y: 222))
+        path.closeSubpath()
       }
-      context.stroke(arc, with: .color(Color(white: 0.22)), style: StrokeStyle(lineWidth: 22, lineCap: .round))
-      for x in [CGFloat(280), 680] {
-        context.fill(Path(roundedRect: CGRect(x: x, y: 420, width: 64, height: 120), cornerRadius: 26), with: .color(Brand.buy))
-        context.stroke(Path(roundedRect: CGRect(x: x, y: 420, width: 64, height: 120), cornerRadius: 26), with: .color(Color(white: 0.22)), lineWidth: 8)
+      context.fill(crown, with: .color(khaki))
+      context.stroke(Path { $0.move(to: CGPoint(x: 512, y: 184)); $0.addQuadCurve(to: CGPoint(x: 500, y: 300), control: CGPoint(x: 492, y: 240)) },
+                     with: .color(shade), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+      context.fill(Path(roundedRect: CGRect(x: 404, y: 276, width: 216, height: 34), cornerRadius: 6), with: .color(Color(red: 0.36, green: 0.27, blue: 0.16)))
+      let brim = Path { path in
+        path.move(to: CGPoint(x: 322, y: 330))
+        path.addQuadCurve(to: CGPoint(x: 702, y: 330), control: CGPoint(x: 512, y: 280))
+        path.addQuadCurve(to: CGPoint(x: 322, y: 330), control: CGPoint(x: 512, y: 372))
+        path.closeSubpath()
       }
+      context.fill(brim, with: .color(khaki))
+      context.stroke(brim, with: .color(shade), style: StrokeStyle(lineWidth: 6, lineJoin: .round))
+
 
     case .partyHat:
       let cone = Path { path in
@@ -271,24 +285,44 @@ extension DippyOutfit {
       }, with: .color(ink), style: StrokeStyle(lineWidth: 6, lineCap: .round))
 
     case .flockCap:
-      // The flock's own baseball cap, in mint, the bill turned to the side.
-      let dome = Path { path in
-        path.move(to: CGPoint(x: 396, y: 328))
-        path.addCurve(to: CGPoint(x: 512, y: 186), control1: CGPoint(x: 392, y: 236), control2: CGPoint(x: 444, y: 186))
-        path.addCurve(to: CGPoint(x: 628, y: 328), control1: CGPoint(x: 580, y: 186), control2: CGPoint(x: 632, y: 236))
+      // The flock's knit scarf, mint with white stripes, wrapped once with one end hanging down.
+      let mint = Brand.buy
+      let deep = Color(red: 0.04, green: 0.5, blue: 0.32)
+      let wrap = Path { path in
+        path.move(to: CGPoint(x: 352, y: 548))
+        path.addQuadCurve(to: CGPoint(x: 672, y: 548), control: CGPoint(x: 512, y: 612))
+        path.addLine(to: CGPoint(x: 668, y: 606))
+        path.addQuadCurve(to: CGPoint(x: 356, y: 606), control: CGPoint(x: 512, y: 674))
         path.closeSubpath()
       }
-      context.fill(dome, with: .color(Brand.buy))
-      context.stroke(Path { $0.move(to: CGPoint(x: 512, y: 192)); $0.addLine(to: CGPoint(x: 512, y: 324)) },
-                     with: .color(Color(red: 0.04, green: 0.5, blue: 0.32)), lineWidth: 6)
-      let bill = Path { path in
-        path.move(to: CGPoint(x: 560, y: 312))
-        path.addQuadCurve(to: CGPoint(x: 708, y: 334), control: CGPoint(x: 676, y: 296))
-        path.addQuadCurve(to: CGPoint(x: 560, y: 340), control: CGPoint(x: 640, y: 352))
+      var clipped = context
+      clipped.clip(to: body)
+      clipped.fill(wrap, with: .color(mint))
+      var stripes = clipped
+      stripes.clip(to: wrap)
+      for x in stride(from: CGFloat(372), through: 660, by: 48) {
+        stripes.fill(Path(CGRect(x: x, y: 520, width: 14, height: 180)), with: .color(.white.opacity(0.85)))
+      }
+      clipped.stroke(wrap, with: .color(deep), lineWidth: 5)
+      let tail = Path { path in
+        path.move(to: CGPoint(x: 560, y: 622))
+        path.addLine(to: CGPoint(x: 616, y: 614))
+        path.addLine(to: CGPoint(x: 632, y: 760))
+        path.addLine(to: CGPoint(x: 582, y: 768))
         path.closeSubpath()
       }
-      context.fill(bill, with: .color(Color(red: 0.04, green: 0.5, blue: 0.32)))
-      context.fill(Path(ellipseIn: CGRect(x: 498, y: 176, width: 28, height: 20)), with: .color(Color(red: 0.04, green: 0.5, blue: 0.32)))
+      context.fill(tail, with: .color(mint))
+      var tailStripes = context
+      tailStripes.clip(to: tail)
+      for y in stride(from: CGFloat(650), through: 740, by: 40) {
+        tailStripes.fill(Path(CGRect(x: 550, y: y, width: 100, height: 14)), with: .color(.white.opacity(0.85)))
+      }
+      context.stroke(tail, with: .color(deep), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
+      for x in stride(from: CGFloat(586), through: 628, by: 14) {
+        context.stroke(Path { $0.move(to: CGPoint(x: x, y: 768)); $0.addLine(to: CGPoint(x: x + 1, y: 794)) },
+                       with: .color(mint), style: StrokeStyle(lineWidth: 7, lineCap: .round))
+      }
+
 
     case .beret:
       // A writer's beret, tipped to one side, for the journal keeper.
@@ -303,18 +337,37 @@ extension DippyOutfit {
       context.fill(Path(roundedRect: CGRect(x: 528, y: 190, width: 18, height: 26), cornerRadius: 6), with: .color(Color(red: 0.45, green: 0.08, blue: 0.15)))
 
     case .bankerVisor:
-      // The classic green eyeshade of the people who count the money: earned by collecting dividends.
-      let visor = Path { path in
-        path.move(to: CGPoint(x: 352, y: 340))
-        path.addQuadCurve(to: CGPoint(x: 672, y: 340), control: CGPoint(x: 512, y: 296))
-        path.addQuadCurve(to: CGPoint(x: 352, y: 340), control: CGPoint(x: 512, y: 430))
+      // A straw gardener's hat with a green band and a sprout on top: dividends, growing. (Stored as bankerVisor.)
+      let straw = Color(red: 0.95, green: 0.82, blue: 0.5)
+      let weave = Color(red: 0.8, green: 0.64, blue: 0.32)
+      let brim = Path { path in
+        path.move(to: CGPoint(x: 302, y: 330))
+        path.addQuadCurve(to: CGPoint(x: 722, y: 330), control: CGPoint(x: 512, y: 268))
+        path.addQuadCurve(to: CGPoint(x: 302, y: 330), control: CGPoint(x: 512, y: 386))
         path.closeSubpath()
       }
-      context.fill(visor, with: .color(Color(red: 0.08, green: 0.62, blue: 0.4).opacity(0.88)))
-      context.stroke(Path { path in
-        path.move(to: CGPoint(x: 352, y: 340))
-        path.addQuadCurve(to: CGPoint(x: 672, y: 340), control: CGPoint(x: 512, y: 296))
-      }, with: .color(Color(red: 0.04, green: 0.4, blue: 0.26)), style: StrokeStyle(lineWidth: 12, lineCap: .round))
+      context.fill(brim, with: .color(straw))
+      context.stroke(brim, with: .color(weave), style: StrokeStyle(lineWidth: 6, lineJoin: .round))
+      let crown = Path { path in
+        path.move(to: CGPoint(x: 420, y: 318))
+        path.addCurve(to: CGPoint(x: 512, y: 214), control1: CGPoint(x: 420, y: 246), control2: CGPoint(x: 456, y: 214))
+        path.addCurve(to: CGPoint(x: 604, y: 318), control1: CGPoint(x: 568, y: 214), control2: CGPoint(x: 604, y: 246))
+        path.closeSubpath()
+      }
+      context.fill(crown, with: .color(straw))
+      context.stroke(crown, with: .color(weave), style: StrokeStyle(lineWidth: 6, lineJoin: .round))
+      context.fill(Path(roundedRect: CGRect(x: 420, y: 282, width: 184, height: 30), cornerRadius: 6), with: .color(Color(red: 0.04, green: 0.5, blue: 0.32)))
+      context.stroke(Path { $0.move(to: CGPoint(x: 512, y: 216)); $0.addQuadCurve(to: CGPoint(x: 520, y: 150), control: CGPoint(x: 506, y: 180)) },
+                     with: .color(Color(red: 0.04, green: 0.5, blue: 0.32)), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+      for (tip, control) in [(CGPoint(x: 462, y: 140), CGPoint(x: 476, y: 174)), (CGPoint(x: 578, y: 128), CGPoint(x: 566, y: 166))] {
+        let leaf = Path { path in
+          path.move(to: CGPoint(x: 518, y: 160))
+          path.addQuadCurve(to: tip, control: control)
+          path.addQuadCurve(to: CGPoint(x: 518, y: 160), control: CGPoint(x: (tip.x + 518) / 2, y: tip.y - 10))
+        }
+        context.fill(leaf, with: .color(Brand.buy))
+      }
+
 
     case .topHat:
       context.fill(Path(ellipseIn: CGRect(x: 398, y: 302, width: 228, height: 54)), with: .color(ink))
@@ -324,7 +377,7 @@ extension DippyOutfit {
                      with: .color(.white.opacity(0.2)), style: StrokeStyle(lineWidth: 10, lineCap: .round))
 
     default:
-      flag?.draw(in: &context)
+      flag?.drawPin(in: &context)
     }
   }
 }
