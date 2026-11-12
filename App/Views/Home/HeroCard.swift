@@ -60,7 +60,9 @@ struct HeroCard: View {
             .contentTransition(.opacity)
         }
         .buttonStyle(.plain)
-        .disabled(!status.canWake)
+        // Not disabled: a disabled button dims its text, and this line has to stay readable.
+        .allowsHitTesting(status.canWake)
+        .accessibilityRemoveTraits(status.canWake ? [] : .isButton)
         .accessibilityHint(status.canWake ? "Wakes Dippy" : "")
         .animation(.smooth, value: status)
       }
@@ -124,7 +126,7 @@ struct HeroCard: View {
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .disabled(openDetails == nil)
+    .allowsHitTesting(openDetails != nil)
     .accessibilityHint(openDetails == nil ? "" : "Opens portfolio details")
   }
 }

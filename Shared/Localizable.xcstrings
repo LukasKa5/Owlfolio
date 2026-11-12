@@ -11780,6 +11780,52 @@
         }
       }
     },
+    "All done for today. See you tomorrow!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles geschafft für heute. Bis morgen!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo hecho por hoy. ¡Hasta mañana!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est fait pour aujourd'hui. À demain !"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto fatto per oggi. A domani!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日はぜんぶ完了。また明日!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘은 다 끝냈어요. 내일 만나요!"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo feito por hoje. Até amanhã!"
+          }
+        }
+      }
+    },
     "All quiet. Dippy is watching your zones.": {
       "localizations": {
         "de": {
@@ -28379,6 +28425,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todo dia você tem três missões em Seu progresso, como fazer o resumo ou votar em três ações. Cada uma vale 10 XP, e concluir as três abre um baú com XP extra e um congelamento de sequência, que salva sua sequência num dia perdido."
+          }
+        }
+      }
+    },
+    "Every day you get three quests in Your Progress: the brief, a vote and an alert. Each one earns 10 XP toward your next level.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Tag gibt es drei Quests in Deinem Fortschritt: das Briefing, eine Abstimmung und einen Alarm. Jede bringt 10 XP für deine nächste Stufe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada día tienes tres misiones en Tu progreso: el resumen, un voto y una alerta. Cada una da 10 XP para tu siguiente nivel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque jour, trois quêtes dans Ta progression : le brief, un vote et une alerte. Chacune rapporte 10 XP vers ton prochain niveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni giorno hai tre missioni nei Tuoi progressi: il brief, un voto e un avviso. Ognuna vale 10 XP verso il prossimo livello."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎日、進捗に3つのクエスト:ブリーフ、投票、アラート。1つ10 XPで次のレベルに近づきます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매일 내 진행 상황에 퀘스트 3개가 있어요: 브리핑, 투표, 알림. 하나에 10 XP씩 다음 레벨로 가까워져요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo dia você tem três missões em Seu progresso: o resumo, um voto e um alerta. Cada uma vale 10 XP para o próximo nível."
           }
         }
       }
@@ -57261,6 +57353,52 @@
         }
       }
     },
+    "Pro members can give me their country's cap. Open Your Progress and scroll to Your Country's Cap.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro-Mitglieder können mir die Kappe ihres Landes aufsetzen. Öffne Deinen Fortschritt und scrolle zu Kappe deines Landes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los miembros Pro pueden ponerme la gorra de su país. Abre Tu progreso y baja hasta La gorra de tu país."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les membres Pro peuvent me mettre la casquette de leur pays. Ouvre Ta progression et descends jusqu'à La casquette de ton pays."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I membri Pro possono mettermi il cappellino del loro paese. Apri I tuoi progressi e scorri fino a Il cappellino del tuo paese."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proメンバーは自分の国のキャップを私にかぶせられます。進捗を開いて「あなたの国のキャップ」までスクロールしてね。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro 회원은 내게 자기 나라 모자를 씌워줄 수 있어요. 내 진행 상황을 열고 내 나라 모자까지 내려가 보세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membros Pro podem me dar o boné do seu país. Abra Seu progresso e role até O boné do seu país."
+          }
+        }
+      }
+    },
     "Pro members can give me their country's pin. Open Your Progress and scroll to Your Country's Pin.": {
       "localizations": {
         "de": {
@@ -81609,6 +81747,52 @@
         }
       }
     },
+    "Wearing the %@ cap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trägt die %@-Kappe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva la gorra de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte la casquette %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indossa il cappellino %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のキャップを着用中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 모자 착용 중"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usando o boné de %@"
+          }
+        }
+      }
+    },
     "Wearing the %@ pin": {
       "localizations": {
         "de": {
@@ -87581,6 +87765,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suas %lld posições se comportam como %@ iguais."
+          }
+        }
+      }
+    },
+    "Your Country's Cap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kappe deines Landes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La gorra de tu país"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La casquette de ton pays"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il cappellino del tuo paese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの国のキャップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 나라 모자"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O boné do seu país"
           }
         }
       }

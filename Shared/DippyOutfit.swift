@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What Dippy wears. Every achievement awards an outfit, the top hat comes with Pro, and Pro members can also wear
-/// their country's pin. Outfits are worn from the Achievements and shown everywhere Dippy appears: the app, the
+/// their country's cap. Outfits are worn from the Achievements and shown everywhere Dippy appears: the app, the
 /// widgets, and Apple Watch. Dippy himself never changes underneath.
 enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
   case none
@@ -42,7 +42,7 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     }
   }
 
-  /// The achievement that unlocks it: every achievement awards one. The top hat is Pro's; country pins come with Pro too.
+  /// The achievement that unlocks it: every achievement awards one. The top hat is Pro's; country caps come with Pro too.
   var achievementID: String? {
     switch self {
     case .bowTie: "first-plan"
@@ -78,11 +78,11 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     case .graduationCap: CGRect(x: 352, y: 180, width: 320, height: 1)
     case .topHat: CGRect(x: 398, y: 138, width: 228, height: 1)
     case .bankerVisor: CGRect(x: 300, y: 118, width: 424, height: 1)
-    default: nil
+    default: flag == nil ? nil : CGRect(x: 366, y: 160, width: 292, height: 1)
     }
   }
 
-  /// The country pins Pro members can wear, one per country. (The cases keep their old names, so saved choices stay.)
+  /// The country caps Pro members can wear, one per country. (The cases keep their old names, so saved choices stay.)
   static let flags: [DippyOutfit] = allCases.filter { $0.flag != nil }
 
   /// The outfit an achievement awards, if any.
@@ -377,7 +377,7 @@ extension DippyOutfit {
                      with: .color(.white.opacity(0.2)), style: StrokeStyle(lineWidth: 10, lineCap: .round))
 
     default:
-      flag?.drawPin(in: &context)
+      flag?.drawCap(in: &context)
     }
   }
 }

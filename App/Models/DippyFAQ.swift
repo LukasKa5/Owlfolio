@@ -23,9 +23,7 @@ enum DippyFAQ {
     What You Really Own (ETFs opened up), risk, dividends, buying power. Investor Profile and Income Planner open \
     from there.
     Daily brief: one minute a day: movers, plans, the user's market mood, the flock's Fear and Greed, a vote, a tip. \
-    It keeps the streak. Your Progress: streak and week, streak freezes (earned from the daily chest, used \
-    automatically on a missed weekday), three daily quests (+10 XP each, all three open a chest), weekly XP goal, \
-    levels, achievements with levels and stars, outfits for Dippy, country pins for Pro, the Dip Journal.
+    It keeps the streak. Your Progress: streak and week, three daily quests (+10 XP each), levels, achievements with levels and stars, outfits for Dippy, country pins for Pro, the Dip Journal.
     Settings: Your Profile (sign in with Apple, Google or email, Pro status, Restore Purchases, Manage Subscription, \
     redeem a code, sign out, delete account). Alerts (notifications, early warning at 2, 3 or 5 percent, big \
     portfolio days, deliver quietly). Daily Brief (show it, reminder and time). Portfolio (currency, cash for \
@@ -100,8 +98,8 @@ enum DippyFAQ {
     (["dark mode", "light mode", "theme", "appearance"], String(localized: "Choose System, Light or Dark in Settings, Appearance."), .settingsAppearance),
     (["advice", "should i buy", "should i sell", "recommend", "good stock", "predict"], String(localized: "I can't tell you what to buy or sell, and nobody can predict prices. I can help you set a plan you're comfortable with and watch it for you."), nil),
     (["dippy", "who are you", "owl"], String(localized: "I'm Dippy, the owl who watches your stocks so you don't have to. I sleep when the market's closed, but you can tap me to wake me up."), nil),
-    (["quest", "chest", "freeze", "streak freeze"], String(localized: "Every day you get three quests in Your Progress, like doing the brief or voting on three stocks. Each one earns 10 XP, and finishing all three opens a chest with bonus XP and a streak freeze, which saves your streak on a day you miss."), .progress),
-    (["pin", "country"], String(localized: "Pro members can give me their country's pin. Open Your Progress and scroll to Your Country's Pin."), .progress),
+    (["quest", "quests"], String(localized: "Every day you get three quests in Your Progress: the brief, a vote and an alert. Each one earns 10 XP toward your next level."), .progress),
+    (["cap", "country", "flag"], String(localized: "Pro members can give me their country's cap. Open Your Progress and scroll to Your Country's Cap."), .progress),
     (["bug", "crash", "broken", "problem", "error", "help", "support", "contact"], String(localized: "Sorry about that! Please write to me from Settings, Contact Support, and say what happened. I read every message."), .settingsSupport),
   ]
 

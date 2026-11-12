@@ -52,7 +52,7 @@ struct AchievementsSection: View {
         .id(equipped)
       VStack(alignment: .leading, spacing: 4) {
         Text(equipped == .none ? String(localized: "Just Dippy")
-             : equipped.flag != nil ? String(localized: "Wearing the \(equipped.title) pin")
+             : equipped.flag != nil ? String(localized: "Wearing the \(equipped.title) cap")
              : String(localized: "Wearing the \(equipped.title)"))
           .font(.headline)
         Text("Unlock an achievement to earn its outfit. Dippy wears it in the app, on widgets, and on your wrist.")
@@ -145,10 +145,10 @@ struct AchievementsSection: View {
     .accessibilityValue(item.isUnlocked ? "\(isWorn ? String(localized: "Wearing its outfit") : String(localized: "Unlocked")). \(item.progressLabel)" : "\(item.detail). \(item.progressLabel)")
   }
 
-  /// Pro members can wear their country's pin.
+  /// Pro members can wear their country's cap.
   private var flags: some View {
     VStack(alignment: .leading, spacing: 12) {
-      SectionHeader(title: "Your Country's Pin", subtitle: "Dippy, from wherever you invest") {
+      SectionHeader(title: "Your Country's Cap", subtitle: "Dippy, from wherever you invest") {
         if !subscription.isPro { ProBadge() }
       }
       .padding(.top, 10)

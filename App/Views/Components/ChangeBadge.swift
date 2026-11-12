@@ -7,17 +7,35 @@ struct ChangeBadge: View {
   var negativeColor: Color = Palette.loss
 
   var body: some View {
-    HStack(spacing: 4) {
-      Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
-        .font(.caption.weight(.heavy))
-      Text(change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
-        .monospacedDigit()
-      if let caption {
-        Text(caption)
+    // On one line when it fits; at the largest text sizes the caption moves under the number, which never splits.
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 4) {
+        value
+        if let caption { Text(caption).lineLimit(1) }
+      }
+      VStack(alignment: .leading, spacing: 2) {
+        value
+        if let caption {
+          Text(caption)
+            .fixedSize(horizontal: false, vertical: true)
+        }
       }
     }
     .font(.subheadline.weight(.semibold))
     .foregroundStyle(change >= 0 ? positiveColor : negativeColor)
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always())) + Text(caption.map { " \($0)" } ?? ""))
+  }
+
+  private var value: some View {
+    HStack(spacing: 4) {
+      Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
+        .font(.caption.weight(.heavy))
+        .accessibilityHidden(true)
+      Text(change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
+        .monospacedDigit()
+        .lineLimit(1)
+        .fixedSize()
+    }
   }
 }

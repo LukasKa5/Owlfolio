@@ -45,7 +45,17 @@ The common thread: one calm idea, a character or tone that's kind, the system's 
 
 Sources: [Streaks](https://apps.apple.com/us/app/streaks/id963034692), [Gentler Streak](https://go.sketch.com/blog/gentler-streak/), [Copilot Money](https://9to5mac.com/2025/06/26/copilot-money-is-the-budgeting-app-youve-been-looking-for/), [2025 winners and finalists](https://www.macstories.net/news/2025-apple-design-awards-winners-and-finalists-announced/).
 
-## Changed in the latest round (November 8)
+## Changed in the latest round (November 12)
+
+- **Contrast measured, not guessed.** Every text color was checked against WCAG: light-mode green deepened slightly (now 5.7:1 on the canvas, 5.4:1 on its own tinted chips), light-mode amber deepened so icons pass 3:1. The Pro badge keeps its own amber.
+- **Increase Contrast supported.** Secondary text, green, red and amber have high-contrast versions that iOS switches to automatically.
+- **Largest text sizes checked by eye.** Today's change no longer breaks into "+0,8 / %" and "to- / day", and alert cards stack the price under the name instead of hiding the name.
+- **Nothing readable is dimmed.** Dippy's status line was a disabled button, which greyed its text; it now stays full strength.
+- **One simple reward loop:** a daily streak, three daily quests (+10 XP each), levels, and achievements with stars that earn Dippy's outfits. Streak freezes, chests and weekly goals are gone.
+- **Country caps** instead of tiny flags, readable even on a widget.
+- **Ask Dippy** knows every screen and setting and takes the user there.
+
+## Changed in the round before (November 8)
 
 - **One stage for the whole intro.** Every step's hero gets the same space. The iPhone on the Home Screen step and the lock-screen step is now identical in size and place, the watch fills the same stage, and Dippy is one size on every step. Steps no longer shrink their text to fit; at very large text sizes they scroll instead, so Dynamic Type always works.
 - **After buying Pro, the same devices.** "Pro, everywhere you are" now shows the real iPhone with the live Home Screen widgets, the real Apple Watch, and the Mac menu bar panel. Before, it showed outline drawings of devices.
@@ -75,10 +85,23 @@ Sources: [Streaks](https://apps.apple.com/us/app/streaks/id963034692), [Gentler 
 | Dynamic Type: text grows to the largest sizes without being cut off | ✅ in code; check by eye at AX5 on iPhone SE size |
 | Reduce Motion: Dippy, flights, the Pro card, the intro | ✅ |
 | Colour is never the only signal: changes carry + or −, zones carry labels | ✅ |
-| Contrast in light and dark mode | ✅ Earlier review; recheck any new screen |
+| Contrast in light and dark mode | ✅ Measured November 12; high-contrast colors added |
 | Voice Control: every control reachable by name | Test once on a device |
 | Switch Control and Full Keyboard Access (Mac: ⌘N, ⌘R, ⌘1–3) | Test once |
 | Localised in 8 languages, including VoiceOver strings | ✅ |
+
+## What it still needs before Apple would shortlist it
+
+Honest and in order of impact. The first four only real users and real devices can provide.
+
+1. **Real devices, real people.** Run the whole `TESTING.md` on an iPhone, an iPad, a Mac, a Watch and an iPhone Duo. Watch five people do the intro without helping them; fix every place they hesitate. Judges notice friction no simulator shows.
+2. **Performance you can measure.** Launch to Home under one second and no dropped frames when scrolling Home, a stock and the Flock (Xcode › Instruments › Animation Hitches) on a two-year-old iPhone.
+3. **Native-speaker review of the seven translations.** They're machine-made. German first, since DACH is your launch market.
+4. **A living Flock.** Seed it with TestFlight users so no screen launches empty.
+5. **One signature moment.** Winners have one thing people show their friends. Dipwise's best candidate: the alert landing, with Dippy flapping, a soft custom haptic pattern and a short licensed chime. Make that moment feel incredible.
+6. **App Store presence.** The Playful screenshots, the header video and a 30-second App Preview, plus a featuring nomination 6–8 weeks before launch (App Store Connect › Featuring Nominations).
+7. **Accessibility proven, not assumed.** One full pass on a device with VoiceOver, one with Voice Control ("Tap Add Stock"), one with Full Keyboard Access on the Mac, and one at the largest text size on the smallest iPhone. Publish a short accessibility statement on the website.
+8. **Small polish left from this audit.** At the very largest text sizes a few long words hyphenate inside cards (the free plan card on Alerts, "anonymous" on the Flock). Shorter copy at those sizes would read better.
 
 ## What would still lift it
 

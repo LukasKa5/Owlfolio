@@ -40,8 +40,8 @@ final class ProgressStore {
     var lastBrief: Date?
   }
 
-  /// Today's and recent days' activity, quests, chests and streak freezes. Kept apart from `Stored` so older saved
-  /// progress keeps decoding as it is.
+  /// Today's and recent days' activity, for the daily quests. Kept apart from `Stored` so older saved progress keeps
+  /// decoding as it is.
   private struct Daily: Codable {
     struct Day: Codable {
       var xp = 0
@@ -50,9 +50,6 @@ final class ProgressStore {
       var brief = false
     }
     var days: [String: Day] = [:]
-    var chests: Set<String> = []
-    var freezes = 0
-    var frozen: Set<String> = []
   }
 
   /// One of today's three quests.
@@ -65,25 +62,14 @@ final class ProgressStore {
     var isDone: Bool { current >= goal }
   }
 
-  /// Opening today's chest, for the celebration.
-  struct Chest: Equatable {
-    var xp: Int
-    var freeze: Bool
-    var id = UUID()
-  }
-
   static let questXP = 10
-  static let chestXP = 30
-  static let maxFreezes = 2
-  static let weeklyGoal = 300
 
   static let storageKey = "progressStore.v1"
   static let dailyKey = "progressStore.daily.v1"
   private static let key = storageKey
   private var stored: Stored
   private var daily: Daily
-  /// The chest just opened, for its celebration.
-  private(set) var lastChest: Chest?
+
   /// The most recent XP gain, for celebratory animations.
   private(set) var lastGain: Gain?
 
@@ -99,7 +85,7 @@ final class ProgressStore {
     } else {
       daily = Daily()
     }
-    applyFreezes()
+
     // Progress made on another device arrives through iCloud; take it in.
     NotificationCenter.default.addObserver(forName: .settingsDidSync, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.reload() }
@@ -143,32 +129,7 @@ final class ProgressStore {
 
   private func isActive(on date: Date) -> Bool {
     let key = Self.key(for: date)
-    return stored.checkIns.contains(key) || daily.frozen.contains(key)
-  }
-
-  /// A day a streak freeze covered, shown as ice in the week strip.
-  func wasFrozen(on date: Date) -> Bool { daily.frozen.contains(Self.key(for: date)) }
-
-  var freezes: Int { daily.freezes }
-
-  /// Missed weekdays since the last brief are covered by streak freezes, if there are enough of them, so one busy
-  /// day doesn't end a long streak. Like Duolingo, a freeze is used up automatically.
-  private func applyFreezes() {
-    let calendar = Calendar.current
-    var missed: [Date] = []
-    var day = calendar.date(byAdding: .day, value: -1, to: .now) ?? .now
-    for _ in 0..<7 {
-      let key = Self.key(for: day)
-      if stored.checkIns.contains(key) || daily.frozen.contains(key) { break }
-      if !calendar.isDateInWeekend(day) { missed.append(day) }
-      guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { return }
-      day = previous
-    }
-    // Only when there was a streak to save, and enough freezes for every missed day.
-    guard !missed.isEmpty, missed.count <= daily.freezes, stored.checkIns.contains(Self.key(for: day)) else { return }
-    for date in missed { daily.frozen.insert(Self.key(for: date)) }
-    daily.freezes -= missed.count
-    saveDaily()
+    return stored.checkIns.contains(key)
   }
 
   func wasCheckedIn(on date: Date) -> Bool { stored.checkIns.contains(Self.key(for: date)) }
@@ -218,21 +179,13 @@ final class ProgressStore {
     }
     daily.days[Self.key(for: .now)] = today
     var gained = event.points
-    // Each quest finished just now pays its bonus; finishing all three opens today's chest.
+    // Each quest finished just now pays its bonus.
     let finished = quests.filter { $0.isDone && !before.contains($0.id) }
     for quest in finished {
       gained += Self.questXP
       stored.xp += Self.questXP
       daily.days[Self.key(for: .now)]?.xp += Self.questXP
       ToastCenter.shared.show(String(localized: "Quest done: \(quest.title)"), systemImage: "checkmark.seal.fill")
-    }
-    if quests.allSatisfy(\.isDone), !daily.chests.contains(Self.key(for: .now)) {
-      daily.chests.insert(Self.key(for: .now))
-      stored.xp += Self.chestXP
-      gained += Self.chestXP
-      let freeze = daily.freezes < Self.maxFreezes
-      if freeze { daily.freezes += 1 }
-      lastChest = Chest(xp: Self.chestXP, freeze: freeze)
     }
     // Keep two weeks of days.
     let cutoff = Self.key(for: Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .now)
@@ -246,42 +199,20 @@ final class ProgressStore {
 
   private var today: Daily.Day { daily.days[Self.key(for: .now)] ?? Daily.Day() }
 
-  /// Three quests a day: the brief, plus two that change daily, some easy, some a stretch.
+  /// Three quests a day: the brief, one vote quest and one alert quest, easier or harder from day to day.
   var quests: [Quest] {
     let t = today
     let pool: [Quest] = [
       Quest(id: "votes3", title: String(localized: "Vote on 3 stocks"), systemImage: "hand.thumbsup.fill", current: t.votes, goal: 3),
       Quest(id: "alert", title: String(localized: "Set or tune an alert"), systemImage: "bell.badge.fill", current: t.alerts, goal: 1),
-      Quest(id: "xp60", title: String(localized: "Earn 60 XP"), systemImage: "star.fill", current: t.xp, goal: 60),
       Quest(id: "votes5", title: String(localized: "Vote on 5 stocks"), systemImage: "person.3.fill", current: t.votes, goal: 5),
       Quest(id: "alerts2", title: String(localized: "Set 2 alerts"), systemImage: "scope", current: t.alerts, goal: 2),
-      Quest(id: "xp90", title: String(localized: "Earn 90 XP"), systemImage: "sparkles", current: t.xp, goal: 90),
     ]
     let day = Int(Date.now.timeIntervalSince1970 / 86_400)
-    let first = pool[day % pool.count]
-    var second = pool[(day * 7 + 3) % pool.count]
-    // Never two of the same kind on one day.
-    let kind = { (quest: Quest) in quest.id.filter(\.isLetter) }
-    var offset = 4
-    while kind(second) == kind(first) {
-      second = pool[(day * 7 + offset) % pool.count]
-      offset += 1
-    }
+    let vote = pool[day % 2 == 0 ? 0 : 2]
+    let alert = pool[day % 3 == 0 ? 3 : 1]
     return [Quest(id: "brief", title: String(localized: "Do today's brief"), systemImage: "sun.max.fill", current: t.brief ? 1 : 0, goal: 1),
-            first, second]
-  }
-
-  var isChestOpenedToday: Bool { daily.chests.contains(Self.key(for: .now)) }
-
-  // MARK: Weekly goal
-
-  /// XP earned since Monday.
-  var weeklyXP: Int {
-    var calendar = Calendar(identifier: .iso8601)
-    calendar.timeZone = .current
-    guard let start = calendar.dateInterval(of: .weekOfYear, for: .now)?.start else { return 0 }
-    let from = Self.key(for: start)
-    return daily.days.filter { $0.key >= from }.reduce(0) { $0 + $1.value.xp }
+            vote, alert]
   }
 
   private func saveDaily() {

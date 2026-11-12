@@ -211,36 +211,47 @@ private struct StockAlertsCard: View {
   var delete: (PriceAlert) -> Void
   var rearm: (PriceAlert) -> Void
   var journal: (PriceAlert) -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       NavigationLink(value: holding.symbol) {
         VStack(alignment: .leading, spacing: 12) {
-          HStack(spacing: 12) {
-            TickerBadge(symbol: holding.symbol, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-              Text(holding.symbol)
-                .font(.title3.bold())
-              Text(holding.name)
-                .font(.subheadline)
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .layoutPriority(1)
-            Spacer()
-            if let quote {
-              VStack(alignment: .trailing, spacing: 2) {
-                Text(quote.formatted(quote.price))
-                  .lineLimit(1)
-                  .dipwiseScale(0.5)
-                  .font(.title3.bold().monospacedDigit())
-                ChangeBadge(change: quote.change)
+          // Side by side normally; at accessibility text sizes the price moves under the name, so neither is squeezed out.
+          let stacks = dynamicTypeSize.isAccessibilitySize
+          let layout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+          layout {
+            HStack(spacing: 12) {
+              TickerBadge(symbol: holding.symbol, size: 48)
+              VStack(alignment: .leading, spacing: 2) {
+                Text(holding.symbol)
+                  .font(.title3.bold())
+                Text(holding.name)
+                  .font(.subheadline)
+                  .foregroundStyle(Palette.secondaryText)
+                  .lineLimit(stacks ? nil : 2)
+                  .fixedSize(horizontal: false, vertical: true)
               }
+              .layoutPriority(1)
+              if stacks { Spacer(minLength: 0) }
             }
-            Image(systemName: "chevron.forward")
-              .font(.footnote.weight(.bold))
-              .foregroundStyle(Palette.secondaryText)
+            if !stacks { Spacer() }
+            HStack(spacing: 12) {
+              if let quote {
+                VStack(alignment: stacks ? .leading : .trailing, spacing: 2) {
+                  Text(quote.formatted(quote.price))
+                    .lineLimit(1)
+                    .dipwiseScale(0.5)
+                    .font(.title3.bold().monospacedDigit())
+                  ChangeBadge(change: quote.change)
+                }
+              }
+              if stacks { Spacer(minLength: 0) }
+              Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            }
           }
           if let quote {
             // Straight on the card, one color throughout.
