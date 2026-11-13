@@ -244,36 +244,33 @@ def realistic_home(raw):
     size = 186
     label_font = C.font(C.TEXT, 34, "Medium")
     d = ImageDraw.Draw(screen)
-    palette = [((255, 120, 110), (236, 72, 76)), ((255, 205, 90), (245, 160, 30)), ((90, 220, 130), (40, 170, 90)),
-               ((100, 170, 255), (30, 110, 235)), ((200, 140, 255), (150, 80, 230)), ((255, 140, 180), (230, 70, 120)),
-               ((120, 220, 240), (40, 160, 210)), ((250, 250, 250), (215, 220, 230)), ((255, 170, 90), (240, 110, 40)),
-               ((140, 150, 255), (90, 90, 230)), ((80, 210, 190), (30, 160, 150)), ((60, 70, 90), (30, 36, 50))]
-    names = ["Notes", "Music", "Maps", "Mail", "Camera", "Photos", "Weather", "Clock", "Books", "Podcasts", "Fitness", "Wallet"]
-    counter = [0]
+    # Sixteen everyday apps and a dock of four, each its own color with a white SF Symbol, like a real iPhone.
+    apps = [("Notes", "note-text", (255, 214, 92), (246, 178, 36)), ("Calendar", "calendar", (255, 112, 104), (232, 62, 70)),
+            ("Photos", "photo-on-rectangle", (255, 160, 90), (238, 104, 64)), ("Camera", "camera-fill", (120, 128, 140), (72, 78, 90)),
+            ("Mail", "envelope-fill", (90, 170, 255), (24, 112, 240)), ("Weather", "cloud-sun-fill", (100, 190, 255), (40, 120, 220)),
+            ("Clock", "clock-fill", (70, 76, 88), (28, 32, 40)), ("Maps", "map-fill", (110, 214, 140), (46, 168, 96)),
+            ("Books", "book-fill", (255, 170, 80), (240, 120, 30)), ("Podcasts", "mic-fill", (200, 120, 255), (140, 60, 220)),
+            ("Fitness", "figure-run", (120, 230, 120), (40, 180, 70)), ("Wallet", "creditcard-fill", (60, 64, 76), (24, 26, 34)),
+            ("Music", "music-note", (255, 110, 140), (240, 50, 90)), ("Phone", "phone-fill", (110, 220, 120), (40, 180, 70)),
+            ("Safari", "safari-fill", (110, 190, 255), (30, 120, 240)), ("Messages", "message-fill", (110, 220, 120), (40, 180, 70))]
+    dock_apps = [apps[13], apps[14], apps[15], apps[12]]
+    grid = iter(apps)
 
-    def icon(x, y, label=True):
-        pair = palette[counter[0] % len(palette)]
-        tile = C.vertical_gradient((size, size), [(0, pair[0]), (1, pair[1])])
+    def icon(x, y, app=None, label=True):
+        name, symbol, top, bottom = app or next(grid)
+        tile = C.vertical_gradient((size, size), [(0, top), (1, bottom)])
         tile.putalpha(C.rounded_mask((size, size), 44))
-        # A simple white glyph, so each icon reads as an app, not a colored square.
-        g = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        gd = ImageDraw.Draw(g)
-        kind = counter[0] % 4
-        if kind == 0:
-            gd.ellipse((58, 58, 128, 128), fill=(255, 255, 255, 235))
-        elif kind == 1:
-            gd.rounded_rectangle((52, 62, 134, 124), radius=14, fill=(255, 255, 255, 235))
-        elif kind == 2:
-            gd.polygon([(93, 50), (138, 132), (48, 132)], fill=(255, 255, 255, 235))
-        else:
-            gd.rounded_rectangle((60, 52, 126, 134), radius=30, outline=(255, 255, 255, 235), width=14)
-        tile.alpha_composite(g)
+        glyph = Image.open(Path(sys.argv[1]) / "AppSymbols" / f"app-{symbol}.png").convert("RGBA")
+        glyph = glyph.crop(glyph.getbbox())
+        k = 104 / max(glyph.size)
+        glyph = glyph.resize((round(glyph.width * k), round(glyph.height * k)), Image.LANCZOS)
+        white = Image.new("RGBA", glyph.size, (255, 255, 255, 255))
+        white.putalpha(glyph.getchannel("A"))
+        tile.alpha_composite(white, ((size - glyph.width) // 2, (size - glyph.height) // 2))
         screen.alpha_composite(tile, (x, y))
         if label:
-            name = names[counter[0] % len(names)]
             w = d.textlength(name, font=label_font)
             d.text((x + size / 2 - w / 2, y + size + 14), name, font=label_font, fill=(255, 255, 255, 235))
-        counter[0] += 1
 
     def widget(box, at):
         crop = source.crop(box).convert("RGBA")
@@ -292,15 +289,13 @@ def realistic_home(raw):
     icon(xs[3], 1430)
     icon(xs[2], 1730)
     icon(xs[3], 1730)
-    for x in xs:
-        icon(x, 2030)
     for j, x in enumerate((618, 650, 682)):
         d.ellipse((x, 2420, x + 16, 2436), fill=(255, 255, 255, 230 if j == 0 else 110))
     dock = Image.new("RGBA", (1240, 236), (255, 255, 255, 255))
     dock.putalpha(C.rounded_mask(dock.size, 96).point(lambda v: round(v * 0.24)))
     screen.alpha_composite(dock, (40, 2560))
-    for x in xs:
-        icon(x, 2585, label=False)
+    for x, app in zip(xs, dock_apps):
+        icon(x, 2585, app=app, label=False)
     return screen.convert("RGB")
 
 

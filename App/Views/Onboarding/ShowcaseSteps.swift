@@ -7,8 +7,8 @@ import WidgetKit
 /// The shared layout of every showcase chapter.
 struct ShowcaseLayout<Hero: View>: View {
   var eyebrow: LocalizedStringKey
-  var title: LocalizedStringKey
-  var message: LocalizedStringKey
+  var title: LocalizedStringResource
+  var message: LocalizedStringResource
   @ViewBuilder var hero: Hero
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -16,21 +16,16 @@ struct ShowcaseLayout<Hero: View>: View {
   @State private var isShown = false
 
   var body: some View {
+    // Like the App Store images: the headline on top, the device under it.
     VStack(spacing: 22) {
+      StepTitle(title: title, message: message)
+        .padding(.top, 24)
       Spacer(minLength: 8)
       hero
         .frame(height: stage.height, alignment: .bottom)
         .scaleEffect(isShown || reduceMotion ? 1 : 0.92)
         .offset(y: isShown || reduceMotion ? 0 : 30)
         .opacity(isShown || reduceMotion ? 1 : 0)
-      VStack(spacing: 8) {
-        Text(eyebrow)
-          .font(.caption.weight(.heavy))
-          .foregroundStyle(Palette.buy)
-          .textCase(.uppercase)
-          .tracking(1.2)
-        StepTitle(title: title, message: message)
-      }
       Spacer(minLength: 8)
     }
     .onAppear {
@@ -508,8 +503,8 @@ struct NotifyStep: View {
   private var showcase: some View {
     ShowcaseLayout(
       eyebrow: "Notifications",
-      title: "Never miss your moment",
-      message: "Dippy taps you the second a stock reaches your zone, with your plan right in the alert.",
+      title: "It dipped!\nI'll *alert* you.",
+      message: "The second a stock reaches your zone, with your plan right in the alert.",
     ) {
       PhoneMockup(visibleHeight: 470, scale: 1) {
         lockScreen

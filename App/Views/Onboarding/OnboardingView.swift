@@ -26,7 +26,7 @@ struct OnboardingView: View {
 
   /// The steps people see, in order. "What brings you here?" and the chart warm-up are left out to keep the tour
   /// short; the Flock joins once it's live.
-  private var steps: [Int] { [0, 2, 4] + (flock.isAvailable ? [5] : []) + [6, 7, 8, 9] }
+  private var steps: [Int] { [0, 2, 4] + (flock.isAvailable ? [5] : []) + [8, 9] }
 
   private func move(by delta: Int) {
     guard let index = steps.firstIndex(of: page), steps.indices.contains(index + delta) else { return }
@@ -65,7 +65,7 @@ struct OnboardingView: View {
 
   var body: some View {
     ZStack {
-      Brand.nightMiddle.ignoresSafeArea()
+      IntroBackdrop()
       VStack(spacing: 0) {
         topBar
         Group {
@@ -113,10 +113,17 @@ struct OnboardingView: View {
     .onChange(of: model.missionCelebration) { OwlCue.shared.play(.dance) }
     .foregroundStyle(.white)
     .environment(\.colorScheme, .dark)
-    .task { await model.loadQuotes() }
+    .task {
+      await model.loadQuotes()
+      // Development only: opening straight on the zone step needs a stock picked.
+      if page == 4, model.zoneUpper == 0 {
+        if model.selected.isEmpty, let first = model.previewSymbols.first { model.selected = [first] }
+        model.prepareZone()
+      }
+    }
     .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
       SnapshotPublisher.publish(context: modelContext)
-      // Bought Pro: the Pro tour already offered signing in. Didn't buy: offer it once now, so their stocks can
+      // Bought Pro: the welcome screen already offered signing in. Didn't buy: offer it once now, so their stocks can
       // follow them to other devices, then into the app either way.
       if subscription.isPro || AccountStore.shared.account != nil {
         onFinish()
@@ -232,20 +239,32 @@ struct FitsStage: ViewModifier {
   }
 }
 
+/// A step's headline exactly like the App Store images: big, heavy, rounded, white, with *starred* words in mint.
 struct StepTitle: View {
-  var title: LocalizedStringKey
-  var message: LocalizedStringKey?
+  var title: LocalizedStringResource
+  var message: LocalizedStringResource?
+
+  private var headline: Text {
+    let parts = String(localized: title).components(separatedBy: "*")
+    return parts.enumerated().reduce(Text("")) { result, part in
+      result + Text(part.element).foregroundStyle(part.offset % 2 == 1 ? Brand.mint : .white)
+    }
+  }
 
   var body: some View {
-    VStack(spacing: 8) {
-      Text(title)
-        .font(.title.bold())
+    VStack(spacing: 10) {
+      headline
+        .font(.system(.largeTitle, design: .rounded, weight: .heavy))
         .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityLabel(String(localized: title).replacingOccurrences(of: "*", with: ""))
       if let message {
         Text(message)
-          .font(.body)
-          .foregroundStyle(.white.opacity(0.8))
+          .font(.title3.weight(.semibold))
+          .foregroundStyle(.white.opacity(0.85))
           .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
     .padding(.horizontal, 24)
@@ -266,6 +285,8 @@ private struct WelcomeStep: View {
 
   var body: some View {
     VStack(spacing: 24) {
+      StepTitle(title: "Hi, I'm *Dippy.*", message: "Your stock-watching owl.")
+        .padding(.top, 24)
       Spacer()
       MissionChip(text: "Tap Dippy 4 times", isDone: model.completedMissions.contains("welcome"))
       SpeechBubble(text: lines[min(taps, lines.count - 1)])
@@ -284,7 +305,6 @@ private struct WelcomeStep: View {
         }
         .accessibilityLabel("Dippy the owl")
         .accessibilityAddTraits(.isButton)
-      StepTitle(title: "Invest calmly. Let the owl watch.", message: "Dipwise sits between you and your broker, watching your plan so you don't have to.")
       Spacer()
     }
   }
@@ -364,7 +384,7 @@ private struct PickStep: View {
 
   var body: some View {
     VStack(spacing: 18) {
-      StepTitle(title: "Pick stocks to watch", message: "Choose up to five. You can add any stock later.")
+      StepTitle(title: "Which stocks\n*do you watch?*", message: "Pick up to five. You can add any stock later.")
         .padding(.top, 16)
       LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12)], spacing: 12) {
         ForEach(OnboardingModel.suggestions, id: \.self) { symbol in
@@ -473,9 +493,10 @@ private struct ZoneStep: View {
   var body: some View {
     let quote = model.focusQuote
     VStack(spacing: 22) {
-      Spacer()
+      StepTitle(title: "Tell me where\nyou'd *buy.*", message: "Drag the green handles to where you'd happily buy \(model.focusSymbol ?? "more").")
+        .padding(.top, 24)
       MissionChip(text: "Drag a green handle", isDone: model.completedMissions.contains("zone"))
-      StepTitle(title: "Draw your buy zone", message: "Drag the green handles to the range where you'd happily buy \(model.focusSymbol ?? "more").")
+      Spacer()
       if let quote {
         ZoneEditorChart(values: quote.recent(64).values, side: .buy, lower: $model.zoneLower, upper: $model.zoneUpper,
                         crowdZone: nil, format: { quote.formatted($0) })
@@ -497,11 +518,6 @@ private struct ZoneStep: View {
             .contentTransition(.numericText())
             .animation(.snappy, value: odds.monthChance)
         }
-        HStack(spacing: 16) {
-          Label("Green = buy", systemImage: "circle.fill").foregroundStyle(Palette.buy)
-          Label("Red = sell", systemImage: "circle.fill").foregroundStyle(Palette.sell)
-        }
-        .font(.caption.weight(.semibold))
       }
       Spacer()
     }
@@ -519,6 +535,7 @@ private struct FlockStep: View {
 
   var body: some View {
     VStack(spacing: 16) {
+      StepTitle(title: "Is the crowd\n*scared or greedy?*", message: "Everyone here is anonymous. Vote, and see where the crowd would buy.")
       HStack(spacing: -12) {
         ForEach(0..<3) { index in
           LivelyOwl(hopsOnTap: false, mood: .calm)
@@ -527,7 +544,6 @@ private struct FlockStep: View {
             .zIndex(index == 1 ? 1 : 0)
         }
       }
-      StepTitle(title: "Meet the flock", message: "Every Dipwise investor, anonymous. See where the crowd plans to buy and sell.")
 
       MissionChip(text: "Vote with the flock", isDone: model.completedMissions.contains("flock"))
       VoteCard(symbol: model.focusSymbol ?? "NVDA", votes: votes, userVote: model.vote) { bullish in
@@ -585,11 +601,12 @@ private struct RevealStep: View {
 
   var body: some View {
     VStack(spacing: 22) {
+      StepTitle(title: "Sleep well.\n*I'm on watch.*", message: "Here's what Dippy will watch for you.")
+        .padding(.top, 24)
       Spacer()
       LivelyOwl(mood: .calm)
         .frame(width: StepOwl.size.width, height: StepOwl.size.height)
         .owlFlight(trigger: shown ? 1 : 0, height: 50)
-      StepTitle(title: "Your owl is ready!", message: "Here's what Dippy will watch for you.")
       VStack(spacing: 12) {
         HStack(spacing: -8) {
           ForEach(model.selected, id: \.self) { symbol in

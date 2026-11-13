@@ -27233,6 +27233,52 @@
         }
       }
     },
+    "Drag the green handles to where you'd happily buy %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh die grünen Griffe dorthin, wo du %@ gern kaufen würdest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra los tiradores verdes hasta donde comprarías %@ con gusto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fais glisser les poignées vertes là où tu achèterais volontiers %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina le maniglie verdi dove compreresti volentieri %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を喜んで買える位置まで緑のハンドルをドラッグ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을 기꺼이 살 위치로 초록 핸들을 끌어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste as alças verdes até onde você compraria %@ com prazer."
+          }
+        }
+      }
+    },
     "Drag the red handles to where you'd take profit.": {
       "localizations": {
         "de": {
@@ -28981,6 +29027,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aqui todos são anônimos"
+          }
+        }
+      }
+    },
+    "Everyone here is anonymous. Vote, and see where the crowd would buy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier sind alle anonym. Stimm ab und sieh, wo die Masse kaufen würde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí todos son anónimos. Vota y mira dónde compraría la gente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ici, tout le monde est anonyme. Vote et vois où la foule achèterait."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui sono tutti anonimi. Vota e guarda dove comprerebbe la folla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここでは全員匿名。投票して、みんながどこで買うか見てみよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기선 모두 익명이에요. 투표하고 사람들이 어디서 살지 보세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqui todos são anônimos. Vote e veja onde a multidão compraria."
           }
         }
       }
@@ -35391,6 +35483,52 @@
         }
       }
     },
+    "Hi, I'm *Dippy.*": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi, ich bin *Dippy.*"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hola, soy *Dippy.*"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salut, moi c'est *Dippy.*"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciao, sono *Dippy.*"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こんにちは、*Dippy*です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "안녕, 나는 *Dippy*야."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oi, eu sou o *Dippy.*"
+          }
+        }
+      }
+    },
     "Hi, I'm Dippy! Ask me anything about Dipwise or your plans.": {
       "localizations": {
         "de": {
@@ -39748,6 +39886,52 @@
         }
       }
     },
+    "Is the crowd\n*scared or greedy?*": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat die Masse\n*Angst oder Gier?*"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tiene la gente\n*miedo o codicia?*"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La foule a-t-elle\n*peur ou faim ?*"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La folla ha\n*paura o avidità?*"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群衆は\n*恐怖か強欲か?*"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "군중은\n*공포일까 탐욕일까?*"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A multidão está com\n*medo ou ganância?*"
+          }
+        }
+      }
+    },
     "It Changed": {
       "localizations": {
         "de": {
@@ -39790,6 +39974,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "바뀌었어요"
+          }
+        }
+      }
+    },
+    "It dipped!\nI'll *alert* you.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist gefallen!\nIch *melde* mich."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Ha bajado!\nTe *aviso.*"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça a baissé !\nJe t'*alerte.*"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È sceso!\nTi *avviso* io."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下がった!\n*お知らせ*するよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "떨어졌어요!\n*알려줄게요.*"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caiu!\nEu te *aviso.*"
           }
         }
       }
@@ -54908,6 +55138,52 @@
         }
       }
     },
+    "Pick up to five. You can add any stock later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle bis zu fünf. Weitere kannst du jederzeit hinzufügen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige hasta cinco. Puedes añadir más cuando quieras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis-en jusqu'à cinq. Tu pourras en ajouter d'autres."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegline fino a cinque. Potrai aggiungerne altre dopo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大5つまで。あとでいつでも追加できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최대 5개까지. 나중에 언제든 추가할 수 있어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha até cinco. Você pode adicionar outras depois."
+          }
+        }
+      }
+    },
     "Pick what to compare with.": {
       "localizations": {
         "de": {
@@ -67458,6 +67734,52 @@
         }
       }
     },
+    "Sign in, and your stocks, plans and alerts are on your iPhone, iPad, Mac and Apple Watch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich an, und deine Aktien, Pläne und Alarme sind auf iPhone, iPad, Mac und Apple Watch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión y tus acciones, planes y alertas estarán en tu iPhone, iPad, Mac y Apple Watch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte-toi et tes actions, plans et alertes seront sur ton iPhone, iPad, Mac et Apple Watch."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi e azioni, piani e avvisi saranno su iPhone, iPad, Mac e Apple Watch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインすると、株・プラン・アラートがiPhone、iPad、Mac、Apple Watchに。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인하면 주식, 계획, 알림이 iPhone, iPad, Mac, Apple Watch에 있어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre e suas ações, planos e alertas estarão no iPhone, iPad, Mac e Apple Watch."
+          }
+        }
+      }
+    },
     "Sign in, your progress, and your plan": {
       "localizations": {
         "de": {
@@ -68194,6 +68516,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "인트로를 건너뛰어요"
+          }
+        }
+      }
+    },
+    "Sleep well.\n*I'm on watch.*": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf gut.\n*Ich halte Wache.*"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duerme tranquilo.\n*Yo vigilo.*"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dors bien.\n*Je veille.*"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dormi sereno.\n*Faccio io la guardia.*"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おやすみ。\n*見張ってるよ。*"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘 자요.\n*내가 지킬게요.*"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durma bem.\n*Eu fico de olho.*"
           }
         }
       }
@@ -71704,6 +72072,52 @@
         }
       }
     },
+    "Tell me where\nyou'd *buy.*": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sag mir, wo\ndu *kaufen* würdest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dime dónde\n*comprarías.*"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dis-moi où\ntu *achèterais.*"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimmi dove\n*compreresti.*"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どこで\n*買う*か教えて。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어디서\n*살지* 알려줘요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me diga onde\nvocê *compraria.*"
+          }
+        }
+      }
+    },
     "Tells you how bullish Dipwise investors are this week.": {
       "comment": "Intent description for the flock mood intent.",
       "isCommentAutoGenerated": true,
@@ -74756,6 +75170,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "지금 포트폴리오에서 전문가가 짚어 줄 위험."
+          }
+        }
+      }
+    },
+    "The second a stock reaches your zone, with your plan right in the alert.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Sekunde, in der eine Aktie deine Zone erreicht, mit deinem Plan direkt im Alarm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cuanto una acción llega a tu zona, con tu plan en la alerta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dès qu'une action atteint ta zone, avec ton plan dans l'alerte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appena un'azione raggiunge la tua zona, con il piano nell'avviso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銘柄がゾーンに入った瞬間、プランつきで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종목이 구간에 들어오는 순간, 계획과 함께 알려줘요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No segundo em que uma ação chega à sua zona, com seu plano no alerta."
           }
         }
       }
@@ -84947,6 +85407,52 @@
         }
       }
     },
+    "Which stocks\n*do you watch?*": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Aktien\n*beobachtest du?*"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué acciones\n*sigues?*"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelles actions\n*suis-tu ?*"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quali azioni\n*segui?*"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの銘柄を\n*見ていますか?*"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어떤 종목을\n*지켜보나요?*"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quais ações\n*você acompanha?*"
+          }
+        }
+      }
+    },
     "Who Owns It": {
       "localizations": {
         "de": {
@@ -87672,6 +88178,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 관심 종목이 없어요."
+          }
+        }
+      }
+    },
+    "You're signed in, so Pro and your stocks are on every device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist angemeldet, Pro und deine Aktien sind auf jedem Gerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has iniciado sesión: Pro y tus acciones están en todos tus dispositivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu es connecté : Pro et tes actions sont sur tous tes appareils."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai effettuato l'accesso: Pro e le tue azioni sono su ogni dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン済み。Proと株はすべてのデバイスに。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인되어 있어서 Pro와 주식이 모든 기기에 있어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você entrou: o Pro e suas ações estão em todos os dispositivos."
           }
         }
       }
@@ -91474,6 +92026,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sua zona de venda"
+          }
+        }
+      }
+    },
+    "Your stock-watching owl.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Eule für die Börse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu búho que vigila la bolsa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta chouette qui veille sur la Bourse."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo gufo che veglia sulla Borsa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "株価を見守るフクロウ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주식을 지켜보는 부엉이."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua coruja que vigia a bolsa."
           }
         }
       }

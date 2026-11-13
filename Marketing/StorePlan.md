@@ -28,3 +28,25 @@ _November 13, 2026. What each part of the page does, and the organic levers rank
 ## Dippy's outfits: kept, deliberately
 
 They don't sell Pro on their own, but they do three things that matter for 5,000 payers: they give the achievements a visible reward, they make Dippy shareable (people screenshot a character in a hat, not a chart), and the top hat and country caps are small, friendly Pro perks. They cost nothing to run, so they stay.
+
+## The name: Dipwise or Owlfolio (November 13)
+
+Checked on the App Store (US and Germany): neither name is taken by an app. owlfolio.com has been registered since 2015 but shows no site; owlfolio.io is free; dipwise.com is for sale through a broker.
+
+| | Dipwise | Owlfolio |
+|---|---|---|
+| Says what it does | "Buy the dip, wisely": the core idea | "Portfolio": sounds like a tracker, the most crowded part of Finance |
+| Ties to Dippy | Indirectly (Dippy ↔ dip) | Directly: the owl is in the name |
+| Easy to say and remember | Good | Very good; a pun people repeat |
+| In German | "Dip" is investor slang most DACH users know | "Portfolio" is the same word in German; "Owl" isn't, but reads fine |
+| Search | Neutral: search comes from the words after the colon either way | Same |
+| Risk | Low | Needs a trademark search (EUIPO, DPMA, USPTO) before switching |
+
+**Recommendation:** Owlfolio is the stronger brand for organic growth, because word of mouth and social posts run on a memorable name with the character in it, which is exactly what Dipwise's growth plan depends on. Search ranking won't change, because it comes from the rest of the title.
+
+If you switch:
+- **Name (28/30):** Owlfolio: Stock Price Alerts
+- **Subtitle (30/30):** Buy the Dip, Track Your Stocks
+- **Keywords:** portfolio,watchlist,dividend,rsi,invest,market,etf,xetra,signal,widget,zone,crash,notify,shares
+- **Header and first screenshot:** "Hi, I'm Dippy. Your stock-watching owl." stays as it is.
+- **German:** Owlfolio: Aktien Kursalarm / Kauf den Dip mit Plan

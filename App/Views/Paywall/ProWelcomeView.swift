@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The moment someone goes Pro, continuous with the button they just pressed: its green grows from where it was to
 /// fill the screen, settles into the app's navy, and the icon's price line draws itself through the dip to a new high,
-/// with Dippy at the bottom of the dip. The button comes back in the same place, so they carry straight on into the app.
+/// with Dippy at the bottom of the dip. Then one thing only: sign in to have the portfolio on every device, or not now.
 struct ProWelcomeView: View {
   var onDone: () -> Void
 
@@ -17,16 +17,9 @@ struct ProWelcomeView: View {
   @State private var rowsIn = 0
   @State private var buttonIn = false
   @State private var haptic = 0
-  @State private var showsEcosystem = false
+  @State private var showsEmail = false
+  @State private var account = AccountStore.shared
 
-  private let rows: [(String, LocalizedStringKey)] = [
-    ("bell.badge.fill", "Every smart alert, on every stock"),
-    ("chart.line.uptrend.xyaxis", "Your odds and your portfolio's risk"),
-    ("person.3.fill", "The full flock report"),
-    ("flag.checkered", "Your portfolio vs any ETF or index"),
-    ("leaf.circle.fill", "Passive income planner"),
-    ("sparkles", "And much more"),
-  ]
 
   var body: some View {
     GeometryReader { geometry in
@@ -70,7 +63,7 @@ struct ProWelcomeView: View {
           .accessibilityHidden(true)
 
           VStack(spacing: 8) {
-            // "Pro" in the brand's mint, like every Pro badge.
+            // "Pro" in the brand's mint.
             (Text("You're ") + Text("Pro").foregroundStyle(Brand.mint))
               .font(.largeTitle.bold())
               .foregroundStyle(.white)
@@ -82,36 +75,41 @@ struct ProWelcomeView: View {
           .opacity(titleIn ? 1 : 0)
           .offset(y: titleIn ? 0 : 12)
 
-          VStack(alignment: .leading, spacing: 10) {
-            ForEach(rows.indices, id: \.self) { index in
-              HStack(spacing: 14) {
-                Image(systemName: rows[index].0)
-                  .font(.subheadline.weight(.semibold))
-                  .foregroundStyle(Palette.buy)
-                  .frame(width: 32, height: 32)
-                  .background(Palette.buy.opacity(0.14), in: .circle)
-                  .accessibilityHidden(true)
-                Text(rows[index].1)
-                  .font(.body.weight(.medium))
-                  .foregroundStyle(.white)
-                  .fixedSize(horizontal: false, vertical: true)
-              }
-              .opacity(rowsIn > index ? 1 : 0)
-              .offset(y: rowsIn > index ? 0 : 10)
+          // One last thing, and the only one: sign in so the portfolio follows them to every device.
+          VStack(spacing: 14) {
+            if account.account == nil {
+              Text("Sign in, and your stocks, plans and alerts are on your iPhone, iPad, Mac and Apple Watch.")
+                .font(.body)
+                .foregroundStyle(.white.opacity(0.85))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+              SignInButtons(isOnDark: true, onSignedIn: onDone)
+              Button("Use Email Instead") { showsEmail = true }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Brand.mint)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(.rect)
+                .buttonStyle(.plain)
+            } else {
+              Label("You're signed in, so Pro and your stocks are on every device.", systemImage: "checkmark.icloud.fill")
+                .font(.body.weight(.medium))
+                .foregroundStyle(.white.opacity(0.85))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
           }
-          .frame(maxWidth: 340, alignment: .leading)
-          .padding(.top, 20)
+          .frame(maxWidth: 400)
+          .padding(.top, 24)
           .padding(.horizontal, 24)
+          .opacity(rowsIn > 0 ? 1 : 0)
+          .offset(y: rowsIn > 0 ? 0 : 10)
           Spacer(minLength: 12)
-          Button {
-            withAnimation(.smooth(duration: 0.5)) { showsEcosystem = true }
-          } label: {
-            Text("Continue")
+          Button(action: onDone) {
+            Text(account.account == nil ? "Not Now" : "Start Using Pro")
               .font(.headline)
-              .foregroundStyle(Palette.onTint)
+              .foregroundStyle(account.account == nil ? AnyShapeStyle(.white) : AnyShapeStyle(Palette.onTint))
               .frame(maxWidth: 516, minHeight: 54)
-              .background(Palette.buy, in: .capsule)
+              .background(account.account == nil ? AnyShapeStyle(.white.opacity(0.12)) : AnyShapeStyle(Palette.buy), in: .capsule)
           }
           .buttonStyle(.plain)
           .padding(.horizontal, 22)
@@ -125,14 +123,8 @@ struct ProWelcomeView: View {
     }
     .background(Brand.nightMiddle.opacity(navy).ignoresSafeArea())
     .ignoresSafeArea(.container, edges: .top)
-    .overlay {
-      if showsEcosystem {
-        ProEverywhereView(onDone: onDone)
-          .transition(.move(edge: .trailing).combined(with: .opacity))
-      }
-    }
+    .dipwiseSheet(isPresented: $showsEmail) { CreateAccountView(onDone: onDone) }
     .environment(\.colorScheme, .dark)
-    .sensoryFeedback(.impact(weight: .light), trigger: rowsIn)
     .sensoryFeedback(.success, trigger: haptic)
     .accessibilityElement(children: .contain)
     .task { await play() }
@@ -140,7 +132,7 @@ struct ProWelcomeView: View {
 
   private func play() async {
     if reduceMotion {
-      fill = 1; navy = 1; line = 1; owlIn = true; titleIn = true; rowsIn = rows.count; buttonIn = true; haptic += 1
+      fill = 1; navy = 1; line = 1; owlIn = true; titleIn = true; rowsIn = 1; buttonIn = true; haptic += 1
       return
     }
     withAnimation(.smooth(duration: 0.55)) { fill = 1 }
@@ -156,10 +148,8 @@ struct ProWelcomeView: View {
     withAnimation(.easeOut(duration: 0.8)) { ping = true }
     withAnimation(.smooth(duration: 0.5)) { titleIn = true }
     try? await Task.sleep(for: .seconds(0.3))
-    for index in rows.indices {
-      withAnimation(.smooth(duration: 0.4)) { rowsIn = index + 1 }
-      try? await Task.sleep(for: .seconds(0.14))
-    }
+    withAnimation(.smooth(duration: 0.45)) { rowsIn = 1 }
+    try? await Task.sleep(for: .seconds(0.25))
     withAnimation(.spring(duration: 0.45, bounce: 0.2)) { buttonIn = true }
   }
 }
