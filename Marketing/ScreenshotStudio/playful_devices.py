@@ -272,13 +272,14 @@ def duo(raw_dir):
 
     # 2 · Desk Mode: the Duo standing like a tent on the forest floor, Dippy beside it.
     s.headline(1, "Stand it up.\n*Desk Mode.*", 190, 210)
-    front, _ = C.Bezel("iphone-duo-outer-landscape", upside_down=True).device(raw("desk-mode"), 1100)
-    standing = C.tent(front)
-    floor = 2240
-    C.standing_shadow(s.canvas, s.gx(1, W / 2), floor, standing.width * 0.9)
-    C.shadowed(s.canvas, standing, s.gx(1, W / 2) - standing.width / 2, floor - standing.height, blur=50, offset=30, opacity=110)
-    # Dippy sitting on top of the folded Duo, feet on the hinge, blushing.
-    C.perch(s.canvas, raw_dir, "blush", s.gx(1, W / 2), floor - standing.height + 14, 380)
+    # The real Duo in 3D (the app's own DuoTent3D, built from Apple's frames), its shadow already on the floor.
+    tent = Image.open(Path(raw_dir) / "duo-tent-3d.png").convert("RGBA")
+    tent = tent.resize((1700, round(tent.height * 1700 / tent.width)), Image.LANCZOS)
+    top = 1180
+    s.canvas.alpha_composite(tent, (round(s.gx(1, W / 2) - tent.width / 2), top))
+    # Dippy sitting on the hinge, the top edge of the tent, blushing.
+    C.perch(s.canvas, raw_dir, "blush", s.gx(1, W / 2 - tent.width / 2 + tent.width * 0.47), top + tent.height * 0.035, 300)
+    floor = top + round(tent.height * 0.72)
     s.subline(1, "A live ticker on your desk, all day.", floor + 140, 80)
 
     # 3 · Closed: the alert on the outside.

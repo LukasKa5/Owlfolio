@@ -195,7 +195,6 @@ struct HomeChartTests {
 struct DippyFAQTests {
   @Test("Common questions get an answer and a place to go", arguments: [
     ("Why am I not getting alerts?", DippyAction.settingsAlerts),
-    ("How do daily quests work?", DippyAction.progress),
     ("How do I restore Pro on my new phone?", DippyAction.settingsProfile),
     ("How do I import from my broker?", DippyAction.settingsPortfolio),
   ])

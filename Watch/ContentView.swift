@@ -364,9 +364,6 @@ private struct StreakPage: View {
         .font(.footnote.weight(.semibold))
         .foregroundStyle(progress.briefDoneToday ? Brand.buy : Brand.amber)
         .multilineTextAlignment(.center)
-      Text("Level \(progress.level) · \(progress.levelTitle)")
-        .font(.caption2)
-        .foregroundStyle(.white.opacity(0.65))
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .accessibilityElement(children: .combine)

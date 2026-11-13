@@ -5,13 +5,15 @@ Copy each field into App Store Connect → your app → the version page. Every 
 ## App name (30/30)
 Dipwise: Stock Alert & Tracker
 
-## Subtitle (25/30)
-Buy dips. No login needed
+## Subtitle (28/30)
+Price Alerts for Buying Dips
+
+The subtitle counts for search, so it carries the words people type ("price alerts", "buy", "dips") instead of "No login needed", which nobody searches for. "No login · No ads · Any broker" still says it, in the last screenshot and the promotional text.
 
 ## Keywords (95/100)
-price,portfolio,watchlist,dividend,rsi,invest,market,etf,xetra,signal,widget,dip,buy,zone,desk
+portfolio,watchlist,dividend,rsi,invest,market,etf,xetra,signal,widget,zone,crash,notify,shares
 
-Words already in the name and subtitle (stock, alert, tracker, login) are indexed automatically, so they aren't repeated here. "Stock alert" and "stock tracker" are among the most searched finance phrases, which is why they lead the name.
+Words already in the name and subtitle (stock, alert, tracker, price, buying, dips) are indexed automatically, so they aren't repeated here. "Stock alert" and "stock tracker" are among the most searched finance phrases, which is why they lead the name.
 
 ## Promotional text (143/170)
 Buy the dip with a plan. Draw your buy zone and Dippy taps you the second a stock gets there. No login, no ads. Widgets, Apple Watch, optimized for iPhone Duo.
@@ -115,8 +117,8 @@ One set per device, all in the same world: Dippy's forest under the icon's navy 
 | # | Headline | Shows |
 |---|---|---|
 | 1 | Hi, I'm Dippy. Your stock-watching owl. | Home, a magnifier on the Dippy sitting on the chart, waving |
-| 2 | Tell me where you'd buy. | The buy zone lifted out of the phone; a giant Dippy rises from the trees across images 2 and 3 |
-| 3 | It dipped! I'll alert you. 28 kinds of alerts | The real lock screen alert, big |
+| 2 | Tell me where you'd buy. | The buy zone lifted out of the phone; Dippy leans in from the right, both eyes on it, his body carrying on into image 3 |
+| 3 | It dipped! I'll alert you. 28 kinds of alerts | The lock screen, its alert lifted out toward you, Dippy sitting on it |
 | 4 | See the odds before you buy. | The odds card lifted out; "66% chance? I like it!" |
 | 5 | Are you beating the market? | The 5-year comparison lifted out; Dippy peeks from behind: "We are! +41.6 points." |
 | 6 | Is the crowd scared or greedy? | The Flock's investors card lifted out; owl eyes in the trees |
@@ -124,7 +126,7 @@ One set per device, all in the same world: Dippy's forest under the icon's navy 
 | 8 | One owl, every device. | Mac, iPad, iPhone and Apple Watch; Dippy winking on the MacBook |
 | 9 | Sleep well. I'm on watch. | No login · No ads · Any broker; Dippy asleep under the moon |
 
-Images 2 and 3 share the giant Dippy across their seam, so keep them in this order. The App Store shows a gap between screenshots, so nothing else crosses an edge.
+Images 2 and 3 share Dippy across their seam, so keep them in this order. The App Store shows a gap between screenshots, so nothing else crosses an edge.
 
 ### iPad 13-inch (`iPad-13/`, 2064 × 2752)
 
@@ -136,7 +138,7 @@ Hi, I'm Dippy, always on your Mac's screen (the menu bar panel open) · Tell me 
 
 ### iPhone Duo (`iPhone-Duo-2007x2853/`, `iPhone-Duo-1398x2034/`)
 
-Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (Dippy sitting on the folded Duo) · It dipped! (outer display) · See the odds · Is the crowd scared or greedy? · One owl, every device · Sleep well. The wording says "made for it" rather than "best", because Apple asks not to make claims that can't be verified.
+Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (the real Duo in 3D as a tent, Dippy sitting on the hinge) · It dipped! (outer display) · See the odds · Is the crowd scared or greedy? · One owl, every device · Sleep well. The wording says "made for it" rather than "best", because Apple asks not to make claims that can't be verified.
 
 ### Apple Watch Series 11 (`AppleWatch-Series-11/`, 416 × 496)
 

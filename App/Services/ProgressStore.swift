@@ -2,7 +2,8 @@ import Foundation
 import Observation
 import WidgetKit
 
-/// Duolingo-style progress: daily streak, wisdom points (XP), levels, and counters for achievements.
+/// Progress kept simple: the daily brief streak, and the counters behind the achievements. (XP is still counted
+/// quietly for older widgets, but no longer shown.)
 @MainActor
 @Observable
 final class ProgressStore {
@@ -40,7 +41,7 @@ final class ProgressStore {
     var lastBrief: Date?
   }
 
-  /// Today's and recent days' activity, for the daily quests. Kept apart from `Stored` so older saved progress keeps
+  /// Today's and recent days' activity. Kept apart from `Stored` so older saved progress keeps
   /// decoding as it is.
   private struct Daily: Codable {
     struct Day: Codable {
@@ -51,18 +52,6 @@ final class ProgressStore {
     }
     var days: [String: Day] = [:]
   }
-
-  /// One of today's three quests.
-  struct Quest: Identifiable, Equatable {
-    var id: String
-    var title: String
-    var systemImage: String
-    var current: Int
-    var goal: Int
-    var isDone: Bool { current >= goal }
-  }
-
-  static let questXP = 10
 
   static let storageKey = "progressStore.v1"
   static let dailyKey = "progressStore.daily.v1"
@@ -158,7 +147,6 @@ final class ProgressStore {
   }
 
   func record(_ event: Event) {
-    let before = Set(quests.filter(\.isDone).map(\.id))
     stored.xp += event.points
     var today = daily.days[Self.key(for: .now)] ?? Daily.Day()
     today.xp += event.points
@@ -178,41 +166,13 @@ final class ProgressStore {
     case .onboarding: checkIn()
     }
     daily.days[Self.key(for: .now)] = today
-    var gained = event.points
-    // Each quest finished just now pays its bonus.
-    let finished = quests.filter { $0.isDone && !before.contains($0.id) }
-    for quest in finished {
-      gained += Self.questXP
-      stored.xp += Self.questXP
-      daily.days[Self.key(for: .now)]?.xp += Self.questXP
-      ToastCenter.shared.show(String(localized: "Quest done: \(quest.title)"), systemImage: "checkmark.seal.fill")
-    }
+    let gained = event.points
     // Keep two weeks of days.
     let cutoff = Self.key(for: Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .now)
     daily.days = daily.days.filter { $0.key >= cutoff }
     lastGain = Gain(points: gained)
     saveDaily()
     save()
-  }
-
-  // MARK: Daily quests
-
-  private var today: Daily.Day { daily.days[Self.key(for: .now)] ?? Daily.Day() }
-
-  /// Three quests a day: the brief, one vote quest and one alert quest, easier or harder from day to day.
-  var quests: [Quest] {
-    let t = today
-    let pool: [Quest] = [
-      Quest(id: "votes3", title: String(localized: "Vote on 3 stocks"), systemImage: "hand.thumbsup.fill", current: t.votes, goal: 3),
-      Quest(id: "alert", title: String(localized: "Set or tune an alert"), systemImage: "bell.badge.fill", current: t.alerts, goal: 1),
-      Quest(id: "votes5", title: String(localized: "Vote on 5 stocks"), systemImage: "person.3.fill", current: t.votes, goal: 5),
-      Quest(id: "alerts2", title: String(localized: "Set 2 alerts"), systemImage: "scope", current: t.alerts, goal: 2),
-    ]
-    let day = Int(Date.now.timeIntervalSince1970 / 86_400)
-    let vote = pool[day % 2 == 0 ? 0 : 2]
-    let alert = pool[day % 3 == 0 ? 3 : 1]
-    return [Quest(id: "brief", title: String(localized: "Do today's brief"), systemImage: "sun.max.fill", current: t.brief ? 1 : 0, goal: 1),
-            vote, alert]
   }
 
   private func saveDaily() {

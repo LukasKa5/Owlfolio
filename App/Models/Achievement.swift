@@ -77,9 +77,9 @@ struct Achievement: Identifiable {
       Achievement(id: "income", title: String(localized: "Income Seeker"), detail: String(localized: "Own a stock that pays dividends."),
                   explanation: String(localized: "Dividends pay you to wait. Reinvested, they've historically made up a big part of long-term returns."),
                   systemImage: "leaf.fill", current: Double(dividendStocks), goal: 1, unit: "stocks", more: [3, 8]),
-      Achievement(id: "wise", title: String(localized: "Wise Owl"), detail: String(localized: "Reach level 6."),
-                  explanation: String(localized: "Earned through steady habits: briefs, plans, votes, and journaling. Dippy is proud."),
-                  systemImage: "graduationcap.fill", current: Double(progress.level), goal: 6, unit: "levels", more: [10, 15]),
+      Achievement(id: "wise", title: String(localized: "Wise Owl"), detail: String(localized: "Do 50 daily briefs."),
+                  explanation: String(localized: "Fifty mornings of checking your plan calmly. That's how good investors are made. Dippy is proud."),
+                  systemImage: "graduationcap.fill", current: Double(progress.briefs), goal: 50, unit: "briefs", more: [150, 365]),
     ]
   }
 }

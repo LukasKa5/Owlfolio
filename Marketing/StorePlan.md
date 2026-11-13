@@ -1,0 +1,30 @@
+# The App Store page, and how Dipwise grows on its own
+
+_November 13, 2026. What each part of the page does, and the organic levers ranked by how many paying users they bring._
+
+## The page, top to bottom
+
+| Part | What it says | Why |
+|---|---|---|
+| **Name** | Dipwise: Stock Alert & Tracker | The two most searched phrases in the category, with the brand first. |
+| **Subtitle** | Price Alerts for Buying Dips | Indexed for search and says the idea in four words. |
+| **Header video** | "Your stock-watching owl." with the moon as the "o", over Dippy's forest, day to night | The tagline belongs here and in the first screenshot: it builds the character, which is what people remember and share. It doesn't go in the subtitle, where nobody would search for it. |
+| **Screenshots 1–3** | Hi, I'm Dippy → Tell me where you'd buy → It dipped! I'll alert you | Most people only see these three in search. Together they tell the whole story: meet him, set your price, get the tap. |
+| **Screenshots 4–9** | Odds, beating the market, the crowd, Home Screen, every device, the promise | Proof and reassurance for people who scroll. |
+| **App Preview** | 30 seconds of the real app, opening on "Meet Dippy." | Autoplays muted; product page conversion is usually higher with one. |
+| **Promotional text** | Buy the dip with a plan… No login, no ads. | Can be changed without a new build: use it for seasonal hooks ("Market dipped this week?"). |
+
+## Organic growth, ranked
+
+1. **German first, not English.** DACH is the launch market, and German search results show German screenshots. Localize the screenshots, header and subtitle before launch. This matters more than any other item here.
+2. **Ratings above 4.7.** The app already asks right after an alert worked. Never ask on launch or after a loss.
+3. **Featuring.** Submit App Store Connect › Featuring Nominations 6–8 weeks before launch, and again for each big update (iPhone Duo Desk Mode is a strong, timely story).
+4. **In-App Events.** Free extra slots in search and on the Today tab: "Dividend week", "Earnings season with Dippy", "Year-end portfolio check". One a month.
+5. **Custom Product Pages.** One for ETF savers (Sparplan), one for dividend investors, one for iPhone Duo. Each gets its own link for creators and ads, with the first screenshot matching what that person searched.
+6. **A share moment.** The most shareable thing in the app is "Dippy caught your dip": the alert that worked, with the price since. A share card for it (the app's own design, no amounts unless the user chooses) turns happy users into posts. This is the next feature worth building for growth.
+7. **Creators.** Offer codes (3 months free) for German finance creators; each code shows exactly which creator brings payers.
+8. **Search Ads on exact keywords only.** "aktien alarm", "kursalarm", "stock alert", "buy the dip". Stop any keyword that costs more than €5 per trial.
+
+## Dippy's outfits: kept, deliberately
+
+They don't sell Pro on their own, but they do three things that matter for 5,000 payers: they give the achievements a visible reward, they make Dippy shareable (people screenshot a character in a hat, not a chart), and the top hat and country caps are small, friendly Pro perks. They cost nothing to run, so they stay.

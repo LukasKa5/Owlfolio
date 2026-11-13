@@ -388,22 +388,6 @@ struct DailyBriefView: View {
         Text("Come back tomorrow to keep it going.")
           .foregroundStyle(Palette.secondaryText)
       }
-      XPToast(points: ProgressStore.Event.brief.points)
-      QuestsCard(progress: progress)
-      VStack(alignment: .leading, spacing: 8) {
-        HStack {
-          Text("Level \(progress.level) · \(progress.levelTitle)")
-            .font(.headline)
-          Spacer()
-          Text("\(progress.pointsToNextLevel) XP to go")
-            .font(.subheadline)
-            .foregroundStyle(Palette.secondaryText)
-        }
-        ProgressView(value: progress.levelProgress)
-          .tint(Palette.amber)
-      }
-      .padding(18)
-      .cardStyle()
     }
     .frame(maxWidth: .infinity)
   }

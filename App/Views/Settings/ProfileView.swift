@@ -162,8 +162,8 @@ struct ProfileView: View {
 
   private var stats: some View {
     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
-      stat("\(progress.level)", "Level")
       stat("\(progress.streak)", "Streak")
+      stat("\(progress.longestStreak)", "Best")
       stat("\(holdings.count)", "Stocks")
       stat("\(activeAlerts)", "Alerts")
     }
@@ -226,7 +226,7 @@ struct ProfileView: View {
       Button {
         showsProgress = true
       } label: {
-        row("Progress and Achievements", detail: "Level \(progress.level): \(progress.xpIntoLevel) / \(progress.xpForLevel) XP",
+        row("Progress and Achievements", detail: progress.streak == 1 ? "1-day streak" : "\(progress.streak)-day streak",
             systemImage: "flame.fill", tint: Palette.amber)
           .padding(16)
       }

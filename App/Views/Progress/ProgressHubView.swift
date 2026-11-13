@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Streak calendar, level, achievements with their outfits, and the Dip Journal's track record.
+/// Streak calendar, achievements with their outfits, and the Dip Journal's track record.
 struct ProgressHubView: View {
   @Query(sort: \Holding.addedAt) private var holdings: [Holding]
   @Query(sort: \PriceAlert.journalDate, order: .reverse) private var alerts: [PriceAlert]
@@ -17,8 +17,6 @@ struct ProgressHubView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
           streakCard
-          QuestsCard(progress: progress)
-          levelCard
           AchievementsSection(achievements: Achievement.all(progress: progress, holdings: holdings, quotes: quotes.quotes))
           journalSection
         }
@@ -66,32 +64,6 @@ struct ProgressHubView: View {
         }
         .buttonStyle(.dipwisePrimary)
       }
-    }
-    .padding(18)
-    .cardStyle()
-  }
-
-  private var levelCard: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      HStack {
-        LivelyOwl().frame(width: 44, height: 50)
-        VStack(alignment: .leading, spacing: 2) {
-          Text("Level \(progress.level)")
-            .font(.headline)
-          Text(progress.levelTitle)
-            .font(.subheadline)
-            .foregroundStyle(Palette.secondaryText)
-        }
-        Spacer()
-        Text("\(progress.xpIntoLevel) / \(progress.xpForLevel) XP")
-          .font(.headline.monospacedDigit())
-          .foregroundStyle(Palette.amberText)
-      }
-      ProgressView(value: progress.levelProgress)
-        .tint(Palette.amber)
-      Text("Earn XP by doing your daily brief, setting plans, voting, and logging decisions.")
-        .font(.caption)
-        .foregroundStyle(Palette.secondaryText)
     }
     .padding(18)
     .cardStyle()
@@ -173,55 +145,5 @@ private struct WeekStrip: View {
         .accessibilityValue(progress.wasCheckedIn(on: day) ? "Done" : "Missed")
       }
     }
-  }
-}
-
-/// Today's three quests: small, clear reasons to come back, each worth a little XP.
-struct QuestsCard: View {
-  var progress: ProgressStore
-  var body: some View {
-    let quests = progress.quests
-    let done = quests.filter(\.isDone).count
-    VStack(alignment: .leading, spacing: 14) {
-      HStack(alignment: .firstTextBaseline) {
-        Text("Daily Quests")
-          .font(.title3.bold())
-          .accessibilityAddTraits(.isHeader)
-        Spacer()
-        Text("New quests tomorrow")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(Palette.secondaryText)
-      }
-      ForEach(quests) { quest in
-        HStack(spacing: 12) {
-          Image(systemName: quest.isDone ? "checkmark.circle.fill" : quest.systemImage)
-            .font(.title3)
-            .foregroundStyle(quest.isDone ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.amber))
-            .frame(width: 32)
-          VStack(alignment: .leading, spacing: 6) {
-            HStack {
-              Text(quest.title)
-                .font(.subheadline.weight(.semibold))
-                .strikethrough(quest.isDone, color: Palette.secondaryText)
-              Spacer()
-              Text("+\(ProgressStore.questXP) XP")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(quest.isDone ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.amberText))
-            }
-            ProgressView(value: Double(min(quest.current, quest.goal)), total: Double(quest.goal))
-              .tint(quest.isDone ? Palette.buy : Palette.amber)
-          }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityValue("\(min(quest.current, quest.goal)) of \(quest.goal)")
-      }
-      if done == quests.count {
-        Label("All done for today. See you tomorrow!", systemImage: "checkmark.seal.fill")
-          .font(.subheadline.weight(.semibold))
-          .foregroundStyle(Palette.buy)
-      }
-    }
-    .padding(18)
-    .cardStyle()
   }
 }

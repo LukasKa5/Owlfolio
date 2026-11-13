@@ -86,6 +86,19 @@ struct MarketingSceneView: View {
         ProWelcomeView {}
       } else if let feature = LockedFeature(rawValue: scene.replacingOccurrences(of: "tour-", with: "")) {
         ProFeatureTour(feature: feature)
+      } else if scene == "duo-render" {
+        // The 3D iPhone Duo standing as a tent, written to Documents as a transparent PNG for the App Store images.
+        DuoTent3D(open: 1, turn: 28, width: 300)
+          .task {
+            let renderer = ImageRenderer(content: DuoTent3D(open: 1, turn: 28, width: 300).padding(.vertical, 40).padding(.horizontal, 110))
+            renderer.scale = 6
+            #if os(iOS)
+            if let data = renderer.uiImage?.pngData(),
+               let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+              try? data.write(to: folder.appending(path: "duo-tent-3d.png"))
+            }
+            #endif
+          }
       } else if scene == "wardrobe" {
         // Every outfit on Dippy at once, for checking the drawings.
         ScrollView {

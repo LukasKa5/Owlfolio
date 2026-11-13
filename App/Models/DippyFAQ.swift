@@ -23,7 +23,7 @@ enum DippyFAQ {
     What You Really Own (ETFs opened up), risk, dividends, buying power. Investor Profile and Income Planner open \
     from there.
     Daily brief: one minute a day: movers, plans, the user's market mood, the flock's Fear and Greed, a vote, a tip. \
-    It keeps the streak. Your Progress: streak and week, three daily quests (+10 XP each), levels, achievements with levels and stars, outfits for Dippy, country pins for Pro, the Dip Journal.
+    It keeps the streak. Your Progress: streak and week, achievements with stars that earn outfits for Dippy, country caps for Pro, the Dip Journal.
     Settings: Your Profile (sign in with Apple, Google or email, Pro status, Restore Purchases, Manage Subscription, \
     redeem a code, sign out, delete account). Alerts (notifications, early warning at 2, 3 or 5 percent, big \
     portfolio days, deliver quietly). Daily Brief (show it, reminder and time). Portfolio (currency, cash for \
@@ -56,7 +56,6 @@ enum DippyFAQ {
     String(localized: "What is the Flock?"),
     String(localized: "What does Pro add?"),
     String(localized: "How do I use Dipwise on my Mac?"),
-    String(localized: "How do daily quests work?"),
     String(localized: "Why am I not getting alerts?"),
   ]
 
@@ -98,7 +97,6 @@ enum DippyFAQ {
     (["dark mode", "light mode", "theme", "appearance"], String(localized: "Choose System, Light or Dark in Settings, Appearance."), .settingsAppearance),
     (["advice", "should i buy", "should i sell", "recommend", "good stock", "predict"], String(localized: "I can't tell you what to buy or sell, and nobody can predict prices. I can help you set a plan you're comfortable with and watch it for you."), nil),
     (["dippy", "who are you", "owl"], String(localized: "I'm Dippy, the owl who watches your stocks so you don't have to. I sleep when the market's closed, but you can tap me to wake me up."), nil),
-    (["quest", "quests"], String(localized: "Every day you get three quests in Your Progress: the brief, a vote and an alert. Each one earns 10 XP toward your next level."), .progress),
     (["cap", "country", "flag"], String(localized: "Pro members can give me their country's cap. Open Your Progress and scroll to Your Country's Cap."), .progress),
     (["bug", "crash", "broken", "problem", "error", "help", "support", "contact"], String(localized: "Sorry about that! Please write to me from Settings, Contact Support, and say what happened. I read every message."), .settingsSupport),
   ]

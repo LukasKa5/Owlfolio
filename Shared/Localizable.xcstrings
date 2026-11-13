@@ -6498,6 +6498,52 @@
         }
       }
     },
+    "1-day streak": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Tag in Folge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Racha de 1 día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série de 1 jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie di 1 giorno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1日連続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1일 연속"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sequência de 1 dia"
+          }
+        }
+      }
+    },
     "12 months": {
       "localizations": {
         "de": {
@@ -14865,6 +14911,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atrás do mercado"
+          }
+        }
+      }
+    },
+    "Best": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestwert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최고"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorde"
           }
         }
       }
@@ -26589,6 +26681,52 @@
         }
       }
     },
+    "Do 50 daily briefs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mach 50 tägliche Briefings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz 50 resúmenes diarios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fais 50 briefs du jour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai 50 brief giornalieri."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デイリーブリーフを50回。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일일 브리핑 50번 하기."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faça 50 resumos diários."
+          }
+        }
+      }
+    },
     "Do today's brief": {
       "localizations": {
         "de": {
@@ -30180,6 +30318,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taxas e impostos importam"
+          }
+        }
+      }
+    },
+    "Fifty mornings of checking your plan calmly. That's how good investors are made. Dippy is proud.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fünfzig Morgen, an denen du ruhig deinen Plan geprüft hast. So entstehen gute Anleger. Dippy ist stolz."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cincuenta mañanas revisando tu plan con calma. Así se hacen los buenos inversores. Dippy está orgulloso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinquante matins à vérifier ton plan calmement. C'est ainsi qu'on devient un bon investisseur. Dippy est fier."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinquanta mattine a controllare il piano con calma. Così nascono i buoni investitori. Dippy è orgoglioso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50回の朝、落ち着いてプランを確認。いい投資家はこうして育ちます。Dippyも誇らしい。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50번의 아침, 차분히 계획을 확인했어요. 좋은 투자자는 이렇게 만들어져요. Dippy가 자랑스러워해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinquenta manhãs conferindo seu plano com calma. É assim que se forma um bom investidor. O Dippy está orgulhoso."
           }
         }
       }

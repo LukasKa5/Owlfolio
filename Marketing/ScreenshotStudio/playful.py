@@ -4,7 +4,7 @@ the seams between images as part of the story. Headlines centered and white with
 readable; Dippy only ever covers sky, trees or a device's edge.
 
   1   "Hi, I'm Dippy." His waving portrait in a round badge on the corner of his Home screen.
-  2|3 A giant Dippy rises from the trees across the seam, eyes on your buy zone.
+  2|3 Dippy peeks in from the right of image 2, watching your buy zone, a wing reaching into image 3.
   3   The real iOS notification is his speech bubble; 28 kinds of alerts, 10 free.
   4   He's thrilled about the odds, in his own bubble beside him.
   5   He leans out from behind the phone: you're beating the market.
@@ -159,6 +159,7 @@ def lifted_layer(screen, box, radius, height, scale, card=None):
     cx = pad + left * k + (x0 + x1) / 2 * sx
     cy = pad + top * k + (y0 + y1) / 2 * sx
     C.shadowed(layer, card, cx - card.width / 2, cy - card.height / 2, blur=46, offset=38, opacity=200)
+    lifted_layer.card_rect = (cx - card.width / 2, cy - card.height / 2, cx + card.width / 2, cy + card.height / 2)
     rim = Image.new("RGBA", card.size, (0, 0, 0, 0))
     ImageDraw.Draw(rim).rounded_rectangle((1, 1, card.width - 2, card.height - 2), radius=round(radius * width / (x1 - x0)),
                                           outline=(255, 255, 255, 80), width=3)
@@ -324,14 +325,6 @@ def playful(raw_dir):
         plain = K.phone(screen, height)
         return plain, K.rotated(plain, angle)
 
-    # --- Behind the trees: the giant Dippy rising across the seam between 2 and 3, his face clear of the trees.
-    giant = owl("look-left", 1450)
-    giant_top = 1040
-    giant_center = (gx(2, 0), giant_top + giant.height / 2)
-    C.paste_clipped(canvas, giant, round(giant_center[0] - giant.width / 2), giant_top)
-    cut = round(giant_top + giant.height * 0.6)
-    canvas.alpha_composite(land.crop((0, cut - (H - FOREST), land.width, FOREST)), (0, cut))
-
     def lifted(i, screen, box, radius, scale, angle, center, height=1640, card=None):
         layer, pad = lifted_layer(screen, box, radius, height, scale, card=card)
         put(K.rotated(layer, angle), gx(i, center[0]), center[1])
@@ -377,15 +370,25 @@ def playful(raw_dir):
     C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
     put(K.rotated(layer, -3), gx(0, W / 2), 1700)
 
-    # 2 · Tell me where you'd buy: the buy zone lifted out of the phone, the giant Dippy's eyes on it.
+    # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
+    # it, one wing running on into image 3.
     headline(1, "Tell me where\nyou'd *buy.*")
-    lifted(1, get("iphone-plan"), (60, 1549, 1260, 2761), 72, 1.1, 4, (470, 1760))
+    lifted(1, get("iphone-plan"), (60, 1549, 1260, 2761), 72, 1.1, 4, (440, 1780))
+    # Leaning in at an angle across the seam, as if the two images were one: both eyes in image 2, his back
+    # and wing running on into image 3.
+    peeker = K.rotated(owl("look-left", 620), 22)
+    canvas.alpha_composite(peeker, (round(gx(2, 0) - 150 - peeker.width / 2), 1180))
 
-    # 3 · It dipped: the alert itself, big, and what alerts there are, big enough to read.
+    # 3 · It dipped: the lock screen, its alert lifted out toward you, Dippy sitting on top of it.
     end = headline(2, "It dipped!\nI'll *alert* you.")
     subline(2, "28 kinds of alerts", end + 20, 78)
-    card = C.lock_alert_card(raw_dir, "en", width=1180)
-    C.shadowed(canvas, card, gx(2, W / 2) - card.width / 2, end + 210, blur=40, offset=28, opacity=170)
+    lock = raw("scene-lock").convert("RGB")
+    alert_card = C.lock_alert_card(raw_dir, "en", width=1236)
+    layer, pad = lifted_layer(lock, (42, 701, 1278, 938), 72, 1640, 1.16, card=alert_card)
+    x0, y0, x1, _ = lifted_layer.card_rect
+    sitter = owl("look-down", 220)
+    layer.alpha_composite(sitter, (round(x1 - 70 - sitter.width / 2), round(y0 + 10 - sitter.height * 0.95)))
+    put(K.rotated(layer, -3), gx(2, W / 2 + 40), 1900)
 
     # 4 · The odds lifted out of the phone, closer to you; Dippy on the corner, his words beside him.
     headline(3, "See the odds\n*before you buy.*")
