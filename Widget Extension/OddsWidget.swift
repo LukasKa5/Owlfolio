@@ -142,7 +142,7 @@ struct OddsWidgetView: View {
           .lineLimit(2)
           .minimumScaleFactor(0.8)
       }
-      Text(entry.distance == 0 ? "In your zone now" : (entry.isPro ? "Chance of reaching it in 30 days" : "See your odds with Dipwise Pro"))
+      Text(entry.distance == 0 ? "In your zone now" : (entry.isPro ? "Chance of reaching it in 30 days" : "See your odds with Owlfolio Pro"))
         .font(.caption2.weight(.semibold))
         .foregroundStyle(entry.isBuy ? Glance.buy : Glance.sell)
         .lineLimit(2)

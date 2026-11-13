@@ -5,7 +5,7 @@ import Foundation
 extension AlertKind {
   var howItWorks: String {
     switch self {
-    case .buyZone: String(localized: "Dipwise checks the price every few minutes while the market is open. The moment it trades inside your range, you're alerted once, with your plan. In a falling market a zone can be reached quickly and the price may keep falling, so set the range where you'd still be happy to own more.")
+    case .buyZone: String(localized: "Owlfolio checks the price every few minutes while the market is open. The moment it trades inside your range, you're alerted once, with your plan. In a falling market a zone can be reached quickly and the price may keep falling, so set the range where you'd still be happy to own more.")
     case .sellZone: String(localized: "Fires once when the price trades inside your range. In strong rallies prices can run straight through a zone, so many people set a trailing stop as well to keep following the move.")
     case .priceBelow: String(localized: "Fires once when the price falls to your price or below. Simple and precise, best for a single level you've decided on in advance.")
     case .priceAbove: String(localized: "Fires once when the price rises to your price or above. Useful for a target you've set before emotions take over.")

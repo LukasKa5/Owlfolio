@@ -113,7 +113,7 @@ enum DipwiseAccounts {
 
     var errorDescription: String? {
       switch self {
-      case .unavailable: String(localized: "Dipwise accounts aren't available yet. You can sign in with Apple instead.")
+      case .unavailable: String(localized: "Owlfolio accounts aren't available yet. You can sign in with Apple instead.")
       case .emailTaken: String(localized: "There's already an account with this email. Try signing in.")
       case .wrongCredentials: String(localized: "That email and password don't match.")
       case .weakPassword: String(localized: "Use at least 8 characters.")
@@ -258,7 +258,7 @@ extension AccountStore.Account {
   var displayName: String {
     if let name, !name.isEmpty { return name }
     if let email, let start = email.split(separator: "@").first { return String(start) }
-    return String(localized: "Dipwise Investor")
+    return String(localized: "Owlfolio Investor")
   }
 
   var initials: String {

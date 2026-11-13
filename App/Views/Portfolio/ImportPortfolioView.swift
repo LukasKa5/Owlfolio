@@ -82,7 +82,7 @@ struct ImportPortfolioView: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 10)
         } footer: {
-          Text("The file stays on your iPhone. Dipwise never connects to or trades in your brokerage account.")
+          Text("The file stays on your iPhone. Owlfolio never connects to or trades in your brokerage account.")
         }
 
         Section("How to export from your broker") {

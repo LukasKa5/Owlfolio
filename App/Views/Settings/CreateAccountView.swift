@@ -35,7 +35,7 @@ struct CreateAccountView: View {
             LivelyOwl(hopsOnTap: true, mood: .calm)
               .frame(width: 70, height: 80)
               .accessibilityHidden(true)
-            Text(mode == .create ? "Create your Dipwise account" : "Welcome back")
+            Text(mode == .create ? "Create your Owlfolio account" : "Welcome back")
               .font(.title2.bold())
               .multilineTextAlignment(.center)
             Text(mode == .create

@@ -22,11 +22,9 @@ struct ShowcaseLayout<Hero: View>: View {
       StepTitle(title: title, message: message)
         .padding(.top, space.isCompactIntro ? 4 : 24)
       Spacer(minLength: 8)
+      // The device simply appears with the step; it never grows or rises, so it doesn't look like it's floating.
       hero
         .frame(height: stage.height, alignment: .bottom)
-        .scaleEffect(isShown || reduceMotion ? 1 : 0.92)
-        .offset(y: isShown || reduceMotion ? 0 : 30)
-        .opacity(isShown || reduceMotion ? 1 : 0)
       Spacer(minLength: 8)
     }
     .onAppear {
@@ -229,7 +227,7 @@ struct WidgetShowcaseStep: View {
   private func labeled<Content: View>(@ViewBuilder content: () -> Content) -> some View {
     VStack(spacing: 6) {
       content()
-      Text("Dipwise")
+      Text("Owlfolio")
         .font(.system(size: 12, weight: .medium))
         .foregroundStyle(.white)
         .accessibilityHidden(true)
@@ -254,7 +252,7 @@ struct WidgetShowcaseStep: View {
         .contentShape(.rect(cornerRadius: 24))
     }
     .buttonStyle(ShowcasePressStyle())
-    .accessibilityLabel("Dipwise widget. Tap to see it update.")
+    .accessibilityLabel("Owlfolio widget. Tap to see it update.")
   }
 }
 
@@ -391,7 +389,7 @@ struct WatchShowcaseStep: View {
       Text(Date.now, format: .dateTime.hour().minute())
         .font(.system(size: 15, weight: .semibold, design: .rounded))
         .monospacedDigit()
-      Text("Dipwise")
+      Text("Owlfolio")
         .font(.system(size: 17, weight: .semibold, design: .rounded))
         .foregroundStyle(Palette.buy)
     }

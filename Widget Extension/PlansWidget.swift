@@ -252,7 +252,7 @@ struct PlansWidgetView: View {
   private var empty: some View {
     VStack(spacing: 8) {
       WidgetOwl(size: 44, isAsleep: isPreview ? false : nil)
-      Text("Set a buy zone in Dipwise and Dippy will watch it.")
+      Text("Set a buy zone in Owlfolio and Dippy will watch it.")
         .font(.caption.weight(.semibold))
         .multilineTextAlignment(.center)
         .foregroundStyle(Glance.secondary)
@@ -301,7 +301,7 @@ struct PlansWidgetView: View {
     if let status = entry.statuses.first {
       Text("\(status.target.symbol) \(distanceText(status.distance)) · \(status.target.rule.kind.title.lowercased())")
     } else {
-      Text("Dipwise: no plans")
+      Text("Owlfolio: no plans")
     }
   }
 }

@@ -21,20 +21,20 @@ struct MarketingHomeScreen: View {
         let targets = TargetSnapshotStore.loadTargets()
         let statuses = TargetStatus.sorted(targets: targets, quotes: quotes.quotes)
         VStack(spacing: 0) {
-          tile("Dipwise", size: Self.medium) {
+          tile("Owlfolio", size: Self.medium) {
             PortfolioWidgetView(entry: PortfolioProvider.entry(quotes: quotes.quotes), previewFamily: .systemMedium)
           }
           Spacer(minLength: 10)
-          tile("Dipwise", size: Self.medium) {
+          tile("Owlfolio", size: Self.medium) {
             PlansWidgetView(entry: PlansEntry(date: .now, statuses: statuses), previewFamily: .systemMedium)
           }
           Spacer(minLength: 10)
           HStack(spacing: 24) {
-            tile("Dipwise", size: Self.small) {
+            tile("Owlfolio", size: Self.small) {
               StockPlanWidgetView(entry: StockPlanEntry(date: .now, symbol: "NVDA", quote: quotes["NVDA"], targets: statuses.map(\.target).filter { $0.symbol == "NVDA" }),
                                   previewFamily: .systemSmall)
             }
-            tile("Dipwise", size: Self.small) {
+            tile("Owlfolio", size: Self.small) {
               PlansWidgetView(entry: PlansEntry(date: .now, statuses: statuses), previewFamily: .systemSmall)
             }
           }

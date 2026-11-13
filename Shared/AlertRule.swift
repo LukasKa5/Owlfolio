@@ -129,7 +129,7 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     case .breakEven: String(localized: "The price climbs back to what you paid.")
     case .averageDown: String(localized: "The price falls a set amount below what you paid, a chance to lower your average cost.")
     case .dividendSoon: String(localized: "A dividend is expected within a week.")
-    case .crowdBuyZone: String(localized: "The price drops into the range where most Dipwise investors plan to buy.")
+    case .crowdBuyZone: String(localized: "The price drops into the range where most Owlfolio investors plan to buy.")
     case .crowdBuying: String(localized: "Most members who moved this week are buying it, not selling.")
     case .topInvestorBuys: String(localized: "One of the flock's top 50 investors adds it to their portfolio.")
     }

@@ -257,7 +257,7 @@ struct FlockTeaser: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "The Flock", subtitle: "What other Dipwise investors are planning")
+      SectionHeader(title: "The Flock", subtitle: "What other Owlfolio investors are planning")
       if !flock.isAvailable {
         EmptyHint(systemImage: "person.3", text: "Crowd statistics are coming soon.")
       } else if let report = flock.reports[symbol] {

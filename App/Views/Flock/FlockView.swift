@@ -29,7 +29,7 @@ struct FlockView: View {
           if !query.isEmpty {
             searchResults
           } else if !flock.isAvailable {
-            ContentUnavailableView("The Flock Is Gathering", systemImage: "person.3", description: Text("Anonymous statistics from other Dipwise investors will appear here soon."))
+            ContentUnavailableView("The Flock Is Gathering", systemImage: "person.3", description: Text("Anonymous statistics from other Owlfolio investors will appear here soon."))
           } else {
             hero
             if let sentiment = flock.sentiment {

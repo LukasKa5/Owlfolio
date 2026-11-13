@@ -61,7 +61,7 @@ struct StockSetupView: View {
             }
           }
         } footer: {
-          Text("Leave this off to simply watch the stock. Dipwise never connects to your broker.")
+          Text("Leave this off to simply watch the stock. Owlfolio never connects to your broker.")
         }
       }
       .dipwiseRows()

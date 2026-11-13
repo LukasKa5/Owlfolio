@@ -137,7 +137,7 @@ struct StreakComplication: Widget {
       .containerBackground(.clear, for: .widget)
     }
     .configurationDisplayName("Streak")
-    .description("Your Dipwise daily brief streak.")
+    .description("Your Owlfolio daily brief streak.")
     .supportedFamilies([.accessoryCircular])
   }
 }

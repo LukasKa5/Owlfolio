@@ -86,7 +86,9 @@ struct OnboardingView: View {
           }
         }
         .id(page)
-        .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .move(edge: .leading).combined(with: .opacity)))
+        // A calm crossfade, like Apple's own setup screens: the forest and the button stay put, the step dissolves
+        // into the next one in place, nothing slides.
+        .transition(.opacity)
         .frame(maxWidth: isRegular ? 680 : 560, maxHeight: .infinity)
         // iPad has room to spare, so the whole tour reads a size larger there.
         .dynamicTypeSize(isRegular ? max(dynamicTypeSize, .xxLarge) : dynamicTypeSize)
@@ -148,7 +150,7 @@ struct OnboardingView: View {
   private var topBar: some View {
     HStack(spacing: 14) {
       Button("Back", systemImage: "chevron.backward") {
-        withAnimation(.smooth) { move(by: -1) }
+        withAnimation(.easeInOut(duration: 0.35)) { move(by: -1) }
       }
       .labelStyle(.iconOnly)
       .font(.title3.weight(.semibold))
@@ -172,7 +174,7 @@ struct OnboardingView: View {
     case 8:
       Task {
         await NotificationManager.requestAuthorization()
-        withAnimation(.smooth) { move(by: 1) }
+        withAnimation(.easeInOut(duration: 0.35)) { move(by: 1) }
         celebration += 1
       }
       return
@@ -190,7 +192,7 @@ struct OnboardingView: View {
     default: break
     }
     if page == 2 { model.prepareZone() }
-    withAnimation(reduceMotion ? .easeInOut : .smooth) { move(by: 1) }
+    withAnimation(.easeInOut(duration: 0.35)) { move(by: 1) }
   }
 }
 
@@ -299,7 +301,6 @@ private struct WelcomeStep: View {
   var model: OnboardingModel
   @Environment(\.introSpace) private var space
   @State private var taps = 0
-  @State private var arrived = false
   private let lines: [LocalizedStringKey] = [
     "Hoo! Tap me four times.",
     "I'm Dippy, your stock-watching owl.",
@@ -308,29 +309,48 @@ private struct WelcomeStep: View {
     "Let's set me up in one minute!",
   ]
 
+  /// Dippy fills the middle of the screen: as big as the room allows, never bigger than on a phone.
+  private var owlHeight: CGFloat { min(240, max(120, space.height * 0.36)) }
+
   var body: some View {
-    VStack(spacing: 24) {
+    VStack(spacing: 0) {
       StepTitle(title: "Hi, I'm *Dippy.*", message: "Your stock-watching owl.")
         .padding(.top, space.isCompactIntro ? 4 : 24)
-      Spacer()
-      MissionChip(text: "Tap Dippy 4 times", isDone: model.completedMissions.contains("welcome"))
-      SpeechBubble(text: lines[min(taps, lines.count - 1)])
-        .animation(.snappy, value: taps)
-      LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 1.5)
-        .frame(width: StepOwl.size.width * (space.isCompactIntro ? 0.7 : 1), height: StepOwl.size.height * (space.isCompactIntro ? 0.7 : 1))
-        .simultaneousGesture(TapGesture().onEnded {
-          taps += 1
-          if taps >= 4 { model.complete("welcome") }
-        })
-        .offset(x: arrived ? 0 : 260, y: arrived ? 0 : -520)
-        .rotationEffect(.degrees(arrived ? 0 : 30))
-        .owlFlight(trigger: arrived ? 1 : 0, height: 30)
-        .onAppear {
-          withAnimation(.spring(duration: 1.2, bounce: 0.35)) { arrived = true }
+      Spacer(minLength: 12)
+      // Dippy and what he says, as one: the bubble's tail points down at him.
+      VStack(spacing: 4) {
+        VStack(spacing: -1) {
+          SpeechBubble(text: lines[min(taps, lines.count - 1)])
+            .animation(.snappy, value: taps)
+          BubbleTail()
+            .fill(.white)
+            .frame(width: 22, height: 12)
+            .accessibilityHidden(true)
         }
-        .accessibilityLabel("Dippy the owl")
-        .accessibilityAddTraits(.isButton)
-      Spacer()
+        LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.8)
+          .frame(width: owlHeight * StepOwl.size.width / StepOwl.size.height, height: owlHeight)
+          .simultaneousGesture(TapGesture().onEnded {
+            taps += 1
+            if taps >= 4 { model.complete("welcome") }
+          })
+          .accessibilityLabel("Dippy the owl")
+          .accessibilityAddTraits(.isButton)
+      }
+      Spacer(minLength: 12)
+      MissionChip(text: "Tap Dippy 4 times", isDone: model.completedMissions.contains("welcome"))
+        .padding(.bottom, 12)
+    }
+  }
+}
+
+/// The little triangle under a speech bubble, pointing down at whoever's talking.
+private struct BubbleTail: Shape {
+  func path(in rect: CGRect) -> Path {
+    Path { path in
+      path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+      path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+      path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+      path.closeSubpath()
     }
   }
 }
@@ -621,7 +641,7 @@ struct MissionChip: View {
 
   var body: some View {
     Label {
-      Text(isDone ? "Nice! \(Text(text))" : "Try it: \(Text(text))")
+      Text(isDone ? "Nice!" : "Try it: \(Text(text))")
     } icon: {
       Image(systemName: isDone ? "checkmark.circle.fill" : "hand.tap.fill")
     }

@@ -34,7 +34,7 @@ struct FlockMoodWidget: Widget {
       FlockMoodView(entry: entry)
     }
     .configurationDisplayName("Flock Mood")
-    .description("How bullish Dipwise investors are this week.")
+    .description("How bullish Owlfolio investors are this week.")
     .supportedFamilies([.systemSmall])
   }
 }
@@ -121,7 +121,7 @@ struct FlockZonesView: View {
             .blur(radius: !entry.isPro && index > 0 ? 6 : 0)
           }
           if !entry.isPro {
-            Text("See the whole radar with Dipwise Pro")
+            Text("See the whole radar with Owlfolio Pro")
               .font(.caption2.weight(.semibold))
               .foregroundStyle(Glance.buy)
           }
@@ -140,7 +140,7 @@ struct FlockZonesView: View {
 private var emptyFlock: some View {
   VStack(spacing: 8) {
     WidgetOwl(size: 36)
-    Text("Open the Flock in Dipwise to see what investors are doing.")
+    Text("Open the Flock in Owlfolio to see what investors are doing.")
       .font(.caption.weight(.semibold))
       .multilineTextAlignment(.center)
       .foregroundStyle(Glance.secondary)

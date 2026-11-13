@@ -88,7 +88,7 @@ def menu_bar(canvas, ox, raw):
     bar = Image.new("RGBA", (W, 62), (236, 240, 245, 235))
     draw = ImageDraw.Draw(bar)
     x = 44
-    for i, item in enumerate(["Dipwise", "File", "Edit", "View", "Window", "Help"]):
+    for i, item in enumerate(["Owlfolio", "File", "Edit", "View", "Window", "Help"]):
         f = c.font(c.TEXT, 30, "Bold" if i == 0 else "Medium")
         draw.text((x, 31), item, font=f, fill=INK, anchor="lm")
         x += round(draw.textlength(item, font=f)) + 46
@@ -128,7 +128,7 @@ def build(raw, out):
     story = c.ForestStory((W, H), len(names), 760)
 
     # 1. What no phone app can do: it's on screen all day.
-    win = window(raw, "home", "Home", "Dipwise", 1760)
+    win = window(raw, "home", "Home", "Owlfolio", 1760)
     story.place(0, win, 1000, 520)
     ox = story.x(0, 0)
     d = ImageDraw.Draw(story.canvas)
@@ -140,7 +140,7 @@ def build(raw, out):
     menu_bar(story.canvas, ox, raw)
 
     # 2-5. The window, full size.
-    standard(story, raw, 1, "home", "Home", "Dipwise", "Your money and your plans, *side by side.*", None, "look-right")
+    standard(story, raw, 1, "home", "Home", "Owlfolio", "Your money and your plans, *side by side.*", None, "look-right")
     standard(story, raw, 2, "alerts", "Alerts", "Alerts", "Set your price. *Close the window.*", "Dippy keeps watching from the menu bar and tells you when it's time.", "look-down")
     standard(story, raw, 3, "stock", "Home", "NVDA", "Every stock, *one plan.*", "Your zones, your odds, your position and its dividends, on one page.", "surprise")
     standard(story, raw, 4, "flock", "Flock", "Flock", "Is the crowd *scared or greedy?*", "Anonymous investors, their zones, and the market's mood.")

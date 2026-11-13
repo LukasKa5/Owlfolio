@@ -45,7 +45,7 @@ struct JournalSheet: View {
           } header: {
             Text("At what price?")
           } footer: {
-            Text("Dipwise compares this with today's price so you can see how your decisions worked out.")
+            Text("Owlfolio compares this with today's price so you can see how your decisions worked out.")
           }
         }
         }

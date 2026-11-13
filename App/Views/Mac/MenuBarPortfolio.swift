@@ -41,7 +41,7 @@ struct MenuBarLabel: View {
             systemImage: summary.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
         .labelStyle(.titleAndIcon)
     } else {
-      Label("Dipwise", systemImage: "chart.line.uptrend.xyaxis")
+      Label("Owlfolio", systemImage: "chart.line.uptrend.xyaxis")
     }
   }
 }
@@ -77,7 +77,7 @@ struct MenuBarPortfolio: View {
         .font(.subheadline)
         .tint(Palette.buy)
       HStack {
-        Button("Open Dipwise", action: openMain)
+        Button("Open Owlfolio", action: openMain)
           .buttonStyle(.dipwisePrimary)
         Spacer()
         Button("Quit") { NSApp.terminate(nil) }
@@ -113,7 +113,7 @@ struct MenuBarPortfolio: View {
             .foregroundStyle(summary.dayChange >= 0 ? Palette.buy : Palette.sell)
         }
       } else {
-        Text("Add a stock in Dipwise, and it shows up here.")
+        Text("Add a stock in Owlfolio, and it shows up here.")
           .font(.subheadline)
           .foregroundStyle(Palette.secondaryText)
       }

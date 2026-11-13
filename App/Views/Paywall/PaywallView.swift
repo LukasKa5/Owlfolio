@@ -281,7 +281,7 @@ struct PaywallView: View {
         .font(.system(size: 44))
         .foregroundStyle(Palette.buy)
         .accessibilityHidden(true)
-      Text("You already have Dipwise Pro").font(.title3.bold())
+      Text("You already have Owlfolio Pro").font(.title3.bold())
       Text(name).font(.headline).foregroundStyle(Palette.buy)
       if id != SubscriptionManager.lifetimeID {
         Text("To switch between monthly and yearly, change your plan in your Apple Account. You won't be charged twice.")

@@ -9,7 +9,7 @@ struct AskDippyView: View {
   @Environment(Router.self) private var router
   @Query private var holdings: [Holding]
   @Environment(QuoteStore.self) private var quotes
-  @State private var messages: [DippyMessage] = [DippyMessage(isDippy: true, text: String(localized: "Hi, I'm Dippy! Ask me anything about Dipwise or your plans."))]
+  @State private var messages: [DippyMessage] = [DippyMessage(isDippy: true, text: String(localized: "Hi, I'm Dippy! Ask me anything about Owlfolio or your plans."))]
   @State private var draft = ""
   @State private var isThinking = false
   @State private var session: LanguageModelSession?

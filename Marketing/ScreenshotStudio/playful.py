@@ -214,7 +214,7 @@ def watch_home(raw):
     clock = C.font(C.ROUNDED, 34 * k, "Semibold")
     name = C.font(C.ROUNDED, 38 * k, "Semibold")
     draw.text((dw - 40 * k - draw.textlength("9:41", font=clock), 18 * k), "9:41", font=clock, fill=WHITE)
-    draw.text((dw - 40 * k - draw.textlength("Dipwise", font=name), 56 * k), "Dipwise", font=name, fill=MINT)
+    draw.text((dw - 40 * k - draw.textlength("Owlfolio", font=name), 56 * k), "Owlfolio", font=name, fill=MINT)
     return display
 
 
@@ -276,8 +276,8 @@ def realistic_home(raw):
         crop = source.crop(box).convert("RGBA")
         crop.putalpha(C.rounded_mask(crop.size, 64))
         screen.alpha_composite(crop, at)
-        w = d.textlength("Dipwise", font=label_font)
-        d.text((at[0] + crop.width / 2 - w / 2, at[1] + crop.height + 14), "Dipwise", font=label_font, fill=(255, 255, 255, 235))
+        w = d.textlength("Owlfolio", font=label_font)
+        d.text((at[0] + crop.width / 2 - w / 2, at[1] + crop.height + 14), "Owlfolio", font=label_font, fill=(255, 255, 255, 235))
 
     widget((117, 219, 1203, 723), (117, 219))
     for x in xs:
@@ -358,8 +358,8 @@ def playful(raw_dir):
     pad = 360
     layer = Image.new("RGBA", (device.width + pad * 2, device.height + pad * 2), (0, 0, 0, 0))
     layer.alpha_composite(device, (pad, pad))
-    spot = (530, 1340)
-    lens = magnified_dippy(raw_dir, home, spot, (457, 1278, 604, 1441), 540, 1.45)
+    spot = (555, 1350)
+    lens = magnified_dippy(raw_dir, home, spot, (481, 1277, 629, 1441), 540, 1.45)
     lx_ = pad + left_b * k + spot[0] * sx
     ly_ = pad + top_b * k + spot[1] * sx
     C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
@@ -381,10 +381,17 @@ def playful(raw_dir):
     layer.alpha_composite(sitter, (round(x1 - 70 - sitter.width / 2), round(y0 + 10 - sitter.height * 0.95)))
     put(K.rotated(layer, -3), gx(2, W / 2 + 120), 1900)
 
-    # Dippy straddles the seam between 2 and 3, drawn as if the two images were one picture: half of him in each,
-    # looking down at your buy zone. On the store page the gap simply cuts through him, like a window frame.
+    # Dippy straddles the seam between 2 and 3, half of him in each, looking down at your buy zone.
+    # The App Store shows a gap of about 66 pixels between screenshots. Dippy is drawn as one figure across images,
+    # gap included, and the strip that falls in the gap is simply hidden, so on the store page he keeps his true
+    # shape instead of looking stretched.
+    gap = 66
     straddler = K.rotated(owl("look-left", 760), 10)
-    canvas.alpha_composite(straddler, (round(gx(2, 0) - straddler.width / 2), 1120))
+    seam = gx(2, 0)
+    left = round(seam + gap / 2 - straddler.width / 2)
+    split = seam - left
+    canvas.alpha_composite(straddler.crop((0, 0, split, straddler.height)), (left, 1120))
+    canvas.alpha_composite(straddler.crop((split + gap, 0, straddler.width, straddler.height)), (seam, 1120))
 
     # 4 · The odds lifted out of the phone, closer to you; Dippy on the corner, his words beside him.
     headline(3, "See the odds\n*before you buy.*")

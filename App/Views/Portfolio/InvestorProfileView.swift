@@ -35,7 +35,7 @@ struct InvestorProfileView: View {
           brokerView(profile)
           numbers(profile)
           if flock.isAvailable { following }
-          Text("Brokers build a profile like this from every trade you make. Dipwise works it out on your iPhone, so you can see it too. In the flock you're only ever an owl and a number. It's information, not advice.")
+          Text("Brokers build a profile like this from every trade you make. Owlfolio works it out on your iPhone, so you can see it too. In the flock you're only ever an owl and a number. It's information, not advice.")
             .font(.caption)
             .foregroundStyle(Palette.secondaryText)
         }

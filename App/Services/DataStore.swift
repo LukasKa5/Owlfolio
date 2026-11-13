@@ -40,7 +40,7 @@ final class DataStore {
     do {
       return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none))
     } catch {
-      fatalError("Could not open the Dipwise database: \(error)")
+      fatalError("Could not open the Owlfolio database: \(error)")
     }
   }
 

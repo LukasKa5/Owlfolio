@@ -42,7 +42,7 @@ struct PortfolioTodayIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     guard let portfolio = WatchPortfolio.make(stocks: TargetSnapshotStore.loadStocks(), quotes: TargetSnapshotStore.loadQuotes(),
                                               currency: TargetSnapshotStore.loadBaseCurrency(), rates: TargetSnapshotStore.loadRates()) else {
-      return .result(dialog: "Add the shares you own in Dipwise, and I'll keep track of your portfolio.")
+      return .result(dialog: "Add the shares you own in Owlfolio, and I'll keep track of your portfolio.")
     }
     let change = portfolio.dayChange.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
     return .result(dialog: "Your portfolio is worth \(portfolio.formatted(portfolio.value)), \(change) today.")
@@ -68,11 +68,11 @@ struct BiggestMoverIntent: AppIntent {
 /// "How does the flock feel?" The crowd's mood from the daily check-ins.
 struct FlockMoodIntent: AppIntent {
   static let title: LocalizedStringResource = "Flock Mood"
-  static let description = IntentDescription("Tells you how bullish Dipwise investors are this week.")
+  static let description = IntentDescription("Tells you how bullish Owlfolio investors are this week.")
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
     guard let snapshot = FlockSnapshot.load() else {
-      return .result(dialog: "Open the Flock in Dipwise once, and I'll tell you how it feels.")
+      return .result(dialog: "Open the Flock in Owlfolio once, and I'll tell you how it feels.")
     }
     let bull = snapshot.bullShare.formatted(.percent.precision(.fractionLength(0)))
     return .result(dialog: "\(bull) of the flock is bullish this week.")

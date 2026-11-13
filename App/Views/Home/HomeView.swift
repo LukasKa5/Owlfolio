@@ -118,7 +118,7 @@ struct HomeView: View {
         .dipwiseContentWidth()
       }
       .background(Palette.canvas)
-      .navigationTitle("Dipwise")
+      .navigationTitle("Owlfolio")
       .refreshable { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }
       .toolbar {
         if showsBrief {
@@ -424,7 +424,7 @@ private struct WelcomeCard: View {
       VStack(spacing: 8) {
         Text("Your owl is ready to watch")
           .font(.title2.bold())
-        Text("Add the stocks you own or want to buy, set buy and sell zones, and Dipwise will tell you when it's time.")
+        Text("Add the stocks you own or want to buy, set buy and sell zones, and Owlfolio will tell you when it's time.")
           .font(.subheadline)
           .foregroundStyle(Palette.secondaryText)
           .multilineTextAlignment(.center)
@@ -513,7 +513,7 @@ struct DisclaimerFooter: View {
         .foregroundStyle(.tint)
         .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
       }
-      Text("Market data may be delayed. Dipwise is not a broker and doesn't give investment advice.")
+      Text("Market data may be delayed. Owlfolio is not a broker and doesn't give investment advice.")
     }
     .font(.caption)
     .foregroundStyle(Palette.secondaryText)

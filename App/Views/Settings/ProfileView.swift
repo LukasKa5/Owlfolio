@@ -34,7 +34,7 @@ struct ProfileView: View {
         planCard
         links
         if account != nil { accountActions }
-        Text("Dipwise works the same without an account.")
+        Text("Owlfolio works the same without an account.")
           .font(.footnote)
           .foregroundStyle(Palette.secondaryText)
           .multilineTextAlignment(.center)
@@ -62,7 +62,7 @@ struct ProfileView: View {
       Button("Save") { AccountStore.shared.rename(to: draftName) }
       Button("Cancel", role: .cancel) {}
     }
-    .confirmationDialog("Sign out of Dipwise?", isPresented: $showsSignOut, titleVisibility: .visible) {
+    .confirmationDialog("Sign out of Owlfolio?", isPresented: $showsSignOut, titleVisibility: .visible) {
       Button("Sign Out", role: .destructive) { AccountStore.shared.signOut() }
     } message: {
       Text("Your stocks, plans and alerts stay on this device, but stop syncing with your other devices. Sign in again any time to bring everything back.")
@@ -122,7 +122,7 @@ struct ProfileView: View {
           }
         }
         HStack(spacing: 8) {
-          Label(account.provider == .apple ? "Signed in with Apple" : (account.provider == .google ? "Signed in with Google" : "Dipwise account"),
+          Label(account.provider == .apple ? "Signed in with Apple" : (account.provider == .google ? "Signed in with Google" : "Owlfolio account"),
                 systemImage: account.provider == .apple ? "apple.logo" : "person.crop.circle.badge.checkmark")
             .font(.caption.weight(.semibold))
             .foregroundStyle(.white.opacity(0.8))
@@ -133,7 +133,7 @@ struct ProfileView: View {
         }
       } else {
         VStack(spacing: 6) {
-          Text("Use Dipwise on all your devices")
+          Text("Use Owlfolio on all your devices")
             .font(.title2.bold())
           Text("Sign in to sync your stocks, alerts and progress to every device with your Apple Account. Without an account, everything stays on this device.")
             .font(.subheadline)
@@ -194,7 +194,7 @@ struct ProfileView: View {
       Button {
         if subscription.isPro { showsManage = true } else { showsPaywall = true }
       } label: {
-        row(subscription.isPro ? "Dipwise Pro" : "Upgrade to Dipwise Pro",
+        row(subscription.isPro ? "Owlfolio Pro" : "Upgrade to Owlfolio Pro",
             detail: subscription.isPro ? "Manage your subscription" : "Every alert, your odds, and the full flock",
             systemImage: "crown.fill", tint: Palette.amber)
           .padding(16)

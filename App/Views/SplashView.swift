@@ -14,7 +14,7 @@ struct SplashView: View {
       VStack(spacing: 18) {
         OwlMark()
           .frame(width: 104, height: 120)
-        Text(verbatim: "Dipwise")
+        Text(verbatim: "Owlfolio")
           .font(.system(size: 34, weight: .bold, design: .rounded))
           .foregroundStyle(.white)
       }
@@ -23,7 +23,7 @@ struct SplashView: View {
     .contentShape(.rect)
     .onTapGesture { finish() }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Dipwise")
+    .accessibilityLabel("Owlfolio")
     .accessibilityAddTraits(.isButton)
     .accessibilityHint("Skips the intro")
     .task {

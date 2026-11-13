@@ -63,7 +63,7 @@ struct PositionForm: View {
               .multilineTextAlignment(.trailing)
           }
         } footer: {
-          Text("Set shares to 0 to just watch \(holding.symbol). Dipwise never connects to your broker.")
+          Text("Set shares to 0 to just watch \(holding.symbol). Owlfolio never connects to your broker.")
         }
       }
       .dipwiseRows()

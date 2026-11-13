@@ -61,7 +61,7 @@ enum UserData {
       "settings": settings,
     ]
     guard let data = try? JSONSerialization.data(withJSONObject: document, options: [.prettyPrinted, .sortedKeys]) else { return nil }
-    let url = FileManager.default.temporaryDirectory.appending(path: "Dipwise Data.json")
+    let url = FileManager.default.temporaryDirectory.appending(path: "Owlfolio Data.json")
     try? data.write(to: url)
     return url
   }

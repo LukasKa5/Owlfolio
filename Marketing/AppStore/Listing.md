@@ -1,19 +1,19 @@
-# Dipwise — App Store listing (English, U.S.)
+# Owlfolio — App Store listing (English, U.S.)
 
 Copy each field into App Store Connect → your app → the version page. Every field is within Apple's limits.
 
-## App name (30/30)
-Dipwise: Stock Alert & Tracker
+## App name (28/30)
+Owlfolio: Stock Price Alerts
 
-## Subtitle (28/30)
-Price Alerts for Buying Dips
+## Subtitle (30/30)
+Buy the Dip, Track Your Stocks
 
-The subtitle counts for search, so it carries the words people type ("price alerts", "buy", "dips") instead of "No login needed", which nobody searches for. "No login · No ads · Any broker" still says it, in the last screenshot and the promotional text.
+The subtitle counts for search, so it carries the words people type ("buy the dip", "track", "stocks"). "No login · No ads · Any broker" still says it, in the last screenshot and the promotional text.
 
 ## Keywords (95/100)
 portfolio,watchlist,dividend,rsi,invest,market,etf,xetra,signal,widget,zone,crash,notify,shares
 
-Words already in the name and subtitle (stock, alert, tracker, price, buying, dips) are indexed automatically, so they aren't repeated here. "Stock alert" and "stock tracker" are among the most searched finance phrases, which is why they lead the name.
+Words already in the name and subtitle (stock, price, alerts, buy, dip, track, stocks) are indexed automatically, so they aren't repeated here. "Stock alert" and "stock tracker" are among the most searched finance phrases, which is why they lead the name.
 
 ## Promotional text (143/170)
 Buy the dip with a plan. Draw your buy zone and Dippy taps you the second a stock gets there. No login, no ads. Widgets, Apple Watch, optimized for iPhone Duo.
@@ -21,7 +21,7 @@ Buy the dip with a plan. Draw your buy zone and Dippy taps you the second a stoc
 ## Description
 Buy the dip. Calmly. No account, no login: open the app and start.
 
-Dipwise turns "I'd buy it if it dropped" into a plan that watches itself. Draw the price range where you'd happily buy, and the range where you'd take profit. Dippy, your stock-watching owl, keeps an eye on the market day and night and taps you the moment a stock gets there.
+Owlfolio turns "I'd buy it if it dropped" into a plan that watches itself. Draw the price range where you'd happily buy, and the range where you'd take profit. Dippy, your stock-watching owl, keeps an eye on the market day and night and taps you the moment a stock gets there.
 
 DRAW YOUR ZONES
 • Drag two handles on a real chart to set a buy zone or a sell zone
@@ -29,7 +29,7 @@ DRAW YOUR ZONES
 • Know your odds: how likely each plan is to trigger in the next 30 or 90 days
 
 NEVER MISS YOUR MOMENT
-• An alert the minute a stock enters your zone, pushed from Dipwise's servers so it never waits for your iPhone to check
+• An alert the minute a stock enters your zone, pushed from Owlfolio's servers so it never waits for your iPhone to check
 • A gentle heads-up when a stock gets close
 • Every plan in one place: buy zone, sell zone, and smart alerts set together
 
@@ -57,7 +57,7 @@ YOUR PORTFOLIO, IN ONE CALM PLACE
 • A watchlist with prices, trends, and how close each plan is
 
 LIVING WIDGETS AND APPLE WATCH
-• Six widgets, each with Dippy in the same corner: Portfolio, Your Plans (how far each stock is from your zone), Stock Plan, Flock Buy Zones (where every Dipwise investor plans to buy), Flock Mood, and Market (open or closed, with a countdown to the bell)
+• Six widgets, each with Dippy in the same corner: Portfolio, Your Plans (how far each stock is from your zone), Stock Plan, Flock Buy Zones (where every Owlfolio investor plans to buy), Flock Mood, and Market (open or closed, with a countdown to the bell)
 • Optimized for iPhone Duo: stand it on your desk and the outer display becomes a live stock tracker, edge to edge: the big indexes, your portfolio with a chart you can scrub, a heatmap of your stocks, your closest plans, and the flock's fear and greed. Tap any stock to zoom in
 • On Apple Watch: your portfolio, closest plans, and charts you scrub with the Digital Crown, plus complications for your portfolio and market hours
 
@@ -73,9 +73,9 @@ Payment is charged to your Apple Account at confirmation of purchase. Subscripti
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: [your hosted copy of PrivacyPolicy.md]
 
-Dipwise is not a broker, doesn't execute trades, and doesn't give investment advice. Market data may be delayed and is for information only.
+Owlfolio is not a broker, doesn't execute trades, and doesn't give investment advice. Market data may be delayed and is for information only.
 
-## Pricing (Dipwise Pro)
+## Pricing (Owlfolio Pro)
 
 | Product | ID | Price | Notes |
 |---|---|---|---|
@@ -90,7 +90,7 @@ Set the base territory to Germany for euro prices (or the U.S. for dollar prices
 - Data used to track you: **None**
 - Data linked to you: **None**
 - Data not linked to you: **Financial Info → Other Financial Info** (anonymous alert price levels and portfolio percentages, only when the user turns on Flock sharing) and **Identifiers → User ID** (a random, app-generated ID that groups those anonymous records). Purpose for both: App Functionality.
-- An account is optional. Sign in with Apple or Google stays on the device. A Dipwise account stores email, name, and a hashed password on the server, so declare Email Address and Name as linked to the user, for account management.
+- An account is optional. Sign in with Apple or Google stays on the device. A Owlfolio account stores email, name, and a hashed password on the server, so declare Email Address and Name as linked to the user, for account management.
 
 This matches `App/PrivacyInfo.xcprivacy`.
 
@@ -100,13 +100,13 @@ The app is translated into German, Spanish, French, Italian, Brazilian Portugues
 
 | Language | Name (≤30) | Subtitle (≤30) | Keywords (≤100) |
 |---|---|---|---|
-| German | Dipwise: Aktien Kursalarm | Kaufzonen, Depot & Widgets | aktien,depot,portfolio,tracker,dividende,börse,etf,watchlist,rsi,signal,kurs,alarm,trader,invest |
-| Spanish | Dipwise: Alertas de Bolsa | Zonas de compra y cartera | acciones,bolsa,cartera,dividendos,etf,inversión,precio,alerta,rsi,señal,widget,seguimiento,trading |
-| French | Dipwise : Alertes Bourse | Zones d'achat et portefeuille | actions,bourse,portefeuille,dividende,etf,investir,cours,alerte,rsi,signal,widget,suivi,trading,pea |
-| Italian | Dipwise: Avvisi di Borsa | Zone di acquisto e portafoglio | azioni,borsa,portafoglio,dividendi,etf,investire,prezzo,avviso,rsi,segnale,widget,trading,titoli |
-| Portuguese (BR) | Dipwise: Alertas de Ações | Zonas de compra e carteira | ações,bolsa,carteira,dividendos,etf,investir,preço,alerta,rsi,sinal,widget,b3,trading,fii |
-| Japanese | Dipwise 株価アラートと押し目買い | 買いゾーンとポートフォリオ | 株,株価,ポートフォリオ,配当,ETF,投資,アラート,通知,RSI,米国株,NISA,ウィジェット,資産管理 |
-| Korean | Dipwise 주식 가격 알림 | 매수 구간과 포트폴리오 관리 | 주식,미국주식,포트폴리오,배당,ETF,투자,알림,주가,RSI,시그널,위젯,관심종목,자산관리 |
+| German | Owlfolio: Aktien Kursalarm | Kaufzonen, Depot & Widgets | aktien,depot,portfolio,tracker,dividende,börse,etf,watchlist,rsi,signal,kurs,alarm,trader,invest |
+| Spanish | Owlfolio: Alertas de Bolsa | Zonas de compra y cartera | acciones,bolsa,cartera,dividendos,etf,inversión,precio,alerta,rsi,señal,widget,seguimiento,trading |
+| French | Owlfolio : Alertes Bourse | Zones d'achat et portefeuille | actions,bourse,portefeuille,dividende,etf,investir,cours,alerte,rsi,signal,widget,suivi,trading,pea |
+| Italian | Owlfolio: Avvisi di Borsa | Zone di acquisto e portafoglio | azioni,borsa,portafoglio,dividendi,etf,investire,prezzo,avviso,rsi,segnale,widget,trading,titoli |
+| Portuguese (BR) | Owlfolio: Alertas de Ações | Zonas de compra e carteira | ações,bolsa,carteira,dividendos,etf,investir,preço,alerta,rsi,sinal,widget,b3,trading,fii |
+| Japanese | Owlfolio 株価アラートと押し目買い | 買いゾーンとポートフォリオ | 株,株価,ポートフォリオ,配当,ETF,投資,アラート,通知,RSI,米国株,NISA,ウィジェット,資産管理 |
+| Korean | Owlfolio 주식 가격 알림 | 매수 구간과 포트폴리오 관리 | 주식,미국주식,포트폴리오,배당,ETF,투자,알림,주가,RSI,시그널,위젯,관심종목,자산관리 |
 
 ## Screenshots
 
@@ -156,7 +156,7 @@ Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (t
 - [ ] Host `PrivacyPolicy.md` at a public URL (GitHub Pages, Notion, or your site) and paste it into App Store Connect.
 - [ ] Replace `support@example.com` in `App/Services/AppLinks.swift` and the contact line in `PrivacyPolicy.md` with a real support address.
 - [ ] Create the three Pro products above in App Store Connect, with a review screenshot of the paywall.
-- [ ] Market data: Dipwise reads Yahoo Finance's unofficial chart API. It works, but it isn't licensed for commercial apps and can change without notice. Before scaling, move `Shared/QuoteService.swift` to a licensed provider (Financial Modeling Prep, EODHD, Twelve Data, or Polygon, about $20–80 a month at launch volume).
+- [ ] Market data: Owlfolio reads Yahoo Finance's unofficial chart API. It works, but it isn't licensed for commercial apps and can change without notice. Before scaling, move `Shared/QuoteService.swift` to a licensed provider (Financial Modeling Prep, EODHD, Twelve Data, or Polygon, about $20–80 a month at launch volume).
 - [ ] The Flock: App Store builds hide it until CloudKit is connected. Set `FlockConfiguration.containerID`, add the iCloud entitlement, and deploy `CloudKitSchema.ckdb` to production. Crowd views stay hidden until enough members share (20 for ownership and buying/selling, 50 for Top Investors), so it's safe to launch early.
 
 ## Creative assets: product page header and search results (`Header/`, `Search/`)
@@ -166,9 +166,9 @@ Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (t
 - **Search results:** built for its real size, a small card in a list. It has three things: the header's line with the moon as a letter ("Get alerted when st●cks dip."), Dippy's big face from the header, and a real iOS alert large enough to read at thumbnail size. No phone. In all 8 languages. Test it against the previous phone version with Product Page Optimization when that's possible.
 - No pricing, URLs, ©, awards, or other platforms. No transparency, and the exact sizes App Store Connect accepts.
 
-**Header video (`HeaderVideo/<lang>/header-3840x1646.mov`):** a seamless 12-second loop at App Store Connect's header video spec: 21:9, 3840 x 1646, 60 fps, H.264, no sound. The moon stays in the "o" the whole time and breathes softly while the stars twinkle. Dippy blinks, looks up at the moon (which brightens while he watches), and winks at you. The first frame is the poster, saved as `poster-3840x1646.png`. Every move is eased, and Dippy's faces blend into each other. Regenerate with `python3 Marketing/ScreenshotStudio/header_animation.py Marketing/ScreenshotStudio/Raw Marketing/AppStore/HeaderVideo`.
+**Header video (`HeaderVideo/<lang>/header-day-night-3840x1646.mov`):** one day and night in Dippy's forest, 20 seconds, no words, so the same video serves every language. The sun crosses by day; the full moon rises at dusk, crosses the sky at an even pace and sets before dawn. Dippy follows them with his eyes and winks.
 
-**Day and night: `HeaderVideo/<lang>/header-day-night-3840x1646.mov`, in all 8 languages.** A real day and night in 20 seconds at 30 fps (each frame blends two moments for a touch of motion blur), as one continuous cycle. The sun crosses the sky on one arc at an even pace: it rises behind the firs on the right and sets behind those on the left. The sky follows it: the icon's teal by day, then a long dusk from the sun nearing the trees until the moon is well up, the icon's navy at night, and a long dawn around sunrise. The full moon rises as the sun sets. Its arc peaks exactly at the "o" of "owl", where it slows and covers the letter, a real "o" in the same font as the rest. Then it sets in the forest left of Dippy, well before dawn, keeping the same size and color all the way. Dippy follows the sun and the moon and winks; he never sleeps. Made by `Marketing/ScreenshotStudio/header_daynight.py`.
+Regenerate with `python3 Marketing/ScreenshotStudio/header_daynight.py Marketing/ScreenshotStudio/Raw Marketing/AppStore/HeaderVideo`.
 
 **How the App Store crops the 21:9 header (and its videos), measured from previews:**
 - **iPhone** shows only the middle, about 1.5 times as wide as it is tall. The back and share buttons sit at the top corners, below the Dynamic Island.

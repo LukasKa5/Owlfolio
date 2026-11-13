@@ -76,14 +76,14 @@ private struct TodayPage: View {
         WatchMarketStatus(isOpen: MarketClock.isOpen(), nextChange: MarketClock.nextChange(), market: store.market)
           .padding(.top, 4)
         if store.allSymbols.isEmpty {
-          Text("Add stocks in Dipwise on your iPhone and Dippy will bring them here.")
+          Text("Add stocks in Owlfolio on your iPhone and Dippy will bring them here.")
             .font(.footnote)
             .foregroundStyle(.white.opacity(0.7))
         }
       }
       .scenePadding(.horizontal)
     }
-    .navigationTitle("Dipwise")
+    .navigationTitle("Owlfolio")
     .refreshable { await store.refresh() }
     .navyPage()
   }
@@ -101,7 +101,7 @@ private struct PlansPage: View {
         if store.stocks.isEmpty {
           VStack(spacing: 8) {
             WidgetOwl(size: 44)
-            Text("Set a buy zone in Dipwise on your iPhone. Dippy will watch it here.")
+            Text("Set a buy zone in Owlfolio on your iPhone. Dippy will watch it here.")
               .font(.footnote)
               .multilineTextAlignment(.center)
               .foregroundStyle(.white.opacity(0.75))
@@ -136,7 +136,7 @@ private struct WatchlistPage: View {
     ScrollView {
       VStack(spacing: 8) {
         if store.allSymbols.isEmpty {
-          Text("Add stocks in Dipwise on your iPhone.")
+          Text("Add stocks in Owlfolio on your iPhone.")
             .font(.footnote)
             .foregroundStyle(.white.opacity(0.75))
         }

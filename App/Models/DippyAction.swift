@@ -21,7 +21,7 @@ enum DippyAction: String, CaseIterable, Identifiable, Codable {
     case .dailyBrief: String(localized: "Start Today's Brief")
     case .progress: String(localized: "Open Your Progress")
     case .addStock: String(localized: "Add a Stock")
-    case .pro: String(localized: "See Dipwise Pro")
+    case .pro: String(localized: "See Owlfolio Pro")
     case .settingsProfile: String(localized: "Open Your Profile")
     case .settingsAlerts: String(localized: "Open Alert Settings")
     case .settingsBrief: String(localized: "Open Daily Brief Settings")

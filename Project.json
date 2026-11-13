@@ -60,7 +60,7 @@
           "BGTaskSchedulerPermittedIdentifiers": [
             "dipwise.refresh"
           ],
-          "CFBundleDisplayName": "Dipwise",
+          "CFBundleDisplayName": "Owlfolio",
           "CFBundleShortVersionString": "1.0",
           "CFBundleURLTypes": [
             {
@@ -91,7 +91,8 @@
             "UIInterfaceOrientationLandscapeLeft",
             "UIInterfaceOrientationLandscapeRight"
           ],
-          "NSSupportsLiveActivities": true
+          "NSSupportsLiveActivities": true,
+          "CFBundleName": "Owlfolio"
         }
       },
       "settings": {
@@ -160,7 +161,7 @@
       "info": {
         "path": "Watch/Info.plist",
         "properties": {
-          "CFBundleDisplayName": "Dipwise",
+          "CFBundleDisplayName": "Owlfolio",
           "CFBundleShortVersionString": "1.0",
           "CFBundleVersion": "1",
           "ITSAppUsesNonExemptEncryption": false,
@@ -204,7 +205,7 @@
       "info": {
         "path": "Watch Widget Extension/Info.plist",
         "properties": {
-          "CFBundleDisplayName": "Dipwise Watch Widget Extension",
+          "CFBundleDisplayName": "Owlfolio Watch Widget Extension",
           "CFBundleShortVersionString": "1.0",
           "CFBundleVersion": "1",
           "NSExtension": {
@@ -243,7 +244,7 @@
       "info": {
         "path": "Widget Extension/Info.plist",
         "properties": {
-          "CFBundleDisplayName": "Dipwise Widget Extension",
+          "CFBundleDisplayName": "Owlfolio Widget Extension",
           "CFBundleShortVersionString": "1.0",
           "CFBundleVersion": "1",
           "NSExtension": {

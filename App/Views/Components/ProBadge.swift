@@ -8,6 +8,6 @@ struct ProBadge: View {
       .padding(.horizontal, 7)
       .padding(.vertical, 3)
       .background(Color("BadgeAmber"), in: .capsule)
-      .accessibilityLabel("Dipwise Pro")
+      .accessibilityLabel("Owlfolio Pro")
   }
 }

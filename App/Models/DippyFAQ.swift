@@ -31,7 +31,7 @@ enum DippyFAQ {
     Dippy, Siri and Shortcuts. Your Data (export, delete all). Support (rate, contact support, tell a friend). About.
     Other places: widgets (long-press the Home Screen, Edit, Add Widget, search Dipwise), Lock Screen and Live \
     Activities (Follow on Lock Screen on a stock), Apple Watch app and complications, the Mac menu bar, Siri \
-    ("How's my portfolio in Dipwise?"), iPhone Duo Desk Mode (stand it like a tent, landscape).
+    ("How's my portfolio in Owlfolio?"), iPhone Duo Desk Mode (stand it like a tent, landscape).
     Data: US stocks and ETFs update every 15 minutes while the market is open; other exchanges show their latest \
     close and their alerts are checked at the close. Free: 10 alerts and 4 smart alerts. Pro: unlimited alerts, \
     all 28 smart alerts, full odds, risk, market comparison, income planner, the full Flock, Pro widgets, on every \
@@ -55,7 +55,7 @@ enum DippyFAQ {
     String(localized: "What are the odds?"),
     String(localized: "What is the Flock?"),
     String(localized: "What does Pro add?"),
-    String(localized: "How do I use Dipwise on my Mac?"),
+    String(localized: "How do I use Owlfolio on my Mac?"),
     String(localized: "Why am I not getting alerts?"),
   ]
 
@@ -69,7 +69,7 @@ enum DippyFAQ {
     (["smart alert", "rsi", "macd", "moving average", "golden cross", "bollinger"], String(localized: "Smart alerts watch for patterns, like RSI showing a stock is oversold or the 50-day average crossing the 200-day. Tap the ? next to each group in a stock's alerts to see exactly how each one works."), .alerts),
     (["trailing stop", "stop loss", "profit target", "break even"], String(localized: "Position alerts use what you paid. A stop loss warns you when you're down a set amount, a profit target when you're up, and a trailing stop follows the price up and warns you if it falls from the peak."), .alerts),
     (["odds", "chance", "probability", "likely"], String(localized: "Odds show how likely a zone is reached within 30 and 90 days, worked out from a year of the stock's real moves. It's information, not a prediction."), nil),
-    (["flock", "crowd", "community", "anonymous"], String(localized: "The Flock is everyone using Dipwise, anonymously: where the crowd plans to buy, how the market feels this week, and what the best investors hold. You choose whether to share, and never your name or amounts."), .flock),
+    (["flock", "crowd", "community", "anonymous"], String(localized: "The Flock is everyone using Owlfolio, anonymously: where the crowd plans to buy, how the market feels this week, and what the best investors hold. You choose whether to share, and never your name or amounts."), .flock),
     (["share", "sharing", "stop sharing"], String(localized: "You can turn sharing with the Flock on or off in Settings, The Flock. Turning it off removes what you shared."), .settingsFlock),
     (["vote", "voting", "brief", "daily brief", "streak", "check-in"], String(localized: "The daily brief takes a minute: how your stocks moved, a quick vote on where they're heading, and the flock's mood. Doing it each day builds your streak and earns outfits for me."), .dailyBrief),
     (["outfit", "hat", "flag", "achievement", "level", "xp"], String(localized: "Achievements unlock outfits for me, and I wear them everywhere, even on your widgets. Find them in Your Progress, from the streak button on Home."), .progress),
@@ -78,22 +78,22 @@ enum DippyFAQ {
     (["cancel", "unsubscribe", "stop subscription", "refund"], String(localized: "Subscriptions are handled by Apple. Open Your Profile, then Manage Subscription, or your Apple Account settings. For refunds, Apple decides at reportaproblem.apple.com."), .settingsProfile),
     (["restore", "lost pro", "new phone", "pro gone"], String(localized: "Pro belongs to your Apple Account. Open Your Profile and tap Restore Purchases, and it comes back on any device with the same Apple Account."), .settingsProfile),
     (["account", "sign in", "login", "log in", "sign up"], String(localized: "Signing in is optional. Everything works without an account. You can sign in with Apple, Google or email in Your Profile."), .settingsProfile),
-    (["sync", "device", "ipad", "another iphone", "icloud"], String(localized: "Your stocks and alerts sync through your own iCloud, and Pro follows your Apple Account, so every device shows the same Dipwise. Make sure you're signed in to iCloud on each one."), .settingsProfile),
-    (["mac", "menu bar", "desktop"], String(localized: "On the Mac, Dipwise also lives in your menu bar: your portfolio's day, your movers, plans and dividends, even with the window closed."), nil),
-    (["watch", "apple watch", "complication"], String(localized: "Open Dipwise on your Apple Watch for your closest plans, and add a Dipwise complication to your watch face to see them at a glance."), nil),
-    (["widget", "home screen", "lock screen"], String(localized: "Long-press your Home Screen, tap Edit, then Add Widget, and search for Dipwise. There's your portfolio, your plans, your odds, the Flock's mood and the Dip Radar."), nil),
+    (["sync", "device", "ipad", "another iphone", "icloud"], String(localized: "Your stocks and alerts sync through your own iCloud, and Pro follows your Apple Account, so every device shows the same Owlfolio. Make sure you're signed in to iCloud on each one."), .settingsProfile),
+    (["mac", "menu bar", "desktop"], String(localized: "On the Mac, Owlfolio also lives in your menu bar: your portfolio's day, your movers, plans and dividends, even with the window closed."), nil),
+    (["watch", "apple watch", "complication"], String(localized: "Open Owlfolio on your Apple Watch for your closest plans, and add a Owlfolio complication to your watch face to see them at a glance."), nil),
+    (["widget", "home screen", "lock screen"], String(localized: "Long-press your Home Screen, tap Edit, then Add Widget, and search for Owlfolio. There's your portfolio, your plans, your odds, the Flock's mood and the Dip Radar."), nil),
     (["live", "live activity", "dynamic island"], String(localized: "Open a stock and tap Follow on Lock Screen, or follow your whole portfolio from the Portfolio screen. It shows on the Lock Screen and in the Dynamic Island."), .portfolio),
-    (["siri", "shortcut", "voice"], String(localized: "Ask Siri things like \"How's my portfolio in Dipwise?\" or \"What's closest to my zone in Dipwise?\". Settings has a page with every phrase."), .settingsSiri),
+    (["siri", "shortcut", "voice"], String(localized: "Ask Siri things like \"How's my portfolio in Owlfolio?\" or \"What's closest to my zone in Owlfolio?\". Settings has a page with every phrase."), .settingsSiri),
     (["portfolio", "shares", "position", "own"], String(localized: "Add the shares you own on any stock and your Portfolio shows your value, return, allocation, dividends and risk. Tap the big card on Home to open it."), .portfolio),
-    (["import", "csv", "broker"], String(localized: "Settings, Portfolio, Import from Broker or CSV reads an export from your broker. Dipwise never connects to your broker directly."), .settingsPortfolio),
+    (["import", "csv", "broker"], String(localized: "Settings, Portfolio, Import from Broker or CSV reads an export from your broker. Owlfolio never connects to your broker directly."), .settingsPortfolio),
     (["currency", "euro", "dollar"], String(localized: "Choose your currency in Settings, Portfolio. Totals and dividends are converted with live exchange rates."), .settingsPortfolio),
     (["dividend", "income", "passive"], String(localized: "The Portfolio shows the dividends your stocks pay each year. Pro adds a dividend calendar and the income planner, which shows the year you reach your monthly goal."), .incomePlanner),
-    (["earnings", "report", "eps"], String(localized: "Dipwise doesn't show earnings dates. It sticks to prices, plans and dividends, so check your broker or the company's investor page before a report."), nil),
-    (["europe", "xetra", "german", "london", "etf", "europa", "sparplan"], String(localized: "Dipwise covers stocks and ETFs on the big exchanges, including Xetra, London, Amsterdam, Paris and Zurich, with their latest price and daily charts. The 1D chart is for US stocks and ETFs."), nil),
+    (["earnings", "report", "eps"], String(localized: "Owlfolio doesn't show earnings dates. It sticks to prices, plans and dividends, so check your broker or the company's investor page before a report."), nil),
+    (["europe", "xetra", "german", "london", "etf", "europa", "sparplan"], String(localized: "Owlfolio covers stocks and ETFs on the big exchanges, including Xetra, London, Amsterdam, Paris and Zurich, with their latest price and daily charts. The 1D chart is for US stocks and ETFs."), nil),
     (["risk", "volatility", "beta", "crash"], String(localized: "The Risk card shows how much your portfolio swings, its biggest fall, how it moves with the market, and what a 20% crash could cost you."), .portfolio),
     (["delayed", "real time", "realtime", "15 minutes"], String(localized: "US stocks and ETFs update every 15 minutes while the market is open, which is plenty for buying dips with a plan. Stocks on other exchanges, like Xetra or London, show their latest closing price, and their alerts are checked at the close."), nil),
-    (["delete", "data", "privacy", "export", "gdpr"], String(localized: "Your stocks sync through your own iCloud, and Dipwise has no ads or trackers. In Settings, Your Data, you can export everything or delete it all from every device."), .settingsData),
-    (["language", "translate"], String(localized: "Choose your language in Settings, Appearance. Dipwise speaks eight languages."), .settingsAppearance),
+    (["delete", "data", "privacy", "export", "gdpr"], String(localized: "Your stocks sync through your own iCloud, and Owlfolio has no ads or trackers. In Settings, Your Data, you can export everything or delete it all from every device."), .settingsData),
+    (["language", "translate"], String(localized: "Choose your language in Settings, Appearance. Owlfolio speaks eight languages."), .settingsAppearance),
     (["dark mode", "light mode", "theme", "appearance"], String(localized: "Choose System, Light or Dark in Settings, Appearance."), .settingsAppearance),
     (["advice", "should i buy", "should i sell", "recommend", "good stock", "predict"], String(localized: "I can't tell you what to buy or sell, and nobody can predict prices. I can help you set a plan you're comfortable with and watch it for you."), nil),
     (["dippy", "who are you", "owl"], String(localized: "I'm Dippy, the owl who watches your stocks so you don't have to. I sleep when the market's closed, but you can tap me to wake me up."), nil),

@@ -77,7 +77,7 @@ enum HelpTopic: Identifiable, Hashable {
     case .zones:
       String(localized: "A buy zone (green) is the price range where you'd happily buy more. A sell zone (red) is where you'd take profit. Zones work better than single prices because nobody catches the exact bottom or top. Each stock has one buy zone and one sell zone, and you can add smart alerts on top.")
     case .crowdZone:
-      String(localized: "The orange crowd zone is where most Dipwise investors placed their own alerts on this stock. It's the middle half of everyone's targets, so it ignores extreme guesses. Prices often react around levels many people are watching.")
+      String(localized: "The orange crowd zone is where most Owlfolio investors placed their own alerts on this stock. It's the middle half of everyone's targets, so it ignores extreme guesses. Prices often react around levels many people are watching.")
     case .medianAverage:
       String(localized: "The median is the middle target: half of investors chose a higher price, half a lower one. The average adds every target and divides by the count, so a few extreme guesses can pull it up or down. When the two are close, the crowd agrees. When they're far apart, a few investors have very different views.")
     case .odds:
@@ -103,9 +103,9 @@ enum HelpTopic: Identifiable, Hashable {
     case .allocation:
       String(localized: "Allocation shows how your money is spread across stocks, asset types, and currencies. If one position is a large share of the total, a bad day for it is a bad day for you.")
     case .flock:
-      String(localized: "The flock is every Dipwise investor. When someone sets an alert, its price level is shared anonymously (never names, holdings, or notes). Dippy combines thousands of them to show where the crowd plans to buy (green) and sell (red), how strong its conviction is, and how past dip-buys worked out. Vote each week to add your view.")
+      String(localized: "The flock is every Owlfolio investor. When someone sets an alert, its price level is shared anonymously (never names, holdings, or notes). Dippy combines thousands of them to show where the crowd plans to buy (green) and sell (red), how strong its conviction is, and how past dip-buys worked out. Vote each week to add your view.")
     case .radar:
-      String(localized: "Dip Radar lists popular stocks that are trading inside, or just above, the range where most Dipwise investors plan to buy.")
+      String(localized: "Dip Radar lists popular stocks that are trading inside, or just above, the range where most Owlfolio investors plan to buy.")
     case .category(let category):
       switch category {
       case .zones: String(localized: "Your buy and sell plan for a stock.")
@@ -114,7 +114,7 @@ enum HelpTopic: Identifiable, Hashable {
       case .momentum: String(localized: "Alerts based on momentum indicators like RSI, MACD, and Bollinger Bands, which help spot when a move may be overdone.")
       case .position: String(localized: "Alerts based on what you paid: protect yourself with a stop loss, lock in gains with a profit target, or know when you're back to even.")
       case .income: String(localized: "Alerts about dividends, so you know when a payout is coming.")
-      case .crowd: String(localized: "Alerts built on what other Dipwise investors do: when a stock reaches the crowd's buy zone, when the flock starts buying it, or when a top investor adds it.")
+      case .crowd: String(localized: "Alerts built on what other Owlfolio investors do: when a stock reaches the crowd's buy zone, when the flock starts buying it, or when a top investor adds it.")
       }
     case .alert(let kind):
       kind.explanation + "\n\n" + kind.howItWorks

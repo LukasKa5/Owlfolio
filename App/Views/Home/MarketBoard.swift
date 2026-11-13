@@ -64,7 +64,7 @@ struct MarketBoard: View {
   private var subtitle: LocalizedStringKey {
     switch shown {
     case .winners, .losers: "Popular stocks, by today's move"
-    case .added: "Added to portfolios by Dipwise investors this week"
+    case .added: "Added to portfolios by Owlfolio investors this week"
     }
   }
 

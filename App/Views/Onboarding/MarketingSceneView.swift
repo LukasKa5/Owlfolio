@@ -76,7 +76,7 @@ struct MarketingSceneView: View {
               .padding(20)
           }
           .background(Palette.canvas)
-          .navigationTitle("Dipwise")
+          .navigationTitle("Owlfolio")
         }
       } else if scene == "email-sign-in" {
         CreateAccountView()

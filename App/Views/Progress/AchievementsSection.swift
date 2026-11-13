@@ -15,7 +15,7 @@ struct AchievementsSection: View {
   /// The habits, plus Pro, which earns the top hat.
   private var items: [Achievement] {
     achievements + [
-      Achievement(id: "pro", title: String(localized: "Pro Member"), detail: String(localized: "Join Dipwise Pro."),
+      Achievement(id: "pro", title: String(localized: "Pro Member"), detail: String(localized: "Join Owlfolio Pro."),
                   explanation: String(localized: "Every tool Dippy has, for investors who want the full picture. Pro members get the top hat."),
                   systemImage: "crown.fill", current: subscription.isPro ? 1 : 0, goal: 1),
     ]

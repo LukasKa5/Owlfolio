@@ -6,10 +6,9 @@ It follows the sky the way it really works, so every moment leads to the next an
     an even pace. The sky follows it: day in the icon's teal, a long dusk from the sun nearing the trees until the
     moon is well up, the icon's navy night, and a long dawn around sunrise.
   - The stars come out with the dark and fade with the dawn.
-  - The full moon rises as the sun sets, from behind the trees on the right, and its arc reaches its highest
-    point exactly at the "o" of "owl": it slows there and covers the letter, a real letter in the same font as the
-    rest, then carries on and sets behind the trees on the left, well before the sun comes up. It keeps the same size
-    and color all the way.
+  - The full moon rises as the sun sets, from behind the trees on the right, crosses the sky at an even pace, and
+    sets behind the trees on the left, well before the sun comes up. There are no words: just the forest, the sky
+    and Dippy.
   - Dippy follows the sun and the moon with his eyes, blinks, and winks at you. He never sleeps.
 Every bit of motion is continuous, and Dippy's faces blend into each other.
 
@@ -117,7 +116,8 @@ def moon_progress(t):
         return None
 
     def speed(x):
-        return 1 - 0.94 * math.exp(-((x - TRANSIT) / 1.2) ** 2)
+        # An even pace all the way across, like the real moon.
+        return 1.0
 
     def travelled(x, steps=400):
         h = (x - MOONRISE) / steps
@@ -238,15 +238,11 @@ class Stage:
         return W / 2 + H * 0.95 * math.cos(angle), H * 1.15 - H * 0.9 * math.sin(angle)
 
     def moon_at(self, p):
-        """The moon's arc: up from behind the trees on the right, its highest point exactly in the "o", and down
-        behind the trees on the left."""
-        H = SIZE[1]
-        mx, my, _ = self.slot
+        """The moon's arc: up from behind the trees on the right, high over the forest, down behind the trees on the
+        left, the same arc as the sun's."""
+        W, H = SIZE
         angle = math.pi * p
-        # A shorter reach on the rising side, so it comes up just inside the frame, and a longer one on the setting
-        # side, so it sets in the forest to the left of Dippy rather than behind him.
-        reach = H * (0.62 if p < 0.5 else 1.4)
-        return mx + reach * math.cos(angle), H * 1.15 - (H * 1.15 - my) * math.sin(angle)
+        return W / 2 + H * 1.25 * math.cos(angle), H * 1.15 - H * 0.88 * math.sin(angle)
 
     def mix(self, images, dark):
         if dark <= 0.5:
@@ -285,7 +281,7 @@ class Stage:
         if moon is not None:
             mx, my = self.moon_at(moon)
             # A soft glow in the "o" as it settles there.
-            glow = 1.0 + 0.6 * math.exp(-((t - TRANSIT) / 1.0) ** 2)
+            glow = 1.0
             self.place(canvas, self.moon, mx, my, self.slot[2], glow=glow)
             distance = math.hypot(mx - self.slot[0], my - self.slot[1])
             coverage = 1 - smooth(distance / (self.slot[2] * 2.2))
@@ -302,13 +298,12 @@ class Stage:
         c.paste_clipped(canvas, owl, *self.owl_at)
 
         # The line, in front of the moon as it glides behind the words; its "o" gives way as the moon covers it.
-        canvas.alpha_composite(self.text)
-        if coverage < 0.999:
+        if False and coverage < 0.999:
             shown = self.letter.copy()
             shown.putalpha(self.letter.getchannel("A").point(lambda a: round(a * (1 - coverage))))
             canvas.alpha_composite(shown)
-        if coverage > 0.001:
-            # In the "o" the moon is the letter, so it comes to the front there.
+        if False and coverage > 0.001:
+            # (No line any more: the moon simply crosses the sky.)
             front = Image.new("RGBA", SIZE, (0, 0, 0, 0))
             self.place(front, self.moon, *self.moon_at(moon), self.slot[2], glow=0)
             front.putalpha(front.getchannel("A").point(lambda a: round(a * coverage)))
@@ -345,8 +340,14 @@ def render(raw_dir, lang, out_dir, encoder):
 def main(raw_dir, out_dir, langs):
     encoder = Path(tempfile.gettempdir()) / "dipwise-encode-frames"
     subprocess.run(["swiftc", "-O", str(HERE / "encode_frames.swift"), "-o", str(encoder)], check=True)
+    # The video has no words now, so one render serves every language.
+    render(raw_dir, "en", out_dir, encoder)
     for lang in langs:
-        render(raw_dir, lang, out_dir, encoder)
+        if lang == "en":
+            continue
+        (out_dir / lang).mkdir(parents=True, exist_ok=True)
+        for name in ("header-day-night-3840x1646.mov", "poster-day-night-3840x1646.png"):
+            shutil.copy(out_dir / "en" / name, out_dir / lang / name)
 
 
 if __name__ == "__main__":

@@ -84,7 +84,7 @@ struct ProAdCard: View {
       })
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(.isButton)
-      .accessibilityHint("Shows Dipwise Pro")
+      .accessibilityHint("Shows Owlfolio Pro")
 
       HStack(spacing: 4) {
         ForEach(slides.indices, id: \.self) { item in
@@ -106,7 +106,7 @@ struct ProAdCard: View {
 
       VStack(spacing: 8) {
         Button(action: action) {
-          Text("See Dipwise Pro")
+          Text("See Owlfolio Pro")
             .font(.headline)
             .foregroundStyle(Palette.onTint)
             .frame(maxWidth: .infinity, minHeight: 50)

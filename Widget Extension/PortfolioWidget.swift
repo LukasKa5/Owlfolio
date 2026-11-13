@@ -190,7 +190,7 @@ struct PortfolioWidgetView: View {
   private var empty: some View {
     VStack(spacing: 8) {
       WidgetOwl(size: 40)
-      Text("Add what you own in Dipwise to see your portfolio here.")
+      Text("Add what you own in Owlfolio to see your portfolio here.")
         .font(.caption.weight(.semibold))
         .multilineTextAlignment(.center)
         .foregroundStyle(Glance.secondary)

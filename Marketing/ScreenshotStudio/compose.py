@@ -327,7 +327,7 @@ def desk_shadow(canvas, cx, y, width, unit=1.0):
     canvas.alpha_composite(layer.filter(ImageFilter.GaussianBlur(30 * unit)))
 
 
-def watch(content, display_width, title="Dipwise", time="10:09", strap=0):
+def watch(content, display_width, title="Owlfolio", time="10:09", strap=0):
     """A high-resolution Apple Watch Ultra: the rendered page on the display under the watchOS title bar,
     in a titanium case with the Digital Crown and Action button, and optionally a band that fades away."""
     k = display_width / 422
@@ -632,7 +632,7 @@ class Bezel:
         return layer.resize((round(layer.width * k), round(height)), Image.LANCZOS), k
 
 
-def watch_screen(content, title="Dipwise", time="9:41", size=(416, 496), scroll=0):
+def watch_screen(content, title="Owlfolio", time="9:41", size=(416, 496), scroll=0):
     """A watch page as it shows on the display, under the watchOS title bar, at Series 11's 416 × 496 shape × 4."""
     k = 4
     dw, dh = size[0] * k, size[1] * k

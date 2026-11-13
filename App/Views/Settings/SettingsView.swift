@@ -76,16 +76,16 @@ struct SettingsView: View {
       .navigationTitle("Settings")
       .alert("Language changed", isPresented: $showsLanguageNote) {
         #if os(macOS)
-        Button("Quit Dipwise") { NSApp.terminate(nil) }
+        Button("Quit Owlfolio") { NSApp.terminate(nil) }
         Button("Later", role: .cancel) {}
         #else
         Button("OK", role: .cancel) {}
         #endif
       } message: {
         #if os(macOS)
-        Text("Quit Dipwise and open it again to see it in the new language.")
+        Text("Quit Owlfolio and open it again to see it in the new language.")
         #else
-        Text("To switch, close Dipwise completely: swipe up from the bottom, swipe Dipwise away, then open it again.")
+        Text("To switch, close Owlfolio completely: swipe up from the bottom, swipe Owlfolio away, then open it again.")
         #endif
       }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
@@ -173,12 +173,12 @@ struct SettingsView: View {
     } footer: {
       #if os(macOS)
       Text(notificationStatus == .denied
-           ? "Notifications are off, so Dipwise can't tell you when a target is reached."
-           : "Dipwise checks prices every few minutes while it's running, even with the window closed, as long as it's in the menu bar. Quiet delivery won't break through Focus.")
+           ? "Notifications are off, so Owlfolio can't tell you when a target is reached."
+           : "Owlfolio checks prices every few minutes while it's running, even with the window closed, as long as it's in the menu bar. Quiet delivery won't break through Focus.")
       #else
       Text(notificationStatus == .denied
-           ? "Notifications are off, so Dipwise can't tell you when a target is reached."
-           : "Dipwise checks prices in the background several times an hour. iOS decides the exact timing. Quiet delivery won't break through Focus.")
+           ? "Notifications are off, so Owlfolio can't tell you when a target is reached."
+           : "Owlfolio checks prices in the background several times an hour. iOS decides the exact timing. Quiet delivery won't break through Focus.")
       #endif
     }
   }
@@ -271,7 +271,7 @@ struct SettingsView: View {
         AppLanguage.apply(code)
         showsLanguageNote = true
       }
-      Text("A new language takes effect after you close Dipwise completely and open it again.")
+      Text("A new language takes effect after you close Owlfolio completely and open it again.")
         .font(.footnote)
         .foregroundStyle(Palette.secondaryText)
       Picker("Theme", selection: $appearance) {
@@ -305,7 +305,7 @@ struct SettingsView: View {
     } header: {
       Text("Dippy, Siri & Shortcuts")
     } footer: {
-      Text("Works without opening Dipwise, on your iPhone, iPad, Mac and in CarPlay.")
+      Text("Works without opening Owlfolio, on your iPhone, iPad, Mac and in CarPlay.")
     }
   }
 
@@ -324,8 +324,8 @@ struct SettingsView: View {
       Text("Your Data")
     } footer: {
       Text(DataStore.shared.isSynced
-           ? "Signed in: your stocks, alerts, settings and progress sync through your iCloud to every device with your Apple Account. Deleting removes them everywhere, withdraws what you shared with the Flock, deletes your account and resets Dipwise. Purchases stay with your Apple Account."
-           : "Not signed in: your stocks and alerts stay on this device only. Sign in from Your Profile to sync them to all your devices. Deleting removes everything and resets Dipwise. Purchases stay with your Apple Account.")
+           ? "Signed in: your stocks, alerts, settings and progress sync through your iCloud to every device with your Apple Account. Deleting removes them everywhere, withdraws what you shared with the Flock, deletes your account and resets Owlfolio. Purchases stay with your Apple Account."
+           : "Not signed in: your stocks and alerts stay on this device only. Sign in from Your Profile to sync them to all your devices. Deleting removes everything and resets Owlfolio. Purchases stay with your Apple Account.")
     }
     // A centered alert that dims everything else: the clearest way to ask before something that can't be undone.
     .alert("Delete all your data?", isPresented: $showsDeleteAll) {
@@ -343,13 +343,13 @@ struct SettingsView: View {
 
   private var supportSection: some View {
     Section("Support") {
-      Button("Rate Dipwise", systemImage: "star") { requestReview() }
-      if let mail = URL(string: "mailto:\(AppLinks.supportEmail)?subject=Dipwise%20\(appVersion)") {
+      Button("Rate Owlfolio", systemImage: "star") { requestReview() }
+      if let mail = URL(string: "mailto:\(AppLinks.supportEmail)?subject=Owlfolio%20\(appVersion)") {
         Link(destination: mail) {
           Label("Contact Support", systemImage: "envelope")
         }
       }
-      ShareLink(item: "Dipwise watches your stocks and tells you when they hit your price. Check it out on the App Store.") {
+      ShareLink(item: "Owlfolio watches your stocks and tells you when they hit your price. Check it out on the App Store.") {
         Label("Tell a Friend", systemImage: "square.and.arrow.up")
       }
     }
@@ -398,7 +398,7 @@ struct SettingsView: View {
     } header: {
       Text("About")
     } footer: {
-      Text("Dipwise is not a broker, does not execute trades, and does not provide investment advice. Market data may be delayed and is provided for information only.")
+      Text("Owlfolio is not a broker, does not execute trades, and does not provide investment advice. Market data may be delayed and is provided for information only.")
     }
   }
 

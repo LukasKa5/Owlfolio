@@ -11,7 +11,7 @@ struct OpenPlansControl: ControlWidget {
       }
     }
     .displayName("Your Plans")
-    .description("Open your plans in Dipwise.")
+    .description("Open your plans in Owlfolio.")
   }
 }
 
