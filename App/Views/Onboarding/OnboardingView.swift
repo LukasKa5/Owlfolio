@@ -22,11 +22,14 @@ struct OnboardingView: View {
   private let pageCount = 10
 
   private var isRegular: Bool { sizeClass == .regular }
-  @State private var showsAccount = false
+  /// Development only: `-onboardingPage 10` opens the sign-in finale.
+  @State private var showsAccount = Self.startPage == 10
 
   /// The steps people see, in order. "What brings you here?" and the chart warm-up are left out to keep the tour
   /// short; the Flock joins once it's live.
-  private var steps: [Int] { [0, 2, 4] + (flock.isAvailable ? [5] : []) + [8, 9] }
+  /// The steps, in the order of the App Store images: meet Dippy, pick stocks, draw a zone, get the alert, the crowd,
+  /// the Home Screen, and the promise. Every step fits the screen without scrolling.
+  private var steps: [Int] { [0, 2, 4, 8] + (flock.isAvailable ? [5] : []) + [6, 9] }
 
   private func move(by delta: Int) {
     guard let index = steps.firstIndex(of: page), steps.indices.contains(index + delta) else { return }
@@ -128,13 +131,17 @@ struct OnboardingView: View {
       if subscription.isPro || AccountStore.shared.account != nil {
         onFinish()
       } else {
-        showsAccount = true
+        withAnimation(.smooth) { showsAccount = true }
       }
     }) {
       PaywallView()
     }
-    .dipwiseSheet(isPresented: $showsAccount, onDismiss: onFinish) {
-      OnboardingAccountSheet()
+    .overlay {
+      // Didn't buy Pro and isn't signed in: one last page, in the same world, offering sign-in.
+      if showsAccount {
+        AccountFinale(onFinish: onFinish)
+          .transition(.opacity)
+      }
     }
   }
 
@@ -198,19 +205,28 @@ extension View {
 }
 
 private struct FitsScreen: ViewModifier {
+  @Environment(\.dynamicTypeSize) private var typeSize
+
   func body(content: Content) -> some View {
     GeometryReader { geometry in
-      ScrollView {
-        content
-          .frame(width: geometry.size.width)
-          .frame(minHeight: geometry.size.height)
+      Group {
+        // The step fits the screen as it is. Only at accessibility text sizes, where nothing could fit, it scrolls.
+        if typeSize.isAccessibilitySize {
+          ScrollView {
+            content
+              .frame(width: geometry.size.width)
+              .frame(minHeight: geometry.size.height)
+          }
+          .scrollIndicators(.hidden)
+        } else {
+          content
+            .frame(width: geometry.size.width, height: geometry.size.height)
+        }
       }
-      .scrollBounceBehavior(.basedOnSize)
-      .scrollIndicators(.hidden)
-      // Every step's hero gets the same stage: the same height on every page, so devices, charts and Dippy never
-      // change size from one step to the next.
+      .environment(\.introSpace, geometry.size)
+      // Every step's hero gets the same stage: what's left under the headline, the same on every page.
       .environment(\.onboardingStage, CGSize(width: min(geometry.size.width - 48, 520),
-                                              height: min(max(geometry.size.height * 0.52, 260), 480)))
+                                              height: min(max(geometry.size.height - (geometry.size.height < 600 ? 210 : 280), 150), 480)))
     }
   }
 }
@@ -218,6 +234,13 @@ private struct FitsScreen: ViewModifier {
 extension EnvironmentValues {
   /// The size every intro step's hero fills.
   @Entry var onboardingStage = CGSize(width: 340, height: 400)
+  /// The whole room a step has, so it can leave things out rather than scroll.
+  @Entry var introSpace = CGSize(width: 390, height: 700)
+}
+
+extension CGSize {
+  /// A short screen, like iPhone Duo's outer display or an iPhone SE: tighter headlines, smaller Dippy.
+  var isCompactIntro: Bool { height < 600 }
 }
 
 /// Dippy at one size on every step of the intro that stars him.
@@ -243,6 +266,7 @@ struct FitsStage: ViewModifier {
 struct StepTitle: View {
   var title: LocalizedStringResource
   var message: LocalizedStringResource?
+  @Environment(\.introSpace) private var space
 
   private var headline: Text {
     let parts = String(localized: title).components(separatedBy: "*")
@@ -252,16 +276,16 @@ struct StepTitle: View {
   }
 
   var body: some View {
-    VStack(spacing: 10) {
+    VStack(spacing: space.isCompactIntro ? 6 : 10) {
       headline
-        .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+        .font(.system(space.isCompactIntro ? .title : .largeTitle, design: .rounded, weight: .heavy))
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
         .accessibilityLabel(String(localized: title).replacingOccurrences(of: "*", with: ""))
       if let message {
         Text(message)
-          .font(.title3.weight(.semibold))
+          .font(space.isCompactIntro ? .body.weight(.semibold) : .title3.weight(.semibold))
           .foregroundStyle(.white.opacity(0.85))
           .multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
@@ -273,6 +297,7 @@ struct StepTitle: View {
 
 private struct WelcomeStep: View {
   var model: OnboardingModel
+  @Environment(\.introSpace) private var space
   @State private var taps = 0
   @State private var arrived = false
   private let lines: [LocalizedStringKey] = [
@@ -286,13 +311,13 @@ private struct WelcomeStep: View {
   var body: some View {
     VStack(spacing: 24) {
       StepTitle(title: "Hi, I'm *Dippy.*", message: "Your stock-watching owl.")
-        .padding(.top, 24)
+        .padding(.top, space.isCompactIntro ? 4 : 24)
       Spacer()
       MissionChip(text: "Tap Dippy 4 times", isDone: model.completedMissions.contains("welcome"))
       SpeechBubble(text: lines[min(taps, lines.count - 1)])
         .animation(.snappy, value: taps)
       LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 1.5)
-        .frame(width: StepOwl.size.width, height: StepOwl.size.height)
+        .frame(width: StepOwl.size.width * (space.isCompactIntro ? 0.7 : 1), height: StepOwl.size.height * (space.isCompactIntro ? 0.7 : 1))
         .simultaneousGesture(TapGesture().onEnded {
           taps += 1
           if taps >= 4 { model.complete("welcome") }
@@ -381,13 +406,23 @@ private struct PickStep: View {
   var model: OnboardingModel
   /// Tiles widen with the text size, so tickers and moves never get cut off.
   @ScaledMetric(relativeTo: .headline) private var tileWidth: CGFloat = 150
+  @ScaledMetric(relativeTo: .headline) private var tileHeight: CGFloat = 64
+  @Environment(\.introSpace) private var space
+
+  /// As many stocks as fit under the headline, whole rows only, so the step never scrolls.
+  private var shown: [String] {
+    let columns = max(1, Int((space.width - 40 + 12) / (tileWidth + 12)))
+    let headline: CGFloat = space.isCompactIntro ? 130 : 200
+    let rows = max(2, Int((space.height - headline - 16) / (tileHeight + 12)))
+    return Array(OnboardingModel.suggestions.prefix(columns * rows))
+  }
 
   var body: some View {
-    VStack(spacing: 18) {
+    VStack(spacing: space.isCompactIntro ? 12 : 18) {
       StepTitle(title: "Which stocks\n*do you watch?*", message: "Pick up to five. You can add any stock later.")
-        .padding(.top, 16)
+        .padding(.top, space.isCompactIntro ? 4 : 16)
       LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12)], spacing: 12) {
-        ForEach(OnboardingModel.suggestions, id: \.self) { symbol in
+        ForEach(shown, id: \.self) { symbol in
           let isSelected = model.selected.contains(symbol)
           let quote = model.quotes[symbol]
           Button {
@@ -415,6 +450,7 @@ private struct PickStep: View {
                 .foregroundStyle(isSelected ? Palette.buy : .white.opacity(0.82))
             }
             .padding(12)
+            .frame(minHeight: tileHeight)
             .background(.white.opacity(isSelected ? 0.16 : 0.07), in: .rect(cornerRadius: 16))
             .overlay {
               RoundedRectangle(cornerRadius: 16).strokeBorder(isSelected ? Palette.buy : .clear, lineWidth: 2)
@@ -427,8 +463,8 @@ private struct PickStep: View {
       }
       .padding(.horizontal, 20)
       .sensoryFeedback(.selection, trigger: model.selected)
+      Spacer(minLength: 0)
     }
-    .padding(.bottom, 12)
   }
 }
 
@@ -489,18 +525,20 @@ private struct ScrubStep: View {
 
 private struct ZoneStep: View {
   @Bindable var model: OnboardingModel
+  @Environment(\.introSpace) private var space
+  @Environment(\.onboardingStage) private var stage
 
   var body: some View {
     let quote = model.focusQuote
-    VStack(spacing: 22) {
+    VStack(spacing: space.isCompactIntro ? 10 : 18) {
       StepTitle(title: "Tell me where\nyou'd *buy.*", message: "Drag the green handles to where you'd happily buy \(model.focusSymbol ?? "more").")
-        .padding(.top, 24)
+        .padding(.top, space.isCompactIntro ? 4 : 24)
       MissionChip(text: "Drag a green handle", isDone: model.completedMissions.contains("zone"))
       Spacer()
       if let quote {
         ZoneEditorChart(values: quote.recent(64).values, side: .buy, lower: $model.zoneLower, upper: $model.zoneUpper,
                         crowdZone: nil, format: { quote.formatted($0) })
-          .frame(height: 250)
+          .frame(height: min(250, stage.height * 0.62))
           .padding(.horizontal, 16)
           .padding(.vertical, 10)
           .background(.white.opacity(0.06), in: .rect(cornerRadius: 24))
@@ -526,6 +564,7 @@ private struct ZoneStep: View {
 
 private struct FlockStep: View {
   @Bindable var model: OnboardingModel
+  @Environment(\.introSpace) private var space
   @AppStorage(AlertSettings.shareWithFlockKey) private var sharesWithFlock = false
   @State private var flights = 0
 
@@ -536,6 +575,7 @@ private struct FlockStep: View {
   var body: some View {
     VStack(spacing: 16) {
       StepTitle(title: "Is the crowd\n*scared or greedy?*", message: "Everyone here is anonymous. Vote, and see where the crowd would buy.")
+      if !space.isCompactIntro {
       HStack(spacing: -12) {
         ForEach(0..<3) { index in
           LivelyOwl(hopsOnTap: false, mood: .calm)
@@ -543,6 +583,7 @@ private struct FlockStep: View {
             .owlFlight(trigger: flights, height: index == 1 ? 30 : 20)
             .zIndex(index == 1 ? 1 : 0)
         }
+      }
       }
 
       MissionChip(text: "Vote with the flock", isDone: model.completedMissions.contains("flock"))
@@ -597,16 +638,34 @@ struct MissionChip: View {
 private struct RevealStep: View {
   var model: OnboardingModel
   var streak: Int
+  @Environment(\.introSpace) private var space
   @State private var shown = false
 
   var body: some View {
     VStack(spacing: 22) {
       StepTitle(title: "Sleep well.\n*I'm on watch.*", message: "Here's what Dippy will watch for you.")
-        .padding(.top, 24)
-      Spacer()
-      LivelyOwl(mood: .calm)
-        .frame(width: StepOwl.size.width, height: StepOwl.size.height)
-        .owlFlight(trigger: shown ? 1 : 0, height: 50)
+        .padding(.top, space.isCompactIntro ? 4 : 24)
+      // The promises, as on the last App Store image.
+      HStack(spacing: 8) {
+        let promises: [LocalizedStringKey] = ["No login", "No ads", "Any broker"]
+        ForEach(promises.indices, id: \.self) { index in
+          Label(promises[index], systemImage: "checkmark.circle.fill")
+            .font(.footnote.weight(.heavy))
+            .lineLimit(1)
+            .dipwiseScale(0.7)
+            .foregroundStyle(Brand.owlInk)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Brand.mint, in: .capsule)
+        }
+      }
+      .padding(.horizontal, 16)
+      Spacer(minLength: 0)
+      if !space.isCompactIntro {
+        LivelyOwl(mood: .calm)
+          .frame(width: StepOwl.size.width, height: StepOwl.size.height)
+          .owlFlight(trigger: shown ? 1 : 0, height: 50)
+      }
       VStack(spacing: 12) {
         HStack(spacing: -8) {
           ForEach(model.selected, id: \.self) { symbol in
@@ -667,5 +726,65 @@ private struct PageDots: View {
     .animation(.spring(duration: 0.45, bounce: 0.3), value: page)
     .accessibilityElement()
     .accessibilityLabel("Step \(page + 1) of \(count)")
+  }
+}
+
+/// The intro's last page for people who didn't buy Pro: sign in to have the portfolio on every device, or carry on.
+private struct AccountFinale: View {
+  var onFinish: () -> Void
+  @State private var showsEmail = false
+
+  var body: some View {
+    ZStack {
+      IntroBackdrop()
+      GeometryReader { geometry in
+        VStack(spacing: 18) {
+          StepTitle(title: "Your stocks\n*on every device.*",
+                    message: "Sign in to have your stocks, plans and alerts on your iPhone, iPad, Mac and Apple Watch.")
+            .padding(.top, geometry.size.isCompactIntro ? 8 : 40)
+          Spacer(minLength: 0)
+          if geometry.size.height > 720 {
+            LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.4)
+              .frame(width: StepOwl.size.width, height: StepOwl.size.height)
+          }
+          Spacer(minLength: 0)
+          VStack(spacing: 4) {
+            SignInButtons(isOnDark: true, onSignedIn: onFinish)
+            Button("Use Email Instead") { showsEmail = true }
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(Brand.mint)
+              .frame(maxWidth: .infinity, minHeight: 44)
+              .contentShape(.rect)
+              .buttonStyle(.plain)
+          }
+          .frame(maxWidth: 380)
+          .padding(.horizontal, 28)
+          Button(action: onFinish) {
+            Text("Continue Without Account")
+              .font(.headline)
+              .foregroundStyle(.white)
+              .frame(maxWidth: .infinity, minHeight: 54)
+              .background(.white.opacity(0.14), in: .capsule)
+              .contentShape(.capsule)
+          }
+          .buttonStyle(.plain)
+          .padding(.horizontal, 28)
+          .padding(.bottom, 8)
+          .frame(maxWidth: 520)
+          Text("Optional. Without an account, everything stays on this device.")
+            .font(.footnote)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(.white.opacity(0.75))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 28)
+            .padding(.bottom, 12)
+        }
+        .environment(\.introSpace, geometry.size)
+        .frame(width: geometry.size.width, height: geometry.size.height)
+      }
+    }
+    .foregroundStyle(.white)
+    .environment(\.colorScheme, .dark)
+    .dipwiseSheet(isPresented: $showsEmail) { CreateAccountView(onDone: onFinish) }
   }
 }

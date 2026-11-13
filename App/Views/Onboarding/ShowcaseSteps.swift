@@ -13,13 +13,14 @@ struct ShowcaseLayout<Hero: View>: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.onboardingStage) private var stage
+  @Environment(\.introSpace) private var space
   @State private var isShown = false
 
   var body: some View {
     // Like the App Store images: the headline on top, the device under it.
-    VStack(spacing: 22) {
+    VStack(spacing: space.isCompactIntro ? 10 : 22) {
       StepTitle(title: title, message: message)
-        .padding(.top, 24)
+        .padding(.top, space.isCompactIntro ? 4 : 24)
       Spacer(minLength: 8)
       hero
         .frame(height: stage.height, alignment: .bottom)
@@ -164,8 +165,8 @@ struct WidgetShowcaseStep: View {
   private var showcase: some View {
     ShowcaseLayout(
       eyebrow: "Home Screen",
-      title: "Your plans, always in sight",
-      message: "Your portfolio and every buy zone on your Home Screen, spelled out so a glance is enough.",
+      title: "Always on your\n*Home Screen.*",
+      message: "Your portfolio and closest buy zones, a glance away.",
     ) {
       PhoneMockup(visibleHeight: 470, scale: 1) {
         homeScreen

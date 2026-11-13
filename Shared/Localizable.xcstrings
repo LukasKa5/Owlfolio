@@ -12241,6 +12241,52 @@
         }
       }
     },
+    "Always on your\n*Home Screen.*": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immer auf deinem\n*Home-Bildschirm.*"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre en tu\n*pantalla de inicio.*"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours sur ton\n*écran d'accueil.*"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre nella tua\n*schermata Home.*"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつも\n*ホーム画面*に。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "언제나\n*홈 화면*에."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre na sua\n*tela de início.*"
+          }
+        }
+      }
+    },
     "Amounts": {
       "localizations": {
         "de": {
@@ -53336,6 +53382,52 @@
         }
       }
     },
+    "Optional. Without an account, everything stays on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Ohne Konto bleibt alles auf diesem Gerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Sin cuenta, todo se queda en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facultatif. Sans compte, tout reste sur cet appareil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facoltativo. Senza account, tutto resta su questo dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意です。アカウントなしなら、すべてこのデバイスに残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택 사항이에요. 계정이 없으면 모든 게 이 기기에만 남아요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Sem conta, tudo fica neste dispositivo."
+          }
+        }
+      }
+    },
     "Optional. Without signing in, everything stays on this device.": {
       "localizations": {
         "de": {
@@ -67545,6 +67637,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "로그인하면 모든 기기에서 종목과 알림을 볼 수 있어요. 건너뛰면 이 기기에만 남아요."
+          }
+        }
+      }
+    },
+    "Sign in to have your stocks, plans and alerts on your iPhone, iPad, Mac and Apple Watch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich an, um deine Aktien, Pläne und Alarme auf iPhone, iPad, Mac und Apple Watch zu haben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión para tener tus acciones, planes y alertas en tu iPhone, iPad, Mac y Apple Watch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte-toi pour retrouver tes actions, plans et alertes sur ton iPhone, iPad, Mac et Apple Watch."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi per avere azioni, piani e avvisi su iPhone, iPad, Mac e Apple Watch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインすると、株・プラン・アラートがiPhone、iPad、Mac、Apple Watchに。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인하면 주식, 계획, 알림이 iPhone, iPad, Mac, Apple Watch에 있어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre para ter suas ações, planos e alertas no iPhone, iPad, Mac e Apple Watch."
           }
         }
       }
@@ -90912,6 +91050,52 @@
         }
       }
     },
+    "Your portfolio and closest buy zones, a glance away.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Depot und die nächsten Kaufzonen, auf einen Blick."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cartera y tus zonas de compra más cercanas, de un vistazo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton portefeuille et tes zones d'achat les plus proches, d'un coup d'œil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo portafoglio e le zone d'acquisto più vicine, a colpo d'occhio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポートフォリオと近い買いゾーンをひと目で。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포트폴리오와 가까운 매수 구간을 한눈에."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua carteira e as zonas de compra mais próximas, num relance."
+          }
+        }
+      }
+    },
     "Your portfolio and every buy zone on your Home Screen, spelled out so a glance is enough.": {
       "localizations": {
         "de": {
@@ -92072,6 +92256,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sua coruja que vigia a bolsa."
+          }
+        }
+      }
+    },
+    "Your stocks\n*on every device.*": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Aktien\n*auf jedem Gerät.*"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus acciones\n*en cada dispositivo.*"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes actions\n*sur chaque appareil.*"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue azioni\n*su ogni dispositivo.*"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの株を\n*すべてのデバイスに。*"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 주식을\n*모든 기기에서.*"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas ações\n*em todo dispositivo.*"
           }
         }
       }

@@ -368,11 +368,7 @@ def playful(raw_dir):
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
     # it, one wing running on into image 3.
     headline(1, "Tell me where\nyou'd *buy.*")
-    lifted(1, get("iphone-plan"), (60, 1549, 1260, 2761), 72, 1.1, 4, (440, 1780))
-    # Leaning in at an angle across the seam, as if the two images were one: both eyes in image 2, his back
-    # and wing running on into image 3.
-    peeker = K.rotated(owl("look-left", 620), 22)
-    canvas.alpha_composite(peeker, (round(gx(2, 0) - 150 - peeker.width / 2), 1180))
+    lifted(1, get("iphone-plan"), (60, 1549, 1260, 2761), 72, 1.1, 4, (400, 1800))
 
     # 3 · It dipped: the lock screen, its alert lifted out toward you, Dippy sitting on top of it.
     end = headline(2, "It dipped!\nI'll *alert* you.")
@@ -383,7 +379,12 @@ def playful(raw_dir):
     x0, y0, x1, _ = lifted_layer.card_rect
     sitter = owl("look-down", 220)
     layer.alpha_composite(sitter, (round(x1 - 70 - sitter.width / 2), round(y0 + 10 - sitter.height * 0.95)))
-    put(K.rotated(layer, -3), gx(2, W / 2 + 40), 1900)
+    put(K.rotated(layer, -3), gx(2, W / 2 + 120), 1900)
+
+    # Dippy straddles the seam between 2 and 3, drawn as if the two images were one picture: half of him in each,
+    # looking down at your buy zone. On the store page the gap simply cuts through him, like a window frame.
+    straddler = K.rotated(owl("look-left", 760), 10)
+    canvas.alpha_composite(straddler, (round(gx(2, 0) - straddler.width / 2), 1120))
 
     # 4 · The odds lifted out of the phone, closer to you; Dippy on the corner, his words beside him.
     headline(3, "See the odds\n*before you buy.*")

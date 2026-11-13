@@ -50,3 +50,10 @@ If you switch:
 - **Keywords:** portfolio,watchlist,dividend,rsi,invest,market,etf,xetra,signal,widget,zone,crash,notify,shares
 - **Header and first screenshot:** "Hi, I'm Dippy. Your stock-watching owl." stays as it is.
 - **German:** Owlfolio: Aktien Kursalarm / Kauf den Dip mit Plan
+
+## The owl's name: Dippy stays (November 13)
+
+- **"Dippy" carries the idea.** The dip is what the app is about; the owl's name says it even if the app is called Owlfolio. "Owlie" would repeat the owl and lose the dip.
+- **Easy in every key market.** Two syllables, said the same in English and German, and "Dip" is everyday investor slang in DACH.
+- **Distinctive.** "Owlie" is a common name for owl products and accounts; "Dippy the owl" is not.
+- **Already everywhere.** The intro, the App Store images, the header video, the widgets and the watch all use it; switching would cost consistency for no gain.
