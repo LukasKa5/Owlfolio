@@ -42,7 +42,7 @@ class Set:
 
     def subline(self, i, text, y, size):
         ImageDraw.Draw(self.canvas).text((self.gx(i, self.W / 2), y), text, font=C.font(C.ROUNDED, round(size), "Semibold"),
-                                         fill=P.WHITE, anchor="ma")
+                                         fill=P.WHITE, anchor="ma", align="center", spacing=round(size * 0.22))
 
     def put(self, layer, cx, cy, shadow=170):
         C.shadowed(self.canvas, layer, cx - layer.width / 2, cy - layer.height / 2, blur=round(80 * self.u),
@@ -100,9 +100,9 @@ def ipad(raw_dir):
     W, H, u = s.W, s.H, s.u
     tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
 
-    # 1 · Hi, I'm Dippy, waving from the top of his iPad.
-    end = s.headline(0, "Hi, I'm *Dippy.*", 190, 210)
-    s.subline(0, "Your stock-watching owl, big on iPad.", end + 10, 92)
+    # 1 · What the app does, the same promise as on iPhone; Dippy waving from the top of his iPad.
+    end = s.headline(0, "Track your portfolio\n*with Dippy.*", 170, 190)
+    s.subline(0, "He alerts you the moment your\nstocks hit your price, big on iPad.", end + 36, 80)
     device = tablet("ipad-home", 1620)
     center = (s.gx(0, W / 2), 1860)
     s.put(K.rotated(device, -3), *center)
@@ -226,7 +226,7 @@ def mac(raw_dir):
     center = (s.gx(4, W / 2 - 160), TOP + size[1] / 2)
     s.put(layer, *center)
     # The bubble ends above his head, so its tail always shows, as on every other image.
-    s.bubble("We are!\n+48 points.", s.gx(4, 2040), TOP - 30, (s.gx(4, 2440), 770))
+    s.bubble("We are!\n+41.4 points.", s.gx(4, 2040), TOP - 30, (s.gx(4, 2440), 770))
 
     # 6 · Every device: the MacBook in the middle with Dippy on its lid, iPad, iPhone and watch beside it.
     s.headline(5, "One owl, *every device.*", 110, 128)
@@ -262,9 +262,9 @@ def duo(raw_dir):
     inner = lambda name, height: C.Bezel("iphone-duo-inner-portrait").device(raw(name), round(height))[0]
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]
 
-    # 1 · Hi, I'm Dippy, on the open Duo.
-    end = s.headline(0, "Hi, I'm *Dippy.*", 190, 220)
-    s.subline(0, "Made for iPhone Duo.", end + 10, 104)
+    # 1 · What the app does, the same promise as on iPhone, on the open Duo.
+    end = s.headline(0, "Track your portfolio\n*with Dippy.*", 170, 190)
+    s.subline(0, "Made for iPhone Duo.", end + 36, 96)
     device = inner("duo-inner-home", 1640)
     center = (s.gx(0, W / 2), 1900)
     s.put(K.rotated(device, -3), *center)

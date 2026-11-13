@@ -132,8 +132,7 @@ struct PlanBuilderForm: View {
               }
             } label: {
               HStack(spacing: 12) {
-                LivelyOwl(mood: .calm)
-                  .frame(width: 34, height: 40)
+                PlanShortcutIcon(systemImage: "bell.badge.fill")
                 VStack(alignment: .leading, spacing: 2) {
                   Text(isAllOn ? "Dippy's set is on" : "Add Dippy's recommended set")
                     .font(.headline)
@@ -172,14 +171,24 @@ struct PlanBuilderForm: View {
                 }
               }
             } label: {
-              Label(isEveryOn ? "Turn Off Every Smart Alert" : "Turn On Every Alert (\(every.count))",
-                    systemImage: isEveryOn ? "bell.slash" : "bell.and.waves.left.and.right")
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(.rect)
+              HStack(spacing: 12) {
+                PlanShortcutIcon(systemImage: isEveryOn ? "bell.slash.fill" : "bell.and.waves.left.and.right.fill")
+                VStack(alignment: .leading, spacing: 2) {
+                  Text(isEveryOn ? "Turn off every smart alert" : "Turn on every alert")
+                    .font(.headline)
+                  Text(isEveryOn ? "Keep only your zones." : "All \(every.count) alerts for this stock, in one tap.")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: isEveryOn ? "minus.circle.fill" : "plus.circle.fill")
+                  .font(.title2)
+                  .foregroundStyle(.tint)
+              }
+              .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.tint)
           }
         }
 
@@ -285,7 +294,7 @@ struct PlanBuilderForm: View {
             onFinish()
           }
         } else {
-          Button("Close", systemImage: "xmark", action: onFinish)
+          Button(role: .close, action: onFinish)
         }
       }
       ToolbarItem(placement: .confirmationAction) {
@@ -498,5 +507,19 @@ struct FlowLayout: Layout {
       x += size.width + spacing
       rowHeight = max(rowHeight, size.height)
     }
+  }
+}
+
+/// The bell in a soft green circle that leads both one-tap rows in the plan builder.
+private struct PlanShortcutIcon: View {
+  var systemImage: String
+
+  var body: some View {
+    Image(systemName: systemImage)
+      .font(.body.weight(.semibold))
+      .foregroundStyle(.tint)
+      .frame(width: 40, height: 40)
+      .background(Palette.buy.opacity(0.14), in: .circle)
+      .accessibilityHidden(true)
   }
 }

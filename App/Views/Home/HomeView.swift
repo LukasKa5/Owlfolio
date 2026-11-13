@@ -92,7 +92,17 @@ struct HomeView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 32) {
           if holdings.isEmpty {
-            WelcomeCard { showsAddStock = true } importPortfolio: { showsImport = true }
+            FirstPositionCard(
+              greeting: greeting,
+              stats: [],
+              title: "Your owl is ready to watch",
+              message: "Add the stocks you own or want to buy. Dippy alerts you when they reach your price.",
+              buttonTitle: "Add Your First Stock"
+            ) {
+              showsAddStock = true
+            } importPortfolio: {
+              showsImport = true
+            }
           } else {
             // Your money first, then what needs a decision, then the daily habit: the order people look in.
             WideColumns(spacing: 32) {
@@ -137,7 +147,6 @@ struct HomeView: View {
               if isReadyForDesk { showsDesk = true } else { showsDeskGuide = true }
             }
           }
-          Button("Ask Dippy", systemImage: "bubble.left.and.text.bubble.right") { router.showsAskDippy = true }
           Button("Add Stock", systemImage: "plus") { showsAddStock = true }
         }
       }
@@ -412,38 +421,6 @@ struct HomeView: View {
 }
 
 // MARK: - Supporting views
-
-private struct WelcomeCard: View {
-  var addStock: () -> Void
-  var importPortfolio: () -> Void
-
-  var body: some View {
-    VStack(spacing: 18) {
-      LivelyOwl()
-        .frame(height: 120)
-      VStack(spacing: 8) {
-        Text("Your owl is ready to watch")
-          .font(.title2.bold())
-        Text("Add the stocks you own or want to buy, set buy and sell zones, and Owlfolio will tell you when it's time.")
-          .font(.subheadline)
-          .foregroundStyle(Palette.secondaryText)
-          .multilineTextAlignment(.center)
-      }
-      Button(action: addStock) {
-        Label("Add Your First Stock", systemImage: "plus")
-          .font(.headline)
-          .frame(maxWidth: .infinity)
-          .padding(.vertical, 6)
-      }
-      .buttonStyle(.dipwisePrimary)
-      Button("Import from Broker or CSV", systemImage: "tray.and.arrow.down", action: importPortfolio)
-        .font(.subheadline.weight(.semibold))
-    }
-    .padding(28)
-    .frame(maxWidth: .infinity)
-    .cardStyle(cornerRadius: 28)
-  }
-}
 
 struct EmptyHint: View {
   var systemImage: String

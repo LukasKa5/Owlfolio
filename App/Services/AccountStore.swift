@@ -63,11 +63,11 @@ final class AccountStore {
     signIn(account)
   }
 
-  /// Signing out keeps a copy of the stocks on this device; the synced copy stays in iCloud for the next sign-in.
+  /// Signing out of Owlfolio leaves the stocks where they are: they sync through the user's iCloud, which belongs to
+  /// their Apple Account, not to this account.
   func signOut() {
     account = nil
     SecItemDelete(Self.query as CFDictionary)
-    Task { @MainActor in DataStore.shared.stopSyncing() }
   }
 
   /// Signing in starts syncing: this device's stocks and settings join the user's iCloud, everything from their

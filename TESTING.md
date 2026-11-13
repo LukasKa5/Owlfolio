@@ -1,4 +1,4 @@
-# Testing Dipwise before the App Store
+# Testing Owlfolio before the App Store
 
 Do this in order. Most steps need real devices and a TestFlight build, because the simulator can't test iCloud sync between devices, real push, purchases or iPhone Duo's hinge.
 
@@ -26,20 +26,21 @@ Do this in order. Most steps need real devices and a TestFlight build, because t
 
 Use **Device A** and **Device B** on the same Apple Account, signed in to iCloud.
 
-**Not signed in to Dipwise:**
-- [ ] On A, add NVDA with a buy zone. On B, it does **not** appear (data stays on the device).
+**Sync needs no Owlfolio account.** Stocks, plans and alerts live in the user's own iCloud automatically, like Notes.
 
-**Signing in:**
-- [ ] On A: Settings › Your Profile › Sign in with Apple. Your stocks stay.
-- [ ] On B: sign in with the same Apple ID. Within about a minute (open the app, pull to refresh) NVDA and its zone appear.
+- [ ] Without signing in to Owlfolio: on A, add NVDA with a buy zone. Within about a minute (open the app on B, pull to refresh) it appears on B.
 - [ ] On B, add AAPL and delete the NVDA zone. On A, both changes arrive.
 - [ ] Change the appearance (dark/light) and alert settings on A. They follow on B.
 - [ ] Do the daily brief on A. The streak shows on B.
-- [ ] Home says "Good evening, *your name*".
+- [ ] An older install that kept stocks on the device only: after updating, its stocks move into iCloud once, with no duplicates.
 
-**Signing out:**
-- [ ] Sign out on B. Its stocks stay on B but stop syncing. Add a stock on B: it doesn't appear on A.
-- [ ] Sign in again on B: everything matches A again, with no duplicates.
+**Signing in to Owlfolio** (optional: a name on Home, the Flock, email sign-in on other Apple Accounts):
+- [ ] Settings › Your Profile › Sign in with Apple. Stocks stay; Home says "Good evening, *your name*".
+- [ ] Sign out: stocks stay and keep syncing through iCloud; Pro stays.
+
+**Uninstall and reinstall:**
+- [ ] Delete Owlfolio from A, install it again. The intro starts; within seconds iCloud brings the stocks back and the app goes straight to Home ("welcome back"). Pro is active without tapping anything.
+- [ ] Same with iCloud turned off in iOS Settings: stocks are gone (they were on the device only, as Settings › Your Data said); Pro still comes back.
 
 **Another person:**
 - [ ] On a device with the **second** Apple Account, sign in with Apple. It must show **none** of your stocks.
@@ -52,23 +53,26 @@ Use **Device A** and **Device B** on the same Apple Account, signed in to iCloud
 | Situation | Expected |
 |---|---|
 | Finish the intro, close Pro without buying | The sign-in screen appears once, with "Continue Without Account"; either way you land on Home with your stocks |
-| Finish the intro and buy Pro | "You're Pro", the four device pages, and sign-in offered in Dippy's chat |
+| Finish the intro and buy Pro | "You're Pro", with sign-in offered once |
 | Tap Skip in the intro | Straight to the Pro offer, then the sign-in screen if not bought |
-| Buy Pro without signing in, sign in later | Pro stays (it belongs to the Apple Account); stocks start syncing |
+| Buy Pro without signing in | Pro works on every device with that Apple Account; stocks sync through iCloud anyway |
+| Buy Pro without signing in, then uninstall | Reinstall: Pro is back at once (StoreKit reads it from the Apple Account), stocks come back from iCloud |
+| Buy Pro, iCloud off, then uninstall | Pro comes back; stocks don't (they were on this device only). Settings › Your Data warns about this |
+| Subscription renews, expires or is refunded while the app is open | Pro updates as soon as the app comes back to the front |
 | Signed in on a second device with the **same** Apple Account | Pro is there without buying again; stocks arrive through iCloud |
 | Signed in on a device with a **different** Apple Account | Stocks arrive, but Pro doesn't: Pro follows the Apple Account that bought it. Restore Purchases explains this |
-| Sign out | Stocks stay on this device; Pro stays; syncing stops |
+| Sign out | Stocks stay and keep syncing through iCloud; Pro stays |
 | Delete the account while subscribed | Everything is deleted; the subscription keeps running until cancelled in Settings › Apple Account |
 | Trial cancelled before day 7 | No charge; Pro locks when the trial ends; nothing is deleted |
 | Intro offline | Stock picks show "—" for prices, everything else works; prices appear once back online |
 | Notifications denied in the intro | The intro continues; Settings shows "Turn On in Settings" |
-| Reinstall while signed in | The intro runs again; after signing in, iCloud brings the old stocks back without duplicates |
+| Reinstall | iCloud brings the old stocks back during the intro, which then ends and opens Home |
 | Paywall can't load prices (offline) | It says so, with Close; nothing is charged |
 
 ## 3. Pro and purchases (Sandbox account)
 
 - [ ] Settings › App Store (or the purchase sheet) uses the **Sandbox** account.
-- [ ] Buy the **yearly** plan: the 7-day trial starts, "You're Pro" appears, then the four "Pro, everywhere" pages.
+- [ ] Buy the **yearly** plan: the 7-day trial starts, "You're Pro" appears, with sign-in offered once.
 - [ ] Locked cards unlock: odds, risk, What You Really Own, smart alerts.
 - [ ] On device B (same Apple Account), Pro is active **without buying again**. In Settings, Restore Purchases also works.
 - [ ] A notification arrives two days before the trial ends (Sandbox time runs faster: a 7-day trial lasts minutes).
@@ -93,7 +97,7 @@ Use **Device A** and **Device B** on the same Apple Account, signed in to iCloud
 - [ ] **Home › You vs the Market:** two numbers, two lines; tapping opens every period, month by month and risk.
 - [ ] **Opening heavy screens** (a stock, Portfolio, Insights): the page's own outline appears at once, then fills in. No stutter while sliding in.
 - [ ] **Adding a stock:** after Skip or Save, a short "Added AAPL" appears at the top.
-- [ ] **Siri:** "How's my portfolio in Dipwise?", "Who pays me next in Dipwise?".
+- [ ] **Siri:** "How's my portfolio in Owlfolio?", "Who pays me next in Owlfolio?".
 - [ ] **Dippy:** with the market closed, open the app. He stays asleep until you tap him, then opens one eye once and wakes up.
 
 ## 6. Accessibility (30 minutes)

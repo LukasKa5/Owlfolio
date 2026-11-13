@@ -10178,6 +10178,52 @@
         }
       }
     },
+    "Add the stocks you own or want to buy. Dippy alerts you when they reach your price.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge Aktien hinzu, die du besitzt oder kaufen willst. Dippy meldet sich, wenn sie deinen Preis erreichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade las acciones que tienes o quieres comprar. Dippy te avisa cuando lleguen a tu precio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez les actions que vous détenez ou voulez acheter. Dippy vous alerte quand elles atteignent votre prix."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi i titoli che possiedi o vuoi comprare. Dippy ti avvisa quando raggiungono il tuo prezzo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持っている銘柄や買いたい銘柄を追加しましょう。あなたの価格に届いたらDippyが知らせます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보유하거나 사고 싶은 종목을 추가하세요. 원하는 가격에 오면 Dippy가 알려 드려요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione as ações que você tem ou quer comprar. O Dippy avisa quando chegarem ao seu preço."
+          }
+        }
+      }
+    },
     "Add the stocks you own or want to buy. Dippy keeps an eye on them.": {
       "localizations": {
         "de": {
@@ -11837,6 +11883,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Semelhança"
+          }
+        }
+      }
+    },
+    "All %lld alerts for this stock, in one tap.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld Alarme für diese Aktie, mit einem Tipp."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las %lld alertas de esta acción, con un toque."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les %lld alertes de cette action, en un geste."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i %lld avvisi per questo titolo, con un tocco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この銘柄の%lld件のアラートをワンタップで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 종목의 알림 %lld개를 한 번에."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os %lld alertas desta ação, com um toque."
           }
         }
       }
@@ -39777,6 +39869,52 @@
         }
       }
     },
+    "Keep only your zones.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur deine Zonen behalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva solo tus zonas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne garder que vos zones."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni solo le tue zone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゾーンだけを残します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 구간만 남깁니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter só suas zonas."
+          }
+        }
+      }
+    },
     "Keep the Top Hat On": {
       "extractionState": "stale",
       "localizations": {
@@ -58015,6 +58153,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Pro traz alertas ilimitados, todos os alertas inteligentes, chances completas, o risco da carteira, comparação com qualquer índice, o planejador de renda, a multidão completa e widgets Pro. Funciona em todos os dispositivos com sua Conta Apple."
+          }
+        }
+      }
+    },
+    "Pro and your stocks are already on every device with your Apple Account. Sign in to make Owlfolio yours, with your name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro und deine Aktien sind schon auf jedem Gerät mit deinem Apple Account. Melde dich an, um Owlfolio mit deinem Namen persönlich zu machen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro y tus acciones ya están en todos los dispositivos con tu cuenta de Apple. Inicia sesión para hacer Owlfolio tuyo, con tu nombre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro et vos actions sont déjà sur tous les appareils de votre compte Apple. Connectez-vous pour personnaliser Owlfolio avec votre nom."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro e i tuoi titoli sono già su ogni dispositivo con il tuo Apple Account. Accedi per rendere Owlfolio tuo, con il tuo nome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proと銘柄は、同じApple Accountのすべてのデバイスですでに使えます。サインインすると、あなたの名前でOwlfolioを自分のものにできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro와 종목은 이미 같은 Apple 계정의 모든 기기에 있어요. 로그인하면 이름과 함께 나만의 Owlfolio가 됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pro e suas ações já estão em todos os dispositivos com sua Conta Apple. Entre para deixar o Owlfolio com a sua cara, com seu nome."
+          }
+        }
+      }
+    },
+    "Pro and your stocks are on every device with your Apple Account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro und deine Aktien sind auf jedem Gerät mit deinem Apple Account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro y tus acciones están en todos los dispositivos con tu cuenta de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro et vos actions sont sur tous les appareils de votre compte Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro e i tuoi titoli sono su ogni dispositivo con il tuo Apple Account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proと銘柄は、同じApple Accountのすべてのデバイスで使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro와 종목이 같은 Apple 계정의 모든 기기에 있어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pro e suas ações estão em todos os dispositivos com sua Conta Apple."
           }
         }
       }
@@ -76484,6 +76714,52 @@
         }
       }
     },
+    "They sync through your iCloud to your iPhone, iPad, Mac and Apple Watch, nothing to set up. Sign in to make Owlfolio yours, with your name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie werden über dein iCloud mit iPhone, iPad, Mac und Apple Watch synchronisiert, ganz ohne Einrichtung. Melde dich an, um Owlfolio mit deinem Namen persönlich zu machen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se sincronizan con tu iCloud en tu iPhone, iPad, Mac y Apple Watch, sin configurar nada. Inicia sesión para hacer Owlfolio tuyo, con tu nombre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elles se synchronisent via iCloud sur votre iPhone, iPad, Mac et Apple Watch, sans rien configurer. Connectez-vous pour personnaliser Owlfolio avec votre nom."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si sincronizzano con iCloud su iPhone, iPad, Mac e Apple Watch, senza configurare nulla. Accedi per rendere Owlfolio tuo, con il tuo nome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloudでiPhone、iPad、Mac、Apple Watchに同期されます。設定は不要です。サインインすると、あなたの名前でOwlfolioを自分のものにできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud를 통해 iPhone, iPad, Mac, Apple Watch에 자동으로 동기화돼요. 따로 설정할 필요가 없어요. 로그인하면 이름과 함께 나만의 Owlfolio가 됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elas sincronizam pelo seu iCloud no iPhone, iPad, Mac e Apple Watch, sem configurar nada. Entre para deixar o Owlfolio com a sua cara, com seu nome."
+          }
+        }
+      }
+    },
     "This $50,000 example moves about 1.3× as much as the S&P 500.": {
       "localizations": {
         "de": {
@@ -79410,6 +79686,52 @@
         }
       }
     },
+    "Turn off every smart alert": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle smarten Alarme ausschalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar todas las alertas inteligentes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver toutes les alertes intelligentes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva tutti gli avvisi smart"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートアラートをすべてオフ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 스마트 알림 끄기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar todos os alertas inteligentes"
+          }
+        }
+      }
+    },
     "Turn on Deliver Quietly in Settings, Alerts, and my alerts won't break through Focus or make a sound.": {
       "localizations": {
         "de": {
@@ -79452,6 +79774,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ative Entregar em silêncio em Ajustes › Alertas e meus alertas não vão furar o Foco nem tocar som."
+          }
+        }
+      }
+    },
+    "Turn on every alert": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Alarme einschalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar todas las alertas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer toutes les alertes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva tutti gli avvisi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアラートをオン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 알림 켜기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativar todos os alertas"
           }
         }
       }
@@ -92908,6 +93276,52 @@
         }
       }
     },
+    "Your stocks, alerts, settings and progress sync through your iCloud to every device with your Apple Account, and come back if you reinstall Owlfolio. Deleting removes them everywhere, withdraws what you shared with the Flock and resets Owlfolio. Purchases stay with your Apple Account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Aktien, Alarme, Einstellungen und Fortschritte werden über dein iCloud mit allen Geräten deines Apple Accounts synchronisiert und sind nach einer Neuinstallation wieder da. Löschen entfernt sie überall, zieht zurück, was du mit dem Schwarm geteilt hast, und setzt Owlfolio zurück. Käufe bleiben bei deinem Apple Account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus acciones, alertas, ajustes y progreso se sincronizan con tu iCloud en todos los dispositivos de tu cuenta de Apple y vuelven si reinstalas Owlfolio. Al eliminar, se borran en todas partes, se retira lo compartido con la Bandada y Owlfolio se restablece. Las compras siguen en tu cuenta de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos actions, alertes, réglages et progrès se synchronisent via iCloud sur tous les appareils de votre compte Apple, et reviennent si vous réinstallez Owlfolio. Supprimer les efface partout, retire ce que vous avez partagé avec la Volée et réinitialise Owlfolio. Les achats restent liés à votre compte Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titoli, avvisi, impostazioni e progressi si sincronizzano con iCloud su ogni dispositivo del tuo Apple Account e tornano se reinstalli Owlfolio. Eliminando, spariscono ovunque, ritiri ciò che hai condiviso con lo Stormo e Owlfolio si azzera. Gli acquisti restano al tuo Apple Account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銘柄、アラート、設定、進捗はiCloudで同じApple Accountのすべてのデバイスに同期され、Owlfolioを再インストールしても戻ります。削除するとすべてのデバイスから消え、群れと共有した内容も取り下げられ、Owlfolioがリセットされます。購入はApple Accountに残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종목, 알림, 설정, 진행 상황은 iCloud를 통해 같은 Apple 계정의 모든 기기에 동기화되며 Owlfolio를 다시 설치해도 돌아옵니다. 삭제하면 모든 곳에서 지워지고, 무리와 공유한 내용이 철회되며 Owlfolio가 초기화됩니다. 구입 항목은 Apple 계정에 남습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas ações, alertas, ajustes e progresso sincronizam pelo seu iCloud em todos os dispositivos da sua Conta Apple e voltam se você reinstalar o Owlfolio. Apagar remove tudo em todos os lugares, retira o que você compartilhou com o Bando e redefine o Owlfolio. As compras ficam na sua Conta Apple."
+          }
+        }
+      }
+    },
     "Your stocks, plans and alerts are already on every device with your Apple Account.": {
       "extractionState": "stale",
       "localizations": {
@@ -94337,6 +94751,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "disparado %@"
+          }
+        }
+      }
+    },
+    "iCloud is off on this device, so your stocks and alerts are kept here only. Turn on iCloud in Settings to keep them safe and on all your devices. Deleting removes everything and resets Owlfolio. Purchases stay with your Apple Account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud ist auf diesem Gerät aus, daher bleiben deine Aktien und Alarme nur hier. Schalte iCloud in den Einstellungen ein, um sie zu sichern und auf allen Geräten zu haben. Löschen entfernt alles und setzt Owlfolio zurück. Käufe bleiben bei deinem Apple Account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud está desactivado en este dispositivo, así que tus acciones y alertas se guardan solo aquí. Activa iCloud en Ajustes para protegerlas y tenerlas en todos tus dispositivos. Al eliminar se borra todo y Owlfolio se restablece. Las compras siguen en tu cuenta de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud est désactivé sur cet appareil : vos actions et alertes restent uniquement ici. Activez iCloud dans Réglages pour les protéger et les retrouver sur tous vos appareils. Supprimer efface tout et réinitialise Owlfolio. Les achats restent liés à votre compte Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud è disattivato su questo dispositivo, quindi titoli e avvisi restano solo qui. Attiva iCloud in Impostazioni per tenerli al sicuro e su tutti i dispositivi. Eliminando si cancella tutto e Owlfolio si azzera. Gli acquisti restano al tuo Apple Account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスではiCloudがオフのため、銘柄とアラートはこのデバイスにのみ保存されます。設定でiCloudをオンにすると、安全にすべてのデバイスで使えます。削除するとすべて消え、Owlfolioがリセットされます。購入はApple Accountに残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 iCloud가 꺼져 있어 종목과 알림이 이 기기에만 저장됩니다. 설정에서 iCloud를 켜면 안전하게 모든 기기에서 사용할 수 있어요. 삭제하면 모두 지워지고 Owlfolio가 초기화됩니다. 구입 항목은 Apple 계정에 남습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O iCloud está desativado neste dispositivo, então suas ações e alertas ficam só aqui. Ative o iCloud em Ajustes para mantê-los seguros e em todos os seus dispositivos. Apagar remove tudo e redefine o Owlfolio. As compras ficam na sua Conta Apple."
           }
         }
       }

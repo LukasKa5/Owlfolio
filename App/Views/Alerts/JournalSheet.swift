@@ -14,10 +14,24 @@ struct JournalSheet: View {
       Form {
         Group {
         Section {
-          LabeledContent(alert.symbol, value: alert.summary(for: quote))
-          if let triggered = alert.triggeredPrice {
-            LabeledContent("Fired at", value: quote?.formatted(triggered) ?? triggered.formatted())
+          HStack(spacing: 14) {
+            TickerBadge(symbol: alert.symbol, size: 44)
+            VStack(alignment: .leading, spacing: 3) {
+              Text(alert.symbol)
+                .font(.headline)
+              Text(alert.summary(for: quote))
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+              if let triggered = alert.triggeredPrice {
+                Text("Fired at \(quote?.formatted(triggered) ?? triggered.formatted())")
+                  .font(.subheadline.weight(.semibold))
+                  .foregroundStyle(alert.kind.side.color)
+              }
+            }
           }
+          .padding(.vertical, 4)
+          .accessibilityElement(children: .combine)
         }
         Section("What did you do?") {
           LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
@@ -27,10 +41,14 @@ struct JournalSheet: View {
               } label: {
                 Label(option.title, systemImage: option.systemImage)
                   .font(.headline)
-                  .frame(maxWidth: .infinity)
-                  .padding(.vertical, 14)
-                  .background(action == option ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.quaternary.opacity(0.5)), in: .rect(cornerRadius: 14))
-                  .foregroundStyle(action == option ? .white : .primary)
+                  .frame(maxWidth: .infinity, minHeight: 50)
+                  .background(action == option ? AnyShapeStyle(.tint) : AnyShapeStyle(Palette.canvas), in: .rect(cornerRadius: 14, style: .continuous))
+                  .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                      .strokeBorder(action == option ? AnyShapeStyle(.clear) : AnyShapeStyle(.separator), lineWidth: 1)
+                  }
+                  .foregroundStyle(action == option ? AnyShapeStyle(Palette.onTint) : AnyShapeStyle(.primary))
+                  .contentShape(.rect(cornerRadius: 14))
               }
               .buttonStyle(.plain)
               .accessibilityAddTraits(action == option ? .isSelected : [])
@@ -55,7 +73,7 @@ struct JournalSheet: View {
       .navigationTitle("Dip Journal")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Save") {
             let isNew = alert.journalAction == nil

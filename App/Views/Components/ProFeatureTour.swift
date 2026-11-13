@@ -176,7 +176,7 @@ struct ProFeatureTour: View {
       #if os(iOS)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close", systemImage: "xmark") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
       #endif

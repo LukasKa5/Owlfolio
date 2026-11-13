@@ -2,10 +2,10 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Where the user's stocks, plans and alerts live, following one simple rule:
-/// - Not signed in: on this device only.
-/// - Signed in: in the user's private iCloud, so every iPhone, iPad, Mac and Apple Watch with that account shows the
-///   same Dipwise. Signing in brings this device's data along; signing out keeps a copy here.
+/// Where the user's stocks, plans and alerts live: in the user's private iCloud, automatically, the way Apple's own apps
+/// keep notes and reminders. No Owlfolio account is needed, so nothing is lost when the app is deleted and installed
+/// again, or when the user moves to a new iPhone, and every iPhone, iPad, Mac and Apple Watch on the same Apple Account
+/// shows the same plans. Without iCloud the same store simply stays on the device, and syncs once iCloud is back.
 @MainActor
 @Observable
 final class DataStore {
@@ -18,22 +18,30 @@ final class DataStore {
 
   private init() {
     let synced = Self.wantsSync
-    isSynced = synced
-    container = Self.make(synced: synced)
+    let made = Self.make(synced: synced)
+    // If iCloud's store couldn't open, the app runs on the device-only one; say so honestly.
+    isSynced = synced && made.configurations.contains { $0.cloudKitContainerIdentifier != nil }
+    container = made
   }
 
-  /// Signed in, and not a test or a demo run.
+  /// Everyone, except tests and demo runs.
   private static var wantsSync: Bool {
     let arguments = ProcessInfo.processInfo.arguments
     let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     if isTesting || arguments.contains("-localStoreOnly") || arguments.contains("-demoPortfolio") { return false }
-    return AccountStore.shared.account != nil && FlockConfiguration.containerID != nil
+    return FlockConfiguration.containerID != nil
   }
+
+  /// Whether this device is signed in to iCloud right now, for saying where the data is.
+  var isICloudAvailable: Bool { isSynced && FileManager.default.ubiquityIdentityToken != nil }
+
+  private static let migratedKey = "store.movedToICloud"
 
   private static func make(synced: Bool) -> ModelContainer {
     let schema = Schema([Holding.self, PriceAlert.self])
     if synced, let id = FlockConfiguration.containerID,
        let container = try? ModelContainer(for: schema, configurations: ModelConfiguration("Synced", schema: schema, cloudKitDatabase: .private(id))) {
+      moveDeviceOnlyData(into: container, schema: schema)
       return container
     }
     // The device-only store keeps the original file name, so data from before sync existed is still there.
@@ -42,6 +50,20 @@ final class DataStore {
     } catch {
       fatalError("Could not open the Owlfolio database: \(error)")
     }
+  }
+
+  /// Once, the first time the synced store opens: what was kept on this device only, from before Owlfolio synced
+  /// without an account, moves into it. The device-only copy is emptied, so it can never come back after being deleted
+  /// on another device.
+  private static func moveDeviceOnlyData(into container: ModelContainer, schema: Schema) {
+    guard !UserDefaults.standard.bool(forKey: migratedKey),
+          let local = try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none))
+    else { return }
+    copy(from: local.mainContext, to: container.mainContext)
+    try? local.mainContext.delete(model: Holding.self)
+    try? local.mainContext.delete(model: PriceAlert.self)
+    try? local.mainContext.save()
+    UserDefaults.standard.set(true, forKey: migratedKey)
   }
 
   /// After signing in: this device's data joins the synced store, then the app switches to it.
@@ -53,7 +75,7 @@ final class DataStore {
     switchTo(synced, synced: true)
   }
 
-  /// After signing out: a copy stays on this device, and the synced data stays safe in iCloud for next time.
+  /// Only when iCloud sync can't be used at all: a copy stays on this device.
   func stopSyncing() {
     guard isSynced else { return }
     let synced = container
@@ -62,9 +84,10 @@ final class DataStore {
     switchTo(local, synced: false)
   }
 
-  /// After deleting everything: an empty device-only store.
+  /// After deleting everything: a fresh start on the same kind of store.
   func resetToLocal() {
-    switchTo(Self.make(synced: false), synced: false)
+    let synced = Self.wantsSync
+    switchTo(Self.make(synced: synced), synced: synced)
   }
 
   private func switchTo(_ container: ModelContainer, synced: Bool) {

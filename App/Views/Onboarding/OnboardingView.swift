@@ -7,6 +7,8 @@ struct OnboardingView: View {
   var onFinish: () -> Void
 
   @Environment(\.modelContext) private var modelContext
+  /// Stocks already in the store. After reinstalling, iCloud brings the old ones back while the intro shows.
+  @Query private var existingHoldings: [Holding]
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -17,6 +19,8 @@ struct OnboardingView: View {
   @State private var model = OnboardingModel()
   @State private var page = Self.startPage
   @State private var showsPaywall = false
+  /// The top safe area. iPhone Duo's outer display keeps its status bar on the side, so its top inset is small.
+  @State private var topInset: CGFloat = 50
   @State private var celebration = 0
 
   private let pageCount = 10
@@ -71,6 +75,7 @@ struct OnboardingView: View {
       IntroBackdrop()
       VStack(spacing: 0) {
         topBar
+          .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
         Group {
           switch page {
           case 0: WelcomeStep(model: model).fitsScreen()
@@ -126,6 +131,11 @@ struct OnboardingView: View {
         model.prepareZone()
       }
     }
+    // Welcome back: someone who reinstalled gets their stocks from iCloud and goes straight to Home, not through
+    // the intro again. Only before the intro adds its own stocks, which happens on the last page.
+    .onChange(of: existingHoldings.count) { old, new in
+      if old == 0, new > 0, page < 9, !showsPaywall { onFinish() }
+    }
     .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
       SnapshotPublisher.publish(context: modelContext)
       // Bought Pro: the welcome screen already offered signing in. Didn't buy: offer it once now, so their stocks can
@@ -153,20 +163,25 @@ struct OnboardingView: View {
         withAnimation(.easeInOut(duration: 0.35)) { move(by: -1) }
       }
       .labelStyle(.iconOnly)
-      .font(.title3.weight(.semibold))
+      .font(.body.weight(.semibold))
+      .buttonStyle(.glass)
+      .buttonBorderShape(.circle)
+      .controlSize(.large)
       .opacity(page > 0 && page < 9 ? 1 : 0)
       .disabled(page == 0 || page >= 9)
       .accessibilityHidden(page == 0 || page >= 9)
       Spacer()
       Button("Skip") { showsPaywall = true }
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.white.opacity(0.8))
+        .buttonStyle(.glass)
+        .controlSize(.large)
         .opacity(page < 9 ? 1 : 0)
         .disabled(page >= 9)
         .accessibilityHidden(page >= 9)
     }
-    .padding(.horizontal, 24)
-    .padding(.top, 12)
+    .padding(.horizontal, 20)
+    // A display whose status bar sits on the side has almost no top inset; keep the buttons off its edge.
+    .padding(.top, topInset < 30 ? 30 - topInset + 12 : 8)
   }
 
   private func advance() {
@@ -760,7 +775,7 @@ private struct AccountFinale: View {
       GeometryReader { geometry in
         VStack(spacing: 18) {
           StepTitle(title: "Your stocks\n*on every device.*",
-                    message: "Sign in to have your stocks, plans and alerts on your iPhone, iPad, Mac and Apple Watch.")
+                    message: "They sync through your iCloud to your iPhone, iPad, Mac and Apple Watch, nothing to set up. Sign in to make Owlfolio yours, with your name.")
             .padding(.top, geometry.size.isCompactIntro ? 8 : 40)
           Spacer(minLength: 0)
           if geometry.size.height > 720 {
@@ -780,7 +795,7 @@ private struct AccountFinale: View {
           .frame(maxWidth: 380)
           .padding(.horizontal, 28)
           Button(action: onFinish) {
-            Text("Continue Without Account")
+            Text("Continue")
               .font(.headline)
               .foregroundStyle(.white)
               .frame(maxWidth: .infinity, minHeight: 54)

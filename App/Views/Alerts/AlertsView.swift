@@ -142,6 +142,15 @@ struct AlertsView: View {
       .dipwiseSheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quotes[alert.symbol]) }
       .dipwiseSheet(item: $planHolding) { holding in PlanBuilderView(holding: holding) }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+      #if DEBUG
+      .task {
+        // Development only: `-show alert-plan` or `-show journal` opens that sheet, for screenshots.
+        if Router.startSheet == "alert-plan" { planHolding = holdings.first }
+        if Router.startSheet == "journal" {
+          journalAlert = holdings.flatMap { $0.alerts ?? [] }.first { !$0.isActive }
+        }
+      }
+      #endif
     }
   }
 

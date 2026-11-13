@@ -74,7 +74,7 @@ struct PositionForm: View {
     .toolbar {
       if showsCancel {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close", systemImage: "xmark") { onDone() }
+          Button(role: .close) { onDone() }
         }
       }
       ToolbarItem(placement: .confirmationAction) {

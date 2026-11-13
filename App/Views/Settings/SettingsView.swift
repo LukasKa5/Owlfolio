@@ -323,9 +323,9 @@ struct SettingsView: View {
     } header: {
       Text("Your Data")
     } footer: {
-      Text(DataStore.shared.isSynced
-           ? "Signed in: your stocks, alerts, settings and progress sync through your iCloud to every device with your Apple Account. Deleting removes them everywhere, withdraws what you shared with the Flock, deletes your account and resets Owlfolio. Purchases stay with your Apple Account."
-           : "Not signed in: your stocks and alerts stay on this device only. Sign in from Your Profile to sync them to all your devices. Deleting removes everything and resets Owlfolio. Purchases stay with your Apple Account.")
+      Text(DataStore.shared.isICloudAvailable
+           ? "Your stocks, alerts, settings and progress sync through your iCloud to every device with your Apple Account, and come back if you reinstall Owlfolio. Deleting removes them everywhere, withdraws what you shared with the Flock and resets Owlfolio. Purchases stay with your Apple Account."
+           : "iCloud is off on this device, so your stocks and alerts are kept here only. Turn on iCloud in Settings to keep them safe and on all your devices. Deleting removes everything and resets Owlfolio. Purchases stay with your Apple Account.")
     }
     // A centered alert that dims everything else: the clearest way to ask before something that can't be undone.
     .alert("Delete all your data?", isPresented: $showsDeleteAll) {

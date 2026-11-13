@@ -83,7 +83,7 @@ struct AddStockView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close", systemImage: "xmark") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
       .navigationDestination(for: SymbolMatch.self) { match in

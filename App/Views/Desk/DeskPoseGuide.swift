@@ -50,6 +50,7 @@ struct DeskPoseGuide: View {
     .background(Brand.nightMiddle.ignoresSafeArea())
     // In a dark sheet, so the green is the same mint as every other dark Dipwise sheet.
     .environment(\.colorScheme, .dark)
+    .dipwiseNavySheet()
     .task {
       guard !reduceMotion else { open = 1; turn = 28; return }
       while !Task.isCancelled {

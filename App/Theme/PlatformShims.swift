@@ -254,7 +254,11 @@ extension View {
 
   /// Sheets that are always navy, like the Pro demos and the paywall. On the Mac their window bars match too.
   @ViewBuilder func dipwiseNavySheet(_ isNavy: Bool = true) -> some View {
-    #if os(macOS)
+    #if os(iOS)
+    // The sheet itself is dark from its first frame, so the system's grabber and close button are drawn light at
+    // once instead of flipping from black to white.
+    if isNavy { self.preferredColorScheme(.dark) } else { self }
+    #elseif os(macOS)
     if isNavy {
     self
       .preferredColorScheme(.dark)
@@ -316,18 +320,33 @@ private struct SheetWindowBackground: NSViewRepresentable {
 struct DipwiseCloseButton: View {
   var action: () -> Void
 
+  /// The same X in a glass circle that every sheet's toolbar shows, so every close button in the app looks alike.
+  /// Outside a toolbar the system's close button draws the word "Close", so the X is drawn explicitly.
   var body: some View {
-    Button(action: action) {
-      Image(systemName: "xmark")
-        .font(.system(size: 14, weight: .bold))
-        .foregroundStyle(Palette.secondaryText)
-        .frame(width: 32, height: 32)
-        .background(.quaternary, in: .circle)
-        .frame(width: 44, height: 44)
-        .contentShape(.rect)
+    #if os(macOS)
+    // A Mac glass button takes the accent color; the close button stays neutral, like a Mac sheet's own.
+    Button(role: .close, action: action) {
+      Label("Close", systemImage: "xmark")
+        .labelStyle(.iconOnly)
+        .font(.body.weight(.semibold))
+        .foregroundStyle(.primary)
+        .frame(width: 30, height: 30)
+        .background(.regularMaterial, in: .circle)
+        .contentShape(.circle)
     }
-    .buttonStyle(.plain)
-    .keyboardShortcut(.cancelAction)
-    .accessibilityLabel("Close")
+      .buttonStyle(.plain)
+      .keyboardShortcut(.cancelAction)
+    #else
+    Button(role: .close, action: action) {
+      Label("Close", systemImage: "xmark")
+        .labelStyle(.iconOnly)
+        .font(.body.weight(.semibold))
+        .frame(width: 22, height: 22)
+    }
+      .buttonStyle(.glass)
+      .buttonBorderShape(.circle)
+      .controlSize(.large)
+      .keyboardShortcut(.cancelAction)
+    #endif
   }
 }

@@ -1,9 +1,13 @@
 import SwiftUI
 
-/// The top of Home when the user watches stocks but hasn't added anything they own yet.
+/// The top of Home before the user owns anything: the same navy card whether they skipped the intro or already watch
+/// a few stocks, so Home always starts the same way.
 struct FirstPositionCard: View {
   var greeting: String
   var stats: [HeroStat]
+  var title: LocalizedStringKey = "Add your first stock to your portfolio"
+  var message: LocalizedStringKey = "Enter the shares you own and Dippy tracks your value, returns, and dividends."
+  var buttonTitle: LocalizedStringKey = "Add to Portfolio"
   var addPosition: () -> Void
   var importPortfolio: () -> Void
 
@@ -14,10 +18,10 @@ struct FirstPositionCard: View {
           Text(greeting)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white.opacity(0.8))
-          Text("Add your first stock to your portfolio")
+          Text(title)
             .font(.title2.bold())
             .fixedSize(horizontal: false, vertical: true)
-          Text("Enter the shares you own and Dippy tracks your value, returns, and dividends.")
+          Text(message)
             .font(.subheadline)
             .foregroundStyle(.white.opacity(0.8))
             .fixedSize(horizontal: false, vertical: true)
@@ -29,7 +33,7 @@ struct FirstPositionCard: View {
       }
 
       Button(action: addPosition) {
-        Label("Add to Portfolio", systemImage: "plus")
+        Label(buttonTitle, systemImage: "plus")
           .font(.headline)
           .frame(maxWidth: .infinity)
           .padding(.vertical, 6)
@@ -47,12 +51,14 @@ struct FirstPositionCard: View {
       .foregroundStyle(.white.opacity(0.85))
       .padding(.top, -6)
 
-      HStack(spacing: 10) {
-        ForEach(stats) { stat in
-          HeroStatTile(stat: stat)
+      if !stats.isEmpty {
+        HStack(spacing: 10) {
+          ForEach(stats) { stat in
+            HeroStatTile(stat: stat)
+          }
         }
+        .fixedSize(horizontal: false, vertical: true)
       }
-      .fixedSize(horizontal: false, vertical: true)
     }
     .padding(20)
     .heroCardStyle()

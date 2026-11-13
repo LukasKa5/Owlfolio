@@ -89,7 +89,7 @@ struct ZoneEditorChart: View {
       let frame: CGRect = geometry[plotFrame]
       let yLower: CGFloat = clampY((proxy.position(forY: lower) ?? 0) + frame.minY, frame: frame)
       let yUpper: CGFloat = clampY((proxy.position(forY: upperValue) ?? 0) + frame.minY, frame: frame)
-      let handleX: CGFloat = frame.maxX - 52
+      let handleX: CGFloat = frame.maxX - 58
       ZStack {
         if let dip = values.indices.dropLast().min(by: { values[$0] < values[$1] }),
            let position = proxy.position(for: (x: dip, y: values[dip])) {
@@ -101,11 +101,11 @@ struct ZoneEditorChart: View {
         if upper != nil {
           bandDragArea(proxy: proxy, frame: frame, yLower: yLower, yUpper: yUpper)
         }
-        handle(label: upper == nil ? format(lower) : "Low \(format(lower))")
+        handle(label: format(lower))
           .position(x: handleX, y: yLower)
           .gesture(handleDrag(proxy: proxy, frame: frame, isUpper: false))
         if upper != nil {
-          handle(label: "High \(format(upperValue))")
+          handle(label: format(upperValue))
             .position(x: handleX, y: yUpper)
             .gesture(handleDrag(proxy: proxy, frame: frame, isUpper: true))
         }
@@ -119,6 +119,14 @@ struct ZoneEditorChart: View {
 
   private func price(atY y: CGFloat, proxy: ChartProxy, frame: CGRect) -> Double? {
     proxy.value(atY: y - frame.minY, as: Double.self)
+  }
+
+  /// When a drag ends, the chart fits the prices and the zone again: it grows for a zone far away and shrinks back
+  /// once the zone moves closer, so it's never left zoomed out.
+  private func fitToZone() {
+    let fitted = initialDomain
+    guard fitted != currentDomain else { return }
+    withAnimation(.smooth(duration: 0.4)) { domain = fitted }
   }
 
   /// Widens the chart when a zone gets close to its top or bottom edge.
@@ -144,7 +152,7 @@ struct ZoneEditorChart: View {
           lower = max(minimumPrice, round(upper == nil ? value : min(value, upperValue - minimumGap)))
         }
       }
-      .onEnded { _ in makeRoom(for: lower...max(lower, upperValue)) }
+      .onEnded { _ in fitToZone() }
   }
 
   /// Dragging the middle of the band moves the whole zone.
@@ -170,20 +178,22 @@ struct ZoneEditorChart: View {
           }
           .onEnded { _ in
             dragStart = nil
-            makeRoom(for: lower...max(lower, upperValue))
+            fitToZone()
           }
       )
   }
 
   private func handle(label: String) -> some View {
     Text(label)
-      .font(.caption2.bold().monospacedDigit())
-      .foregroundStyle(.white)
-      .padding(.horizontal, 8)
+      .font(.caption.bold().monospacedDigit())
+      .lineLimit(1)
+      .fixedSize()
+      .foregroundStyle(Palette.onTint)
+      .padding(.horizontal, 9)
       .padding(.vertical, 5)
       .background(tint, in: .capsule)
       .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
-      .frame(width: 104, height: 34)
+      .frame(minWidth: 104, minHeight: 34)
       .contentShape(.rect)
       .accessibilityHidden(true)
   }

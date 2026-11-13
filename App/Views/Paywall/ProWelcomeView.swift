@@ -75,10 +75,10 @@ struct ProWelcomeView: View {
           .opacity(titleIn ? 1 : 0)
           .offset(y: titleIn ? 0 : 12)
 
-          // One last thing, and the only one: sign in so the portfolio follows them to every device.
+          // One last thing: everything already syncs through iCloud; signing in only makes it personal.
           VStack(spacing: 14) {
             if account.account == nil {
-              Text("Sign in, and your stocks, plans and alerts are on your iPhone, iPad, Mac and Apple Watch.")
+              Text("Pro and your stocks are already on every device with your Apple Account. Sign in to make Owlfolio yours, with your name.")
                 .font(.body)
                 .foregroundStyle(.white.opacity(0.85))
                 .multilineTextAlignment(.center)
@@ -91,7 +91,7 @@ struct ProWelcomeView: View {
                 .contentShape(.rect)
                 .buttonStyle(.plain)
             } else {
-              Label("You're signed in, so Pro and your stocks are on every device.", systemImage: "checkmark.icloud.fill")
+              Label("Pro and your stocks are on every device with your Apple Account.", systemImage: "checkmark.icloud.fill")
                 .font(.body.weight(.medium))
                 .foregroundStyle(.white.opacity(0.85))
                 .multilineTextAlignment(.center)

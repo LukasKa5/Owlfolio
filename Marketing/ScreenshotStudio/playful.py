@@ -314,7 +314,8 @@ def playful(raw_dir):
         return story.title(i, text, top, size)
 
     def subline(i, text, y, size=60):
-        ImageDraw.Draw(canvas).text((gx(i, W / 2), y), text, font=C.font(C.ROUNDED, size, "Semibold"), fill=WHITE, anchor="ma")
+        ImageDraw.Draw(canvas).text((gx(i, W / 2), y), text, font=C.font(C.ROUNDED, size, "Semibold"), fill=WHITE, anchor="ma",
+                                    align="center", spacing=round(size * 0.22))
 
     def phone(screen, height, angle):
         plain = K.phone(screen, height)
@@ -347,9 +348,9 @@ def playful(raw_dir):
     for lx, y, size in spots:
         C.glowing_eyes(canvas, gx(5, lx), y, size, look=rng.uniform(-0.6, 0.6))
 
-    # 1 · Hi, I'm Dippy: a magnifier right over the Dippy on his chart, and in it he waves.
-    end = headline(0, "Hi, I'm *Dippy.*", 210, 190)
-    subline(0, "Your stock-watching owl.", end + 6, 88)
+    # 1 · What the app does, in one line: never miss a dip. A magnifier right over the Dippy on his chart.
+    end = headline(0, "Track your portfolio\n*with Dippy.*", 190, 176)
+    subline(0, "He alerts you the moment\nyour stocks hit your price.", end + 40, 70)
     home = get("iphone-home")
     bezel = C.Bezel("iphone-18-pro-max")
     device, k = bezel.device(home, 1700)
@@ -363,12 +364,12 @@ def playful(raw_dir):
     lx_ = pad + left_b * k + spot[0] * sx
     ly_ = pad + top_b * k + spot[1] * sx
     C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
-    put(K.rotated(layer, -3), gx(0, W / 2), 1700)
+    put(K.rotated(layer, -3), gx(0, W / 2), 1780)
 
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
     # it, one wing running on into image 3.
     headline(1, "Tell me where\nyou'd *buy.*")
-    lifted(1, get("iphone-plan"), (60, 1549, 1260, 2761), 72, 1.1, 4, (400, 1800))
+    lifted(1, get("iphone-plan"), (60, 1756, 1260, 2800), 72, 1.1, 4, (400, 1800))
 
     # 3 · It dipped: the lock screen, its alert lifted out toward you, Dippy sitting on top of it.
     end = headline(2, "It dipped!\nI'll *alert* you.")
@@ -386,9 +387,10 @@ def playful(raw_dir):
     # gap included, and the strip that falls in the gap is simply hidden, so on the store page he keeps his true
     # shape instead of looking stretched.
     gap = 66
-    straddler = K.rotated(owl("look-left", 760), 10)
+    straddler = K.rotated(owl("look-left", 760), 22)
     seam = gx(2, 0)
-    left = round(seam + gap / 2 - straddler.width / 2)
+    # Most of him in image 2, leaning in toward the buy zone; his back and tail run on into image 3.
+    left = round(seam - straddler.width * 0.66)
     split = seam - left
     canvas.alpha_composite(straddler.crop((0, 0, split, straddler.height)), (left, 1120))
     canvas.alpha_composite(straddler.crop((split + gap, 0, straddler.width, straddler.height)), (seam, 1120))
@@ -406,7 +408,7 @@ def playful(raw_dir):
     peek = K.rotated(owl("blush", 740), -16)
     canvas.alpha_composite(peek, (round(gx(4, 950) - peek.width / 2), 1160))
     lifted(4, get("iphone-matchup"), (60, 408, 1260, 1926), 84, 1.08, 4, (500, 1840))
-    speech(canvas, "We are!\n+41.6 points.", gx(4, 780), 820, (gx(4, 1010), 1220), max_width=400)
+    speech(canvas, "We are!\n+41.4 points.", gx(4, 780), 820, (gx(4, 1010), 1220), max_width=400)
 
     # 6 · The crowd: the investors card lifted out, large; the rest of the screen as it is.
     headline(5, "Is the crowd\n*scared or greedy?*", size=160)

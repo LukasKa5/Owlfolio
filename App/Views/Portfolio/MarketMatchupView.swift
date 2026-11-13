@@ -41,7 +41,6 @@ struct MarketMatchupView: View {
       VStack(alignment: .leading, spacing: 28) {
         if let matchup {
           verdict(active)
-          periods(matchup)
           if let active {
             growth(active, window: active.window(period))
           }
@@ -169,50 +168,6 @@ struct MarketMatchupView: View {
     .padding(12)
     .background(.white.opacity(0.08), in: .rect(cornerRadius: 14, style: .continuous))
     .accessibilityElement(children: .combine)
-  }
-
-  // MARK: Every period
-
-  private func periods(_ matchup: MarketMatchup) -> some View {
-    VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "Every Period", subtitle: "Your return, the market's, and the gap")
-      VStack(spacing: 0) {
-        HStack {
-          Text("Period").frame(maxWidth: .infinity, alignment: .leading)
-          Text("You").frame(width: 72, alignment: .trailing)
-          Text(shortName).lineLimit(1).frame(width: 72, alignment: .trailing)
-          Text("Gap").frame(width: 72, alignment: .trailing)
-        }
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .accessibilityHidden(true)
-        ForEach(MarketMatchup.Span.allCases.filter(matchup.isAvailable)) { span in
-          let result = matchup.returns(span)
-          let gap = result.you - result.market
-          Divider().padding(.leading, 16)
-          HStack {
-            Text(span.longTitle).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
-            Text(result.you, format: signed).frame(width: 72, alignment: .trailing)
-            Text(result.market, format: signed).frame(width: 72, alignment: .trailing)
-            Text(gap, format: signed)
-              .fontWeight(.bold)
-              .foregroundStyle(gap >= 0 ? Palette.gain : Palette.loss)
-              .frame(width: 72, alignment: .trailing)
-          }
-          .font(.subheadline.monospacedDigit())
-          .lineLimit(1)
-          .dipwiseScale(0.7)
-          .padding(.horizontal, 16)
-          .padding(.vertical, 12)
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(span.longTitle)
-          .accessibilityValue("You \(result.you.formatted(signed)), \(shortName) \(result.market.formatted(signed)), gap \(gap.formatted(signed))")
-        }
-      }
-      .cardStyle()
-    }
   }
 
   // MARK: €10,000

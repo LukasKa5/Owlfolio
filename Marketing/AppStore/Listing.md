@@ -10,10 +10,10 @@ Buy the Dip, Track Your Stocks
 
 The subtitle counts for search, so it carries the words people type ("buy the dip", "track", "stocks"). "No login · No ads · Any broker" still says it, in the last screenshot and the promotional text.
 
-## Keywords (95/100)
-portfolio,watchlist,dividend,rsi,invest,market,etf,xetra,signal,widget,zone,crash,notify,shares
+## Keywords (100/100)
+alarm,tracker,portfolio,watchlist,dividend,invest,market,etf,signal,widget,zone,notify,shares,target
 
-Words already in the name and subtitle (stock, price, alerts, buy, dip, track, stocks) are indexed automatically, so they aren't repeated here. "Stock alert" and "stock tracker" are among the most searched finance phrases, which is why they lead the name.
+Words already in the name and subtitle (stock, price, alerts, buy, dip, track, stocks) are indexed automatically, so they aren't repeated here. "alarm" catches people searching for Stock Alarm, the U.S. leader for alerts; "tracker" isn't matched by "Track" in the subtitle. "xetra", "rsi" and "crash" moved out: few U.S. searches. See "Competitors" in `Marketing/StorePlan.md` for why.
 
 ## Promotional text (143/170)
 Buy the dip with a plan. Draw your buy zone and Dippy taps you the second a stock gets there. No login, no ads. Widgets, Apple Watch, optimized for iPhone Duo.
@@ -100,7 +100,7 @@ The app is translated into German, Spanish, French, Italian, Brazilian Portugues
 
 | Language | Name (≤30) | Subtitle (≤30) | Keywords (≤100) |
 |---|---|---|---|
-| German | Owlfolio: Aktien Kursalarm | Kaufzonen, Depot & Widgets | aktien,depot,portfolio,tracker,dividende,börse,etf,watchlist,rsi,signal,kurs,alarm,trader,invest |
+| German | Owlfolio: Aktien Kursalarm | Buy the Dip & Depot-Tracker | portfolio,dividende,börse,etf,watchlist,kurs,alarm,signal,kaufzone,widget,xetra,rsi,sparplan,invest |
 | Spanish | Owlfolio: Alertas de Bolsa | Zonas de compra y cartera | acciones,bolsa,cartera,dividendos,etf,inversión,precio,alerta,rsi,señal,widget,seguimiento,trading |
 | French | Owlfolio : Alertes Bourse | Zones d'achat et portefeuille | actions,bourse,portefeuille,dividende,etf,investir,cours,alerte,rsi,signal,widget,suivi,trading,pea |
 | Italian | Owlfolio: Avvisi di Borsa | Zone di acquisto e portafoglio | azioni,borsa,portafoglio,dividendi,etf,investire,prezzo,avviso,rsi,segnale,widget,trading,titoli |

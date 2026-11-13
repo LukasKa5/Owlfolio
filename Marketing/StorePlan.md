@@ -57,3 +57,22 @@ If you switch:
 - **Easy in every key market.** Two syllables, said the same in English and German, and "Dip" is everyday investor slang in DACH.
 - **Distinctive.** "Owlie" is a common name for owl products and accounts; "Dippy the owl" is not.
 - **Already everywhere.** The intro, the App Store images, the header video, the widgets and the watch all use it; switching would cost consistency for no gain.
+
+
+## Competitors (App Store search, November 13, 2026)
+
+What comes up first today, with ratings counts as a rough size:
+
+| Search | U.S. | Germany |
+|---|---|---|
+| stock alerts | Stock Alarm (7,332), HotStock (in-stock, not stocks), Yahoo Finance (628k), Stock Alert – Realtime Alarms (970) | Stock Alarm (72), Börsenkurse Alarm (331), Investing.com, Yahoo Finanzen |
+| buy the dip | Only trading games, all with almost no ratings | Buy The Dip (235), games |
+| aktien alarm | – | Finanzen.net (87k), TradingView (45k), Börsenkurse Alarm (331) |
+| portfolio tracker | My Stocks (7.4k), Yahoo, Snowball, Delta | Parqet (8.7k), getquin (8.2k), Finanzfluss Copilot (3.8k) |
+
+What it means:
+- **Alerts are winnable, portfolio tracking isn't.** The dedicated alert apps are small (hundreds to a few thousand ratings) and look dated; the big names are general finance apps where alerts are buried. Owlfolio leads with alerts in the name in every language.
+- **"Buy the dip" is free.** Only games use it. Owlfolio owns the phrase in the U.S. subtitle and the German one, where investors use the English phrase too.
+- **Don't fight Parqet, getquin and Finanzfluss on "Depot" or "Portfolio Tracker" in Germany.** "Depot-Tracker" sits in the German subtitle as a second door, not the headline.
+- **Name: keep "Owlfolio: Stock Price Alerts".** "Stock Alarm" and "Stock Alert" are the strongest generic titles; ours matches those searches and adds a brand people remember. A rename to something generic would lose the owl, which is what editors and press pick up on.
+- **Featuring:** editors look for a clear idea, real craft, accessibility and the newest Apple tech. Owlfolio's pitch to them: "a calm owl instead of a trading app", iPhone Duo Desk Mode, Live Activities, widgets on every device, and full VoiceOver and Dynamic Type support. Apply through the App Store's "Get Featured" form 6–8 weeks before launch.

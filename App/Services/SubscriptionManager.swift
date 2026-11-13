@@ -1,6 +1,11 @@
 import Foundation
 import Observation
 import StoreKit
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 /// Tracks Dipwise Pro entitlement through StoreKit 2.
 @MainActor
@@ -42,8 +47,19 @@ final class SubscriptionManager {
     NotificationCenter.default.addObserver(forName: .accountDidSignIn, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { Task { await self?.restoreQuietly() } }
     }
+    // Back in the app: check again, so a renewal, a refund, an expiry or a purchase on another device of the same
+    // Apple Account shows at once instead of on the next launch.
+    #if canImport(UIKit)
+    let becameActive = UIApplication.didBecomeActiveNotification
+    #else
+    let becameActive = NSApplication.didBecomeActiveNotification
+    #endif
+    NotificationCenter.default.addObserver(forName: becameActive, object: nil, queue: .main) { [weak self] _ in
+      MainActor.assumeIsolated { Task { await self?.refreshEntitlements() } }
+    }
     updatesTask = Task { [weak self] in
       for await update in Transaction.updates {
+        // Purchases made elsewhere, renewals, Ask to Buy approvals and refunds all arrive here.
         if case .verified(let transaction) = update {
           await transaction.finish()
         }
