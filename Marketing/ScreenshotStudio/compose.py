@@ -924,92 +924,121 @@ def smooth_share(t):
     return t * t * (3 - 2 * t)
 
 
-# The header video's skies, so the screenshots can live through its day and night.
-CYCLE_SKIES = [
-    [(0, (18, 78, 112)), (0.45, (32, 114, 144)), (0.78, (70, 168, 168)), (1, (96, 192, 176))],     # day
-    [(0, (26, 38, 78)), (0.4, (96, 74, 120)), (0.7, (222, 130, 108)), (1, (246, 176, 120))],       # dusk
-    [(0, (10, 26, 44)), (0.45, (20, 58, 82)), (0.72, (30, 80, 104)), (1, (10, 28, 44))],           # night
-    [(0, (28, 34, 70)), (0.45, (66, 58, 104)), (0.76, (196, 126, 116)), (1, (236, 168, 136))],     # dawn
-]
-# The land under each sky, tinted the way the header tints it (scale, offset), and the shadow it settles into.
-CYCLE_LAND = [((1.3, 1.6, 1.3), (8, 26, 22)), ((1.25, 1.0, 1.05), (22, 6, 16)), ((1, 1, 1), (0, 0, 0)), ((1.2, 1.0, 1.1), (18, 8, 22))]
-CYCLE_SHADE = [(7, 34, 40), (22, 14, 32), (6, 16, 28), (20, 16, 36)]
+# The header video's own recipe, so the screenshots look like frames of it: its three skies over the full height,
+# blended by how dark it is (dawn uses the dusk sky, as in the video), its five faint lines, its stars, its sun and
+# moon with their glow, its forest in the video's tints, and its soft vignette. Nothing else.
+HEADER_SKIES = {
+    "day": [(0, (18, 78, 112)), (0.45, (32, 114, 144)), (0.78, (70, 168, 168)), (1, (96, 192, 176))],
+    "dusk": [(0, (26, 38, 78)), (0.4, (96, 74, 120)), (0.7, (222, 130, 108)), (1, (246, 176, 120))],
+    "night": [(0, (10, 26, 44)), (0.45, (20, 58, 82)), (0.72, (30, 80, 104)), (1, (10, 28, 44))],
+}
+HEADER_LAND = {"night": ((1, 1, 1), (0, 0, 0)), "dusk": ((1.25, 1.0, 1.05), (22, 6, 16)), "day": ((1.3, 1.6, 1.3), (8, 26, 22))}
+CYCLE_SKIES = [HEADER_SKIES["day"], HEADER_SKIES["dusk"], HEADER_SKIES["night"], HEADER_SKIES["dusk"]]
 
 
-def cycle_weights(phases, width, count):
-    """How much of day, dusk, night and dawn each column shows. `phases` gives each image's moment at its center:
-    0 day, 1 dusk, 2 night, 3 dawn, 4 day again and so on, always increasing, so time runs forward across the set."""
+def cycle_darkness(phases, width, count):
+    """How dark each column is, 0 day to 1 night. `phases` gives each image's moment: 0 day, 1 dusk, 2 night, 3 dawn,
+    4 day again, always increasing. Each image keeps its moment through its middle; the change happens at the seams."""
     import numpy as np
-    x = (np.arange(width) + 0.5) / (width / count)          # in images
+    x = (np.arange(width) + 0.5) / (width / count)
     centers = np.arange(count) + 0.5
-    k = np.clip(np.searchsorted(centers, x) - 1, 0, count - 2) if count > 1 else np.zeros_like(x, dtype=int)
     if count > 1:
-        # Each image keeps its own moment through its middle; the change happens around the seams.
+        k = np.clip(np.searchsorted(centers, x) - 1, 0, count - 2)
         t = np.clip((x - centers[k] - 0.2) / 0.6, 0, 1)
         t = t * t * (3 - 2 * t)
-        phase = np.array(phases)[k] * (1 - t) + np.array(phases)[k + 1] * t
+        phase = np.array(phases, dtype=float)[k] * (1 - t) + np.array(phases, dtype=float)[k + 1] * t
     else:
-        phase = np.full_like(x, phases[0], dtype=float)
+        phase = np.full(width, float(phases[0]))
     q = np.mod(phase, 4)
-    base = np.floor(q).astype(int)
-    f = q - base
-    f = f * f * (3 - 2 * f)
-    weights = np.zeros((width, 4))
-    weights[np.arange(width), base % 4] += 1 - f
-    weights[np.arange(width), (base + 1) % 4] += f
-    return weights
+    return np.interp(q, [0, 1, 2, 3, 4], [0, 0.5, 1, 0.5, 0])
 
 
-def day_and_night(size, count, forest_height, phases, unit):
-    """The ForestStory background living through the header's day and night, image by image, without a seam."""
+def _smooth01(v):
+    import numpy as np
+    v = np.clip(v, 0, 1)
+    return v * v * v * (v * (v * 6 - 15) + 10)
+
+
+def _light(canvas, x, y, r, kind, warmth=0.0):
+    """The header's sun or moon: a disc and its soft glow."""
+    pad = round(r * 6)
+    glow = Image.new("RGBA", (pad * 2, pad * 2), (0, 0, 0, 0))
+    color, reach = ((255, 236, 190, 120), 2.6) if kind == "moon" else ((255, 240, 200, 150), 4.0)
+    if warmth:
+        color = (255, round(240 - 70 * warmth), round(200 - 110 * warmth), color[3])
+    ImageDraw.Draw(glow).ellipse((pad - r * reach, pad - r * reach, pad + r * reach, pad + r * reach), fill=color)
+    canvas.alpha_composite(glow.filter(ImageFilter.GaussianBlur(r * 1.2)), (round(x - pad), round(y - pad)))
+    if kind == "moon":
+        full_moon(canvas, x, y, r)
+    else:
+        disc = (255, 248, 226) if not warmth else (255, round(248 - 60 * warmth), round(226 - 120 * warmth))
+        aa_shapes(canvas, lambda d, k: d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=255), disc)
+
+
+def day_and_night(size, count, forest_height, phases, unit, lights=None):
     import numpy as np
     w1, H = size
     W = w1 * count
-    weights = cycle_weights(phases, W, count)                                    # (W, 4)
-    # Each sky's horizon sits at the treeline, as in the header, not hidden behind the forest at the bottom.
-    horizon = H - forest_height * 0.55
-    def column(stops):
-        g = np.asarray(vertical_gradient((1, round(horizon)), stops).convert("RGB"), dtype=np.float32)[:, 0, :]
-        return np.concatenate([g, np.repeat(g[-1:], H - g.shape[0], axis=0)])
-    skies = np.stack([column(stops) for stops in CYCLE_SKIES])  # (4, H, 3)
-    sky = np.einsum("wk,khc->hwc", weights.astype(np.float32), skies)
+    dark = cycle_darkness(phases, W, count)
+    # In the video the sky's bright horizon sits behind dense trees; the screenshots' forest is taller for its sky, so
+    # each sky is stretched to show above the trees exactly what the video shows above its treeline.
+    stretch = H
+    grads = {name: np.asarray(vertical_gradient((1, stretch), stops).convert("RGB"), dtype=np.float32)[:H, 0, :] for name, stops in HEADER_SKIES.items()}
+    a = np.clip(dark * 2, 0, 1)[None, :, None]
+    b = np.clip(dark * 2 - 1, 0, 1)[None, :, None]
+    day, dusk, night = grads["day"][:, None, :], grads["dusk"][:, None, :], grads["night"][:, None, :]
+    sky = np.where(dark[None, :, None] <= 0.5, day * (1 - a) + dusk * a, dusk * (1 - b) + night * b)
     canvas = Image.fromarray(np.clip(sky, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
     del sky
     lines = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ld = ImageDraw.Draw(lines)
-    for y in range(round(H * 0.06), H, round(130 * unit)):
-        ld.line([(0, y), (W, y)], fill=(160, 210, 230, 14), width=max(1, round(2 * unit)))
+    for i in range(1, 6):
+        ld.line([(0, H * 0.12 * i), (W, H * 0.12 * i)], fill=(160, 210, 230, 16), width=max(1, round(2 * unit)))
     canvas.alpha_composite(lines)
-    # Stars come out with the dark and stay faint through the twilights.
-    rng = random.Random(19)
+    # Stars, only once it's properly dark, as in the video, a few of them with a sparkle.
+    rng = random.Random(5)
     stars = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(stars)
-    for _ in range(count * 40):
-        x, y = rng.uniform(0, W), rng.uniform(0, H * 0.62)
-        r = rng.choice([2.0, 2.8, 3.6]) * unit
+    for _ in range(count * 34):
+        x, y = rng.uniform(0, W), rng.uniform(H * 0.01, H * 0.5)
+        r = rng.choice([1.6, 2.2, 3.0]) * unit * 1.5
         sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, rng.randint(60, 170)))
-    darkness = weights[:, 2] + 0.4 * weights[:, 1] + 0.3 * weights[:, 3]
-    star_alpha = np.asarray(stars.getchannel("A"), dtype=np.float32) * darkness[None, :]
-    stars.putalpha(Image.fromarray(star_alpha.astype(np.uint8), "L"))
+    for _ in range(count * 4):
+        x, y, r = rng.uniform(0, W), rng.uniform(H * 0.02, H * 0.36), rng.uniform(3.4, 4.6) * unit
+        sd.ellipse((x - r * 1.8, y - r * 1.8, x + r * 1.8, y + r * 1.8), fill=(255, 255, 255, 40))
+        sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255))
+    level = _smooth01((dark - 0.6) / 0.35)
+    stars.putalpha(Image.fromarray((np.asarray(stars.getchannel("A"), dtype=np.float32) * level[None, :]).astype(np.uint8), "L"))
     canvas.alpha_composite(stars)
-    # The land, tinted for each moment and blended the same way as the sky.
+    # The sun and the moon, behind the trees. A low sun sits in every dusk and dawn, as in the video.
+    for i, ph in enumerate(phases):
+        q = ph % 4
+        if abs(q - 1) < 0.01:
+            _light(canvas, w1 * i + w1 * 0.2, H * 0.6, 80 * unit, "sun", warmth=1)
+        elif abs(q - 3) < 0.01:
+            _light(canvas, w1 * i + w1 * 0.8, H * 0.6, 80 * unit, "sun", warmth=1)
+    for i, kind, x, y, r in lights or []:
+        _light(canvas, w1 * i + x * unit, y * unit, r * unit, kind)
+    # The forest in the video's tints, blended the same way.
+    # The video's forest at the video's proportions: drawn over the full height, big firs up the sides.
+    forest_height = H
     land = forest((W, forest_height), -10 ** 9, moon=False, drop=0.1, sky=False)
     rgb = np.asarray(land.convert("RGB"), dtype=np.float32)
     alpha = land.getchannel("A")
-    out = np.zeros_like(rgb)
-    for k, (scale, offset) in enumerate(CYCLE_LAND):
-        tinted = np.clip(rgb * np.array(scale, dtype=np.float32) + np.array(offset, dtype=np.float32), 0, 255)
-        out += tinted * weights[None, :, k, None].astype(np.float32)
-    land = Image.fromarray(out.astype(np.uint8), "RGB").convert("RGBA")
+    tint = {n: np.clip(rgb * np.array(s_, dtype=np.float32) + np.array(o, dtype=np.float32), 0, 255) for n, (s_, o) in HEADER_LAND.items()}
+    a2, b2 = a[0][None], b[0][None]
+    mixed = np.where(dark[None, :, None] <= 0.5, tint["day"] * (1 - a2) + tint["dusk"] * a2, tint["dusk"] * (1 - b2) + tint["night"] * b2)
+    land = Image.fromarray(mixed.astype(np.uint8), "RGB").convert("RGBA")
     land.putalpha(alpha)
     canvas.alpha_composite(land, (0, H - forest_height))
-    settle = Image.new("L", (1, forest_height))
-    for y in range(forest_height):
-        settle.putpixel((0, y), round(235 * smooth_share(y / forest_height)))
-    shade_rgb = np.einsum("wk,kc->wc", weights, np.array(CYCLE_SHADE, dtype=np.float64))
-    shade = Image.fromarray(np.repeat(shade_rgb[None, :, :], forest_height, axis=0).astype(np.uint8), "RGB").convert("RGBA")
-    shade.putalpha(settle.resize((W, forest_height)))
-    canvas.alpha_composite(shade, (0, H - forest_height))
+    # The video's soft vignette, image by image, a little deeper at night.
+    shade = Image.new("L", (64, 36), 0)
+    ImageDraw.Draw(shade).ellipse((-14, -10, 78, 46), fill=255)
+    shade = shade.filter(ImageFilter.GaussianBlur(7)).resize((w1, H), Image.BICUBIC).point(lambda v: 255 - v)
+    tile = np.tile(np.asarray(shade, dtype=np.float32), (1, count))
+    vignette = Image.new("RGBA", (W, H), (4, 10, 20, 0))
+    vignette.putalpha(Image.fromarray((tile * (0.25 + 0.25 * dark)[None, :]).astype(np.uint8), "L"))
+    canvas.alpha_composite(vignette)
     return canvas
 
 
@@ -1018,12 +1047,12 @@ class ForestStory:
     stars, and Dippy's forest running along the bottom of every image without a break, so the screenshots, the
     header, and the search results read as one place as people swipe."""
 
-    def __init__(self, size, count, forest_height, phases=None):
+    def __init__(self, size, count, forest_height, phases=None, lights=None):
         self.W, self.H = size
         self.unit = self.W / 1320
         W, H = self.W * count, self.H
         if phases:
-            self.canvas = day_and_night(size, count, forest_height, phases, self.unit)
+            self.canvas = day_and_night(size, count, forest_height, phases, self.unit, lights)
             self.count = count
             return
         canvas = vertical_gradient((W, H), [(0, NIGHT_TOP), (0.5, NIGHT_MIDDLE), (0.78, (17, 36, 61)), (1, (10, 20, 36))])
