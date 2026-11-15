@@ -72,7 +72,9 @@ struct OnboardingView: View {
 
   var body: some View {
     ZStack {
-      IntroBackdrop()
+      // The day moves on with every step, as on the App Store page: sunrise at the welcome, the moon at the end.
+      IntroBackdrop(progress: Double(steps.firstIndex(of: page) ?? steps.count - 1) / Double(max(steps.count - 1, 1)))
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.9), value: page)
       VStack(spacing: 0) {
         topBar
           .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }

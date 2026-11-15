@@ -306,10 +306,12 @@ def playful(raw_dir):
     # One real November day, as seen looking south: sunrise in the east (left), the low sun across the southern sky,
     # golden hour, the full moon rising in the east as the day ends (the Flock), then the moon climbing through the
     # night to "Sleep well". One body in each sky, always at least partly in view.
+    # The sun steps evenly across the day, the same distance from image to image, on a low winter arc; then the full
+    # moon does the same through the night. Each sits in the open sky between the headline and the phone.
     story = C.ForestStory((W, H), COUNT, FOREST, moments=[
-        (0.38, "sun", 130, 1560), (0.06, "sun", 300, 790), (0.0, "sun", 1090, 770), (0.04, "sun", 1215, 920),
-        (0.26, "sun", 1250, 1060), (0.58, "moon", 150, 1480), (0.82, "moon", 225, 1040), (1.0, "moon", 430, 760),
-        (1.0, "moon", 1170, 930)])
+        (0.38, "sun", 130, 1250), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
+        (0.3, "sun", 1190, 1250), (0.58, "moon", 130, 1250), (0.82, "moon", 460, 960), (1.0, "moon", 860, 900),
+        (1.0, "moon", 1190, 1000)])
     canvas = story.canvas
     gx = lambda i, local: W * i + local
     owl = lambda pose, h: K.owl(raw_dir, pose, h)
@@ -358,7 +360,6 @@ def playful(raw_dir):
 
     # 1 · What the app does, in one line: never miss a dip. A magnifier right over the Dippy on his chart.
     end = headline(0, "Track your portfolio\n*with Dippy.*", 190, 176)
-    subline(0, "He alerts you the moment\nyour stocks hit your price.", end + 40, 70)
     home = get("iphone-home")
     bezel = C.Bezel("iphone-18-pro-max")
     device, k = bezel.device(home, 1700)

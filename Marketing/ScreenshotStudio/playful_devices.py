@@ -97,13 +97,12 @@ class Set:
 def ipad(raw_dir):
     raw = C.Raw(raw_dir)
     s = Set(raw_dir, (2064, 2752), 6, 1400, sky_top=0.4, moments=[
-            (0.38, "sun", 0.12), (0.06, "sun", 0.33), (0.0, "sun", 0.55), (0.24, "sun", 0.85), (0.6, "moon", 0.15), (1.0, "moon", 0.45)])
+            (0.38, "sun", 0.12), (0.06, "sun", 0.37), (0.0, "sun", 0.63), (0.24, "sun", 0.88), (0.6, "moon", 0.2), (1.0, "moon", 0.5)])
     W, H, u = s.W, s.H, s.u
     tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
 
     # 1 · What the app does, the same promise as on iPhone; Dippy waving from the top of his iPad.
     end = s.headline(0, "Track your portfolio\n*with Dippy.*", 170, 190)
-    s.subline(0, "He alerts you the moment your\nstocks hit your price, big on iPad.", end + 36, 80)
     device = tablet("ipad-home", 1620)
     center = (s.gx(0, W / 2), 1860)
     s.put(K.rotated(device, -3), *center)
@@ -179,8 +178,8 @@ def mac_window(raw_dir, name, width, lift=None, scale=1.14, radius=46):
 
 def mac(raw_dir):
     raw = Path(raw_dir)
-    s = Set(raw_dir, (2880, 1800), 7, 760, moments=[
-            (0.38, "sun", 0.12), (0.05, "sun", 0.4), (0.2, "sun", 0.82), (0.58, "moon", 0.1), (0.8, "moon", 0.28), (1.0, "moon", 0.45), (1.0, "moon", 0.65)])
+    s = Set(raw_dir, (2880, 1800), 7, 760, sky_top=0.4, moments=[
+            (0.38, "sun", 0.15), (0.05, "sun", 0.5), (0.2, "sun", 0.85), (0.58, "moon", 0.12), (0.8, "moon", 0.37), (1.0, "moon", 0.62), (1.0, "moon", 0.87)])
     W, H = s.W, s.H
     TOP = 480
 
@@ -259,7 +258,7 @@ def mac(raw_dir):
 def duo(raw_dir):
     raw = C.Raw(raw_dir)
     s = Set(raw_dir, (2007, 2853), 7, 1500, sky_top=0.4, moments=[
-            (0.38, "sun", 0.12), (0.05, "sun", 0.35), (0.0, "sun", 0.55), (0.24, "sun", 0.85), (0.58, "moon", 0.1), (0.85, "moon", 0.32), (1.0, "moon", 0.55)])
+            (0.38, "sun", 0.12), (0.05, "sun", 0.37), (0.0, "sun", 0.63), (0.24, "sun", 0.88), (0.58, "moon", 0.15), (0.85, "moon", 0.5), (1.0, "moon", 0.85)])
     W, H = s.W, s.H
     inner = lambda name, height: C.Bezel("iphone-duo-inner-portrait").device(raw(name), round(height))[0]
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]
