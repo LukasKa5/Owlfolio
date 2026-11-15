@@ -24,13 +24,13 @@ import playful as P
 class Set:
     """One device's set on a single wide canvas, with the helpers every image uses."""
 
-    def __init__(self, raw_dir, size, count, forest):
+    def __init__(self, raw_dir, size, count, forest, phases=None):
         self.raw_dir = raw_dir
         self.W, self.H = size
         self.u = min(self.W / 1320, self.H / 2868 * 1.0) if self.H > self.W else self.H / 1800
         self.count = count
         self.forest_height = forest
-        self.story = C.ForestStory(size, count, forest)
+        self.story = C.ForestStory(size, count, forest, phases=phases)
         self.canvas = self.story.canvas
         self.land = C.forest((self.W * count, forest), -10 ** 9, moon=False, drop=0.1, sky=False)
 
@@ -96,7 +96,7 @@ class Set:
 
 def ipad(raw_dir):
     raw = C.Raw(raw_dir)
-    s = Set(raw_dir, (2064, 2752), 6, 1400)
+    s = Set(raw_dir, (2064, 2752), 6, 1400, phases=[0, 1, 2, 3, 4, 6])
     W, H, u = s.W, s.H, s.u
     tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
 
@@ -178,7 +178,7 @@ def mac_window(raw_dir, name, width, lift=None, scale=1.14, radius=46):
 
 def mac(raw_dir):
     raw = Path(raw_dir)
-    s = Set(raw_dir, (2880, 1800), 7, 760)
+    s = Set(raw_dir, (2880, 1800), 7, 760, phases=[0, 1, 2, 2, 3, 4, 6])
     W, H = s.W, s.H
     TOP = 480
 
@@ -257,7 +257,7 @@ def mac(raw_dir):
 
 def duo(raw_dir):
     raw = C.Raw(raw_dir)
-    s = Set(raw_dir, (2007, 2853), 7, 1500)
+    s = Set(raw_dir, (2007, 2853), 7, 1500, phases=[0, 0.5, 1, 1.5, 2, 4, 6])
     W, H = s.W, s.H
     inner = lambda name, height: C.Bezel("iphone-duo-inner-portrait").device(raw(name), round(height))[0]
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]

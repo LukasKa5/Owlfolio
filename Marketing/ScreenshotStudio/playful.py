@@ -301,7 +301,9 @@ def realistic_home(raw):
 
 def playful(raw_dir):
     get, raw = K.screens(raw_dir)
-    story = C.ForestStory((W, H), COUNT, FOREST)
+    # Several days and nights across the set, like the header: day, dusk, night, dawn, day, then night for the Flock's
+    # glowing eyes, dawn, day, and night again for "Sleep well".
+    story = C.ForestStory((W, H), COUNT, FOREST, phases=[0, 1, 2, 3, 4, 6, 7, 8, 10])
     canvas = story.canvas
     gx = lambda i, local: W * i + local
     owl = lambda pose, h: K.owl(raw_dir, pose, h)
