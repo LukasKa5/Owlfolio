@@ -24,13 +24,13 @@ import playful as P
 class Set:
     """One device's set on a single wide canvas, with the helpers every image uses."""
 
-    def __init__(self, raw_dir, size, count, forest, phases=None, lights=None, sky_top=0.25):
+    def __init__(self, raw_dir, size, count, forest, phases=None, lights=None, sky_top=0.25, moments=None):
         self.raw_dir = raw_dir
         self.W, self.H = size
         self.u = min(self.W / 1320, self.H / 2868 * 1.0) if self.H > self.W else self.H / 1800
         self.count = count
         self.forest_height = forest
-        self.story = C.ForestStory(size, count, forest, phases=phases, lights=lights, sky_top=sky_top)
+        self.story = C.ForestStory(size, count, forest, phases=phases, lights=lights, sky_top=sky_top, moments=moments)
         self.canvas = self.story.canvas
         self.land = C.forest((self.W * count, forest), -10 ** 9, moon=False, drop=0.1, sky=False)
 
@@ -96,8 +96,8 @@ class Set:
 
 def ipad(raw_dir):
     raw = C.Raw(raw_dir)
-    s = Set(raw_dir, (2064, 2752), 6, 1400, phases=[3, 4, 4, 5, 6, 6],
-            lights=[[("sun", 0.08), ("moon", 0.97)], [("sun", 0.25)], [("sun", 0.55)], [("sun", 0.95), ("moon", 0.05)], [("moon", 0.35)], [("moon", 0.2)]], sky_top=0.4)
+    s = Set(raw_dir, (2064, 2752), 6, 1400, sky_top=0.4, moments=[
+            (0.38, "sun", 0.12), (0.06, "sun", 0.33), (0.0, "sun", 0.55), (0.24, "sun", 0.85), (0.6, "moon", 0.15), (1.0, "moon", 0.45)])
     W, H, u = s.W, s.H, s.u
     tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
 
@@ -179,8 +179,8 @@ def mac_window(raw_dir, name, width, lift=None, scale=1.14, radius=46):
 
 def mac(raw_dir):
     raw = Path(raw_dir)
-    s = Set(raw_dir, (2880, 1800), 7, 760, phases=[3, 4, 4, 6, 7, 8, 10],
-            lights=[[("sun", 0.08), ("moon", 0.97)], [("sun", 0.3)], [("sun", 0.75)], [("moon", 0.45)], [("sun", 0.08), ("moon", 0.97)], [("sun", 0.5)], [("moon", 0.3)]])
+    s = Set(raw_dir, (2880, 1800), 7, 760, moments=[
+            (0.38, "sun", 0.12), (0.05, "sun", 0.4), (0.2, "sun", 0.82), (0.58, "moon", 0.1), (0.8, "moon", 0.28), (1.0, "moon", 0.45), (1.0, "moon", 0.65)])
     W, H = s.W, s.H
     TOP = 480
 
@@ -258,8 +258,8 @@ def mac(raw_dir):
 
 def duo(raw_dir):
     raw = C.Raw(raw_dir)
-    s = Set(raw_dir, (2007, 2853), 7, 1500, phases=[3, 4, 4, 5, 6, 8, 10],
-            lights=[[("sun", 0.08), ("moon", 0.97)], [("sun", 0.3)], [("sun", 0.6)], [("sun", 0.95), ("moon", 0.05)], [("moon", 0.45)], [("sun", 0.5)], [("moon", 0.2)]], sky_top=0.4)
+    s = Set(raw_dir, (2007, 2853), 7, 1500, sky_top=0.4, moments=[
+            (0.38, "sun", 0.12), (0.05, "sun", 0.35), (0.0, "sun", 0.55), (0.24, "sun", 0.85), (0.58, "moon", 0.1), (0.85, "moon", 0.32), (1.0, "moon", 0.55)])
     W, H = s.W, s.H
     inner = lambda name, height: C.Bezel("iphone-duo-inner-portrait").device(raw(name), round(height))[0]
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]

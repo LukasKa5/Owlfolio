@@ -303,13 +303,13 @@ def playful(raw_dir):
     get, raw = K.screens(raw_dir)
     # Several days and nights across the set, like the header: day, dusk, night, dawn, day, then night for the Flock's
     # glowing eyes, dawn, day, and night again for "Sleep well".
-    # One real day and night and the next day, told by the sky: sunrise with the full moon setting opposite, the low
-    # November sun across the southern sky, sunset as the full moon rises, the moon high at midnight for the Flock,
-    # sunrise again, noon, and the moon climbing for "Sleep well".
-    story = C.ForestStory((W, H), COUNT, FOREST, phases=[3, 4, 4, 4, 5, 6, 7, 8, 10], lights=[
-        [("sun", 0.08), ("moon", 0.97)], [("sun", 0.2)], [("sun", 0.36)], [("sun", 0.72)],
-        [("sun", 0.97), ("moon", 0.03)], [("moon", 0.45)], [("sun", 0.08), ("moon", 0.97)], [("sun", 0.5)],
-        [("moon", 0.18)]])
+    # One real November day, as seen looking south: sunrise in the east (left), the low sun across the southern sky,
+    # golden hour, the full moon rising in the east as the day ends (the Flock), then the moon climbing through the
+    # night to "Sleep well". One body in each sky, always at least partly in view.
+    story = C.ForestStory((W, H), COUNT, FOREST, moments=[
+        (0.38, "sun", 130, 1560), (0.06, "sun", 300, 790), (0.0, "sun", 1090, 770), (0.04, "sun", 1215, 920),
+        (0.26, "sun", 1250, 1060), (0.58, "moon", 150, 1480), (0.82, "moon", 225, 1040), (1.0, "moon", 430, 760),
+        (1.0, "moon", 1170, 930)])
     canvas = story.canvas
     gx = lambda i, local: W * i + local
     owl = lambda pose, h: K.owl(raw_dir, pose, h)

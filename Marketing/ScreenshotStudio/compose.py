@@ -1042,15 +1042,93 @@ def day_and_night(size, count, forest_height, phases, unit, lights=None):
     return canvas
 
 
+def story_sky(size, count, forest_height, moments, unit, top=0.25):
+    """One real day across the set, image by image, each image its own clean sky with no light spilling over the seam:
+    `moments` gives each image how dark it is (0 day, 0.5 sunset or sunrise, 1 night) and the one body in its sky,
+    the sun or the full moon, with how far along its arc it is (0 rising in the east, on the left, 1 setting in the
+    west, on the right), as seen looking south from Europe or North America."""
+    import numpy as np
+    w1, H = size
+    W = w1 * count
+    land = forest((W, forest_height), -10 ** 9, moon=False, drop=0.1, sky=False)
+    rgb_all = np.asarray(land.convert("RGB"), dtype=np.float32)
+    alpha_all = np.asarray(land.getchannel("A"))
+    grads = {name: np.asarray(vertical_gradient((1, H), stops).convert("RGB"), dtype=np.float32)[:, 0, :] for name, stops in HEADER_SKIES.items()}
+    # A moment's body is either (body, progress) along the arc, or placed by hand as (body, x, y) in the image's open
+    # sky; hand placements still follow the arc's order: left to right, up to midday or midnight, then down.
+    arc = [m for m in moments if len(m) == 3]
+    lights = []
+    horizon = H - forest_height * 0.38
+    climb = horizon - H * top
+    for m in moments:
+        if len(m) == 3:
+            # Keep it in the open sky beside the device: the arc's height, at the side of the sky it's on.
+            light = list(sky_story(size, forest_height, [[(m[1], m[2])]], top)[0])
+            light[2] = w1 * (0.09 if m[2] < 0.5 else 0.91)
+            lights.append(tuple(light))
+        else:
+            _, body, x, y = m
+            x, y = x * unit, y * unit
+            altitude = max(0.0, (horizon - y) / climb)
+            warmth = 1 - min(1.0, altitude / 0.45) if body == "sun" else 0.0
+            lights.append((0, body, x, y, 0.019 * (w1 + H) * (1.0 if body == "sun" else 0.8), warmth))
+    canvas = Image.new("RGBA", (W, H))
+    for i, moment in enumerate(moments):
+        d = moment[0]
+        if d <= 0.5:
+            column = grads["day"] * (1 - d * 2) + grads["dusk"] * d * 2
+        else:
+            column = grads["dusk"] * (2 - d * 2) + grads["night"] * (d * 2 - 1)
+        tile = Image.fromarray(np.repeat(column[:, None, :], w1, axis=1).clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        lines = Image.new("RGBA", (w1, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(lines)
+        for k in range(1, 6):
+            ld.line([(0, H * 0.12 * k), (w1, H * 0.12 * k)], fill=(160, 210, 230, 16), width=max(1, round(2 * unit)))
+        tile.alpha_composite(lines)
+        level = float(_smooth01((d - 0.5) / 0.4))
+        if level > 0.01:
+            rng = random.Random(40 + i)
+            stars = Image.new("RGBA", (w1, H), (0, 0, 0, 0))
+            sd = ImageDraw.Draw(stars)
+            for _ in range(38):
+                x, y = rng.uniform(0, w1), rng.uniform(H * 0.01, H * 0.55)
+                r = rng.choice([1.6, 2.2, 3.0]) * unit * 1.5
+                sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, round(rng.randint(60, 170) * level)))
+            for _ in range(4):
+                x, y, r = rng.uniform(0, w1), rng.uniform(H * 0.02, H * 0.4), rng.uniform(3.4, 4.6) * unit
+                sd.ellipse((x - r * 1.8, y - r * 1.8, x + r * 1.8, y + r * 1.8), fill=(255, 255, 255, round(40 * level)))
+                sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, round(255 * level)))
+            tile.alpha_composite(stars)
+        _, kind, x, y, r, warmth = lights[i]
+        _light(tile, x, y, r, kind, warmth=warmth)
+        if d <= 0.5:
+            a = d * 2
+            s1, o1 = HEADER_LAND["day"]; s2, o2 = HEADER_LAND["dusk"]
+        else:
+            a = d * 2 - 1
+            s1, o1 = HEADER_LAND["dusk"]; s2, o2 = HEADER_LAND["night"]
+        part = rgb_all[:, w1 * i:w1 * (i + 1)]
+        tinted = np.clip(part * np.array(s1) + np.array(o1), 0, 255) * (1 - a) + np.clip(part * np.array(s2) + np.array(o2), 0, 255) * a
+        piece = Image.fromarray(tinted.astype(np.uint8), "RGB").convert("RGBA")
+        piece.putalpha(Image.fromarray(alpha_all[:, w1 * i:w1 * (i + 1)], "L"))
+        tile.alpha_composite(piece, (0, H - forest_height))
+        canvas.paste(tile, (w1 * i, 0))
+    return canvas
+
+
 class ForestStory:
     """The App Store set drawn on one wide canvas in the header's world: the icon's navy night with its faint lines and
     stars, and Dippy's forest running along the bottom of every image without a break, so the screenshots, the
     header, and the search results read as one place as people swipe."""
 
-    def __init__(self, size, count, forest_height, phases=None, lights=None, sky_top=0.25):
+    def __init__(self, size, count, forest_height, phases=None, lights=None, sky_top=0.25, moments=None):
         self.W, self.H = size
         self.unit = self.W / 1320
         W, H = self.W * count, self.H
+        if moments:
+            self.canvas = story_sky(size, count, forest_height, moments, self.unit, sky_top)
+            self.count = count
+            return
         if phases:
             if lights and isinstance(lights[0], list):
                 lights = sky_story(size, forest_height, lights, sky_top)
