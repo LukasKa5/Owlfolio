@@ -235,7 +235,7 @@ struct SettingsView: View {
           .labelsHidden()
           .multilineTextAlignment(.trailing)
       }
-      Button("Import from Broker or CSV", systemImage: "tray.and.arrow.down") { showsImport = true }
+      Button("Import from Broker", systemImage: "tray.and.arrow.down") { showsImport = true }
     } header: {
       Text("Portfolio")
     } footer: {

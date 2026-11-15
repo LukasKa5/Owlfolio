@@ -78,7 +78,7 @@ struct AddPositionSheet: View {
           }
 
           Section {
-            Button("Import from Broker or CSV", systemImage: "tray.and.arrow.down") { showsImport = true }
+            Button("Import from Broker", systemImage: "tray.and.arrow.down") { showsImport = true }
             Button("Search for Another Stock", systemImage: "magnifyingglass") {
               dismiss()
               searchOther()

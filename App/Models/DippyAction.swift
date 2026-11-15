@@ -81,7 +81,7 @@ enum DippyAction: String, CaseIterable, Identifiable, Codable {
     Dippy's outfits, Dip Journal. addStock: search and add a stock. pro: Dipwise Pro and its price. settingsProfile: \
     sign in, Pro status, Restore Purchases, Manage Subscription, redeem code. settingsAlerts: notifications, early \
     warning distance, big portfolio days, deliver quietly. settingsBrief: daily brief reminder and its time. \
-    settingsPortfolio: currency, cash for buying dips, import from broker or CSV. settingsFlock: sharing with the \
+    settingsPortfolio: currency, cash for buying dips, import from a broker. settingsFlock: sharing with the \
     Flock. settingsAppearance: language and theme. settingsSiri: Siri phrases and Shortcuts. settingsData: export or \
     delete all data. settingsSupport: rate, contact support, privacy policy. none: no place fits.
     """

@@ -56,10 +56,10 @@ struct ImportPortfolioView: View {
           VStack(spacing: 14) {
             LivelyOwl(mood: .calm)
               .frame(width: 64, height: 74)
-            Text("Bring your portfolio in seconds")
+            Text("Add all your stocks at once")
               .font(.title3.bold())
               .multilineTextAlignment(.center)
-            Text("Export your positions or trade history from your broker as a CSV file. Dippy finds the tickers, shares, and average cost for you.")
+            Text("In your broker's app or website, download your positions as a file (usually called CSV). Choose it here, and Dippy adds every stock with its shares and average price.")
               .font(.subheadline)
               .foregroundStyle(Palette.secondaryText)
               .multilineTextAlignment(.center)

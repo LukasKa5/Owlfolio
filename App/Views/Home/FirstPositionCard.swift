@@ -43,7 +43,7 @@ struct FirstPositionCard: View {
       .foregroundStyle(Brand.owlInk)
 
       Button(action: importPortfolio) {
-        Label("Import from Broker or CSV", systemImage: "tray.and.arrow.down")
+        Label("Import from Broker", systemImage: "tray.and.arrow.down")
           .font(.subheadline.weight(.semibold))
           .frame(maxWidth: .infinity)
       }

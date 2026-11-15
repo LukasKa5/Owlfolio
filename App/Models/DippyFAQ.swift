@@ -27,7 +27,7 @@ enum DippyFAQ {
     Settings: Your Profile (sign in with Apple, Google or email, Pro status, Restore Purchases, Manage Subscription, \
     redeem a code, sign out, delete account). Alerts (notifications, early warning at 2, 3 or 5 percent, big \
     portfolio days, deliver quietly). Daily Brief (show it, reminder and time). Portfolio (currency, cash for \
-    buying dips, import from broker or CSV). The Flock (share anonymously or not). Appearance (language, theme). \
+    buying dips, import from a broker). The Flock (share anonymously or not). Appearance (language, theme). \
     Dippy, Siri and Shortcuts. Your Data (export, delete all). Support (rate, contact support, tell a friend). About.
     Other places: widgets (long-press the Home Screen, Edit, Add Widget, search Dipwise), Lock Screen and Live \
     Activities (Follow on Lock Screen on a stock), Apple Watch app and complications, the Mac menu bar, Siri \
@@ -85,7 +85,7 @@ enum DippyFAQ {
     (["live", "live activity", "dynamic island"], String(localized: "Open a stock and tap Follow on Lock Screen, or follow your whole portfolio from the Portfolio screen. It shows on the Lock Screen and in the Dynamic Island."), .portfolio),
     (["siri", "shortcut", "voice"], String(localized: "Ask Siri things like \"How's my portfolio in Owlfolio?\" or \"What's closest to my zone in Owlfolio?\". Settings has a page with every phrase."), .settingsSiri),
     (["portfolio", "shares", "position", "own"], String(localized: "Add the shares you own on any stock and your Portfolio shows your value, return, allocation, dividends and risk. Tap the big card on Home to open it."), .portfolio),
-    (["import", "csv", "broker"], String(localized: "Settings, Portfolio, Import from Broker or CSV reads an export from your broker. Owlfolio never connects to your broker directly."), .settingsPortfolio),
+    (["import", "csv", "broker"], String(localized: "Settings, Portfolio, Import from Broker adds the stocks from a file your broker lets you download. Owlfolio never connects to your broker directly."), .settingsPortfolio),
     (["currency", "euro", "dollar"], String(localized: "Choose your currency in Settings, Portfolio. Totals and dividends are converted with live exchange rates."), .settingsPortfolio),
     (["dividend", "income", "passive"], String(localized: "The Portfolio shows the dividends your stocks pay each year. Pro adds a dividend calendar and the income planner, which shows the year you reach your monthly goal."), .incomePlanner),
     (["earnings", "report", "eps"], String(localized: "Owlfolio doesn't show earnings dates. It sticks to prices, plans and dividends, so check your broker or the company's investor page before a report."), nil),
