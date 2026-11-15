@@ -303,8 +303,13 @@ def playful(raw_dir):
     get, raw = K.screens(raw_dir)
     # Several days and nights across the set, like the header: day, dusk, night, dawn, day, then night for the Flock's
     # glowing eyes, dawn, day, and night again for "Sleep well".
-    story = C.ForestStory((W, H), COUNT, FOREST, phases=[0, 1, 2, 3, 4, 6, 7, 8, 10],
-                          lights=[(0, "sun", 1170, 800, 80), (2, "moon", 190, 800, 64), (5, "moon", 170, 660, 58), (7, "sun", 190, 640, 72)])
+    # One real day and night and the next day, told by the sky: sunrise with the full moon setting opposite, the low
+    # November sun across the southern sky, sunset as the full moon rises, the moon high at midnight for the Flock,
+    # sunrise again, noon, and the moon climbing for "Sleep well".
+    story = C.ForestStory((W, H), COUNT, FOREST, phases=[3, 4, 4, 4, 5, 6, 7, 8, 10], lights=[
+        [("sun", 0.08), ("moon", 0.97)], [("sun", 0.2)], [("sun", 0.36)], [("sun", 0.72)],
+        [("sun", 0.97), ("moon", 0.03)], [("moon", 0.45)], [("sun", 0.08), ("moon", 0.97)], [("sun", 0.5)],
+        [("moon", 0.18)]])
     canvas = story.canvas
     gx = lambda i, local: W * i + local
     owl = lambda pose, h: K.owl(raw_dir, pose, h)
@@ -372,7 +377,7 @@ def playful(raw_dir):
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
     # it, one wing running on into image 3.
     headline(1, "Tell me where\nyou'd *buy.*")
-    lifted(1, get("iphone-plan"), (60, 1756, 1260, 2800), 72, 1.1, 4, (400, 1800))
+    lifted(1, get("iphone-plan"), (60, 1756, 1260, 2800), 72, 1.1, 3, (500, 1800))
 
     # 3 · It dipped: the lock screen, its alert lifted out toward you, Dippy sitting on top of it.
     end = headline(2, "It dipped!\nI'll *alert* you.")
@@ -442,7 +447,6 @@ def playful(raw_dir):
     # 9 · Asleep under the moon, the promises once.
     headline(8, "Sleep well.\n*I'm on watch.*", size=170)
     C.promises_stacked(canvas, gx(8, W / 2), 700, ["No login", "No ads", "Any broker"])
-    C.full_moon(canvas, gx(8, W - 210), 1430, 96)
     sleeper = owl("sleep", 1300)
     top = H - round(sleeper.height * 0.74)
     C.paste_clipped(canvas, sleeper, round(gx(8, W / 2) - sleeper.width / 2), top)

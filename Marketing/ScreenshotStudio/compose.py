@@ -975,15 +975,34 @@ def _light(canvas, x, y, r, kind, warmth=0.0):
         aa_shapes(canvas, lambda d, k: d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=255), disc)
 
 
+def sky_story(size, forest_height, events, top=0.25):
+    """Where the sun and the full moon stand in each image, the way they really move on a November day in Europe or
+    North America, looking south: the sun rises in the east, on the left, climbs low across the southern sky and sets
+    in the west, on the right; the full moon rises opposite it as it sets, crosses the night the same way, and sets
+    as the sun comes up. `events` lists, per image, (body, progress) pairs, progress 0 at rising to 1 at setting."""
+    W, H = size
+    horizon = H - forest_height * 0.38
+    climb = horizon - H * top
+    lights = []
+    for i, bodies in enumerate(events):
+        for body, p in bodies:
+            x = W / 2 - math.cos(math.pi * p) * W * 0.44
+            y = horizon - math.sin(math.pi * p) * climb
+            r = 0.019 * (W + H) * (1.0 if body == "sun" else 0.8)
+            # Low in the sky the sun turns warm, as in the header; the setting moon at dawn is pale.
+            warmth = 1 - min(1.0, math.sin(math.pi * p) / 0.45) if body == "sun" else 0.0
+            lights.append((i, body, x, y, r, warmth))
+    return lights
+
+
 def day_and_night(size, count, forest_height, phases, unit, lights=None):
+    """The header's world, image by image: its skies over the full height, blended by how dark it is, its five faint
+    lines, its stars, the sun and moon where they really are, and its forest in its tints along the bottom."""
     import numpy as np
     w1, H = size
     W = w1 * count
     dark = cycle_darkness(phases, W, count)
-    # In the video the sky's bright horizon sits behind dense trees; the screenshots' forest is taller for its sky, so
-    # each sky is stretched to show above the trees exactly what the video shows above its treeline.
-    stretch = H
-    grads = {name: np.asarray(vertical_gradient((1, stretch), stops).convert("RGB"), dtype=np.float32)[:H, 0, :] for name, stops in HEADER_SKIES.items()}
+    grads = {name: np.asarray(vertical_gradient((1, H), stops).convert("RGB"), dtype=np.float32)[:, 0, :] for name, stops in HEADER_SKIES.items()}
     a = np.clip(dark * 2, 0, 1)[None, :, None]
     b = np.clip(dark * 2 - 1, 0, 1)[None, :, None]
     day, dusk, night = grads["day"][:, None, :], grads["dusk"][:, None, :], grads["night"][:, None, :]
@@ -995,33 +1014,22 @@ def day_and_night(size, count, forest_height, phases, unit, lights=None):
     for i in range(1, 6):
         ld.line([(0, H * 0.12 * i), (W, H * 0.12 * i)], fill=(160, 210, 230, 16), width=max(1, round(2 * unit)))
     canvas.alpha_composite(lines)
-    # Stars, only once it's properly dark, as in the video, a few of them with a sparkle.
     rng = random.Random(5)
     stars = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(stars)
     for _ in range(count * 34):
-        x, y = rng.uniform(0, W), rng.uniform(H * 0.01, H * 0.5)
+        x, y = rng.uniform(0, W), rng.uniform(H * 0.01, H * 0.55)
         r = rng.choice([1.6, 2.2, 3.0]) * unit * 1.5
         sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, rng.randint(60, 170)))
     for _ in range(count * 4):
-        x, y, r = rng.uniform(0, W), rng.uniform(H * 0.02, H * 0.36), rng.uniform(3.4, 4.6) * unit
+        x, y, r = rng.uniform(0, W), rng.uniform(H * 0.02, H * 0.4), rng.uniform(3.4, 4.6) * unit
         sd.ellipse((x - r * 1.8, y - r * 1.8, x + r * 1.8, y + r * 1.8), fill=(255, 255, 255, 40))
         sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255))
-    level = _smooth01((dark - 0.6) / 0.35)
+    level = _smooth01((dark - 0.55) / 0.4)
     stars.putalpha(Image.fromarray((np.asarray(stars.getchannel("A"), dtype=np.float32) * level[None, :]).astype(np.uint8), "L"))
     canvas.alpha_composite(stars)
-    # The sun and the moon, behind the trees. A low sun sits in every dusk and dawn, as in the video.
-    for i, ph in enumerate(phases):
-        q = ph % 4
-        if abs(q - 1) < 0.01:
-            _light(canvas, w1 * i + w1 * 0.2, H * 0.6, 80 * unit, "sun", warmth=1)
-        elif abs(q - 3) < 0.01:
-            _light(canvas, w1 * i + w1 * 0.8, H * 0.6, 80 * unit, "sun", warmth=1)
-    for i, kind, x, y, r in lights or []:
-        _light(canvas, w1 * i + x * unit, y * unit, r * unit, kind)
-    # The forest in the video's tints, blended the same way.
-    # The video's forest at the video's proportions: drawn over the full height, big firs up the sides.
-    forest_height = H
+    for i, kind, x, y, r, warmth in lights or []:
+        _light(canvas, w1 * i + x, y, r, kind, warmth=warmth)
     land = forest((W, forest_height), -10 ** 9, moon=False, drop=0.1, sky=False)
     rgb = np.asarray(land.convert("RGB"), dtype=np.float32)
     alpha = land.getchannel("A")
@@ -1031,14 +1039,6 @@ def day_and_night(size, count, forest_height, phases, unit, lights=None):
     land = Image.fromarray(mixed.astype(np.uint8), "RGB").convert("RGBA")
     land.putalpha(alpha)
     canvas.alpha_composite(land, (0, H - forest_height))
-    # The video's soft vignette, image by image, a little deeper at night.
-    shade = Image.new("L", (64, 36), 0)
-    ImageDraw.Draw(shade).ellipse((-14, -10, 78, 46), fill=255)
-    shade = shade.filter(ImageFilter.GaussianBlur(7)).resize((w1, H), Image.BICUBIC).point(lambda v: 255 - v)
-    tile = np.tile(np.asarray(shade, dtype=np.float32), (1, count))
-    vignette = Image.new("RGBA", (W, H), (4, 10, 20, 0))
-    vignette.putalpha(Image.fromarray((tile * (0.25 + 0.25 * dark)[None, :]).astype(np.uint8), "L"))
-    canvas.alpha_composite(vignette)
     return canvas
 
 
@@ -1047,11 +1047,13 @@ class ForestStory:
     stars, and Dippy's forest running along the bottom of every image without a break, so the screenshots, the
     header, and the search results read as one place as people swipe."""
 
-    def __init__(self, size, count, forest_height, phases=None, lights=None):
+    def __init__(self, size, count, forest_height, phases=None, lights=None, sky_top=0.25):
         self.W, self.H = size
         self.unit = self.W / 1320
         W, H = self.W * count, self.H
         if phases:
+            if lights and isinstance(lights[0], list):
+                lights = sky_story(size, forest_height, lights, sky_top)
             self.canvas = day_and_night(size, count, forest_height, phases, self.unit, lights)
             self.count = count
             return

@@ -2,7 +2,8 @@
 Connect's header video spec (21:9, 3840 x 1646, 30 fps, .mov, no sound).
 
 It follows the sky the way it really works, so every moment leads to the next and nothing ever jumps or stalls:
-  - The sun crosses the sky on one arc, rising behind the firs on the right and setting behind those on the left, at
+  - Looking south, as from Europe or North America: the sun rises behind the firs on the left (east) and sets behind
+    those on the right (west), on one arc at
     an even pace. The sky follows it: day in the icon's teal, a long dusk from the sun nearing the trees until the
     moon is well up, the icon's navy night, and a long dawn around sunrise.
   - The stars come out with the dark and fade with the dawn.
@@ -55,12 +56,12 @@ SKY = [(0.0, 0.0), (2.8, 0.0), (4.3, 0.36), (5.0, 0.48), (7.0, 0.6), (8.8, 1.0),
 # Dippy never sleeps: one blink, and his eyes on whatever is moving in the sky.
 FACES = [
     ("sleep", 1.0, 1.16, 0.05),        # a blink
-    ("look-left", 2.6, 5.0, 0.3),      # the sun going down on the left
-    ("look-right", 5.6, 8.6, 0.3),     # the moon rising on the right
+    ("look-right", 2.6, 5.0, 0.3),     # the sun going down in the west, on the right
+    ("look-left", 5.6, 8.6, 0.3),      # the full moon rising in the east, on the left
     ("look-up", 8.6, 9.8, 0.3),        # the moon reaching the "o"
     ("wink", 10.4, 10.9, 0.1),         # a wink at you, the moon in its letter
-    ("look-left", 12.4, 14.8, 0.3),    # the moon setting on the left
-    ("look-right", 16.6, 19.0, 0.3),   # the sun coming up on the right
+    ("look-right", 12.4, 14.8, 0.3),   # the moon setting in the west, on the right
+    ("look-left", 16.6, 19.0, 0.3),    # the sun coming up in the east, on the left
 ]
 
 
@@ -235,14 +236,14 @@ class Stage:
         W, H = SIZE
         angle = math.pi * p
         # High enough to pass over the line, low enough to stay below iPhone's and iPad's controls at the top.
-        return W / 2 + H * 0.95 * math.cos(angle), H * 1.15 - H * 0.9 * math.sin(angle)
+        return W / 2 - H * 0.95 * math.cos(angle), H * 1.15 - H * 0.9 * math.sin(angle)
 
     def moon_at(self, p):
         """The moon's arc: up from behind the trees on the right, high over the forest, down behind the trees on the
         left, the same arc as the sun's."""
         W, H = SIZE
         angle = math.pi * p
-        return W / 2 + H * 1.25 * math.cos(angle), H * 1.15 - H * 0.88 * math.sin(angle)
+        return W / 2 - H * 1.25 * math.cos(angle), H * 1.15 - H * 0.88 * math.sin(angle)
 
     def mix(self, images, dark):
         if dark <= 0.5:

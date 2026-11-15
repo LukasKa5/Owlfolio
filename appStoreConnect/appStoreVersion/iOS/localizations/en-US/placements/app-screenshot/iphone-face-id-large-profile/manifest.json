@@ -1,7 +1,31 @@
 {
   "placements": [
     {
-      "fileName": "04-alert.png"
+      "fileName": "01.png"
+    },
+    {
+      "fileName": "02.png"
+    },
+    {
+      "fileName": "03.png"
+    },
+    {
+      "fileName": "04.png"
+    },
+    {
+      "fileName": "05.png"
+    },
+    {
+      "fileName": "06.png"
+    },
+    {
+      "fileName": "07.png"
+    },
+    {
+      "fileName": "08.png"
+    },
+    {
+      "fileName": "09.png"
     }
   ]
 }

@@ -24,13 +24,13 @@ import playful as P
 class Set:
     """One device's set on a single wide canvas, with the helpers every image uses."""
 
-    def __init__(self, raw_dir, size, count, forest, phases=None):
+    def __init__(self, raw_dir, size, count, forest, phases=None, lights=None, sky_top=0.25):
         self.raw_dir = raw_dir
         self.W, self.H = size
         self.u = min(self.W / 1320, self.H / 2868 * 1.0) if self.H > self.W else self.H / 1800
         self.count = count
         self.forest_height = forest
-        self.story = C.ForestStory(size, count, forest, phases=phases)
+        self.story = C.ForestStory(size, count, forest, phases=phases, lights=lights, sky_top=sky_top)
         self.canvas = self.story.canvas
         self.land = C.forest((self.W * count, forest), -10 ** 9, moon=False, drop=0.1, sky=False)
 
@@ -84,7 +84,7 @@ class Set:
     def promises_and_sleep(self, i, headline_size, pills_top, owl_height, moon):
         self.headline(i, "Sleep well.\n*I'm on watch.*", 200 * self.u, headline_size)
         C.promises_stacked(self.canvas, self.gx(i, self.W / 2), pills_top, ["No login", "No ads", "Any broker"], unit=self.u)
-        C.full_moon(self.canvas, self.gx(i, moon[0]), moon[1], 96 * self.u)
+        # The moon is the sky's own, where it really stands tonight (see the set's sky story).
         sleeper = self.owl("sleep", owl_height)
         top = self.H - round(sleeper.height * 0.74)
         C.paste_clipped(self.canvas, sleeper, round(self.gx(i, self.W / 2) - sleeper.width / 2), top)
@@ -96,7 +96,8 @@ class Set:
 
 def ipad(raw_dir):
     raw = C.Raw(raw_dir)
-    s = Set(raw_dir, (2064, 2752), 6, 1400, phases=[0, 1, 2, 3, 4, 6])
+    s = Set(raw_dir, (2064, 2752), 6, 1400, phases=[3, 4, 4, 5, 6, 6],
+            lights=[[("sun", 0.08), ("moon", 0.97)], [("sun", 0.25)], [("sun", 0.55)], [("sun", 0.95), ("moon", 0.05)], [("moon", 0.35)], [("moon", 0.2)]], sky_top=0.4)
     W, H, u = s.W, s.H, s.u
     tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
 
@@ -178,7 +179,8 @@ def mac_window(raw_dir, name, width, lift=None, scale=1.14, radius=46):
 
 def mac(raw_dir):
     raw = Path(raw_dir)
-    s = Set(raw_dir, (2880, 1800), 7, 760, phases=[0, 1, 2, 2, 3, 4, 6])
+    s = Set(raw_dir, (2880, 1800), 7, 760, phases=[3, 4, 4, 6, 7, 8, 10],
+            lights=[[("sun", 0.08), ("moon", 0.97)], [("sun", 0.3)], [("sun", 0.75)], [("moon", 0.45)], [("sun", 0.08), ("moon", 0.97)], [("sun", 0.5)], [("moon", 0.3)]])
     W, H = s.W, s.H
     TOP = 480
 
@@ -247,7 +249,6 @@ def mac(raw_dir):
     i = 6
     s.headline(i, "Sleep well. *I'm on watch.*", 120, 140)
     C.promises(s.canvas, s.gx(i, W / 2), 340, ["No login", "No ads", "Any broker"], unit=1.5)
-    C.full_moon(s.canvas, s.gx(i, W - 300), 640, 80)
     sleeper = s.owl("sleep", 1050)
     top = H - round(sleeper.height * 0.68)
     C.paste_clipped(s.canvas, sleeper, round(s.gx(i, W / 2) - sleeper.width / 2), top)
@@ -257,7 +258,8 @@ def mac(raw_dir):
 
 def duo(raw_dir):
     raw = C.Raw(raw_dir)
-    s = Set(raw_dir, (2007, 2853), 7, 1500, phases=[0, 0.5, 1, 1.5, 2, 4, 6])
+    s = Set(raw_dir, (2007, 2853), 7, 1500, phases=[3, 4, 4, 5, 6, 8, 10],
+            lights=[[("sun", 0.08), ("moon", 0.97)], [("sun", 0.3)], [("sun", 0.6)], [("sun", 0.95), ("moon", 0.05)], [("moon", 0.45)], [("sun", 0.5)], [("moon", 0.2)]], sky_top=0.4)
     W, H = s.W, s.H
     inner = lambda name, height: C.Bezel("iphone-duo-inner-portrait").device(raw(name), round(height))[0]
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]
