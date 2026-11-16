@@ -2112,13 +2112,7 @@ def lock_alert_card(raw_dir, lang, width=1236, logical=412, body=None):
     line_h = 20 * k
     height = round(pad_y * 2 + line_h * (1 + len(lines)))
     card = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    # iOS 26's Liquid Glass platter: frosted and a little see-through, a bright rim catching the light along the top.
-    ImageDraw.Draw(card).rounded_rectangle((0, 0, width - 1, height - 1), radius=24 * k, fill=(246, 246, 250, 222))
-    rim = Image.new("RGBA", card.size, (0, 0, 0, 0))
-    ImageDraw.Draw(rim).rounded_rectangle((1, 1, width - 2, height - 2), radius=24 * k, outline=(255, 255, 255, 230), width=max(2, round(1.4 * k)))
-    fade = Image.linear_gradient("L").resize(card.size).point(lambda v: 255 - round(v * 0.75))
-    rim.putalpha(ImageChops.multiply(rim.getchannel("A"), fade))
-    card.alpha_composite(rim)
+    ImageDraw.Draw(card).rounded_rectangle((0, 0, width - 1, height - 1), radius=24 * k, fill=(242, 242, 247, 255))
     tile = Image.open(raw_dir / "app-icon.png").convert("RGBA").resize((round(icon), round(icon)), Image.LANCZOS)
     mask = rounded_mask(tile.size, round(9 * k))
     card.paste(tile, (round(pad_x), round(pad_y)), mask)

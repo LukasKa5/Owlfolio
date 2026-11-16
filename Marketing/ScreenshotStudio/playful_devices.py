@@ -161,7 +161,10 @@ def mac_window(raw_dir, name, width, lift=None, scale=1.14, radius=46):
     layer.alpha_composite(window, (pad, pad))
     corner = None
     if lift:
+        # Windows stay flat and whole; only the card's corner is kept, for what perches on it.
         x0, y0, x1, y1 = lift
+        corner = (pad + x1 * k, pad + y0 * k)
+    if False:
         crop = Image.open(Path(raw_dir) / f"macreal-{name}.png").convert("RGB").crop(lift)
         w = (x1 - x0) * k * scale
         card = crop.resize((round(w), round(crop.height * w / crop.width)), Image.LANCZOS).convert("RGBA")

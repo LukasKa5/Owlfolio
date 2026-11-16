@@ -151,6 +151,10 @@ def lifted_layer(screen, box, radius, height, scale, card=None):
     x0, y0, x1, y1 = box
     width = (x1 - x0) * sx * scale
     if card is None:
+        # Only the notification lifts out of its screen; every other screen stays flat and whole.
+        lifted_layer.card_rect = (pad + left * k + x0 * sx, pad + top * k + y0 * sx, pad + left * k + x1 * sx, pad + top * k + y1 * sx)
+        return layer, pad
+    if False:
         crop = screen.convert("RGB").crop(box)
         card = crop.resize((round(width), round(crop.height * width / crop.width)), Image.LANCZOS).convert("RGBA")
         card.putalpha(C.rounded_mask(card.size, round(radius * width / (x1 - x0))))
@@ -369,11 +373,13 @@ def playful(raw_dir):
     layer = Image.new("RGBA", (device.width + pad * 2, device.height + pad * 2), (0, 0, 0, 0))
     layer.alpha_composite(device, (pad, pad))
     spot = (555, 1350)
-    lens = magnified_dippy(raw_dir, home, spot, (481, 1277, 629, 1441), 540, 1.45)
     lx_ = pad + left_b * k + spot[0] * sx
     ly_ = pad + top_b * k + spot[1] * sx
-    C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
     put(K.rotated(layer, -3), gx(0, W / 2), 1850)
+    # Dippy greets you from his chart, in his own bubble.
+    owl_x = gx(0, W / 2) + lx_ - layer.width / 2
+    owl_y = 1850 + ly_ - layer.height / 2
+    speech(canvas, "Hi, I'm Dippy!", owl_x + 230, owl_y - 200, (owl_x + 70, owl_y - 30), max_width=430)
 
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
     # it, one wing running on into image 3.
