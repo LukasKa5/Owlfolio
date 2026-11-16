@@ -8,13 +8,13 @@
       "internalID": "6800000003",
       "localizations": [
         {
-          "description": "Everything in Dipwise, forever.",
-          "displayName": "Dipwise Pro Lifetime",
+          "description": "Everything in Owlfolio, forever.",
+          "displayName": "Owlfolio Pro Lifetime",
           "locale": "en_US"
         }
       ],
       "productID": "dipwise.pro.lifetime",
-      "referenceName": "Dipwise Pro Lifetime",
+      "referenceName": "Owlfolio Pro Lifetime",
       "type": "NonConsumable"
     }
   ],
@@ -26,7 +26,7 @@
     {
       "id": "21000001",
       "localizations": [],
-      "name": "Dipwise Pro",
+      "name": "Owlfolio Pro",
       "subscriptions": [
         {
           "adHocOffers": [],
@@ -38,14 +38,14 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "Everything in Dipwise, billed monthly.",
-              "displayName": "Dipwise Pro Monthly",
+              "description": "Everything in Owlfolio, billed monthly.",
+              "displayName": "Owlfolio Pro Monthly",
               "locale": "en_US"
             }
           ],
           "productID": "dipwise.pro.monthly",
           "recurringSubscriptionPeriod": "P1M",
-          "referenceName": "Dipwise Pro Monthly",
+          "referenceName": "Owlfolio Pro Monthly",
           "subscriptionGroupID": "21000001",
           "type": "RecurringSubscription"
         },
@@ -65,14 +65,14 @@
           },
           "localizations": [
             {
-              "description": "Everything in Dipwise, billed yearly.",
-              "displayName": "Dipwise Pro Yearly",
+              "description": "Everything in Owlfolio, billed yearly.",
+              "displayName": "Owlfolio Pro Yearly",
               "locale": "en_US"
             }
           ],
           "productID": "dipwise.pro.yearly",
           "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "Dipwise Pro Yearly",
+          "referenceName": "Owlfolio Pro Yearly",
           "subscriptionGroupID": "21000001",
           "type": "RecurringSubscription"
         }

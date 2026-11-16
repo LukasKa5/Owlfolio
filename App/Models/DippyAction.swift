@@ -1,6 +1,6 @@
 import Foundation
 
-/// A place in Dipwise that Dippy can take the user to from his chat: a "Take me there" button under his answer.
+/// A place in Owlfolio that Dippy can take the user to from his chat: a "Take me there" button under his answer.
 enum DippyAction: String, CaseIterable, Identifiable, Codable {
   case home, watchlist, alerts, flock, portfolio, investorProfile, incomePlanner, dailyBrief, progress, addStock, pro
   case settingsProfile, settingsAlerts, settingsBrief, settingsPortfolio, settingsFlock, settingsAppearance, settingsSiri
@@ -78,7 +78,7 @@ enum DippyAction: String, CaseIterable, Identifiable, Codable {
     filters Active, Buy, Sell, Smart, History. flock: the anonymous community. portfolio: value, returns, allocation, \
     dividends, risk, You vs the Market. investorProfile: the user's investor DNA and blind spots. incomePlanner: when \
     dividends reach a monthly goal. dailyBrief: today's one-minute brief. progress: streak, daily quests, achievements, \
-    Dippy's outfits, Dip Journal. addStock: search and add a stock. pro: Dipwise Pro and its price. settingsProfile: \
+    Dippy's outfits, Dip Journal. addStock: search and add a stock. pro: Owlfolio Pro and its price. settingsProfile: \
     sign in, Pro status, Restore Purchases, Manage Subscription, redeem code. settingsAlerts: notifications, early \
     warning distance, big portfolio days, deliver quietly. settingsBrief: daily brief reminder and its time. \
     settingsPortfolio: currency, cash for buying dips, import from a broker. settingsFlock: sharing with the \

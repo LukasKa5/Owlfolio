@@ -17,6 +17,8 @@ struct HomeView: View {
   @State private var showsMatchup = Router.startSheet == "matchup"
   @State private var showsAddPosition = false
   @State private var showsImport = false
+  @State private var showsProReminder = false
+  @Environment(SubscriptionManager.self) private var subscription
   @State private var showsDesk = false
   /// Desk Mode is made for iPhone Duo standing like a tent on a desk, so it's offered only there.
   @State private var hinge = HingePose(isFoldable: HomeView.forcesFoldable, isInDeskPose: HomeView.forcesFoldable)
@@ -202,6 +204,17 @@ struct HomeView: View {
         }
       }
       .onChange(of: router.addStockRequests) { showsAddStock = true }
+      // Pro, now and then, for people who haven't bought it: only on a calm open of Home, a few seconds in.
+      .task {
+        ProReminder.noteOpen()
+        try? await Task.sleep(for: .seconds(4))
+        guard ProReminder.isDue(isPro: subscription.isPro), router.homePath.isEmpty, !router.showsBrief,
+              !showsAddStock, !showsImport, !showsAddPosition, !showsProgress, !showsDesk, !showsDeskGuide,
+              Self.unansweredFired(in: holdings).isEmpty else { return }
+        ProReminder.noteShown(isReminder: true)
+        showsProReminder = true
+      }
+      .dipwiseSheet(isPresented: $showsProReminder) { PaywallView() }
       .task {
         await flock.loadOverview()
         if flock.sentiment == nil { await flock.loadSentiment() }

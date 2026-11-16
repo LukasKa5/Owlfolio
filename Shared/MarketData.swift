@@ -53,7 +53,7 @@ enum MarketData {
   /// How late prices are, for everyone while real-time is off, and for free members once it's on.
   static let freeDelay: TimeInterval = 15 * 60
 
-  /// Whether Dipwise Pro includes real-time prices. Off at launch: turn it on once exchange display fees are
+  /// Whether Owlfolio Pro includes real-time prices. Off at launch: turn it on once exchange display fees are
   /// licensed and paid for, and the proxy verifies Pro before serving real-time.
   static let offersRealTime = false
 

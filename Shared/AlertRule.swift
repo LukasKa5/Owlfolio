@@ -199,7 +199,7 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     ![.buyZone, .sellZone, .priceBelow, .priceAbove, .dropFromHigh, .trailingStop, .stopLoss, .profitTarget, .breakEven, .averageDown].contains(self)
   }
 
-  /// Smart alerts are part of Dipwise Pro.
+  /// Smart alerts are part of Owlfolio Pro.
   /// Anything beyond a buy or sell zone.
   var isSmart: Bool { category != .zones }
   /// The everyday protections stay free: a big drop, a big day, a stop loss, and a profit target.

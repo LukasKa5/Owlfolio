@@ -75,6 +75,7 @@ struct PaywallView: View {
       }
     }
     .task { await loadProducts() }
+    .onAppear { ProReminder.noteShown(isReminder: false) }
     .task { await flapForever() }
   }
 
@@ -215,7 +216,7 @@ struct PaywallView: View {
     let rows = ProFeature.all.filter { (flock.isAvailable || !$0.needsFlock) && (MarketData.offersRealTime || !$0.needsRealTime) }
     return VStack(spacing: 0) {
       HStack(spacing: 0) {
-        Text("Free and Pro")
+        Text("Everything in Pro")
           .font(.caption.weight(.bold))
           .foregroundStyle(.white.opacity(0.8))
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -532,7 +533,10 @@ private struct PlanTile: View {
   var action: () -> Void
 
   init(product: Product, isSelected: Bool, badge: String?, perMonth: String, action: @escaping () -> Void) {
-    self.init(name: product.displayName.isEmpty ? product.id : product.displayName, price: product.displayPrice,
+    // The plan's own word, short enough for the tile; the store's full name is on the purchase sheet.
+    let name = product.id == SubscriptionManager.yearlyID ? String(localized: "Yearly")
+      : product.id == SubscriptionManager.monthlyID ? String(localized: "Monthly") : String(localized: "Lifetime")
+    self.init(name: name, price: product.displayPrice,
               period: product.id == SubscriptionManager.yearlyID ? "per year" : product.id == SubscriptionManager.monthlyID ? "per month" : "once",
               isSelected: isSelected, badge: badge, perMonth: perMonth, action: action)
   }

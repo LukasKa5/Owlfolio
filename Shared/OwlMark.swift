@@ -219,12 +219,11 @@ struct OwlMark: View, Animatable {
         eye.stroke(arc, with: .color(Brand.owlInk), style: StrokeStyle(lineWidth: 22, lineCap: .round))
       }
     }
-    // Right under the eyes, just clear of their white: the whites reach y 536 above the beak's corners, and its
-    // rounded edge starts at 544.
+    // Where it always was, straight under the eyes, lowered just enough that its rounded edge clears their white.
     let beak = Path { path in
-      path.move(to: CGPoint(x: 495, y: 551))
-      path.addLine(to: CGPoint(x: 529, y: 551))
-      path.addLine(to: CGPoint(x: 512, y: 587))
+      path.move(to: CGPoint(x: 495, y: 545))
+      path.addLine(to: CGPoint(x: 529, y: 545))
+      path.addLine(to: CGPoint(x: 512, y: 581))
       path.closeSubpath()
     }
     context.fill(beak, with: .color(Brand.amber))

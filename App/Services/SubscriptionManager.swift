@@ -7,7 +7,7 @@ import UIKit
 import AppKit
 #endif
 
-/// Tracks Dipwise Pro entitlement through StoreKit 2.
+/// Tracks Owlfolio Pro entitlement through StoreKit 2.
 @MainActor
 @Observable
 final class SubscriptionManager {

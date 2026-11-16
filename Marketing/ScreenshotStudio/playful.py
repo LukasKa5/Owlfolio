@@ -400,81 +400,72 @@ def playful(raw_dir):
     for lx, y, size in spots:
         C.glowing_eyes(canvas, gx(5, lx), y, size, look=rng.uniform(-0.6, 0.6))
 
-    # 1 · What the app does, in one line: never miss a dip. A magnifier right over the Dippy on his chart.
-    end = headline(0, "Track stocks.\n*Never miss\na dip.*", 170, 184)
+    # Images 1 to 7 show the app itself, not a phone: its real cards, large and flat on the sky, as crisp as they are
+    # on screen, with Dippy sitting on them. Only "One owl, every device" shows devices.
+    def card(i, image, box, width, top, cx=W / 2, radius=66):
+        piece = K.piece(image, box, width, radius)
+        x = gx(i, cx) - piece.width / 2
+        C.shadowed(canvas, piece, x, top, blur=54, offset=30, opacity=150)
+        return (x, top, x + piece.width, top + piece.height), piece.width / (box[2] - box[0])
+
+    # 1 · What the app does: your portfolio card, Dippy magnified on his chart, saying hello.
+    headline(0, "Track stocks.\n*Never miss\na dip.*", 170, 184)
     home = get("iphone-home")
-    bezel = C.Bezel("iphone-18-pro-max")
-    device, k = bezel.device(home, 1700)
-    left_b, top_b, right_b, _ = bezel.box
-    sx = (right_b - left_b) / 1320 * k
-    pad = 360
-    layer = Image.new("RGBA", (device.width + pad * 2, device.height + pad * 2), (0, 0, 0, 0))
-    layer.alpha_composite(device, (pad, pad))
+    rect, k1 = card(0, home, (55, 520, 1265, 2215), 1180, 840)
     spot = (555, 1350)
-    lens = magnified_dippy(raw_dir, home, spot, (481, 1277, 629, 1441), 540, 1.45)
-    lx_ = pad + left_b * k + spot[0] * sx
-    ly_ = pad + top_b * k + spot[1] * sx
-    C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
-    put(K.rotated(layer, -3), gx(0, W / 2), 1850)
-    # Dippy, magnified on his chart, says hello from just above the lens.
-    owl_x = gx(0, W / 2) + lx_ - layer.width / 2
-    owl_y = 1850 + ly_ - layer.height / 2
-    greeting(canvas, [("Hi, I'm Dippy!", INK)], owl_x + 215, owl_y - 320, (owl_x + 180, owl_y - 215), size=56)
+    lens = magnified_dippy(raw_dir, home, spot, (481, 1277, 629, 1441), 560, 1.45)
+    owl_x = rect[0] + (spot[0] - 55) * k1
+    owl_y = rect[1] + (spot[1] - 520) * k1
+    C.shadowed(canvas, lens, owl_x - lens.width / 2, owl_y - lens.height / 2, blur=40, offset=26, opacity=170)
+    greeting(canvas, [("Hi, I'm Dippy!", INK)], owl_x + 200, owl_y - 380, (owl_x + 160, owl_y - 250), size=60)
 
-    # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
-    # it, one wing running on into image 3.
+    # 2 · Tell me where you'd buy: the buy zone you drag, and Dippy's recommended alerts under it; Dippy on top.
     headline(1, "Tell me where\nyou'd *buy.*")
-    lifted(1, get("iphone-plan"), (60, 1756, 1260, 2800), 72, 1.1, 3, (500, 1800))
+    plan = get("iphone-plan")
+    rect, _ = card(1, plan, (60, 1756, 1260, 2800), 1180, 880)
+    card(1, plan, (60, 1065, 1260, 1525), 1120, rect[3] + 60)
+    C.perch(canvas, raw_dir, "look-down", rect[2] - 230, rect[1] + 6, 300)
 
-    # 3 · It dipped: the lock screen, its alert lifted out toward you, Dippy sitting on top of it.
+    # 3 · It dipped: the real notifications, stacked as they arrive; Dippy sitting on the newest.
     end = headline(2, "It dipped!\nI'll *alert* you.")
     subline(2, "28 kinds of alerts", end + 20, 78)
     lock = raw("scene-lock").convert("RGB")
-    alert_card = C.lock_alert_card(raw_dir, "en", width=1236)
-    layer, pad = lifted_layer(lock, (42, 701, 1278, 938), 72, 1640, 1.16, card=alert_card)
-    x0, y0, x1, _ = lifted_layer.card_rect
-    sitter = owl("look-down", 220)
-    layer.alpha_composite(sitter, (round(x1 - 70 - sitter.width / 2), round(y0 + 10 - sitter.height * 0.95)))
-    put(K.rotated(layer, -3), gx(2, W / 2 + 120), 1900)
+    spans = [(703, 938), (968, 1204), (1234, 1418)]
+    top = 960
+    for index, (y0, y1) in enumerate(spans[:3]):
+        rect, _ = card(2, lock, (44, y0, 1276, y1), 1210, top, radius=72)
+        if index == 0:
+            C.perch(canvas, raw_dir, "look-down", rect[2] - 200, rect[1] + 8, 280)
+        top = rect[3] + 34
 
-    # Dippy straddles the seam between 2 and 3, half of him in each, looking down at your buy zone.
-    # The App Store shows a gap of about 66 pixels between screenshots. Dippy is drawn as one figure across images,
-    # gap included, and the strip that falls in the gap is simply hidden, so on the store page he keeps his true
-    # shape instead of looking stretched.
-    gap = 66
-    straddler = K.rotated(owl("look-left", 760), 22)
-    seam = gx(2, 0)
-    # Most of him in image 2, leaning in toward the buy zone; his back and tail run on into image 3.
-    left = round(seam - straddler.width * 0.66)
-    split = seam - left
-    canvas.alpha_composite(straddler.crop((0, 0, split, straddler.height)), (left, 1120))
-    canvas.alpha_composite(straddler.crop((split + gap, 0, straddler.width, straddler.height)), (seam, 1120))
-
-    # 4 · The odds lifted out of the phone, closer to you; Dippy on the corner, his words beside him.
+    # 4 · See the odds: the odds card, Dippy surprised on its corner, his words beside him.
     headline(3, "See the odds\n*before you buy.*")
-    center = (W / 2 + 70, 1840)
-    lifted(3, get("iphone-odds"), (60, 383, 1260, 2226), 84, 1.08, -4, center)
-    plain = K.phone(get("iphone-odds"), 1640)
-    E.perch_on(canvas, raw_dir, "surprise", (gx(3, center[0]), center[1]), plain.size, -4, along=0.24, height=280)
-    speech(canvas, "66% chance?\nI like it!", gx(3, 800), 620, (gx(3, 720), 790), max_width=420)
+    rect, _ = card(3, get("iphone-odds"), (60, 383, 1260, 2190), 1150, 880)
+    C.perch(canvas, raw_dir, "surprise", rect[0] + 260, rect[1] + 6, 280)
+    speech(canvas, "66% chance?\nI like it!", gx(3, 700), 640, (gx(3, 560), 760), max_width=420)
 
-    # 5 · You vs the market lifted out; Dippy leans out from behind the phone, blushing.
+    # 5 · You vs the market: the matchup and what $10,000 became; Dippy leaning in from behind, blushing.
     headline(4, "Are you beating\nthe *market?*")
-    peek = K.rotated(owl("blush", 740), -16)
-    canvas.alpha_composite(peek, (round(gx(4, 950) - peek.width / 2), 1160))
-    lifted(4, get("iphone-matchup"), (60, 408, 1260, 1926), 84, 1.08, 4, (500, 1840))
-    speech(canvas, "We are!\n+41.4 points.", gx(4, 780), 820, (gx(4, 1010), 1220), max_width=400)
+    matchup = get("iphone-matchup")
+    rect, _ = card(4, matchup, (60, 400, 1260, 1890), 1160, 900)
+    card(4, matchup, (24, 1960, 1296, 2420), 1150, rect[3] + 50)
+    C.perch(canvas, raw_dir, "blush", rect[2] - 220, rect[1] + 6, 280)
+    speech(canvas, "We are!\n+41.4 points.", gx(4, 300), 650, (gx(4, 900), 760), max_width=400)
 
-    # 6 · The crowd: the investors card lifted out, large; the rest of the screen as it is.
+    # 6 · The crowd: the Flock's two cards, the flock's eyes in the night forest around them.
     headline(5, "Is the crowd\n*scared or greedy?*", size=160)
-    lifted(5, get("iphone-flock"), (60, 528, 1260, 1624), 84, 1.2, -3, (W / 2, 1700), height=1620)
+    flock = get("iphone-flock")
+    rect, _ = card(5, flock, (60, 520, 1260, 1590), 1180, 660)
+    card(5, flock, (60, 1680, 1260, 2620), 1120, rect[3] + 46)
 
-    # 7 · The Home Screen, Dippy sitting on the phone's corner, looking on toward every device. App Store pages
-    # put a gap between screenshots, so he stays whole inside this image.
+    # 7 · Your Home Screen: the real widgets, laid out as they sit there; Dippy on the portfolio widget.
     headline(6, "Always on your\n*Home Screen.*", size=168)
-    plain, turned = phone(realistic_home(raw), 1640, -4)
-    put(turned, gx(6, 560), 1880)
-    E.perch_on(canvas, raw_dir, "look-right", (gx(6, 560), 1880), plain.size, -4, along=0.8, height=300)
+    widgets = raw("iphone-home-widgets").convert("RGB")
+    rect, _ = card(6, widgets, (118, 228, 1191, 722), 1180, 880, radius=72)
+    C.perch(canvas, raw_dir, "look-right", rect[2] - 220, rect[1] + 6, 250)
+    second, _ = card(6, widgets, (118, 1085, 1191, 1567), 1180, rect[3] + 50, radius=72)
+    card(6, widgets, (118, 1922, 620, 2403), 552, second[3] + 50, cx=W / 2 - 314, radius=72)
+    card(6, widgets, (702, 1922, 1191, 2403), 538, second[3] + 50, cx=W / 2 + 320, radius=72)
 
     # 8 · Every device: the Mac at the back with Dippy winking on top, iPad, iPhone and watch in front.
     headline(7, "One owl,\n*every device.*")
