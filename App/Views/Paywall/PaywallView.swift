@@ -1,7 +1,8 @@
 import StoreKit
 import SwiftUI
 
-/// Dipwise Pro offer with yearly and monthly plans.
+/// The Owlfolio Pro offer: what Pro adds at a glance, on any screen size without scrolling, the plans always in view at
+/// the bottom, and the full comparison further down for those who want it.
 struct PaywallView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(SubscriptionManager.self) private var subscription
@@ -23,6 +24,7 @@ struct PaywallView: View {
     ScrollView {
       VStack(spacing: 26) {
         header
+        highlights
         // With plans to choose, they sit in the bar fixed at the bottom; only the other states show here.
         if subscription.activeProductID != nil || (products.isEmpty && !isTestMode) { plans }
         comparison
@@ -147,19 +149,64 @@ struct PaywallView: View {
   // MARK: Sections
 
   private var header: some View {
-    VStack(spacing: 12) {
+    VStack(spacing: 8) {
       LivelyOwl(hopsOnTap: true, mood: .calm)
-        .frame(width: 104, height: 120)
-        .owlFlight(trigger: flaps, height: 12)
-        .padding(.top, 40)
-      Text("Let Dippy watch everything")
-        .font(.largeTitle.bold())
+        .frame(width: 70, height: 80)
+        .owlFlight(trigger: flaps, height: 10)
+        .padding(.top, 34)
+        .accessibilityHidden(true)
+      HStack(spacing: 8) {
+        Text(verbatim: "Owlfolio")
+          .font(.title.bold())
+        Text("PRO")
+          .font(.subheadline.weight(.heavy))
+          .foregroundStyle(Brand.owlInk)
+          .padding(.horizontal, 9)
+          .padding(.vertical, 3)
+          .background(Palette.amber, in: .capsule)
+      }
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel("Owlfolio Pro")
+      .accessibilityAddTraits(.isHeader)
+      Text("Let Dippy watch everything, so you buy the dips with a plan.")
+        .font(.subheadline.weight(.medium))
+        .foregroundStyle(.white.opacity(0.85))
         .multilineTextAlignment(.center)
-      Text("Buy the dips and sell the highs with a plan, without watching charts all day.")
-        .font(.headline)
-        .foregroundStyle(.white.opacity(0.8))
-        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
     }
+  }
+
+  /// The four things Pro adds that people pay for, always above the fold, even on the smallest iPhone.
+  private var highlights: some View {
+    let items: [(String, LocalizedStringKey, LocalizedStringKey)] = [
+      (MarketData.offersRealTime ? "bolt.fill" : "bell.fill",
+       MarketData.offersRealTime ? "Real-time prices and alerts" : "Unlimited price alerts",
+       MarketData.offersRealTime ? "Live, not 15 minutes late" : "Watch every stock you care about"),
+      ("sparkles", "28 smart alerts", "RSI, MACD, trend crosses and more"),
+      ("dice.fill", "Your odds for every plan", "How likely, and how soon"),
+      ("bell.badge.fill", "A heads-up before your zone", "Time to get ready, not just react"),
+    ]
+    return VStack(alignment: .leading, spacing: 12) {
+      ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+        HStack(spacing: 14) {
+          Image(systemName: item.0)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Brand.owlInk)
+            .frame(width: 38, height: 38)
+            .background(Palette.buy, in: .rect(cornerRadius: 11, style: .continuous))
+            .accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: 1) {
+            Text(item.1).font(.headline)
+            Text(item.2).font(.subheadline).foregroundStyle(.white.opacity(0.8))
+          }
+          .fixedSize(horizontal: false, vertical: true)
+          Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+      }
+    }
+    .padding(16)
+    .background(.white.opacity(0.06), in: .rect(cornerRadius: 22))
   }
 
   /// Only what changes with Pro, with the Pro column highlighted.
@@ -168,7 +215,7 @@ struct PaywallView: View {
     let rows = ProFeature.all.filter { (flock.isAvailable || !$0.needsFlock) && (MarketData.offersRealTime || !$0.needsRealTime) }
     return VStack(spacing: 0) {
       HStack(spacing: 0) {
-        Text("What you get")
+        Text("Free and Pro")
           .font(.caption.weight(.bold))
           .foregroundStyle(.white.opacity(0.8))
           .frame(maxWidth: .infinity, alignment: .leading)

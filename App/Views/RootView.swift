@@ -10,7 +10,9 @@ struct RootView: View {
   @Environment(QuoteStore.self) private var quotes
   @Environment(Router.self) private var router
   @Environment(FlockService.self) private var flock
+  @Environment(SubscriptionManager.self) private var subscription
   @State private var showsSplash = true
+  @State private var showsProInvitation = false
 
   var body: some View {
     #if DEBUG
@@ -54,6 +56,16 @@ struct RootView: View {
     }
     #endif
     .onOpenURL { router.handle(url: $0) }
+    // Now and then, right after opening the app, the Pro offer, on the schedule in ProInvitation.
+    .task(id: scenePhase) {
+      guard scenePhase == .active, hasCompletedOnboarding else { return }
+      ProInvitation.noteOpen()
+      try? await Task.sleep(for: .seconds(2.5))
+      guard !Task.isCancelled, ProInvitation.isDue(isPro: subscription.isPro) else { return }
+      ProInvitation.noteShown()
+      showsProInvitation = true
+    }
+    .dipwiseSheet(isPresented: $showsProInvitation) { PaywallView() }
     .task(id: scenePhase) {
       // Keep prices fresh while the app is open.
       guard scenePhase == .active else { return }

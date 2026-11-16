@@ -118,7 +118,8 @@ struct OnboardingView: View {
               .font(.headline)
               .foregroundStyle(.white.opacity(0.9))
               .frame(maxWidth: .infinity)
-              .padding(.vertical, 16)
+              // The same height as the ready button: its 8 points plus the style's own 10, on each side.
+              .padding(.vertical, 18)
               .background(Brand.nightMiddle.opacity(0.85), in: .capsule)
               .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 1))
               .accessibilityAddTraits(.isButton)
@@ -590,7 +591,8 @@ private struct ZoneStep: View {
       if let quote {
         ZoneEditorChart(values: quote.recent(64).values, side: .buy, lower: $model.zoneLower, upper: $model.zoneUpper,
                         crowdZone: nil, format: { quote.formatted($0) })
-          .frame(height: min(250, stage.height * 0.62))
+          // Leaves room for the zone and its odds below on short screens, like iPhone Duo's outer display.
+          .frame(height: min(250, stage.height * (space.isCompactIntro ? 0.42 : 0.55)))
           .padding(.horizontal, 16)
           .padding(.vertical, 10)
           .background(Brand.nightMiddle.opacity(0.62), in: .rect(cornerRadius: 24))
@@ -599,6 +601,8 @@ private struct ZoneStep: View {
         Label("Buy between \(quote.formatted(model.zoneLower)) and \(quote.formatted(model.zoneUpper))", systemImage: "arrow.down.to.line.compact")
           .font(.headline)
           .foregroundStyle(Brand.mint)
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
           .contentTransition(.numericText())
           .onChange(of: model.zoneLower) { model.complete("zone") }
           .onChange(of: model.zoneUpper) { model.complete("zone") }
@@ -606,11 +610,14 @@ private struct ZoneStep: View {
           Label("\(odds.monthChance.formatted(.percent.precision(.fractionLength(0)))) chance it's reached within 30 days", systemImage: "dice.fill")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.amber)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .contentTransition(.numericText())
             .animation(.snappy, value: odds.monthChance)
         }
         }
         // On a dark card, so the zone and its odds read on any sky.
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 18))
