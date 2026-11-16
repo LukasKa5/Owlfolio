@@ -357,8 +357,8 @@ struct LivelyOwl: View {
       }
       try? await Task.sleep(for: .seconds(0.13))
       withAnimation(.easeIn(duration: 0.13)) {
-        leftWing = 0.25
-        rightWing = 0.25
+        leftWing = 0.45
+        rightWing = 0.45
       }
       try? await Task.sleep(for: .seconds(0.13))
     }
@@ -389,8 +389,8 @@ struct LivelyOwl: View {
   private func startle() async {
     withAnimation(.spring(duration: 0.2, bounce: 0.5)) {
       eyeScale = 1.24
-      leftWing = 0.35
-      rightWing = 0.35
+      leftWing = 0.5
+      rightWing = 0.5
     }
     hops += 1
     say(String(localized: "Oh!"), for: 1)
@@ -414,8 +414,8 @@ struct LivelyOwl: View {
     say(String(localized: "Boo!"), for: 1.1)
     hops += 1
     withAnimation(.spring(duration: 0.3, bounce: 0.55)) {
-      leftWing = 0.2
-      rightWing = 0.2
+      leftWing = 0.45
+      rightWing = 0.45
       blink = 0
       eyeScale = 1.2
     }
@@ -473,8 +473,8 @@ struct LivelyOwl: View {
     emit("heart.fill", count: 4, color: Color(red: 1, green: 0.42, blue: 0.55))
     withAnimation(.smooth(duration: 0.25)) {
       blink = 0.7
-      leftWing = 0.3
-      rightWing = 0.3
+      leftWing = 0.5
+      rightWing = 0.5
       tilt = 4
     }
     try? await Task.sleep(for: .seconds(1.1))
@@ -522,8 +522,6 @@ struct LivelyOwl: View {
     withAnimation(.spring(duration: 0.35, bounce: 0.4)) {
       joy = 1
       tilt = 6
-      leftWing = 0.15
-      rightWing = 0.15
     }
     squishes += 1
     try? await Task.sleep(for: .seconds(0.35))

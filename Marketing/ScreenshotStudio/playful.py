@@ -309,8 +309,8 @@ def playful(raw_dir):
     # The sun steps evenly across the day, the same distance from image to image, on a low winter arc; then the full
     # moon does the same through the night. Each sits in the open sky between the headline and the phone.
     story = C.ForestStory((W, H), COUNT, FOREST, moments=[
-        (0.38, "sun", 130, 1250), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
-        (0.3, "sun", 1190, 1250), (0.58, "moon", 130, 1250), (0.82, "moon", 460, 960), (1.0, "moon", 860, 900),
+        (0.38, "sun", 130, 1430), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
+        (0.3, "sun", 1190, 1400), (0.55, "moon", 140, 1440, "sun", 1235, 1580), (0.82, "moon", 460, 960), (1.0, "moon", 860, 900),
         (1.0, "moon", 1190, 1000)])
     canvas = story.canvas
     gx = lambda i, local: W * i + local
@@ -359,7 +359,7 @@ def playful(raw_dir):
         C.glowing_eyes(canvas, gx(5, lx), y, size, look=rng.uniform(-0.6, 0.6))
 
     # 1 · What the app does, in one line: never miss a dip. A magnifier right over the Dippy on his chart.
-    end = headline(0, "Track your portfolio\n*with Dippy.*", 190, 176)
+    end = headline(0, "Track stocks.\n*Never miss\na dip.*", 170, 184)
     home = get("iphone-home")
     bezel = C.Bezel("iphone-18-pro-max")
     device, k = bezel.device(home, 1700)
@@ -373,7 +373,7 @@ def playful(raw_dir):
     lx_ = pad + left_b * k + spot[0] * sx
     ly_ = pad + top_b * k + spot[1] * sx
     C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
-    put(K.rotated(layer, -3), gx(0, W / 2), 1780)
+    put(K.rotated(layer, -3), gx(0, W / 2), 1850)
 
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
     # it, one wing running on into image 3.

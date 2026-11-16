@@ -23,8 +23,9 @@ struct PaywallView: View {
     ScrollView {
       VStack(spacing: 26) {
         header
+        // With plans to choose, they sit in the bar fixed at the bottom; only the other states show here.
+        if subscription.activeProductID != nil || (products.isEmpty && !isTestMode) { plans }
         comparison
-        plans
         if let offer = selected?.subscription?.introductoryOffer, offer.paymentMode == .freeTrial {
           trialTimeline(offer)
         }
@@ -51,7 +52,7 @@ struct PaywallView: View {
     }
     .scrollIndicators(.hidden)
     .safeAreaInset(edge: .bottom, spacing: 0) {
-      if subscription.activeProductID == nil && !products.isEmpty { purchaseBar }
+      if subscription.activeProductID == nil && (!products.isEmpty || isTestMode) { purchaseBar }
     }
     .dipwiseManageSubscriptions(isPresented: $showsManage)
     .foregroundStyle(.white)
@@ -78,6 +79,24 @@ struct PaywallView: View {
   /// Always visible, so the next step is one tap away wherever the user has scrolled.
   private var purchaseBar: some View {
     VStack(spacing: 10) {
+      // The plans side by side, always in view with the button, the way the best subscriptions do it.
+      HStack(spacing: 10) {
+        if isTestMode {
+          #if DEBUG
+          PlanTile(name: "Yearly", price: "€49.99", period: "per year", isSelected: selectedID == SubscriptionManager.yearlyID,
+                   badge: "Save 40%", perMonth: "7-day free · €4.17/mo") { withAnimation(.snappy) { selectedID = SubscriptionManager.yearlyID } }
+          PlanTile(name: "Monthly", price: "€6.99", period: "per month", isSelected: selectedID == SubscriptionManager.monthlyID,
+                   badge: nil, perMonth: String(localized: "Cancel anytime")) { withAnimation(.snappy) { selectedID = SubscriptionManager.monthlyID } }
+          #endif
+        } else {
+          ForEach(products) { product in
+            PlanTile(product: product, isSelected: product.id == selectedID, badge: badge(for: product), perMonth: perMonth(for: product)) {
+              withAnimation(.snappy) { selectedID = product.id }
+            }
+          }
+        }
+      }
+      .padding(.bottom, 2)
       Button(action: purchase) {
         Group {
           if isPurchasing {
@@ -93,7 +112,7 @@ struct PaywallView: View {
       .buttonStyle(.dipwisePrimary)
       .tint(Palette.buy)
       .foregroundStyle(Brand.owlInk)
-      .disabled(selected == nil || isPurchasing)
+      .disabled((selected == nil && !isTestMode) || isPurchasing)
 
       if let errorMessage {
         Text(errorMessage)
@@ -114,8 +133,14 @@ struct PaywallView: View {
     .frame(maxWidth: 560)
     .frame(maxWidth: .infinity)
     .background {
-      LinearGradient(colors: [Brand.nightMiddle.opacity(0), Brand.nightMiddle], startPoint: .top, endPoint: .init(x: 0.5, y: 0.25))
-        .ignoresSafeArea()
+      // Solid behind the plans, with a short fade above so the list scrolls away under it softly.
+      VStack(spacing: 0) {
+        LinearGradient(colors: [Brand.nightMiddle.opacity(0), Brand.nightMiddle], startPoint: .top, endPoint: .bottom)
+          .frame(height: 28)
+        Brand.nightMiddle
+      }
+      .padding(.top, -28)
+      .ignoresSafeArea()
     }
   }
 
@@ -351,6 +376,20 @@ struct PaywallView: View {
     }
   }
 
+  /// The yearly price as a monthly one, or the trial, under each tile's price.
+  private func perMonth(for product: Product) -> String {
+    switch product.id {
+    case SubscriptionManager.yearlyID:
+      let monthly = (product.price / 12).formatted(product.priceFormatStyle)
+      if let offer = product.subscription?.introductoryOffer, offer.paymentMode == .freeTrial {
+        return String(localized: "\(trialText(offer)) free · \(monthly)/mo")
+      }
+      return String(localized: "\(monthly)/mo")
+    case SubscriptionManager.monthlyID: return String(localized: "Cancel anytime")
+    default: return String(localized: "Yours forever")
+    }
+  }
+
   private func trialText(_ offer: Product.SubscriptionOffer) -> String {
     let period = offer.period
     switch period.unit {
@@ -388,7 +427,24 @@ struct PaywallView: View {
     }
   }
 
+  /// Development only: the store couldn't load (the simulator without a StoreKit file), so the bar walks a pretend
+  /// purchase through to the welcome without charging anything.
+  private var isTestMode: Bool {
+    #if DEBUG
+    !isLoading && products.isEmpty
+    #else
+    false
+    #endif
+  }
+
   private func purchase() {
+    #if DEBUG
+    if isTestMode {
+      subscription.previewPro = true
+      withAnimation(.smooth) { didPurchase = true }
+      return
+    }
+    #endif
     guard let selected else { return }
     isPurchasing = true
     errorMessage = nil
@@ -415,6 +471,80 @@ struct PaywallView: View {
         errorMessage = error.localizedDescription
       }
     }
+  }
+}
+
+/// One plan in the fixed bar: its name, its price large, and what that means per month.
+private struct PlanTile: View {
+  var name: String
+  var price: String
+  var period: LocalizedStringKey
+  var isSelected: Bool
+  var badge: String?
+  var perMonth: String
+  var action: () -> Void
+
+  init(product: Product, isSelected: Bool, badge: String?, perMonth: String, action: @escaping () -> Void) {
+    self.init(name: product.displayName.isEmpty ? product.id : product.displayName, price: product.displayPrice,
+              period: product.id == SubscriptionManager.yearlyID ? "per year" : product.id == SubscriptionManager.monthlyID ? "per month" : "once",
+              isSelected: isSelected, badge: badge, perMonth: perMonth, action: action)
+  }
+
+  init(name: String, price: String, period: LocalizedStringKey, isSelected: Bool, badge: String?, perMonth: String, action: @escaping () -> Void) {
+    self.name = name
+    self.price = price
+    self.period = period
+    self.isSelected = isSelected
+    self.badge = badge
+    self.perMonth = perMonth
+    self.action = action
+  }
+
+  var body: some View {
+    Button(action: action) {
+      VStack(spacing: 3) {
+        Text(name)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(.white.opacity(0.85))
+        Text(price)
+          .font(.title3.bold().monospacedDigit())
+          .lineLimit(1)
+          .dipwiseScale(0.7)
+        Text(period)
+          .font(.caption)
+          .foregroundStyle(.white.opacity(0.7))
+        Text(perMonth)
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(isSelected ? Brand.mint : .white.opacity(0.75))
+          .lineLimit(2)
+          .multilineTextAlignment(.center)
+          .dipwiseScale(0.8)
+      }
+      .frame(maxWidth: .infinity, minHeight: 112)
+      .padding(.horizontal, 8)
+      .padding(.top, badge == nil ? 12 : 18)
+      .padding(.bottom, 12)
+      .background(.white.opacity(isSelected ? 0.12 : 0.05), in: .rect(cornerRadius: 18))
+      .overlay {
+        RoundedRectangle(cornerRadius: 18)
+          .strokeBorder(isSelected ? Brand.mint : .white.opacity(0.14), lineWidth: isSelected ? 2 : 1)
+      }
+      .overlay(alignment: .top) {
+        if let badge {
+          Text(badge)
+            .font(.caption2.weight(.heavy))
+            .foregroundStyle(Brand.owlInk)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Palette.amber, in: .capsule)
+            .offset(y: -9)
+        }
+      }
+      .contentShape(.rect(cornerRadius: 18))
+    }
+    .buttonStyle(.plain)
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
   }
 }
 

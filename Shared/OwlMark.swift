@@ -88,9 +88,16 @@ struct OwlMark: View, Animatable {
 
     // Open wings sit behind the body: broad, rounded, with a scalloped feather edge.
     let spreads = [min(1.15, wingSpread + leftWing), min(1.15, wingSpread + rightWing)]
-    for (index, side) in [CGFloat(-1), 1].enumerated() where spreads[index] > 0.02 {
+    // One wing per side, always: a wing that's only a little lifted stays folded against his body, and as it opens
+    // the folded one hands over to the open one quickly, so there's never a moment with four wings.
+    let opened = spreads.map { spread -> Double in
+      let t = max(0, min(1, (spread - 0.22) / 0.16))
+      return t * t * (3 - 2 * t)
+    }
+    for (index, side) in [CGFloat(-1), 1].enumerated() where opened[index] > 0.001 {
       let spread = spreads[index]
       var wingContext = context
+      wingContext.opacity = opened[index]
       let shoulder = CGPoint(x: 512 + side * 168, y: 500)
       wingContext.translateBy(x: shoulder.x, y: shoulder.y)
       wingContext.rotate(by: .degrees(-Double(side) * (15 + 100 * spread)))
@@ -160,7 +167,7 @@ struct OwlMark: View, Animatable {
         path.move(to: CGPoint(x: x(330), y: 600))
         path.addQuadCurve(to: CGPoint(x: x(392), y: 700), control: CGPoint(x: x(372), y: 640))
       }
-      inner.opacity = 1 - min(1, spreads[index] * 1.5)
+      inner.opacity = 1 - opened[index]
       inner.fill(folded, with: .color(Brand.owlWing))
       inner.stroke(line, with: .color(Brand.owlFeather), style: StrokeStyle(lineWidth: 9, lineCap: .round))
     }

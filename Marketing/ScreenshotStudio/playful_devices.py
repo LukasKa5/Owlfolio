@@ -97,12 +97,12 @@ class Set:
 def ipad(raw_dir):
     raw = C.Raw(raw_dir)
     s = Set(raw_dir, (2064, 2752), 6, 1400, sky_top=0.4, moments=[
-            (0.38, "sun", 0.12), (0.06, "sun", 0.37), (0.0, "sun", 0.63), (0.24, "sun", 0.88), (0.6, "moon", 0.2), (1.0, "moon", 0.5)])
+            (0.38, "sun", 0.12), (0.06, "sun", 0.37), (0.0, "sun", 0.63), (0.24, "sun", 0.88), (0.6, "moon", 0.12), (1.0, "moon", 0.5)])
     W, H, u = s.W, s.H, s.u
     tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
 
     # 1 · What the app does, the same promise as on iPhone; Dippy waving from the top of his iPad.
-    end = s.headline(0, "Track your portfolio\n*with Dippy.*", 170, 190)
+    end = s.headline(0, "Track your stocks.\n*Never miss a dip.*", 170, 190)
     device = tablet("ipad-home", 1620)
     center = (s.gx(0, W / 2), 1860)
     s.put(K.rotated(device, -3), *center)
@@ -199,10 +199,9 @@ def mac(raw_dir):
     s.put(layer, *center)
     s.perch("wave", center, size, 0, 0.86, 210)
     d = ImageDraw.Draw(s.canvas)
-    head = C.font(C.ROUNDED, 150, "Bold")
-    d.text((ox + 140, 150), "Hi, I'm ", font=head, fill=P.WHITE)
-    d.text((ox + 140 + d.textlength("Hi, I'm ", font=head), 150), "Dippy.", font=head, fill=P.MINT)
-    d.text((ox + 144, 330), "Always on your Mac's screen.", font=C.font(C.ROUNDED, 72, "Semibold"), fill=P.WHITE)
+    head = C.font(C.ROUNDED, 132, "Bold")
+    d.text((ox + 140, 130), "Track stocks.", font=head, fill=P.WHITE)
+    d.text((ox + 140, 280), "Never miss a dip.", font=head, fill=P.MINT)
     pop = M.panel(raw, 840)
     C.shadowed(s.canvas, pop, s.gx(0, 1980), 74, blur=40, offset=26, opacity=170)
     M.menu_bar(s.canvas, ox, raw)
@@ -264,7 +263,7 @@ def duo(raw_dir):
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]
 
     # 1 · What the app does, the same promise as on iPhone, on the open Duo.
-    end = s.headline(0, "Track your portfolio\n*with Dippy.*", 170, 190)
+    end = s.headline(0, "Track your stocks.\n*Never miss a dip.*", 170, 190)
     s.subline(0, "Made for iPhone Duo.", end + 36, 96)
     device = inner("duo-inner-home", 1640)
     center = (s.gx(0, W / 2), 1900)
@@ -273,14 +272,13 @@ def duo(raw_dir):
 
     # 2 · Desk Mode: the Duo standing like a tent on the forest floor, Dippy beside it.
     s.headline(1, "Stand it up.\n*Desk Mode.*", 190, 210)
-    # The real Duo in 3D (the app's own DuoTent3D, built from Apple's frames), its shadow already on the floor.
-    tent = Image.open(Path(raw_dir) / "duo-tent-3d.png").convert("RGBA")
-    tent = tent.resize((1700, round(tent.height * 1700 / tent.width)), Image.LANCZOS)
-    top = 1180
-    s.canvas.alpha_composite(tent, (round(s.gx(1, W / 2) - tent.width / 2), top))
-    # Dippy sitting on the hinge, the top edge of the tent, blushing.
-    C.perch(s.canvas, raw_dir, "blush", s.gx(1, W / 2 - tent.width / 2 + tent.width * 0.47), top + tent.height * 0.035, 300)
-    floor = top + round(tent.height * 0.72)
+    # Standing straight toward you, so the whole Desk Mode screen reads; Dippy sits on the hinge at the top.
+    front, _ = C.Bezel("iphone-duo-outer-landscape", upside_down=True).device(raw("desk-mode"), 1250)
+    standing = C.tent(front)
+    floor = 2300
+    C.standing_shadow(s.canvas, s.gx(1, W / 2), floor, standing.width * 0.9)
+    C.shadowed(s.canvas, standing, s.gx(1, W / 2) - standing.width / 2, floor - standing.height, blur=50, offset=30, opacity=110)
+    C.perch(s.canvas, raw_dir, "blush", s.gx(1, W / 2), floor - standing.height + 14, 360)
     s.subline(1, "A live ticker on your desk, all day.", floor + 140, 80)
 
     # 3 · Closed: the alert on the outside.

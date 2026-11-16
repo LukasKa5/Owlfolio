@@ -612,9 +612,8 @@ struct NotifyStep: View {
       .padding(.horizontal, 14)
       .padding(.vertical, 12)
       .frame(maxWidth: .infinity, alignment: .leading)
-      // Exactly like iOS, and exactly like the App Store screenshots: a light platter with dark text, which reads on
-      // any wallpaper.
-      .background(NotificationPlatter.fill, in: .rect(cornerRadius: 24, style: .continuous))
+      // Exactly like iOS 26's Lock Screen: Liquid Glass, lightly frosted, with dark text that reads on any wallpaper.
+      .glassEffect(.regular.tint(.white.opacity(0.55)), in: .rect(cornerRadius: 24, style: .continuous))
       .environment(\.colorScheme, .light)
     }
     .buttonStyle(ShowcasePressStyle())
@@ -627,7 +626,7 @@ struct NotifyStep: View {
       .font(.system(size: 22, weight: .medium))
       .foregroundStyle(.white)
       .frame(width: 54, height: 54)
-      .background(.white.opacity(0.14), in: .circle)
+      .glassEffect(.clear, in: .circle)
       .accessibilityHidden(true)
   }
 
@@ -637,7 +636,7 @@ struct NotifyStep: View {
       .foregroundStyle(NotificationPlatter.ink)
       .frame(maxWidth: .infinity)
       .padding(.vertical, 10)
-      .background(.black.opacity(0.06), in: .rect(cornerRadius: 14, style: .continuous))
+      .glassEffect(.regular.tint(.white.opacity(0.3)).interactive(), in: .rect(cornerRadius: 14, style: .continuous))
   }
 
   /// Alerts arrive one by one, newest on top, then the screen clears and it starts again.

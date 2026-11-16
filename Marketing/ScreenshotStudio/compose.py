@@ -1060,18 +1060,23 @@ def story_sky(size, count, forest_height, moments, unit, top=0.25):
     lights = []
     horizon = H - forest_height * 0.38
     climb = horizon - H * top
+    def place(body, x, y):
+        x, y = x * unit, y * unit
+        altitude = max(0.0, (horizon - y) / climb)
+        warmth = 1 - min(1.0, altitude / 0.45) if body == "sun" else 0.0
+        return (0, body, x, y, 0.019 * (w1 + H) * (1.0 if body == "sun" else 0.8), warmth)
     for m in moments:
         if len(m) == 3:
             # Keep it in the open sky beside the device: the arc's height, at the side of the sky it's on.
             light = list(sky_story(size, forest_height, [[(m[1], m[2])]], top)[0])
             light[2] = w1 * (0.09 if m[2] < 0.5 else 0.91)
-            lights.append(tuple(light))
+            lights.append([tuple(light)])
         else:
-            _, body, x, y = m
-            x, y = x * unit, y * unit
-            altitude = max(0.0, (horizon - y) / climb)
-            warmth = 1 - min(1.0, altitude / 0.45) if body == "sun" else 0.0
-            lights.append((0, body, x, y, 0.019 * (w1 + H) * (1.0 if body == "sun" else 0.8), warmth))
+            # (darkness, body, x, y) and optionally a second body (body, x, y), as at sunset with the full moon up.
+            group = [place(*m[1:4])]
+            if len(m) >= 7:
+                group.append(place(*m[4:7]))
+            lights.append(group)
     canvas = Image.new("RGBA", (W, H))
     for i, moment in enumerate(moments):
         d = moment[0]
@@ -1099,8 +1104,8 @@ def story_sky(size, count, forest_height, moments, unit, top=0.25):
                 sd.ellipse((x - r * 1.8, y - r * 1.8, x + r * 1.8, y + r * 1.8), fill=(255, 255, 255, round(40 * level)))
                 sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, round(255 * level)))
             tile.alpha_composite(stars)
-        _, kind, x, y, r, warmth = lights[i]
-        _light(tile, x, y, r, kind, warmth=warmth)
+        for _, kind, x, y, r, warmth in lights[i]:
+            _light(tile, x, y, r, kind, warmth=warmth)
         if d <= 0.5:
             a = d * 2
             s1, o1 = HEADER_LAND["day"]; s2, o2 = HEADER_LAND["dusk"]
@@ -2107,7 +2112,13 @@ def lock_alert_card(raw_dir, lang, width=1236, logical=412, body=None):
     line_h = 20 * k
     height = round(pad_y * 2 + line_h * (1 + len(lines)))
     card = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    ImageDraw.Draw(card).rounded_rectangle((0, 0, width - 1, height - 1), radius=24 * k, fill=(242, 242, 247, 255))
+    # iOS 26's Liquid Glass platter: frosted and a little see-through, a bright rim catching the light along the top.
+    ImageDraw.Draw(card).rounded_rectangle((0, 0, width - 1, height - 1), radius=24 * k, fill=(246, 246, 250, 222))
+    rim = Image.new("RGBA", card.size, (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rounded_rectangle((1, 1, width - 2, height - 2), radius=24 * k, outline=(255, 255, 255, 230), width=max(2, round(1.4 * k)))
+    fade = Image.linear_gradient("L").resize(card.size).point(lambda v: 255 - round(v * 0.75))
+    rim.putalpha(ImageChops.multiply(rim.getchannel("A"), fade))
+    card.alpha_composite(rim)
     tile = Image.open(raw_dir / "app-icon.png").convert("RGBA").resize((round(icon), round(icon)), Image.LANCZOS)
     mask = rounded_mask(tile.size, round(9 * k))
     card.paste(tile, (round(pad_x), round(pad_y)), mask)
