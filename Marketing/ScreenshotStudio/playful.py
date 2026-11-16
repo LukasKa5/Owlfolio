@@ -100,7 +100,7 @@ def greeting(canvas, parts, x, y, tip, size=66):
     shadow = Image.new("RGBA", (box_w, box_h), (6, 16, 32, 0))
     shadow.putalpha(shape.point(lambda a: round(a * 0.42)))
     canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(26)), (round(x - pad), round(y - pad + 20)))
-    fill = Image.new("RGBA", (box_w, box_h), (255, 255, 255, 255))
+    fill = Image.new("RGBA", (box_w, box_h), MINT + (255,))
     fill.putalpha(shape)
     canvas.alpha_composite(fill, (round(x - pad), round(y - pad)))
     draw = ImageDraw.Draw(canvas)
@@ -351,8 +351,8 @@ def playful(raw_dir):
     # The sun steps evenly across the day, the same distance from image to image, on a low winter arc; then the full
     # moon does the same through the night. Each sits in the open sky between the headline and the phone.
     story = C.ForestStory((W, H), COUNT, FOREST, moments=[
-        (0.38, "sun", 130, 1430), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
-        (0.3, "sun", 1190, 1400), (0.55, "moon", 140, 1440, "sun", 1235, 1580), (0.82, "moon", 460, 960), (1.0, "moon", 860, 900),
+        (0.38, "sun", 130, 1580), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
+        (0.3, "sun", 1190, 1400), (0.55, "moon", 140, 1440, "sun", 1235, 1720), (0.82, "moon", 460, 960), (1.0, "moon", 860, 900),
         (1.0, "moon", 1190, 1000)])
     canvas = story.canvas
     gx = lambda i, local: W * i + local
@@ -419,7 +419,7 @@ def playful(raw_dir):
     # Dippy, magnified on his chart, says hello from just above the lens.
     owl_x = gx(0, W / 2) + lx_ - layer.width / 2
     owl_y = 1850 + ly_ - layer.height / 2
-    greeting(canvas, [("Hi, I'm ", INK), ("Dippy!", (4, 108, 73))], owl_x + 222, owl_y - 375, (owl_x + 185, owl_y - 230), size=58)
+    greeting(canvas, [("Hi, I'm Dippy!", INK)], owl_x + 215, owl_y - 320, (owl_x + 180, owl_y - 215), size=56)
 
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
     # it, one wing running on into image 3.

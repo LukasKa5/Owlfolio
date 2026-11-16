@@ -24,9 +24,10 @@ private struct IntroSky: View, Animatable {
     set { progress = newValue }
   }
 
-  /// How dark the sky is at each moment of the day: 0 day, 0.5 sunrise or sunset, 1 night.
+  /// How dark the sky is at each step, the same moments as the App Store images: sunrise (image 1), morning, midday,
+  /// the afternoon alert, sunset with the full moon rising (the Flock), dusk, and night for "Sleep well".
   private var darkness: Double {
-    let keys: [(Double, Double)] = [(0, 0.38), (0.17, 0.06), (0.35, 0), (0.52, 0.12), (0.68, 0.45), (0.84, 0.8), (1, 1)]
+    let keys: [(Double, Double)] = [(0, 0.38), (1 / 6, 0.08), (2 / 6, 0.02), (3 / 6, 0.06), (4 / 6, 0.55), (5 / 6, 0.82), (1, 1)]
     for (a, b) in zip(keys, keys.dropFirst()) where progress <= b.0 {
       let t = (progress - a.0) / (b.0 - a.0)
       return a.1 + (b.1 - a.1) * t * t * (3 - 2 * t)
@@ -34,16 +35,27 @@ private struct IntroSky: View, Animatable {
     return 1
   }
 
-  // The header video's three skies, top to bottom.
-  private static let day: [SIMD3<Double>] = [[18, 78, 112], [25, 96, 128], [32, 114, 144], [70, 168, 168], [96, 192, 176]]
-  private static let dusk: [SIMD3<Double>] = [[26, 38, 78], [61, 56, 99], [116, 84, 118], [222, 130, 108], [246, 176, 120]]
-  private static let night: [SIMD3<Double>] = [[10, 26, 44], [15, 42, 63], [20, 58, 82], [30, 80, 104], [10, 28, 44]]
+  // The header video's three skies, exactly as the App Store images draw them: (position, color) stops.
+  private typealias Stops = [(Double, SIMD3<Double>)]
+  private static let day: Stops = [(0, [18, 78, 112]), (0.45, [32, 114, 144]), (0.78, [70, 168, 168]), (1, [96, 192, 176])]
+  private static let dusk: Stops = [(0, [26, 38, 78]), (0.4, [96, 74, 120]), (0.7, [222, 130, 108]), (1, [246, 176, 120])]
+  private static let night: Stops = [(0, [10, 26, 44]), (0.45, [20, 58, 82]), (0.72, [30, 80, 104]), (1, [10, 28, 44])]
+
+  private static func color(_ stops: Stops, at t: Double) -> SIMD3<Double> {
+    for (a, b) in zip(stops, stops.dropFirst()) where t <= b.0 {
+      return a.1 + (b.1 - a.1) * ((t - a.0) / (b.0 - a.0))
+    }
+    return stops[stops.count - 1].1
+  }
+
+  private static let samples: [Double] = (0...12).map { Double($0) / 12 }
 
   private var stops: [Gradient.Stop] {
     let d = darkness
-    return (0..<5).map { i in
-      let c = d <= 0.5 ? Self.day[i] + (Self.dusk[i] - Self.day[i]) * (d * 2) : Self.dusk[i] + (Self.night[i] - Self.dusk[i]) * (d * 2 - 1)
-      return .init(color: Color(red: c.x / 255, green: c.y / 255, blue: c.z / 255), location: [0, 0.22, 0.45, 0.75, 1][i])
+    return Self.samples.map { t in
+      let day = Self.color(Self.day, at: t), dusk = Self.color(Self.dusk, at: t), night = Self.color(Self.night, at: t)
+      let c = d <= 0.5 ? day + (dusk - day) * (d * 2) : dusk + (night - dusk) * (d * 2 - 1)
+      return .init(color: Color(red: c.x / 255, green: c.y / 255, blue: c.z / 255), location: t)
     }
   }
 
@@ -81,12 +93,11 @@ private struct IntroSky: View, Animatable {
 
   /// The sun until it sets, then the full moon rising opposite it: one of them in the sky, on a low winter arc.
   @ViewBuilder private func light(in size: CGSize) -> some View {
-    let sun = progress / 0.7
-    let moon = (progress - 0.7) / 0.4
-    if sun <= 1.02 {
-      celestial(at: sun, in: size, isSun: true)
-    } else if moon >= 0 {
-      celestial(at: moon, in: size, isSun: false)
+    let sun = progress / 0.69
+    let moon = (progress - 0.6) / 0.48
+    ZStack {
+      if sun <= 1.04 { celestial(at: sun, in: size, isSun: true) }
+      if moon >= 0 { celestial(at: moon, in: size, isSun: false) }
     }
   }
 
@@ -118,7 +129,16 @@ private struct IntroSky: View, Animatable {
     }
   }
 
+  /// The forest along the bottom, never more than a quarter of the screen, so a wide Mac window keeps its sky.
   private func tree(_ name: String) -> some View {
-    Image(name).resizable().scaledToFit().frame(maxWidth: .infinity)
+    GeometryReader { geometry in
+      let height = min(geometry.size.width * 679 / 2400, geometry.size.height * 0.26)
+      Image(name)
+        .resizable()
+        .scaledToFill()
+        .frame(width: geometry.size.width, height: height, alignment: .top)
+        .clipped()
+        .frame(maxHeight: .infinity, alignment: .bottom)
+    }
   }
 }

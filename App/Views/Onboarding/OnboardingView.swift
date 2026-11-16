@@ -102,15 +102,29 @@ struct OnboardingView: View {
 
         PageDots(count: steps.count, page: steps.firstIndex(of: page) ?? 0)
           .padding(.bottom, 14)
-        Button(action: advance) {
-          Text(buttonTitle)
-            .font(.headline)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+        Group {
+          if canContinue {
+            Button(action: advance) {
+              Text(buttonTitle)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            }
+            .buttonStyle(.dipwisePrimary)
+            .tint(Palette.buy)
+          } else {
+            // Not ready yet: a solid navy pill whose words read on any sky, saying what's needed.
+            Text(buttonTitle)
+              .font(.headline)
+              .foregroundStyle(.white.opacity(0.9))
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, 16)
+              .background(Brand.nightMiddle.opacity(0.85), in: .capsule)
+              .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 1))
+              .accessibilityAddTraits(.isButton)
+              .accessibilityHint("Not available yet")
+          }
         }
-        .buttonStyle(.dipwisePrimary)
-        .tint(Palette.buy)
-        .disabled(!canContinue)
         .phaseAnimator([1.0, 1.06, 1.0], trigger: model.missionCelebration) { view, scale in
           view.scaleEffect(scale)
         } animation: { _ in .spring(duration: 0.3, bounce: 0.5) }
@@ -476,7 +490,7 @@ private struct PickStep: View {
                   Text(quote.change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .lineLimit(1)
-                    .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
+                    .foregroundStyle(quote.change >= 0 ? Brand.mint : Color(red: 1, green: 0.56, blue: 0.56))
                 } else {
                   Text("—").font(.caption).foregroundStyle(.white.opacity(0.8))
                 }
@@ -488,9 +502,10 @@ private struct PickStep: View {
             }
             .padding(12)
             .frame(minHeight: tileHeight)
-            .background(.white.opacity(isSelected ? 0.16 : 0.07), in: .rect(cornerRadius: 16))
+            // Dark tiles, so names and moves read on the brightest daytime sky.
+            .background(Brand.nightMiddle.opacity(isSelected ? 0.82 : 0.62), in: .rect(cornerRadius: 16))
             .overlay {
-              RoundedRectangle(cornerRadius: 16).strokeBorder(isSelected ? Palette.buy : .clear, lineWidth: 2)
+              RoundedRectangle(cornerRadius: 16).strokeBorder(isSelected ? Brand.mint : .white.opacity(0.12), lineWidth: isSelected ? 2 : 1)
             }
             .scaleEffect(isSelected ? 1.03 : 1)
           }
@@ -578,21 +593,27 @@ private struct ZoneStep: View {
           .frame(height: min(250, stage.height * 0.62))
           .padding(.horizontal, 16)
           .padding(.vertical, 10)
-          .background(.white.opacity(0.06), in: .rect(cornerRadius: 24))
+          .background(Brand.nightMiddle.opacity(0.62), in: .rect(cornerRadius: 24))
           .padding(.horizontal, 16)
+        VStack(spacing: 6) {
         Label("Buy between \(quote.formatted(model.zoneLower)) and \(quote.formatted(model.zoneUpper))", systemImage: "arrow.down.to.line.compact")
           .font(.headline)
-          .foregroundStyle(Palette.buy)
+          .foregroundStyle(Brand.mint)
           .contentTransition(.numericText())
           .onChange(of: model.zoneLower) { model.complete("zone") }
           .onChange(of: model.zoneUpper) { model.complete("zone") }
         if let odds = AlertOdds(rule: AlertRule(kind: .buyZone, lower: model.zoneLower, upper: model.zoneUpper), quote: quote) {
           Label("\(odds.monthChance.formatted(.percent.precision(.fractionLength(0)))) chance it's reached within 30 days", systemImage: "dice.fill")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Palette.amberText)
+            .foregroundStyle(Palette.amber)
             .contentTransition(.numericText())
             .animation(.snappy, value: odds.monthChance)
         }
+        }
+        // On a dark card, so the zone and its odds read on any sky.
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 18))
       }
       Spacer()
     }
@@ -666,7 +687,9 @@ struct MissionChip: View {
       .foregroundStyle(isDone ? Brand.owlInk : Palette.amber)
       .padding(.horizontal, 14)
       .padding(.vertical, 8)
-      .background(isDone ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.amber.opacity(0.15)), in: .capsule)
+      // A dark pill so the amber reads on the brightest sky of the day.
+      .background(isDone ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Brand.nightMiddle.opacity(0.82)), in: .capsule)
+      .overlay(Capsule().strokeBorder(isDone ? .clear : Palette.amber.opacity(0.45), lineWidth: 1))
       .animation(.bouncy, value: isDone)
       .accessibilityLabel(isDone ? Text("Done: \(Text(text))") : Text("Try it: \(Text(text))"))
   }
@@ -756,7 +779,7 @@ private struct PageDots: View {
     HStack(spacing: 6) {
       ForEach(0..<count, id: \.self) { index in
         Capsule()
-          .fill(index == page ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(index < page ? 0.45 : 0.18)))
+          .fill(index == page ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(index < page ? 0.75 : 0.42)))
           .frame(width: index == page ? 22 : 7, height: 7)
       }
     }

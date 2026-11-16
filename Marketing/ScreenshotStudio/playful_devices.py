@@ -275,13 +275,20 @@ def duo(raw_dir):
 
     # 2 · Desk Mode: the Duo standing like a tent on the forest floor, Dippy beside it.
     s.headline(1, "Stand it up.\n*Desk Mode.*", 190, 210)
-    # Standing straight toward you, so the whole Desk Mode screen reads; Dippy sits on the hinge at the top.
-    front, _ = C.Bezel("iphone-duo-outer-landscape", upside_down=True).device(raw("desk-mode"), 1250)
-    standing = C.tent(front)
-    floor = 2300
-    C.standing_shadow(s.canvas, s.gx(1, W / 2), floor, standing.width * 0.9)
-    C.shadowed(s.canvas, standing, s.gx(1, W / 2) - standing.width / 2, floor - standing.height, blur=50, offset=30, opacity=110)
-    C.perch(s.canvas, raw_dir, "blush", s.gx(1, W / 2), floor - standing.height + 14, 360)
+    # The app's own 3D iPhone Duo standing as a tent, turned toward you so the Desk Mode screen reads; Dippy on the hinge.
+    tent = Image.open(Path(raw_dir) / "duo-tent-3d.png").convert("RGBA")
+    tent = tent.crop(tent.getchannel("A").getbbox())
+    tent = tent.resize((1760, round(tent.height * 1760 / tent.width)), Image.LANCZOS)
+    top = 1250
+    left = round(s.gx(1, W / 2) - tent.width / 2)
+    s.canvas.alpha_composite(tent, (left, top))
+    # The hinge is the tent's top edge; its middle sits a little left of the image's center.
+    alpha = tent.getchannel("A")
+    row = next(y for y in range(tent.height) if alpha.crop((0, y, tent.width, y + 1)).getbbox())
+    span = round(tent.height * 0.035)
+    x0, _, x1, _ = alpha.crop((0, row + span, tent.width, row + span + 1)).getbbox()
+    C.perch(s.canvas, raw_dir, "blush", left + (x0 + x1) / 2, top + row + span + 6, 330)
+    floor = top + round(tent.height * 0.78)
     s.subline(1, "A live ticker on your desk, all day.", floor + 140, 80)
 
     # 3 · Closed: the alert on the outside.

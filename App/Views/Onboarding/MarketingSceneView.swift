@@ -86,9 +86,9 @@ struct MarketingSceneView: View {
         ProFeatureTour(feature: feature)
       } else if scene == "duo-render" {
         // The 3D iPhone Duo standing as a tent, written to Documents as a transparent PNG for the App Store images.
-        DuoTent3D(open: 1, turn: 28, width: 300)
+        DuoTent3D(open: 1, turn: 16, width: 300)
           .task {
-            let renderer = ImageRenderer(content: DuoTent3D(open: 1, turn: 28, width: 300).padding(.vertical, 40).padding(.horizontal, 110))
+            let renderer = ImageRenderer(content: DuoTent3D(open: 1, turn: 16, width: 300).padding(.vertical, 40).padding(.horizontal, 110))
             renderer.scale = 6
             #if os(iOS)
             if let data = renderer.uiImage?.pngData(),
