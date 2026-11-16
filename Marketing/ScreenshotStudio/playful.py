@@ -72,6 +72,44 @@ def speech(canvas, text, x, y, tip, max_width=440, size=60):
         draw.text((x + (w - lw) / 2, y + 26 + i * lh), line, font=f, fill=INK)
 
 
+def greeting(canvas, parts, x, y, tip, size=66):
+    """A cleaner speech bubble for Dippy's hello: white, generously rounded, a soft lifted shadow, a curved tail,
+    navy text with his name in the app's green; drawn at 4x so every edge is smooth. `parts` is [(text, color)]."""
+    k = 4
+    f = C.font(C.ROUNDED, size, "Heavy")
+    measure = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    text_w = sum(measure.textlength(t, font=f) for t, _ in parts)
+    w, h = round(text_w + size * 1.5), round(size * 2.05)
+    pad = 120
+    box_w, box_h = w + pad * 2, h + pad * 2 + 140
+    shape = Image.new("L", (box_w * k, box_h * k), 0)
+    d = ImageDraw.Draw(shape)
+    d.rounded_rectangle((pad * k, pad * k, (pad + w) * k, (pad + h) * k), radius=h // 2 * k, fill=255)
+    # The tail: a soft curve from the bubble's lower left down to Dippy.
+    tx, ty = (tip[0] - x + pad), (tip[1] - y + pad)
+    base_l, base_r = pad + h * 0.45, pad + h * 0.45 + size * 0.95
+    pts = []
+    for i in range(21):
+        t = i / 20
+        pts.append(((base_l + (tx - base_l) * t + 40 * t * (1 - t)) * k, ((pad + h - 4) + (ty - pad - h) * t) * k))
+    for i in range(21):
+        t = 1 - i / 20
+        pts.append(((base_r + (tx - base_r) * t - 30 * t * (1 - t)) * k, ((pad + h - 4) + (ty - pad - h) * t) * k))
+    d.polygon(pts, fill=255)
+    shape = shape.resize((box_w, box_h), Image.LANCZOS)
+    shadow = Image.new("RGBA", (box_w, box_h), (6, 16, 32, 0))
+    shadow.putalpha(shape.point(lambda a: round(a * 0.42)))
+    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(26)), (round(x - pad), round(y - pad + 20)))
+    fill = Image.new("RGBA", (box_w, box_h), (255, 255, 255, 255))
+    fill.putalpha(shape)
+    canvas.alpha_composite(fill, (round(x - pad), round(y - pad)))
+    draw = ImageDraw.Draw(canvas)
+    tx0 = x + (w - text_w) / 2
+    for t, color in parts:
+        draw.text((tx0, y + h / 2), t, font=f, fill=color, anchor="lm")
+        tx0 += draw.textlength(t, font=f)
+
+
 def macbook(screen, width):
     """A MacBook seen from the front: the black lid with the screen, the notch, and the aluminium base."""
     k = width / 1200
@@ -373,13 +411,15 @@ def playful(raw_dir):
     layer = Image.new("RGBA", (device.width + pad * 2, device.height + pad * 2), (0, 0, 0, 0))
     layer.alpha_composite(device, (pad, pad))
     spot = (555, 1350)
+    lens = magnified_dippy(raw_dir, home, spot, (481, 1277, 629, 1441), 540, 1.45)
     lx_ = pad + left_b * k + spot[0] * sx
     ly_ = pad + top_b * k + spot[1] * sx
+    C.shadowed(layer, lens, lx_ - lens.width / 2, ly_ - lens.height / 2, blur=40, offset=30, opacity=190)
     put(K.rotated(layer, -3), gx(0, W / 2), 1850)
-    # Dippy greets you from his chart, in his own bubble.
+    # Dippy, magnified on his chart, says hello from just above the lens.
     owl_x = gx(0, W / 2) + lx_ - layer.width / 2
     owl_y = 1850 + ly_ - layer.height / 2
-    speech(canvas, "Hi, I'm Dippy!", owl_x + 230, owl_y - 200, (owl_x + 70, owl_y - 30), max_width=430)
+    greeting(canvas, [("Hi, I'm ", INK), ("Dippy!", (4, 108, 73))], owl_x + 222, owl_y - 375, (owl_x + 185, owl_y - 230), size=58)
 
     # 2 · Tell me where you'd buy: the buy zone lifted out of the phone; Dippy peeks in from the right, his eyes on
     # it, one wing running on into image 3.
