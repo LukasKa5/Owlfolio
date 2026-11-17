@@ -296,7 +296,9 @@ struct FlockTeaser: View {
         }
         .buttonStyle(.plain)
       } else {
-        ProgressView().frame(maxWidth: .infinity, minHeight: 100)
+        FlockLoadingState(minHeight: 100) {
+          if let quote { await flock.load(symbol: symbol, currentPrice: quote.price) }
+        }
       }
     }
   }

@@ -102,7 +102,7 @@ def ipad(raw_dir):
     tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
 
     # 1 · What the app does, the same promise as on iPhone; Dippy waving from the top of his iPad.
-    end = s.headline(0, "Track your stocks.\n*Never miss a dip.*", 170, 190)
+    end = s.headline(0, "Track your\n*portfolio.*", 170, 190)
     device = tablet("ipad-home", 1620)
     center = (s.gx(0, W / 2), 1860)
     s.put(K.rotated(device, -3), *center)
@@ -116,7 +116,7 @@ def ipad(raw_dir):
     s.perch("look-down", center, device.size, 3, 0.2, 250)
 
     # 3 · It dipped: the alert over the Alerts page.
-    end = s.headline(2, "It dipped!\nI'll *alert* you.", 190, 200)
+    end = s.headline(2, "I'll *alert* you.", 190, 200)
     s.subline(2, "28 kinds of alerts", end + 20, 100)
     device = tablet("ipad-alerts", 1520)
     s.put(K.rotated(device, -3), s.gx(2, W / 2), 1960)
@@ -203,8 +203,8 @@ def mac(raw_dir):
     s.perch("wave", center, size, 0, 0.86, 210)
     d = ImageDraw.Draw(s.canvas)
     head = C.font(C.ROUNDED, 132, "Bold")
-    d.text((ox + 140, 130), "Track stocks.", font=head, fill=P.WHITE)
-    d.text((ox + 140, 280), "Never miss a dip.", font=head, fill=P.MINT)
+    d.text((ox + 140, 130), "Track your", font=head, fill=P.WHITE)
+    d.text((ox + 140, 280), "portfolio.", font=head, fill=P.MINT)
     pop = M.panel(raw, 840)
     C.shadowed(s.canvas, pop, s.gx(0, 1980), 74, blur=40, offset=26, opacity=170)
     M.menu_bar(s.canvas, ox, raw)
@@ -266,7 +266,7 @@ def duo(raw_dir):
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]
 
     # 1 · What the app does, the same promise as on iPhone, on the open Duo.
-    end = s.headline(0, "Track your stocks.\n*Never miss a dip.*", 170, 190)
+    end = s.headline(0, "Track your\n*portfolio.*", 170, 190)
     s.subline(0, "Made for iPhone Duo.", end + 36, 96)
     device = inner("duo-inner-home", 1640)
     center = (s.gx(0, W / 2), 1900)
@@ -292,7 +292,7 @@ def duo(raw_dir):
     s.subline(1, "A live ticker on your desk, all day.", floor + 140, 80)
 
     # 3 · Closed: the alert on the outside.
-    end = s.headline(2, "It dipped!\nI'll *alert* you.", 190, 210)
+    end = s.headline(2, "I'll *alert* you.", 190, 210)
     s.subline(2, "28 kinds of alerts", end + 20, 100)
     device = outer("duo-outer-lock", 1600)
     s.put(K.rotated(device, -3), s.gx(2, W / 2), 1880)

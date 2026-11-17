@@ -107,9 +107,9 @@ struct ProWelcomeView: View {
           Button(action: onDone) {
             Text(account.account == nil ? "Not Now" : "Start Using Pro")
               .font(.headline)
-              .foregroundStyle(account.account == nil ? AnyShapeStyle(.white) : AnyShapeStyle(Palette.onTint))
+              .foregroundStyle(Palette.onTint)
               .frame(maxWidth: 516, minHeight: 54)
-              .background(account.account == nil ? AnyShapeStyle(.white.opacity(0.12)) : AnyShapeStyle(Palette.buy), in: .capsule)
+              .background(Palette.buy, in: .capsule)
           }
           .buttonStyle(.plain)
           .padding(.horizontal, 22)

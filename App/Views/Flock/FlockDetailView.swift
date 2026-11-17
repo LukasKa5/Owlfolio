@@ -65,7 +65,9 @@ struct FlockDetailView: View {
             EmptyHint(systemImage: "person.3", text: "Not enough investors are watching \(symbol) yet. Your alerts help build the flock.")
           }
         } else {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+          FlockLoadingState(minHeight: 200) {
+            if let quote { await flock.load(symbol: symbol, currentPrice: quote.price) }
+          }
         }
       }
       .padding(.horizontal, 20)

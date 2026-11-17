@@ -101,8 +101,10 @@ struct ZoneEditorChart: View {
         if upper != nil {
           bandDragArea(proxy: proxy, frame: frame, yLower: yLower, yUpper: yUpper)
         }
+        // When the zone is narrow the two labels would sit on top of each other: the lower one steps to the left.
+        let crowded = upper != nil && abs(yLower - yUpper) < 36
         handle(label: format(lower))
-          .position(x: handleX, y: yLower)
+          .position(x: crowded ? handleX - 112 : handleX, y: yLower)
           .gesture(handleDrag(proxy: proxy, frame: frame, isUpper: false))
         if upper != nil {
           handle(label: format(upperValue))

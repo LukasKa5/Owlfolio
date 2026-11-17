@@ -24,7 +24,6 @@ struct PaywallView: View {
     ScrollView {
       VStack(spacing: 26) {
         header
-        highlights
         // With plans to choose, they sit in the bar fixed at the bottom; only the other states show here.
         if subscription.activeProductID != nil || (products.isEmpty && !isTestMode) { plans }
         comparison
@@ -175,39 +174,6 @@ struct PaywallView: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
     }
-  }
-
-  /// The four things Pro adds that people pay for, always above the fold, even on the smallest iPhone.
-  private var highlights: some View {
-    let items: [(String, LocalizedStringKey, LocalizedStringKey)] = [
-      (MarketData.offersRealTime ? "bolt.fill" : "bell.fill",
-       MarketData.offersRealTime ? "Real-time prices and alerts" : "Unlimited price alerts",
-       MarketData.offersRealTime ? "Live, not 15 minutes late" : "Watch every stock you care about"),
-      ("sparkles", "28 smart alerts", "RSI, MACD, trend crosses and more"),
-      ("dice.fill", "Your odds for every plan", "How likely, and how soon"),
-      ("bell.badge.fill", "A heads-up before your zone", "Time to get ready, not just react"),
-    ]
-    return VStack(alignment: .leading, spacing: 12) {
-      ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-        HStack(spacing: 14) {
-          Image(systemName: item.0)
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Brand.owlInk)
-            .frame(width: 38, height: 38)
-            .background(Palette.buy, in: .rect(cornerRadius: 11, style: .continuous))
-            .accessibilityHidden(true)
-          VStack(alignment: .leading, spacing: 1) {
-            Text(item.1).font(.headline)
-            Text(item.2).font(.subheadline).foregroundStyle(.white.opacity(0.8))
-          }
-          .fixedSize(horizontal: false, vertical: true)
-          Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
-      }
-    }
-    .padding(16)
-    .background(.white.opacity(0.06), in: .rect(cornerRadius: 22))
   }
 
   /// Only what changes with Pro, with the Pro column highlighted.

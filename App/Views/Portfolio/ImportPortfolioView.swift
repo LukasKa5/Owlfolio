@@ -1,6 +1,11 @@
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 
 /// Brings in an existing portfolio from a broker's CSV export.
 struct ImportPortfolioView: View {
@@ -17,6 +22,7 @@ struct ImportPortfolioView: View {
   @State private var phase: Phase = .choose
   @State private var positions: [ImportedPosition] = []
   @State private var errorMessage: String?
+  @State private var copiedPrompt = false
   @State private var showsFilePicker = false
 
   private var included: [ImportedPosition] { positions.filter { $0.isIncluded && $0.symbol != nil } }
@@ -85,6 +91,43 @@ struct ImportPortfolioView: View {
           Text("The file stays on your iPhone. Owlfolio never connects to or trades in your brokerage account.")
         }
 
+        Section {
+          VStack(alignment: .leading, spacing: 10) {
+            Text(ImportFormat.example)
+              .font(.system(.footnote, design: .monospaced))
+              .textSelection(.enabled)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(12)
+              .background(Palette.canvas, in: .rect(cornerRadius: 12))
+            Text("One row per stock: its ticker, how many shares you own, and the average price you paid. A name is optional. Commas or semicolons both work.")
+              .font(.subheadline)
+              .foregroundStyle(Palette.secondaryText)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          .padding(.vertical, 4)
+          VStack(alignment: .leading, spacing: 10) {
+            Label("Let an AI make the file", systemImage: "sparkles")
+              .font(.headline)
+            Text("Paste a screenshot or a list of your positions into ChatGPT, Claude or Gemini with this prompt, and save its answer as a .csv file.")
+              .font(.subheadline)
+              .foregroundStyle(Palette.secondaryText)
+              .fixedSize(horizontal: false, vertical: true)
+            Button {
+              copyPrompt()
+            } label: {
+              Label(copiedPrompt ? "Prompt Copied" : "Copy AI Prompt", systemImage: copiedPrompt ? "checkmark" : "doc.on.doc")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+            }
+            .buttonStyle(.dipwisePrimary)
+            .sensoryFeedback(.success, trigger: copiedPrompt) { _, new in new }
+          }
+          .padding(.vertical, 6)
+        } header: {
+          Text("The perfect file")
+        }
+
         Section("How to export from your broker") {
           ForEach(PortfolioImport.Broker.all) { broker in
             DisclosureGroup(broker.name) {
@@ -99,6 +142,20 @@ struct ImportPortfolioView: View {
       .dipwiseRows()
     }
     .dipwiseListStyle()
+  }
+
+  private func copyPrompt() {
+    #if os(iOS)
+    UIPasteboard.general.string = ImportFormat.aiPrompt
+    #else
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(ImportFormat.aiPrompt, forType: .string)
+    #endif
+    withAnimation(.snappy) { copiedPrompt = true }
+    Task {
+      try? await Task.sleep(for: .seconds(2))
+      withAnimation(.snappy) { copiedPrompt = false }
+    }
   }
 
   private func checking(_ count: Int) -> some View {

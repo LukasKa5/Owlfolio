@@ -620,7 +620,9 @@ private struct ZoneStep: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 18))
+        .background(Brand.nightMiddle.opacity(0.62), in: .rect(cornerRadius: 24))
+        // The same width and corners as the chart's card above it.
+        .padding(.horizontal, 16)
       }
       Spacer()
     }
@@ -669,7 +671,7 @@ private struct FlockStep: View {
           .fixedSize(horizontal: false, vertical: true)
       }
       .padding(14)
-      .background(.white.opacity(0.07), in: .rect(cornerRadius: 16))
+      .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 16))
       .padding(.horizontal, 20)
       .onAppear {
         if UserDefaults.standard.object(forKey: AlertSettings.shareWithFlockKey) == nil { sharesWithFlock = true }
@@ -829,12 +831,12 @@ private struct AccountFinale: View {
           Button(action: onFinish) {
             Text("Continue")
               .font(.headline)
-              .foregroundStyle(.white)
-              .frame(maxWidth: .infinity, minHeight: 54)
-              .background(.white.opacity(0.14), in: .capsule)
-              .contentShape(.capsule)
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, 8)
           }
-          .buttonStyle(.plain)
+          // The intro's own green button, the same as on every step before.
+          .buttonStyle(.dipwisePrimary)
+          .tint(Palette.buy)
           .padding(.horizontal, 28)
           .padding(.bottom, 8)
           .frame(maxWidth: 520)
