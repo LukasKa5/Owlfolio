@@ -97888,6 +97888,52 @@
           }
         }
       }
+    },
+    "Optional. Your stocks sync through iCloud either way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Deine Aktien werden so oder so über iCloud synchronisiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Tus acciones se sincronizan con iCloud de todos modos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Vos actions se synchronisent via iCloud dans tous les cas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo. I tuoi titoli si sincronizzano comunque con iCloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意です。銘柄はどちらでもiCloudで同期されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택 사항이에요. 종목은 어느 쪽이든 iCloud로 동기화돼요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Suas ações sincronizam pelo iCloud de qualquer forma."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

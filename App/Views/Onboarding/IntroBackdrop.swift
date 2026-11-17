@@ -105,7 +105,7 @@ private struct IntroSky: View, Animatable {
     // A low winter arc just above the treeline, below the steps' cards, so it never shines through them.
     let r = min(size.width, size.height) * (isSun ? 0.06 : 0.05)
     let x = size.width * (0.5 - 0.44 * cos(.pi * p))
-    let y = size.height * 0.9 - sin(.pi * p) * size.height * 0.07
+    let y = size.height * 0.95 - sin(.pi * p) * size.height * 0.06
     let low = 1 - min(1, sin(.pi * max(0, min(1, p))) / 0.45)
     let disc = isSun ? Color(red: 1, green: (248 - 50 * low) / 255, blue: (226 - 110 * low) / 255)
                      : Color(red: 1, green: 0.96, blue: 0.84)

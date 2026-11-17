@@ -840,7 +840,7 @@ private struct AccountFinale: View {
           .padding(.horizontal, 28)
           .padding(.bottom, 8)
           .frame(maxWidth: 520)
-          Text("Optional. Without an account, everything stays on this device.")
+          Text("Optional. Your stocks sync through iCloud either way.")
             .font(.footnote)
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(.white.opacity(0.75))
