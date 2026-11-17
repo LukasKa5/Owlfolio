@@ -26,6 +26,7 @@ MINT, WHITE, INK = (47, 230, 160), (255, 255, 255), (10, 27, 46)
 MARGIN = 60
 BOTTOM = H - 70
 DIPPY = 280
+PILL = 68
 MOMENTS = [(0.38, "sun", 130, 1580), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
            (0.3, "sun", 1190, 1400), (0.55, "moon", 140, 1440, "sun", 1235, 1720), (0.82, "moon", 460, 960),
            (1.0, "moon", 860, 900), (1.0, "moon", 1190, 1240)]
@@ -79,10 +80,10 @@ class Image_:
         A.pill(self.c, text, W * self.i + cx, cy, size, angle=angle)
 
 
-def phone_image(img, kit, screen, pills=(), pose="look-right", angle=-3, height=1940, overlay=None):
+def phone_image(img, kit, screen, pills=(), pose="look-right", angle=-3, height=1940, overlay=None, bottom=BOTTOM):
     """A big phone, Dippy on its top corner, its points in pills over its lower part."""
     top = img.top + DIPPY + 20
-    phone = img.fit(kit.phone(screen, height), angle, top, BOTTOM)
+    phone = img.fit(kit.phone(screen, height), angle, top, bottom)
     a = math.radians(abs(angle))
     bh = phone.width * math.sin(a) + phone.height * math.cos(a)
     cy = top + bh / 2
@@ -93,7 +94,7 @@ def phone_image(img, kit, screen, pills=(), pose="look-right", angle=-3, height=
         img.place(card, W / 2, cy - bh * 0.12, -angle)
     sides = [(W / 2 + 210, cy + bh * 0.28, 3), (W / 2 - 190, cy + bh * 0.4, -4)]
     for text, (x, y, a2) in zip(pills, sides):
-        img.pill(text, x, y, 66, a2)
+        img.pill(text, x, y, PILL, a2)
 
 
 def card_image(img, card, pill=None, pose="look-down", angle=-3):
@@ -107,7 +108,7 @@ def card_image(img, card, pill=None, pose="look-down", angle=-3):
     spot = img.place(card, W / 2, cy, angle)
     img.perch(spot, pose, 0.82 if angle < 0 else 0.18)
     if pill:
-        img.pill(pill, W / 2, cy + bh / 2 + 110, 70, -angle / 1.5)
+        img.pill(pill, W / 2, cy + bh / 2 + 110, PILL, -angle / 1.5)
 
 
 def scatter_image(img, cards, pill=None, pose="look-down"):
@@ -238,53 +239,57 @@ def main(raw, marketing):
 
 # --- The final set: Classic Mix combined with the current images ---------------------------------------------
 
-def forest_eyes(canvas, i, avoid):
-    """The flock's eyes in the trees of image `i`, only where the forest is solid all around, clear of `avoid`."""
+def forest_eyes(canvas, i, avoid, region=(H - 1150, H - 140), count=3, seed=3, keep=False):
+    """A few pairs of the flock's eyes in the trees of image `i`: only where the forest is solid and dark all around
+    them on the image itself, clear of every box in `avoid`, and well apart."""
     import random
-    land = C.forest((W * 9, 1500), -10 ** 9, moon=False, drop=0.1, sky=False)
-    alpha = land.getchannel("A")
-    rng = random.Random(3)
-    spots = []
-    for _ in range(6000):
-        lx, y = rng.uniform(40, W - 40), rng.uniform(H - 1150, H - 140)
-        ax, ay = round(W * i + lx), round(y - (H - 1500))
-        size = rng.choice([16, 18, 20, 22, 26])
-        if not all(alpha.getpixel((min(alpha.width - 1, max(0, ax + dx)), min(alpha.height - 1, max(0, ay + dy)))) > 250
-                   for dx in (-size * 3, 0, size * 3) for dy in (-size * 2, 0, size * 2)):
+    rng = random.Random(seed)
+    spots = forest_eyes.spots if keep else []
+    placed = 0
+    for _ in range(20000):
+        lx, y = rng.uniform(60, W - 60), rng.uniform(*region)
+        size = rng.choice([18, 20, 22, 24])
+        if any(x0 < lx < x1 and y0 < y < y1 for x0, y0, x1, y1 in avoid):
             continue
-        x0, y0, x1, y1 = avoid
-        if x0 < lx < x1 and y0 < y < y1:
+        ok = True
+        for dx in (-size * 3.2, -size * 1.5, 0, size * 1.5, size * 3.2):
+            for dy in (-size * 2.4, -size, 0, size, size * 2.4):
+                px = canvas.getpixel((round(W * i + lx + dx), min(H - 1, round(y + dy))))
+                if sum(px[:3]) > 150:
+                    ok = False
+                    break
+            if not ok:
+                break
+        if not ok or any(abs(lx - sx) < 260 and abs(y - sy) < 200 for sx, sy in spots):
             continue
-        if any(abs(lx - sx) < 170 and abs(y - sy) < 140 for sx, sy, _ in spots):
-            continue
-        spots.append((lx, y, size))
-        if len(spots) == 7:
-            break
-    for lx, y, size in spots:
+        spots.append((lx, y))
         C.glowing_eyes(canvas, W * i + lx, y, size, look=rng.uniform(-0.6, 0.6))
+        placed += 1
+        if placed == count:
+            break
+    forest_eyes.spots = spots
 
 
 def final_set(raw, marketing):
     import playful as P
     kit = Kit(raw)
     raw = Path(raw)
+    C.UNIFORM_TITLE = (160, 200)
     c = C.ForestStory((W, H), 9, 1500, moments=MOMENTS).canvas
-    forest_eyes(c, 5, (120, 0, 1230, 2780))
+    forest_eyes(c, 5, [(150, 0, 1180, 2380)])
 
-    def headline(m, text, size=172):
-        # The current set's headline type, so all nine images match.
+    def headline(m, text, size=160):
+        # The same headline type, size and height as every other image of the set.
         end = C.title(m.c, W * m.i, W, text, 200, size)
         m.top = end + 20
         return end
 
-    m = Image_(c, raw, 0); headline(m, "Track your\n*portfolio.*", 200)
+    m = Image_(c, raw, 0); headline(m, "Track your\n*portfolio.*")
     phone_image(m, kit, "iphone-home", ["+17.7% this year"], "look-right", -3)
     m = Image_(c, raw, 1); headline(m, "Tell me where\nyou'd *buy.*")
     card_image(m, card("plan"), "Buy at $206 – $218", "look-down", 3)
     # 3 · I'll alert you: the current image, the lock screen with its alert lifted out and Dippy sitting on it.
-    end = C.title(c, W * 2, W, "I'll *alert* you.", 230, 172)
-    ImageDraw.Draw(c).text((W * 2 + W / 2, end + 20), "28 kinds of alerts", font=C.font(C.ROUNDED, 78, "Semibold"),
-                           fill=WHITE, anchor="ma")
+    C.title(c, W * 2, W, "I'll *alert* you.", 200, 160)
     lock = Image.open(raw / "scene-lock.png").convert("RGB")
     alert_card = C.lock_alert_card(raw, "en", width=1236)
     layer, pad = P.lifted_layer(lock, (42, 701, 1278, 938), 72, 1640, 1.16, card=alert_card)
@@ -292,13 +297,17 @@ def final_set(raw, marketing):
     sitter = C.owl_image(raw, "look-down", 220)
     layer.alpha_composite(sitter, (round(x1 - 70 - sitter.width / 2), round(y0 + 10 - sitter.height * 0.95)))
     turned = K.rotated(layer, -3)
-    C.shadowed(c, turned, W * 2 + W / 2 + 120 - turned.width / 2, 1900 - turned.height / 2, blur=80, offset=50, opacity=170)
+    C.shadowed(c, turned, W * 2 + W / 2 + 120 - turned.width / 2, 1860 - turned.height / 2, blur=80, offset=50, opacity=170)
+    # Its point as a pill over the phone's lower part, the way the other phones carry theirs.
+    Image_(c, raw, 2).pill("28 kinds of alerts", W / 2 + 230, 2440, PILL, 3)
     m = Image_(c, raw, 3); headline(m, "See the odds\n*before you buy.*")
     card_image(m, card("odds"), "65% within 30 days", "surprise", 3)
     m = Image_(c, raw, 4); headline(m, "Are you beating\nthe *market?*")
     card_image(m, card("matchup"), "+41.4 points", "blush", -3)
-    m = Image_(c, raw, 5); headline(m, "Is the crowd\n*scared or greedy?*", 160)
-    phone_image(m, kit, "iphone-flock", [], "look-left", 3)
+    m = Image_(c, raw, 5); headline(m, "Is the crowd\n*scared or greedy?*")
+    # A little smaller, so the forest shows under it and the flock can watch from there too.
+    phone_image(m, kit, "iphone-flock", [], "look-left", 3, bottom=H - 470)
+    forest_eyes(c, 5, [], region=(H - 430, H - 90), count=2, seed=11, keep=True)
 
     today = marketing / "AppStore" / "iPhone-6.9"
     shots = [c.crop((W * i, 0, W * (i + 1), H)).convert("RGB") for i in range(6)]

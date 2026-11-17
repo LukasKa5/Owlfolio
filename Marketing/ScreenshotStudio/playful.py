@@ -342,6 +342,8 @@ def realistic_home(raw):
 
 
 def playful(raw_dir):
+    # Every headline the same size and height, as one family.
+    C.UNIFORM_TITLE = (160, 200)
     get, raw = K.screens(raw_dir)
     # Several days and nights across the set, like the header: day, dusk, night, dawn, day, then night for the Flock's
     # glowing eyes, dawn, day, and night again for "Sleep well".
@@ -424,7 +426,7 @@ def playful(raw_dir):
     lifted(1, get("iphone-plan"), (60, 1756, 1260, 2800), 72, 1.1, 3, (500, 1800))
 
     # 3 · It dipped: the lock screen, its alert lifted out toward you, Dippy sitting on top of it.
-    end = headline(2, "I'll *alert* you.", 230, 172)
+    end = headline(2, "I'll *alert* you.")
     subline(2, "28 kinds of alerts", end + 20, 78)
     lock = raw("scene-lock").convert("RGB")
     alert_card = C.lock_alert_card(raw_dir, "en", width=1236)

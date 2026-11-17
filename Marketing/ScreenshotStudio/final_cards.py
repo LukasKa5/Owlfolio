@@ -70,6 +70,10 @@ def card(key, width):
     name, rough = ROUGH[key]
     box = tight(name, rough)
     radius = corner_radius(name, box)
+    # In by a few pixels on every side, past the antialiased edge, so no line of the light margin rides along.
+    inset = 4
+    box = (box[0] + inset, box[1] + inset, box[2] - inset, box[3] - inset)
+    radius = max(20, radius - inset)
     crop = capture(name).crop(box)
     k = width / crop.width
     crop = crop.resize((round(width), round(crop.height * k)), Image.LANCZOS).convert("RGBA")

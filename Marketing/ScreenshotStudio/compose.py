@@ -541,13 +541,20 @@ def app_icon_tile(icon, size):
     return tile
 
 
+# One headline size for a whole set, so every image reads the same; a line too wide shrinks only as much as it must.
+UNIFORM_TITLE = None
+
+
 def title(canvas, ox, frame_width, text, top, size, unit=1.0):
     """The headline: bold rounded type, white with *highlighted* words in mint, centered, no supporting line."""
     draw = ImageDraw.Draw(canvas)
+    limit = 0.88
+    if UNIFORM_TITLE:
+        size, top, limit = UNIFORM_TITLE[0] * frame_width / 1320, UNIFORM_TITLE[1] * frame_width / 1320, 0.95
     head_font = font(ROUNDED, size, "Bold")
     widest = max(draw.textlength(line.replace("*", ""), font=head_font) for line in text.split("\n"))
-    if widest > frame_width * 0.88:
-        size = size * frame_width * 0.88 / widest
+    if widest > frame_width * limit:
+        size = size * frame_width * limit / widest
         head_font = font(ROUNDED, size, "Bold")
     y = top
     for line in text.split("\n"):
