@@ -52,13 +52,29 @@ def tight(name, box, threshold=30):
     return (x0 + int(cols.min()), y0 + int(rows.min()), x0 + int(cols.max()) + 1, y0 + int(rows.max()) + 1)
 
 
+def corner_radius(name, box):
+    """The card's own corner radius: along the diagonal from its top-left corner, how far the margin color reaches
+    before the card begins. A circle of radius r leaves r·(1 − 1/√2) of margin on that diagonal."""
+    a = np.asarray(capture(name)).astype(int)
+    x0, y0, x1, y1 = box
+    bg = a[y0 + (y1 - y0) // 2, 6]
+    dark = a[y0 + (y1 - y0) // 2, x0 + (x1 - x0) // 2].sum() < 300
+    threshold = 260 if dark else 30
+    for t in range(0, 120):
+        if np.abs(a[y0 + t, x0 + t] - bg).sum() > threshold:
+            return max(40, t / (1 - 2 ** -0.5))
+    return RADIUS
+
+
 def card(key, width):
     name, rough = ROUGH[key]
     box = tight(name, rough)
+    radius = corner_radius(name, box)
     crop = capture(name).crop(box)
     k = width / crop.width
     crop = crop.resize((round(width), round(crop.height * k)), Image.LANCZOS).convert("RGBA")
-    r = RADIUS * k
+    # A touch more than measured, so no sliver of the margin survives the antialiased edge.
+    r = (radius + 4) * k
     mask = Image.new("L", (crop.width * 4, crop.height * 4), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, crop.width * 4 - 1, crop.height * 4 - 1), radius=r * 4, fill=255)
     crop.putalpha(mask.resize(crop.size, Image.LANCZOS))
@@ -69,7 +85,7 @@ if __name__ == "__main__":
     tiles = []
     for key in ROUGH:
         name, rough = ROUGH[key]
-        print(key, tight(name, rough))
+        print(key, tight(name, rough), round(corner_radius(name, tight(name, rough))))
         tiles.append(card(key, 420))
     cols = 6
     rows = (len(tiles) + cols - 1) // cols

@@ -236,5 +236,83 @@ def main(raw, marketing):
     sheet.save(out / "overview.png")
 
 
+# --- The final set: Classic Mix combined with the current images ---------------------------------------------
+
+def forest_eyes(canvas, i, avoid):
+    """The flock's eyes in the trees of image `i`, only where the forest is solid all around, clear of `avoid`."""
+    import random
+    land = C.forest((W * 9, 1500), -10 ** 9, moon=False, drop=0.1, sky=False)
+    alpha = land.getchannel("A")
+    rng = random.Random(3)
+    spots = []
+    for _ in range(6000):
+        lx, y = rng.uniform(40, W - 40), rng.uniform(H - 1150, H - 140)
+        ax, ay = round(W * i + lx), round(y - (H - 1500))
+        size = rng.choice([16, 18, 20, 22, 26])
+        if not all(alpha.getpixel((min(alpha.width - 1, max(0, ax + dx)), min(alpha.height - 1, max(0, ay + dy)))) > 250
+                   for dx in (-size * 3, 0, size * 3) for dy in (-size * 2, 0, size * 2)):
+            continue
+        x0, y0, x1, y1 = avoid
+        if x0 < lx < x1 and y0 < y < y1:
+            continue
+        if any(abs(lx - sx) < 170 and abs(y - sy) < 140 for sx, sy, _ in spots):
+            continue
+        spots.append((lx, y, size))
+        if len(spots) == 7:
+            break
+    for lx, y, size in spots:
+        C.glowing_eyes(canvas, W * i + lx, y, size, look=rng.uniform(-0.6, 0.6))
+
+
+def final_set(raw, marketing):
+    import playful as P
+    kit = Kit(raw)
+    raw = Path(raw)
+    c = C.ForestStory((W, H), 9, 1500, moments=MOMENTS).canvas
+    forest_eyes(c, 5, (120, 0, 1230, 2780))
+
+    def headline(m, text, size=172):
+        # The current set's headline type, so all nine images match.
+        end = C.title(m.c, W * m.i, W, text, 200, size)
+        m.top = end + 20
+        return end
+
+    m = Image_(c, raw, 0); headline(m, "Track your\n*portfolio.*", 200)
+    phone_image(m, kit, "iphone-home", ["+17.7% this year"], "look-right", -3)
+    m = Image_(c, raw, 1); headline(m, "Tell me where\nyou'd *buy.*")
+    card_image(m, card("plan"), "Buy at $206 – $218", "look-down", 3)
+    # 3 · I'll alert you: the current image, the lock screen with its alert lifted out and Dippy sitting on it.
+    end = C.title(c, W * 2, W, "I'll *alert* you.", 230, 172)
+    ImageDraw.Draw(c).text((W * 2 + W / 2, end + 20), "28 kinds of alerts", font=C.font(C.ROUNDED, 78, "Semibold"),
+                           fill=WHITE, anchor="ma")
+    lock = Image.open(raw / "scene-lock.png").convert("RGB")
+    alert_card = C.lock_alert_card(raw, "en", width=1236)
+    layer, pad = P.lifted_layer(lock, (42, 701, 1278, 938), 72, 1640, 1.16, card=alert_card)
+    x0, y0, x1, _ = P.lifted_layer.card_rect
+    sitter = C.owl_image(raw, "look-down", 220)
+    layer.alpha_composite(sitter, (round(x1 - 70 - sitter.width / 2), round(y0 + 10 - sitter.height * 0.95)))
+    turned = K.rotated(layer, -3)
+    C.shadowed(c, turned, W * 2 + W / 2 + 120 - turned.width / 2, 1900 - turned.height / 2, blur=80, offset=50, opacity=170)
+    m = Image_(c, raw, 3); headline(m, "See the odds\n*before you buy.*")
+    card_image(m, card("odds"), "65% within 30 days", "surprise", 3)
+    m = Image_(c, raw, 4); headline(m, "Are you beating\nthe *market?*")
+    card_image(m, card("matchup"), "+41.4 points", "blush", -3)
+    m = Image_(c, raw, 5); headline(m, "Is the crowd\n*scared or greedy?*", 160)
+    phone_image(m, kit, "iphone-flock", [], "look-left", 3)
+
+    today = marketing / "AppStore" / "iPhone-6.9"
+    shots = [c.crop((W * i, 0, W * (i + 1), H)).convert("RGB") for i in range(6)]
+    shots += [Image.open(today / f"0{n}.png").convert("RGB") for n in (7, 8, 9)]
+    out = marketing / "Concepts" / "StoreFinal" / "D-final"
+    out.mkdir(parents=True, exist_ok=True)
+    for n, shot in enumerate(shots, 1):
+        shot.save(out / f"{n:02d}.png")
+    C.contact_sheet([(f"{n:02d}", s) for n, s in enumerate(shots, 1)], out / "preview.png", height=900)
+    return shots
+
+
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    if len(sys.argv) > 3 and sys.argv[3] == "final":
+        final_set(Path(sys.argv[1]), Path(sys.argv[2]))
+    else:
+        main(Path(sys.argv[1]), Path(sys.argv[2]))
