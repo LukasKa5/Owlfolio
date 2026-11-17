@@ -1,0 +1,240 @@
+"""Three final App Store concepts in the original "Phones and Cards" style, nine images each.
+
+Every element is fitted, not placed by hand: each image measures where its headline ends, keeps room above the
+element for Dippy, and scales the phone or card (turned, if it's turned) so it sits fully inside the image with a
+margin. Pills are kept inside the image too. Cards come from final_cards.py, cut exactly at their edges.
+Images 8 and 9 are the current set's, on the same sky.
+
+Run:  python3 Marketing/ScreenshotStudio/store_final.py Marketing/ScreenshotStudio/Raw Marketing
+"""
+
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+import compose as C
+import concepts as K
+import editorial as E
+import final_cards as F
+import search_trio as T
+import store_a as A
+
+W, H = 1320, 2868
+MINT, WHITE, INK = (47, 230, 160), (255, 255, 255), (10, 27, 46)
+MARGIN = 60
+BOTTOM = H - 70
+DIPPY = 280
+MOMENTS = [(0.38, "sun", 130, 1580), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
+           (0.3, "sun", 1190, 1400), (0.55, "moon", 140, 1440, "sun", 1235, 1720), (0.82, "moon", 460, 960),
+           (1.0, "moon", 860, 900), (1.0, "moon", 1190, 1240)]
+
+
+class Image_:
+    """One screenshot being composed: its index on the wide canvas and where its free space starts."""
+
+    def __init__(self, canvas, raw, i):
+        self.c, self.raw, self.i = canvas, raw, i
+        self.top = 200
+
+    def headline(self, text, size=200):
+        lines = text.count("\n") + 1
+        T.headline(self.c, self.i, text, size, 200)
+        self.top = 200 + round(lines * size * 1.04) + 20
+
+    def number(self, text, size=240):
+        d = ImageDraw.Draw(self.c)
+        f = C.font(C.ROUNDED, size, "Heavy")
+        while d.textlength(text, font=f) > W - 2 * MARGIN:
+            size -= 8
+            f = C.font(C.ROUNDED, size, "Heavy")
+        d.text((W * self.i + W / 2, self.top + 10), text, font=f, fill=MINT, anchor="mt")
+        self.top += round(size * 1.05) + 20
+
+    def fit(self, layer, angle, top, bottom, max_width=W - 2 * MARGIN):
+        """Scales a layer so, turned by `angle`, it fits between `top` and `bottom` and inside the margins."""
+        a = math.radians(abs(angle))
+        w, h = layer.size
+        bw = w * math.cos(a) + h * math.sin(a)
+        bh = w * math.sin(a) + h * math.cos(a)
+        k = min(max_width / bw, (bottom - top) / bh, 1.0)
+        if k < 1:
+            layer = layer.resize((round(w * k), round(h * k)), Image.LANCZOS)
+        return layer
+
+    def place(self, layer, cx, cy, angle, shadow=170):
+        T.put(self.c, K.rotated(layer, angle) if angle else layer, W * self.i + cx, cy, shadow=shadow)
+        return (W * self.i + cx, cy), layer.size, angle
+
+    def perch(self, spot, pose, along):
+        center, size, angle = spot
+        E.perch_on(self.c, self.raw, pose, center, size, angle, along=along, height=DIPPY)
+
+    def pill(self, text, cx, cy, size=68, angle=0):
+        f = C.font(C.ROUNDED, size, "Heavy")
+        width = ImageDraw.Draw(self.c).textlength(text, font=f) + size * 1.5
+        cx = min(max(cx, MARGIN + width / 2), W - MARGIN - width / 2)
+        cy = min(cy, BOTTOM - size)
+        A.pill(self.c, text, W * self.i + cx, cy, size, angle=angle)
+
+
+def phone_image(img, kit, screen, pills=(), pose="look-right", angle=-3, height=1940, overlay=None):
+    """A big phone, Dippy on its top corner, its points in pills over its lower part."""
+    top = img.top + DIPPY + 20
+    phone = img.fit(kit.phone(screen, height), angle, top, BOTTOM)
+    a = math.radians(abs(angle))
+    bh = phone.width * math.sin(a) + phone.height * math.cos(a)
+    cy = top + bh / 2
+    spot = img.place(phone, W / 2, cy, angle)
+    img.perch(spot, pose, 0.78 if angle < 0 else 0.22)
+    if overlay is not None:
+        card = img.fit(overlay, -angle, 0, 520, max_width=W - 2 * MARGIN - 80)
+        img.place(card, W / 2, cy - bh * 0.12, -angle)
+    sides = [(W / 2 + 210, cy + bh * 0.28, 3), (W / 2 - 190, cy + bh * 0.4, -4)]
+    for text, (x, y, a2) in zip(pills, sides):
+        img.pill(text, x, y, 66, a2)
+
+
+def card_image(img, card, pill=None, pose="look-down", angle=-3):
+    """A big card, Dippy on its corner, its point in a pill under it."""
+    top = img.top + DIPPY + 20
+    room = BOTTOM - (170 if pill else 0)
+    card = img.fit(card, angle, top, room)
+    a = math.radians(abs(angle))
+    bh = card.width * math.sin(a) + card.height * math.cos(a)
+    cy = top + bh / 2 + max(0, (room - top - bh) * 0.35)
+    spot = img.place(card, W / 2, cy, angle)
+    img.perch(spot, pose, 0.82 if angle < 0 else 0.18)
+    if pill:
+        img.pill(pill, W / 2, cy + bh / 2 + 110, 70, -angle / 1.5)
+
+
+def scatter_image(img, cards, pill=None, pose="look-down"):
+    """Two or three cards laid down like stickers, overlapping a little, Dippy on the top one."""
+    top = img.top + DIPPY + 20
+    room = BOTTOM - (150 if pill else 0)
+    n = len(cards)
+    angles = [-5, 4, -3][:n]
+    offsets = [-70, 80, -40][:n]
+    share = (room - top) / (n - 0.18 * (n - 1))
+    fitted = [img.fit(card, a, 0, share, max_width=W - 2 * MARGIN - 140) for card, a in zip(cards, angles)]
+    heights = [c.width * math.sin(math.radians(abs(a))) + c.height * math.cos(math.radians(abs(a))) for c, a in zip(fitted, angles)]
+    total = sum(heights) - 0.18 * sum(heights[1:])
+    y = top + max(0, (room - top - total) / 2)
+    spots = []
+    for card, a, dx, bh in zip(fitted, angles, offsets, heights):
+        spots.append(img.place(card, W / 2 + dx, y + bh / 2, a))
+        y += bh * 0.82
+    img.perch(spots[0], pose, 0.8)
+    if pill:
+        img.pill(pill, W / 2 + 120, room + 70, 64, 3)
+
+
+def number_image(img, kit, number, element, kind="phone", pose="look-down", angle=3, pill=None):
+    """One big number in mint, then the phone or card it comes from."""
+    img.number(number)
+    if kind == "phone":
+        phone_image(img, kit, element, (pill,) if pill else (), pose=pose, angle=angle)
+    else:
+        card_image(img, element, pill, pose=pose, angle=angle)
+
+
+class Kit:
+    def __init__(self, raw):
+        self.get, self.rawf = K.screens(raw)
+        self.raw = Path(raw)
+
+    def screen(self, name):
+        if name.startswith("new/"):
+            return Image.open(self.raw / f"{name}.png").convert("RGB")
+        return self.rawf(name).convert("RGB") if name == "scene-lock" else self.get(name)
+
+    def phone(self, name, height):
+        return K.phone(self.screen(name), height)
+
+
+card = lambda key: F.card(key, 1200)
+
+
+def classic(img, kit):
+    """A · The original mix, all the way: phones and cards take turns, one pill each, Dippy on everything."""
+    steps = [
+        lambda m: (m.headline("Track your\n*portfolio.*"), phone_image(m, kit, "iphone-home", ["+17.7% this year"], "look-right", -3)),
+        lambda m: (m.headline("Tell me where\nyou'd *buy.*"), card_image(m, card("plan"), "Buy at $206 – $218", "look-down", 3)),
+        lambda m: (m.headline("I'll *alert* you."), phone_image(m, kit, "scene-lock", ["28 kinds of alerts"], "look-down", -3)),
+        lambda m: (m.headline("See the odds\n*before you buy.*"), card_image(m, card("odds"), "65% within 30 days", "surprise", 3)),
+        lambda m: (m.headline("Are you beating\nthe *market?*"), card_image(m, card("matchup"), "+41.4 points", "blush", -3)),
+        lambda m: (m.headline("Is the crowd\n*scared or greedy?*", 186), phone_image(m, kit, "iphone-flock", ["284 investors"], "look-left", 3)),
+        lambda m: (m.headline("Build passive\n*income.*"), number_image(m, kit, "$40 a month", "new/income", "phone", "look-right", -3)),
+    ]
+    return steps
+
+
+def smart(img, kit):
+    """B · Plan to Profit: the newest features, playful: stickers of real cards between phones."""
+    steps = [
+        lambda m: (m.headline("Buy the dip.\n*With a plan.*"), phone_image(m, kit, "new/stock", ["Buy at $206", "65% in 30 days"], "look-right", -4)),
+        lambda m: (m.headline("28 smart\n*alerts.*"), scatter_image(m, [card("smart-dips"), card("smart-trend"), card("smart-momentum")], None, "surprise")),
+        lambda m: (m.headline("I'll *alert* you."), phone_image(m, kit, "scene-lock", ["Live on your Lock Screen"], "look-down", 3, overlay=card("live"))),
+        lambda m: (m.headline("Did the crowd\n*buy the dip?*"), scatter_image(m, [card("crowd-dips"), card("crowd-vote")], "50% did", "look-down")),
+        lambda m: (m.headline("Every stock,\n*one calm list.*"), phone_image(m, kit, "new/watchlist", ["6 up today"], "look-left", 3)),
+        lambda m: (m.headline("Money that\n*pays you.*"), scatter_image(m, [card("income-hero"), card("income-chart"), card("income-tip")], None, "blush")),
+        lambda m: (m.headline("Know your\n*investor style.*"), scatter_image(m, [card("profile-owl"), card("streak")], "Patient dip hunter", "wink")),
+    ]
+    return steps
+
+
+def numbers(img, kit):
+    """C · Numbers: one big number tells each image's story, the phone or card under it proves it."""
+    steps = [
+        lambda m: (m.headline("Your portfolio,\n*at a glance.*", 190), number_image(m, kit, "$122,064", "iphone-home", "phone", "look-right", -3)),
+        lambda m: (m.headline("Your *buy zone.*", 190), number_image(m, kit, "$206 – $218", card("plan"), "card", "look-down", 3)),
+        lambda m: (m.headline("Alerts for\n*every move.*", 190), number_image(m, kit, "28 kinds", "scene-lock", "phone", "look-down", -3)),
+        lambda m: (m.headline("Chance it dips\n*to your zone.*", 190), number_image(m, kit, "65%", card("odds"), "card", "surprise", 3)),
+        lambda m: (m.headline("Points ahead of\n*the S&P 500.*", 190), number_image(m, kit, "+41.4", card("matchup"), "card", "blush", -3)),
+        lambda m: (m.headline("Investors,\n*all anonymous.*", 190), number_image(m, kit, "284", card("investors"), "card", "look-down", 3)),
+        lambda m: (m.headline("Passive income,\n*planned.*", 190), number_image(m, kit, "$40/mo", "new/income", "phone", "look-left", -3)),
+    ]
+    return steps
+
+
+CONCEPTS = [("A-classic-mix", "Classic Mix", classic), ("B-plan-to-profit", "Plan to Profit", smart),
+            ("C-numbers-mix", "Numbers Mix", numbers)]
+
+
+def main(raw, marketing):
+    kit = Kit(raw)
+    today = marketing / "AppStore" / "iPhone-6.9"
+    tail = [Image.open(today / "08.png").convert("RGB"), Image.open(today / "09.png").convert("RGB")]
+    out = marketing / "Concepts" / "StoreFinal"
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for key, title, make in CONCEPTS:
+        c = C.ForestStory((W, H), 9, 1500, moments=MOMENTS).canvas
+        for i, step in enumerate(make(None, kit)):
+            step(Image_(c, raw, i))
+        shots = [c.crop((W * i, 0, W * (i + 1), H)).convert("RGB") for i in range(7)] + tail
+        folder = out / key
+        folder.mkdir(exist_ok=True)
+        for n, shot in enumerate(shots, 1):
+            shot.save(folder / f"{n:02d}.png")
+        rows.append((title, shots))
+        print("rendered", key, flush=True)
+    h, label, gap = 700, 60, 16
+    w = round(W * h / H)
+    sheet = Image.new("RGB", (label + 9 * (w + gap), len(rows) * (h + 90) + 20), (242, 242, 247))
+    d = ImageDraw.Draw(sheet)
+    for r, (title, shots) in enumerate(rows):
+        y = 20 + r * (h + 90)
+        d.text((label, y), f"{'ABC'[r]} · {title}", font=C.font(C.ROUNDED, 44, "Heavy"), fill=(0, 0, 0))
+        for n, shot in enumerate(shots):
+            tile = shot.resize((w, h), Image.LANCZOS)
+            mask = Image.new("L", (w, h), 0)
+            ImageDraw.Draw(mask).rounded_rectangle((0, 0, w, h), radius=24, fill=255)
+            sheet.paste(tile, (label + n * (w + gap), y + 70), mask)
+    sheet.save(out / "overview.png")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

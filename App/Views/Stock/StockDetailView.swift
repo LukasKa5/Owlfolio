@@ -108,7 +108,7 @@ struct StockDetailView: View {
         VStack(alignment: .leading, spacing: 28) {
           WideColumns(spacing: 28) {
             header(for: holding)
-            planSection(for: holding)
+            planSection(for: holding).id("plan")
             if let quote {
               // Odds only for zones the price hasn't reached yet.
               let open = { (alert: PriceAlert?) in alert.flatMap { ($0.distance(for: quote) ?? 0) > 0 ? $0.rule : nil } }
@@ -134,9 +134,12 @@ struct StockDetailView: View {
         #if DEBUG
         // Development only: `-scrollToOdds` opens the stock on its Your Odds card, for screenshots.
         let arguments = ProcessInfo.processInfo.arguments
-        guard arguments.contains("-scrollToOdds") else { return }
         try? await Task.sleep(for: .seconds(1.5))
-        withAnimation(.smooth) { proxy.scrollTo("odds", anchor: UnitPoint(x: 0.5, y: 0.08)) }
+        if arguments.contains("-scrollToOdds") {
+          withAnimation(.smooth) { proxy.scrollTo("odds", anchor: UnitPoint(x: 0.5, y: 0.08)) }
+        } else if arguments.contains("-scrollToPlan") {
+          withAnimation(.smooth) { proxy.scrollTo("plan", anchor: UnitPoint(x: 0.5, y: 0.08)) }
+        }
         #endif
       }
     }

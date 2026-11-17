@@ -278,9 +278,14 @@ struct PlanBuilderForm: View {
     #if DEBUG
     .task {
       // Development only: `-scrollToSmart` opens on the smart alerts, for screenshots.
-      guard ProcessInfo.processInfo.arguments.contains("-scrollToSmart") else { return }
+      let arguments = ProcessInfo.processInfo.arguments
       try? await Task.sleep(for: .seconds(0.8))
-      reader.scrollTo(AlertCategory.allCases.first { $0 != .zones }, anchor: .top)
+      if arguments.contains("-scrollToSmart") {
+        reader.scrollTo(AlertCategory.allCases.first { $0 != .zones }, anchor: .top)
+      } else if arguments.contains("-scrollToZones") {
+        // `-scrollToZones` opens on the buy and sell zones, whole, for screenshots.
+        reader.scrollTo(AlertCategory.zones, anchor: .top)
+      }
     }
     #endif
     }
