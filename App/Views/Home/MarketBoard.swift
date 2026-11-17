@@ -70,10 +70,7 @@ struct MarketBoard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "Today's Market", subtitle: subtitle) {
-        Button("Explore", action: exploreFlock)
-          .font(.subheadline.weight(.semibold))
-      }
+      SectionHeader(title: "Today's Market", subtitle: subtitle) { EmptyView() }
       if available.count > 1 {
         Picker("List", selection: Binding(get: { shown }, set: { board = $0 })) {
           ForEach(available) { Text($0.title).tag($0) }

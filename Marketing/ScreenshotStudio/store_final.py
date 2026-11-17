@@ -252,10 +252,11 @@ def forest_eyes(canvas, i, avoid, region=(H - 1150, H - 140), count=3, seed=3, k
         if any(x0 < lx < x1 and y0 < y < y1 for x0, y0, x1, y1 in avoid):
             continue
         ok = True
-        for dx in (-size * 3.2, -size * 1.5, 0, size * 1.5, size * 3.2):
-            for dy in (-size * 2.4, -size, 0, size, size * 2.4):
+        # The whole neighbourhood must be the same dark tree, on a fine grid, so a gap between two firs fails.
+        for dx in [k * size * 0.5 for k in range(-9, 10)]:
+            for dy in [k * size * 0.5 for k in range(-6, 7)]:
                 px = canvas.getpixel((round(W * i + lx + dx), min(H - 1, round(y + dy))))
-                if sum(px[:3]) > 150:
+                if sum(px[:3]) > 110:
                     ok = False
                     break
             if not ok:

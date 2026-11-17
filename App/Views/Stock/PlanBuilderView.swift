@@ -46,6 +46,9 @@ struct PlanBuilderForm: View {
   }
   @State private var budget: Double?
   @State private var showsPaywall = false
+  /// Alerts the price has already reached as they're saved: the user decides what they mean, instead of a ping
+  /// arriving the second they tap Save.
+  @State private var alreadyReached: [AlertRule] = []
   @State private var didLoad = false
 
   private var quote: Quote? { quotes[holding.symbol] }
@@ -123,72 +126,37 @@ struct PlanBuilderForm: View {
         if let quote {
           let recommended = PlanDraft.recommendedSmart(isOwned: holding.isOwned, paysDividends: !quote.dividends.isEmpty)
           let isAllOn = draft.buyZone && recommended.allSatisfy { draft.smart.contains($0) }
+          // Two shortcuts, each its own tile: Dippy's pick on his navy, and everything at once in amber.
+          let every = allAvailableKinds
+          let isEveryOn = draft.buyZone && every.allSatisfy { draft.smart.contains($0) }
           Section {
-            Button {
-              withAnimation(.snappy) {
-                draft.buyZone = true
-                if holding.isOwned { draft.sellZone = true }
-                draft.smart.formUnion(recommended)
-              }
-            } label: {
-              HStack(spacing: 12) {
-                PlanShortcutIcon(systemImage: "bell.badge.fill")
-                VStack(alignment: .leading, spacing: 2) {
-                  Text(isAllOn ? "Dippy's set is on" : "Add Dippy's recommended set")
-                    .font(.headline)
-                  Group {
-                    if holding.isOwned {
-                      Text("A buy zone, a sell zone, and \(recommended.count) smart alerts dip buyers rely on, in one tap.")
-                    } else {
-                      Text("A buy zone and \(recommended.count) smart alerts dip buyers rely on, in one tap.")
-                    }
-                  }
-                    .font(.footnote)
-                    .foregroundStyle(Palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: isAllOn ? "checkmark.circle.fill" : "plus.circle.fill")
-                  .font(.title2)
-                  .foregroundStyle(.tint)
-              }
-              .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .disabled(isAllOn)
-
-            // Everything at once, for people who'd rather turn alerts off than on.
-            let every = allAvailableKinds
-            let isEveryOn = draft.buyZone && every.allSatisfy { draft.smart.contains($0) }
-            Button {
-              withAnimation(.snappy) {
-                if isEveryOn {
-                  draft.smart.subtract(every)
-                } else {
+            PlanShortcuts(
+              recommendedCount: recommended.count,
+              everyCount: every.count,
+              isOwned: holding.isOwned,
+              isRecommendedOn: isAllOn,
+              isEveryOn: isEveryOn,
+              addRecommended: {
+                withAnimation(.snappy) {
                   draft.buyZone = true
                   if holding.isOwned { draft.sellZone = true }
-                  draft.smart.formUnion(every)
+                  draft.smart.formUnion(recommended)
+                }
+              },
+              toggleEvery: {
+                withAnimation(.snappy) {
+                  if isEveryOn {
+                    draft.smart.subtract(every)
+                  } else {
+                    draft.buyZone = true
+                    if holding.isOwned { draft.sellZone = true }
+                    draft.smart.formUnion(every)
+                  }
                 }
               }
-            } label: {
-              HStack(spacing: 12) {
-                PlanShortcutIcon(systemImage: isEveryOn ? "bell.slash.fill" : "bell.and.waves.left.and.right.fill")
-                VStack(alignment: .leading, spacing: 2) {
-                  Text(isEveryOn ? "Turn off every smart alert" : "Turn on every alert")
-                    .font(.headline)
-                  Text(isEveryOn ? "Keep only your zones." : "All \(every.count) alerts for this stock, in one tap.")
-                    .font(.footnote)
-                    .foregroundStyle(Palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: isEveryOn ? "minus.circle.fill" : "plus.circle.fill")
-                  .font(.title2)
-                  .foregroundStyle(.tint)
-              }
-              .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
+            )
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
           }
         }
 
@@ -304,12 +272,20 @@ struct PlanBuilderForm: View {
       }
       ToolbarItem(placement: .confirmationAction) {
         Button(needsPro ? "Unlock" : "Save") {
-          if needsPro { showsPaywall = true } else { save() }
+          if needsPro { showsPaywall = true } else { saveOrAsk() }
         }
         .disabled(rules.isEmpty || quote == nil)
       }
     }
     .navigationBarBackButtonHidden(isNewStock)
+    .confirmationDialog(reachedTitle, isPresented: Binding(get: { !alreadyReached.isEmpty }, set: { if !$0 { alreadyReached = [] } }),
+                        titleVisibility: .visible) {
+      Button("Alert Me Next Time") { save(waitForNextTime: true) }
+      Button("Alert Me Now") { save() }
+      Button("Change the Price", role: .cancel) { alreadyReached = [] }
+    } message: {
+      Text("Dippy can tell you the next time \(holding.symbol) gets there, after the price has moved away and come back. Or ping you right away.")
+    }
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     .onAppear {
       guard !didLoad else { return }
@@ -365,8 +341,35 @@ struct PlanBuilderForm: View {
     }
   }
 
-  private func save() {
+  private var reachedTitle: String {
+    let now = quote.map { $0.formatted($0.price) } ?? ""
+    if alreadyReached.count == 1, let rule = alreadyReached.first, let quote {
+      return String(localized: "\(holding.symbol) is already there: \(rule.summary(format: quote.formatted)), now \(now).")
+    }
+    return String(localized: "\(holding.symbol) is already past \(alreadyReached.count) of these alerts, now \(now).")
+  }
+
+  /// Price alerts the price is already past, like "below $150" with the stock at $140.
+  private func reachedNow() -> [AlertRule] {
+    guard let quote else { return [] }
+    return rules.map(\.rule).filter { !$0.kind.firesOnChangeOnly && !$0.kind.needsCrowd && $0.isMet(by: quote) }
+  }
+
+  private func saveOrAsk() {
+    let reached = reachedNow()
+    if reached.isEmpty {
+      save()
+    } else {
+      alreadyReached = reached
+    }
+  }
+
+  /// `waitForNextTime`: reached alerts count as already met, so they fire the next time the price leaves and comes
+  /// back, not right now.
+  private func save(waitForNextTime: Bool = false) {
     guard let quote else { return }
+    let reachedKinds = Set(alreadyReached.map(\.kind))
+    defer { alreadyReached = [] }
     for item in rules {
       let existing: PriceAlert? = switch item.rule.kind {
       case .buyZone: holding.buyZone
@@ -376,7 +379,7 @@ struct PlanBuilderForm: View {
       if let existing {
         existing.rule = item.rule
         if item.budget > 0 { existing.budget = item.budget }
-        existing.conditionMet = false
+        existing.conditionMet = waitForNextTime && reachedKinds.contains(item.rule.kind)
         existing.prime(with: quote)
         continue
       }
@@ -384,6 +387,7 @@ struct PlanBuilderForm: View {
       alert.budget = item.budget
       alert.holding = holding
       alert.prime(with: quote)
+      if waitForNextTime && reachedKinds.contains(item.rule.kind) { alert.conditionMet = true }
       modelContext.insert(alert)
       progress.record(.alertCreated)
       Task { await flock.share(alert) }
@@ -516,6 +520,91 @@ struct FlowLayout: Layout {
 }
 
 /// The bell in a soft green circle that leads both one-tap rows in the plan builder.
+/// "Dippy's pick" and "Every alert", side by side, each with its own look so they're never confused.
+private struct PlanShortcuts: View {
+  var recommendedCount: Int
+  var everyCount: Int
+  var isOwned: Bool
+  var isRecommendedOn: Bool
+  var isEveryOn: Bool
+  var addRecommended: () -> Void
+  var toggleEvery: () -> Void
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  var body: some View {
+    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+    layout {
+      tile(
+        title: "Dippy's pick",
+        detail: isOwned ? "Buy and sell zones, plus \(recommendedCount) smart alerts dip buyers rely on."
+                        : "A buy zone, plus \(recommendedCount) smart alerts dip buyers rely on.",
+        action: isRecommendedOn ? "Added" : "Add",
+        systemImage: isRecommendedOn ? "checkmark" : "plus",
+        isDone: isRecommendedOn,
+        dark: true,
+        perform: addRecommended
+      ) {
+        LivelyOwl(mood: .calm)
+          .frame(width: 40, height: 46)
+      }
+      tile(
+        title: "Every alert",
+        detail: isEveryOn ? "All \(everyCount) are on. Turn the smart ones off to keep just your zones."
+                          : "All \(everyCount) alerts for this stock, if you want to miss nothing.",
+        action: isEveryOn ? "Turn Off" : "Turn On",
+        systemImage: isEveryOn ? "bell.slash.fill" : "bell.fill",
+        isDone: false,
+        dark: false,
+        perform: toggleEvery
+      ) {
+        Image(systemName: "bell.and.waves.left.and.right.fill")
+          .font(.title3.weight(.semibold))
+          .foregroundStyle(Brand.owlInk)
+          .frame(width: 44, height: 44)
+          .background(Palette.amber, in: .circle)
+      }
+    }
+  }
+
+  private func tile<Icon: View>(title: LocalizedStringKey, detail: LocalizedStringKey, action: LocalizedStringKey,
+                                systemImage: String, isDone: Bool, dark: Bool, perform: @escaping () -> Void,
+                                @ViewBuilder icon: () -> Icon) -> some View {
+    Button(action: perform) {
+      VStack(alignment: .leading, spacing: 10) {
+        icon()
+          .accessibilityHidden(true)
+        Text(title)
+          .font(.headline)
+          .foregroundStyle(dark ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+        Text(detail)
+          .font(.footnote)
+          .foregroundStyle(dark ? AnyShapeStyle(.white.opacity(0.82)) : AnyShapeStyle(Palette.secondaryText))
+          .fixedSize(horizontal: false, vertical: true)
+        Spacer(minLength: 0)
+        Label(action, systemImage: systemImage)
+          .font(.subheadline.weight(.bold))
+          .foregroundStyle(dark ? Brand.owlInk : .white)
+          .frame(maxWidth: .infinity, minHeight: 40)
+          .background(dark ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(Palette.buy), in: .capsule)
+          .opacity(isDone ? 0.75 : 1)
+      }
+      .padding(16)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      .background(dark ? AnyShapeStyle(Brand.nightMiddle) : AnyShapeStyle(Palette.amber.opacity(0.14)),
+                  in: .rect(cornerRadius: 22, style: .continuous))
+      .overlay {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+          .strokeBorder(dark ? Color.white.opacity(0.08) : Palette.amber.opacity(0.35), lineWidth: 1)
+      }
+      .contentShape(.rect(cornerRadius: 22))
+    }
+    .buttonStyle(.plain)
+    .disabled(isDone)
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(.isButton)
+  }
+}
+
 private struct PlanShortcutIcon: View {
   var systemImage: String
 

@@ -312,7 +312,7 @@ struct StepTitle: View {
   var body: some View {
     VStack(spacing: space.isCompactIntro ? 6 : 10) {
       headline
-        .font(.system(space.isCompactIntro ? .title : .largeTitle, design: .rounded, weight: .heavy))
+        .font(.system(space.isCompactIntro ? .title : .largeTitle, design: .rounded, weight: .bold))
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
@@ -320,7 +320,7 @@ struct StepTitle: View {
       if let message {
         Text(message)
           .font(space.isCompactIntro ? .body.weight(.semibold) : .title3.weight(.semibold))
-          .foregroundStyle(.white.opacity(0.85))
+          .foregroundStyle(.white)
           .multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
       }
@@ -598,20 +598,26 @@ private struct ZoneStep: View {
           .background(Brand.nightMiddle.opacity(0.62), in: .rect(cornerRadius: 24))
           .padding(.horizontal, 16)
         VStack(spacing: 6) {
-        Label("Buy between \(quote.formatted(model.zoneLower)) and \(quote.formatted(model.zoneUpper))", systemImage: "arrow.down.to.line.compact")
-          .font(.headline)
-          .foregroundStyle(Brand.mint)
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
-          .contentTransition(.numericText())
-          .onChange(of: model.zoneLower) { model.complete("zone") }
-          .onChange(of: model.zoneUpper) { model.complete("zone") }
+        VStack(spacing: 2) {
+          Text("Your buy zone")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+          Text("\(quote.formatted(model.zoneLower)) – \(quote.formatted(model.zoneUpper))")
+            .font(.title2.weight(.bold).monospacedDigit())
+            .foregroundStyle(Brand.mint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .contentTransition(.numericText())
+        }
+        .accessibilityElement(children: .combine)
+        .onChange(of: model.zoneLower) { model.complete("zone") }
+        .onChange(of: model.zoneUpper) { model.complete("zone") }
         if let odds = AlertOdds(rule: AlertRule(kind: .buyZone, lower: model.zoneLower, upper: model.zoneUpper), quote: quote) {
-          Label("\(odds.monthChance.formatted(.percent.precision(.fractionLength(0)))) chance it's reached within 30 days", systemImage: "dice.fill")
+          Label("\(odds.monthChance.formatted(.percent.precision(.fractionLength(0)))) chance within 30 days", systemImage: "dice.fill")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.amber)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .contentTransition(.numericText())
             .animation(.snappy, value: odds.monthChance)
         }
@@ -704,17 +710,78 @@ struct MissionChip: View {
   }
 }
 
+/// The last step: the user's own plan, and exactly what happens next, so they leave the intro knowing what Owlfolio
+/// will do for them.
 private struct RevealStep: View {
   var model: OnboardingModel
   var streak: Int
   @Environment(\.introSpace) private var space
   @State private var shown = false
 
+  private var steps: [(String, LocalizedStringKey)] {
+    [("clock.fill", "Dippy checks your stocks every 15 minutes, day and night."),
+     ("bell.badge.fill", "The moment one reaches your price, you get a notification."),
+     ("plus.circle.fill", "Add zones and smart alerts to any stock, any time.")]
+  }
+
   var body: some View {
-    VStack(spacing: 22) {
-      StepTitle(title: "Sleep well.\n*I'm on watch.*", message: "Here's what Dippy will watch for you.")
-        .padding(.top, space.isCompactIntro ? 4 : 24)
-      // The promises, as on the last App Store image.
+    VStack(spacing: space.isCompactIntro ? 12 : 18) {
+      StepTitle(title: "You're all set.\n*Dippy's on it.*", message: "Here's your plan, and what happens next.")
+        .padding(.top, space.isCompactIntro ? 4 : 16)
+      if !model.selected.isEmpty {
+      VStack(spacing: 0) {
+        ForEach(Array(model.selected.prefix(space.isCompactIntro ? 2 : 3).enumerated()), id: \.element) { index, symbol in
+          if index > 0 { Divider().overlay(.white.opacity(0.12)) }
+          HStack(spacing: 12) {
+            TickerBadge(symbol: symbol, size: 38)
+            Text(symbol)
+              .font(.headline)
+            Spacer(minLength: 8)
+            if symbol == model.focusSymbol, let quote = model.focusQuote, model.zoneUpper > 0 {
+              Label("\(quote.formatted(model.zoneLower)) – \(quote.formatted(model.zoneUpper))", systemImage: "arrow.down.to.line.compact")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Brand.mint)
+                .lineLimit(1)
+                .dipwiseScale(0.75)
+            } else {
+              Text("Watching")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.75))
+            }
+          }
+          .padding(.vertical, 10)
+          .accessibilityElement(children: .combine)
+        }
+      }
+      .padding(.horizontal, 16)
+      .padding(.vertical, 6)
+      .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 22))
+      .padding(.horizontal, 20)
+      }
+
+      VStack(alignment: .leading, spacing: 12) {
+        ForEach(steps.indices, id: \.self) { index in
+          HStack(alignment: .top, spacing: 12) {
+            Image(systemName: steps[index].0)
+              .font(.subheadline.weight(.bold))
+              .foregroundStyle(Brand.owlInk)
+              .frame(width: 30, height: 30)
+              .background(Brand.mint, in: .circle)
+              .accessibilityHidden(true)
+            Text(steps[index].1)
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(.white)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+      }
+      .padding(16)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 22))
+      .padding(.horizontal, 20)
+      .scaleEffect(shown ? 1 : 0.96)
+      .opacity(shown ? 1 : 0)
+
       HStack(spacing: 8) {
         let promises: [LocalizedStringKey] = ["No login", "No ads", "Any broker"]
         ForEach(promises.indices, id: \.self) { index in
@@ -730,36 +797,9 @@ private struct RevealStep: View {
       }
       .padding(.horizontal, 16)
       Spacer(minLength: 0)
-      if !space.isCompactIntro {
-        LivelyOwl(mood: .calm)
-          .frame(width: StepOwl.size.width, height: StepOwl.size.height)
-          .owlFlight(trigger: shown ? 1 : 0, height: 50)
-      }
-      VStack(spacing: 12) {
-        HStack(spacing: -8) {
-          ForEach(model.selected, id: \.self) { symbol in
-            TickerBadge(symbol: symbol, size: 44)
-              .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Brand.nightMiddle, lineWidth: 3) }
-          }
-        }
-        Text("Set a buy or sell zone on any of them whenever you're ready.")
-          .font(.subheadline)
-          .foregroundStyle(.white.opacity(0.82))
-          .multilineTextAlignment(.center)
-        Label("Your streak starts today", systemImage: "flame.fill")
-          .font(.headline)
-          .foregroundStyle(Palette.amber)
-      }
-      .padding(20)
-      .frame(maxWidth: .infinity)
-      .background(.white.opacity(0.07), in: .rect(cornerRadius: 24))
-      .padding(.horizontal, 24)
-      .scaleEffect(shown ? 1 : 0.8)
-      .opacity(shown ? 1 : 0)
-      Spacer()
     }
     .onAppear {
-      withAnimation(.bouncy(duration: 0.6).delay(0.2)) { shown = true }
+      withAnimation(.smooth(duration: 0.5).delay(0.15)) { shown = true }
     }
   }
 }

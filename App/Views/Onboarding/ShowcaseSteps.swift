@@ -502,7 +502,7 @@ struct NotifyStep: View {
   private var showcase: some View {
     ShowcaseLayout(
       eyebrow: "Notifications",
-      title: "It dipped!\nI'll *alert* you.",
+      title: "I'll *alert* you.",
       message: "The second a stock reaches your zone, with your plan right in the alert.",
     ) {
       PhoneMockup(visibleHeight: 470, scale: 1) {
