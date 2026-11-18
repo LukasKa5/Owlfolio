@@ -161,11 +161,11 @@ card = lambda key: F.card(key, 1200)
 def classic(img, kit):
     """A · The original mix, all the way: phones and cards take turns, one pill each, Dippy on everything."""
     steps = [
-        lambda m: (m.headline("Track your\n*portfolio.*"), phone_image(m, kit, "iphone-home", ["+17.7% this year"], "look-right", -3)),
+        lambda m: (m.headline("Track your\n*portfolio.*"), phone_image(m, kit, "iphone-home", ["+17.7% this year"], "look-down-left", -3)),
         lambda m: (m.headline("Tell me where\nyou'd *buy.*"), card_image(m, card("plan"), "Buy at $206 – $218", "look-down", 3)),
         lambda m: (m.headline("I'll *alert* you."), phone_image(m, kit, "scene-lock", ["28 kinds of alerts"], "look-down", -3)),
-        lambda m: (m.headline("See the odds\n*before you buy.*"), card_image(m, card("odds"), "65% within 30 days", "surprise", 3)),
-        lambda m: (m.headline("Are you beating\nthe *market?*"), card_image(m, card("matchup"), "+41.4 points", "blush", -3)),
+        lambda m: (m.headline("See the odds\n*before you buy.*"), card_image(m, card("odds"), "65% within 30 days", "look-down", 3)),
+        lambda m: (m.headline("Are you beating\nthe *market?*"), card_image(m, card("matchup"), "+41.4 points", "look-down-left", -3)),
         lambda m: (m.headline("Is the crowd\n*scared or greedy?*", 186), phone_image(m, kit, "iphone-flock", ["284 investors"], "look-left", 3)),
         lambda m: (m.headline("Build passive\n*income.*"), number_image(m, kit, "$40 a month", "new/income", "phone", "look-right", -3)),
     ]
@@ -286,7 +286,7 @@ def final_set(raw, marketing):
         return end
 
     m = Image_(c, raw, 0); headline(m, "Track your\n*portfolio.*")
-    phone_image(m, kit, "iphone-home", ["+17.7% this year"], "look-right", -3)
+    phone_image(m, kit, "iphone-home", ["+17.7% this year"], "look-down-left", -3)
     m = Image_(c, raw, 1); headline(m, "Tell me where\nyou'd *buy.*")
     card_image(m, card("plan"), "Buy at $206 – $218", "look-down", 3)
     # 3 · I'll alert you: the current image, the lock screen with its alert lifted out and Dippy sitting on it.
@@ -295,19 +295,19 @@ def final_set(raw, marketing):
     alert_card = C.lock_alert_card(raw, "en", width=1236)
     layer, pad = P.lifted_layer(lock, (42, 701, 1278, 938), 72, 1640, 1.16, card=alert_card)
     x0, y0, x1, _ = P.lifted_layer.card_rect
-    sitter = C.owl_image(raw, "look-down", 220)
+    sitter = C.owl_image(raw, "look-down-left", 220)
     layer.alpha_composite(sitter, (round(x1 - 70 - sitter.width / 2), round(y0 + 10 - sitter.height * 0.95)))
     turned = K.rotated(layer, -3)
     C.shadowed(c, turned, W * 2 + W / 2 + 120 - turned.width / 2, 1860 - turned.height / 2, blur=80, offset=50, opacity=170)
     # Its point as a pill over the phone's lower part, the way the other phones carry theirs.
     Image_(c, raw, 2).pill("28 kinds of alerts", W / 2 + 230, 2440, PILL, 3)
     m = Image_(c, raw, 3); headline(m, "See the odds\n*before you buy.*")
-    card_image(m, card("odds"), "65% within 30 days", "surprise", 3)
+    card_image(m, card("odds"), "65% within 30 days", "look-down", 3)
     m = Image_(c, raw, 4); headline(m, "Are you beating\nthe *market?*")
-    card_image(m, card("matchup"), "+41.4 points", "blush", -3)
+    card_image(m, card("matchup"), "+41.4 points", "look-down-left", -3)
     m = Image_(c, raw, 5); headline(m, "Is the crowd\n*scared or greedy?*")
     # A little smaller, so the forest shows under it and the flock can watch from there too.
-    phone_image(m, kit, "iphone-flock", [], "look-left", 3, bottom=H - 470)
+    phone_image(m, kit, "iphone-flock", [], "look-down", 3, bottom=H - 470)
     forest_eyes(c, 5, [], region=(H - 430, H - 90), count=2, seed=11, keep=True)
 
     today = marketing / "AppStore" / "iPhone-6.9"
@@ -318,6 +318,13 @@ def final_set(raw, marketing):
     for n, shot in enumerate(shots, 1):
         shot.save(out / f"{n:02d}.png")
     C.contact_sheet([(f"{n:02d}", s) for n, s in enumerate(shots, 1)], out / "preview.png", height=900)
+    # The real App Store set, in the three sizes App Store Connect takes.
+    store = marketing / "AppStore"
+    named = [(f"{n:02d}", shot) for n, shot in enumerate(shots, 1)]
+    C.save(named, store / "iPhone-6.9")
+    C.save(named, store / "iPhone-6.5", size=(1284, 2778))
+    C.save(named, store / "iPhone-6.3", size=(1206, 2622))
+    C.contact_sheet(named, store / "preview-iphone.png", height=900)
     return shots
 
 

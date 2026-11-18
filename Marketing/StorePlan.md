@@ -76,3 +76,49 @@ What it means:
 - **Don't fight Parqet, getquin and Finanzfluss on "Depot" or "Portfolio Tracker" in Germany.** "Depot-Tracker" sits in the German subtitle as a second door, not the headline.
 - **Name: keep "Owlfolio: Stock Price Alerts".** "Stock Alarm" and "Stock Alert" are the strongest generic titles; ours matches those searches and adds a brand people remember. A rename to something generic would lose the owl, which is what editors and press pick up on.
 - **Featuring:** editors look for a clear idea, real craft, accessibility and the newest Apple tech. Owlfolio's pitch to them: "a calm owl instead of a trading app", iPhone Duo Desk Mode, Live Activities, widgets on every device, and full VoiceOver and Dynamic Type support. Apply through the App Store's "Get Featured" form 6–8 weeks before launch.
+
+## Keyword pages and launch numbers (November 18, 2026)
+
+### One page per search intent (Custom Product Pages)
+App Store Connect allows up to 35 Custom Product Pages, each with its own screenshot order, and each can be tied to
+keywords in Apple Search Ads and shown in organic search for the keywords you assign. The four sets are in
+`Marketing/AppStore/CustomProductPages/` (iPhone 6.9" and 6.5"). They reorder the final images; the forest only runs
+seamlessly in the main set's order.
+
+| Page | Keywords it answers | First image | Why |
+|---|---|---|---|
+| A · Stock alerts | stock alerts, price alert, stock alarm, Aktien Alarm, Kursalarm | I'll alert you | Leads with the promise people searched for |
+| B · Buy the dip | buy the dip, buy zone, dip buying, limit price | Tell me where you'd buy | Owns the one idea no competitor shows |
+| C · Portfolio tracker | portfolio tracker, stock tracker, dividend tracker, Depot | Track your portfolio | Answers "tracker" first, alerts second |
+| D · Market sentiment | fear and greed, market sentiment, stock community | Is the crowd scared or greedy? | The Flock is unique; lead with it for curious searchers |
+
+### Realistic numbers, without featuring or paid ads
+These are estimates from typical results for small finance utilities, not promises. Apple does not publish search
+volumes, so treat every number as a range to test against App Store Connect's own analytics.
+
+| | Month 1 | Month 3 | Month 6 |
+|---|---|---|---|
+| Downloads a day (search, long-tail ranking) | 15–60 | 40–150 | 80–300 |
+| Downloads that start a trial | 6–12% | 8–14% | 8–14% |
+| Trials that pay | 35–55% | 35–55% | 35–55% |
+| Paying users, cumulative | 30–150 | 250–1,000 | 900–4,000 |
+
+Reaching 5,000 paying users early needs at least one of: an Apple feature (a "Today" story or "Apps We Love" can bring
+20,000–100,000+ downloads in a week), Apple Search Ads (finance taps often cost $1–4; budget $25–60 per paying user),
+or press and creators (r/stocks-style communities, finance YouTubers in DACH and the US). Organic search alone gets
+there in roughly 6–12 months if ratings stay above 4.6.
+
+### What featured finance and habit apps have that Owlfolio still needs
+Apps Apple has featured in this space (Stocks-adjacent trackers, budgeting apps like Copilot, habit apps with a
+character like Finch) share a pattern:
+
+| They have | Owlfolio today | To do |
+|---|---|---|
+| One sharp idea in a sentence | "Draw your buy zone, Dippy alerts you" | Use that sentence in the pitch, subtitle tests and first screenshot |
+| A character with a reason to exist | Dippy watches, reacts, wears earned outfits | Done |
+| Newest Apple tech, used well | Live Activities, widgets, Watch, Mac, iPhone Duo Desk Mode, Siri | Add Controls (Control Center) and an interactive widget for "Add to watchlist" |
+| An app preview video | None | 15–30 s: the buy zone drag, the alert, Dippy's reaction |
+| Full accessibility | VoiceOver labels, Dynamic Type, Reduce Motion, chart audio graph | Run a full VoiceOver pass before submitting |
+| Localized store pages | English listing only uploaded | Upload the German, Spanish and Japanese listings |
+| Ratings from day one | None yet | Ask after a fired alert the user acted on (already in ReviewMoment) |
+| A story for editors | Not written | Submit "Get Featured" 6–8 weeks ahead: the owl that watches your dips, iPhone Duo Desk Mode |

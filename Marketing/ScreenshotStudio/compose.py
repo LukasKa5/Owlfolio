@@ -1049,6 +1049,9 @@ def day_and_night(size, count, forest_height, phases, unit, lights=None):
     return canvas
 
 
+STORE_GAP = 66
+
+
 def story_sky(size, count, forest_height, moments, unit, top=0.25):
     """One real day across the set, image by image, each image its own clean sky with no light spilling over the seam:
     `moments` gives each image how dark it is (0 day, 0.5 sunset or sunrise, 1 night) and the one body in its sky,
@@ -1057,7 +1060,11 @@ def story_sky(size, count, forest_height, moments, unit, top=0.25):
     import numpy as np
     w1, H = size
     W = w1 * count
-    land = forest((W, forest_height), -10 ** 9, moon=False, drop=0.1, sky=False)
+    # The App Store leaves a gap of about 66 points (at 1320 wide) between screenshots. The forest is drawn as one,
+    # gap included, and each image takes its own stretch, so the trees run on behind the gap as if it covered them.
+    gap = round(STORE_GAP * w1 / 1320)
+    stride = w1 + gap
+    land = forest((stride * count - gap, forest_height), -10 ** 9, moon=False, drop=0.1, sky=False)
     rgb_all = np.asarray(land.convert("RGB"), dtype=np.float32)
     alpha_all = np.asarray(land.getchannel("A"))
     grads = {name: np.asarray(vertical_gradient((1, H), stops).convert("RGB"), dtype=np.float32)[:, 0, :] for name, stops in HEADER_SKIES.items()}
@@ -1119,10 +1126,10 @@ def story_sky(size, count, forest_height, moments, unit, top=0.25):
         else:
             a = d * 2 - 1
             s1, o1 = HEADER_LAND["dusk"]; s2, o2 = HEADER_LAND["night"]
-        part = rgb_all[:, w1 * i:w1 * (i + 1)]
+        part = rgb_all[:, stride * i:stride * i + w1]
         tinted = np.clip(part * np.array(s1) + np.array(o1), 0, 255) * (1 - a) + np.clip(part * np.array(s2) + np.array(o2), 0, 255) * a
         piece = Image.fromarray(tinted.astype(np.uint8), "RGB").convert("RGBA")
-        piece.putalpha(Image.fromarray(alpha_all[:, w1 * i:w1 * (i + 1)], "L"))
+        piece.putalpha(Image.fromarray(np.ascontiguousarray(alpha_all[:, stride * i:stride * i + w1]), "L"))
         tile.alpha_composite(piece, (0, H - forest_height))
         canvas.paste(tile, (w1 * i, 0))
     return canvas

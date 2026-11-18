@@ -473,7 +473,7 @@ def playful(raw_dir):
     headline(6, "Always on your\n*Home Screen.*", size=168)
     plain, turned = phone(realistic_home(raw), 1640, -4)
     put(turned, gx(6, 560), 1880)
-    E.perch_on(canvas, raw_dir, "look-right", (gx(6, 560), 1880), plain.size, -4, along=0.8, height=300)
+    E.perch_on(canvas, raw_dir, "look-down-left", (gx(6, 560), 1880), plain.size, -4, along=0.8, height=300)
 
     # 8 · Every device: the Mac at the back with Dippy winking on top, iPad, iPhone and watch in front.
     headline(7, "One owl,\n*every device.*")

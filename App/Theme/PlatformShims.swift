@@ -255,9 +255,24 @@ extension View {
   /// Sheets that are always navy, like the Pro demos and the paywall. On the Mac their window bars match too.
   @ViewBuilder func dipwiseNavySheet(_ isNavy: Bool = true) -> some View {
     #if os(iOS)
-    // The sheet itself is dark from its first frame, so the system's grabber and close button are drawn light at
-    // once instead of flipping from black to white.
-    if isNavy { self.preferredColorScheme(.dark) } else { self }
+    // Dark inside, without preferredColorScheme: that would turn the sheet underneath dark too, rebuilding it and
+    // throwing this sheet away. The system grabber would flip from black to white on navy, so this sheet draws its
+    // own white one.
+    if isNavy {
+      self
+        .environment(\.colorScheme, .dark)
+        .presentationDragIndicator(.hidden)
+        .overlay(alignment: .top) {
+          Capsule()
+            .fill(.white.opacity(0.45))
+            .frame(width: 36, height: 5)
+            .padding(.top, 5)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+        }
+    } else {
+      self
+    }
     #elseif os(macOS)
     if isNavy {
     self

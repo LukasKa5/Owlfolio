@@ -138,9 +138,13 @@ struct PlanBuilderForm: View {
               isEveryOn: isEveryOn,
               addRecommended: {
                 withAnimation(.snappy) {
-                  draft.buyZone = true
-                  if holding.isOwned { draft.sellZone = true }
-                  draft.smart.formUnion(recommended)
+                  if isAllOn {
+                    draft.smart.subtract(recommended)
+                  } else {
+                    draft.buyZone = true
+                    if holding.isOwned { draft.sellZone = true }
+                    draft.smart.formUnion(recommended)
+                  }
                 }
               },
               toggleEvery: {
@@ -520,7 +524,7 @@ struct FlowLayout: Layout {
 }
 
 /// The bell in a soft green circle that leads both one-tap rows in the plan builder.
-/// "Dippy's pick" and "Every alert", side by side, each with its own look so they're never confused.
+/// "Dippy's pick" and "Every alert", side by side: the same card, the same switch, each with its own symbol.
 private struct PlanShortcuts: View {
   var recommendedCount: Int
   var everyCount: Int
@@ -538,70 +542,65 @@ private struct PlanShortcuts: View {
         title: "Dippy's pick",
         detail: isOwned ? "Buy and sell zones, plus \(recommendedCount) smart alerts dip buyers rely on."
                         : "A buy zone, plus \(recommendedCount) smart alerts dip buyers rely on.",
-        action: isRecommendedOn ? "Added" : "Add",
-        systemImage: isRecommendedOn ? "checkmark" : "plus",
-        isDone: isRecommendedOn,
-        dark: true,
+        isOn: isRecommendedOn,
         perform: addRecommended
       ) {
         LivelyOwl(mood: .calm)
-          .frame(width: 40, height: 46)
+          .frame(width: 36, height: 42)
+          .frame(width: 44, height: 44)
+          .background(Palette.buy.opacity(0.14), in: .circle)
       }
       tile(
         title: "Every alert",
-        detail: isEveryOn ? "All \(everyCount) are on. Turn the smart ones off to keep just your zones."
-                          : "All \(everyCount) alerts for this stock, if you want to miss nothing.",
-        action: isEveryOn ? "Turn Off" : "Turn On",
-        systemImage: isEveryOn ? "bell.slash.fill" : "bell.fill",
-        isDone: false,
-        dark: false,
+        detail: "All \(everyCount) alerts for this stock, so you miss nothing.",
+        isOn: isEveryOn,
         perform: toggleEvery
       ) {
-        Image(systemName: "bell.and.waves.left.and.right.fill")
+        Image(systemName: "bell.badge.fill")
           .font(.title3.weight(.semibold))
-          .foregroundStyle(Brand.owlInk)
+          .foregroundStyle(.tint)
           .frame(width: 44, height: 44)
-          .background(Palette.amber, in: .circle)
+          .background(Palette.buy.opacity(0.14), in: .circle)
       }
     }
   }
 
-  private func tile<Icon: View>(title: LocalizedStringKey, detail: LocalizedStringKey, action: LocalizedStringKey,
-                                systemImage: String, isDone: Bool, dark: Bool, perform: @escaping () -> Void,
-                                @ViewBuilder icon: () -> Icon) -> some View {
+  private func tile<Icon: View>(title: LocalizedStringKey, detail: LocalizedStringKey, isOn: Bool,
+                                perform: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
     Button(action: perform) {
-      VStack(alignment: .leading, spacing: 10) {
+      VStack(alignment: .leading, spacing: 8) {
         icon()
           .accessibilityHidden(true)
         Text(title)
           .font(.headline)
-          .foregroundStyle(dark ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+          .foregroundStyle(.primary)
         Text(detail)
           .font(.footnote)
-          .foregroundStyle(dark ? AnyShapeStyle(.white.opacity(0.82)) : AnyShapeStyle(Palette.secondaryText))
+          .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
-        Spacer(minLength: 0)
-        Label(action, systemImage: systemImage)
+        Spacer(minLength: 4)
+        Label(isOn ? "On" : "Turn On", systemImage: isOn ? "checkmark" : "plus")
           .font(.subheadline.weight(.bold))
-          .foregroundStyle(dark ? Brand.owlInk : .white)
+          .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(Palette.onTint))
           .frame(maxWidth: .infinity, minHeight: 40)
-          .background(dark ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(Palette.buy), in: .capsule)
-          .opacity(isDone ? 0.75 : 1)
+          .background(isOn ? AnyShapeStyle(Palette.buy.opacity(0.14)) : AnyShapeStyle(.tint), in: .capsule)
       }
       .padding(16)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      .background(dark ? AnyShapeStyle(Brand.nightMiddle) : AnyShapeStyle(Palette.amber.opacity(0.14)),
-                  in: .rect(cornerRadius: 22, style: .continuous))
+      .cardStyle(cornerRadius: 22)
       .overlay {
         RoundedRectangle(cornerRadius: 22, style: .continuous)
-          .strokeBorder(dark ? Color.white.opacity(0.08) : Palette.amber.opacity(0.35), lineWidth: 1)
+          .strokeBorder(isOn ? Palette.buy : .clear, lineWidth: 2)
       }
       .contentShape(.rect(cornerRadius: 22))
     }
     .buttonStyle(.plain)
-    .disabled(isDone)
-    .accessibilityElement(children: .combine)
-    .accessibilityAddTraits(.isButton)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(title))
+    .accessibilityValue(isOn ? Text("On") : Text("Off"))
+    .accessibilityHint(Text(detail))
+    .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    .sensoryFeedback(.selection, trigger: isOn)
   }
 }
 

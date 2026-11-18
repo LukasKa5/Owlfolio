@@ -260,6 +260,7 @@ struct MarketingRenders: View {
       ("look-right", OwlMark(lookOffset: CGSize(width: 1, height: 0.2))),
       ("look-up", OwlMark(lookOffset: CGSize(width: 0.3, height: -0.9))),
       ("look-down", OwlMark(lookOffset: CGSize(width: 0.2, height: 1))),
+      ("look-down-left", OwlMark(lookOffset: CGSize(width: -0.7, height: 0.85))),
       ("wink", OwlMark(blink: 1, rightEyeOpen: 1)),
       ("sleep", OwlMark(blink: 1)),
       ("wings", OwlMark(wingSpread: 1)),

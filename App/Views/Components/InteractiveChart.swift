@@ -236,7 +236,10 @@ struct InteractiveChart: View {
   }
 
   private var summary: String {
-    guard let first = values.first, let last = values.last, let low = values.min() else { return "" }
+    // Never empty and never "nan": VoiceOver reads this as the chart's value.
+    guard let first = values.first, let last = values.last, let low = values.min(), first > 0, last.isFinite else {
+      return String(localized: "Loading prices")
+    }
     let change = (last / first - 1).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
     let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(2))
     return String(localized: "\(change) over the period. Low \(low.formatted(format)), now \(last.formatted(format)).")

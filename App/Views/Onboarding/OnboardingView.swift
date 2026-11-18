@@ -595,7 +595,7 @@ private struct ZoneStep: View {
           .frame(height: min(250, stage.height * (space.isCompactIntro ? 0.42 : 0.55)))
           .padding(.horizontal, 16)
           .padding(.vertical, 10)
-          .background(Brand.nightMiddle.opacity(0.62), in: .rect(cornerRadius: 24))
+          .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 24))
           .padding(.horizontal, 16)
         VStack(spacing: 6) {
         VStack(spacing: 2) {
@@ -626,7 +626,7 @@ private struct ZoneStep: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Brand.nightMiddle.opacity(0.62), in: .rect(cornerRadius: 24))
+        .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 24))
         // The same width and corners as the chart's card above it.
         .padding(.horizontal, 16)
       }
@@ -667,17 +667,18 @@ private struct FlockStep: View {
       }
       .padding(.horizontal, 20)
       // Sharing is the user's call, and this is where it's made: on by default, in plain view, one tap to turn off.
-      VStack(alignment: .leading, spacing: 4) {
+      // The same card as the vote above it: its fill, corners, padding and type.
+      VStack(alignment: .leading, spacing: 6) {
         Toggle("Share anonymously with the flock", isOn: $sharesWithFlock)
-          .font(.subheadline.weight(.semibold))
+          .font(.headline)
           .tint(Palette.buy)
         Text("Your alert levels and portfolio percentages, never your name or amounts.")
-          .font(.caption)
-          .foregroundStyle(.white.opacity(0.8))
+          .font(.subheadline)
+          .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
       }
-      .padding(14)
-      .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 16))
+      .padding(18)
+      .cardStyle()
       .padding(.horizontal, 20)
       .onAppear {
         if UserDefaults.standard.object(forKey: AlertSettings.shareWithFlockKey) == nil { sharesWithFlock = true }
@@ -717,6 +718,8 @@ private struct RevealStep: View {
   var streak: Int
   @Environment(\.introSpace) private var space
   @State private var shown = false
+  @State private var showsSample = false
+  @State private var samples = 0
 
   private var steps: [(String, LocalizedStringKey)] {
     [("clock.fill", "Dippy checks your stocks every 15 minutes, day and night."),
@@ -782,6 +785,26 @@ private struct RevealStep: View {
       .scaleEffect(shown ? 1 : 0.96)
       .opacity(shown ? 1 : 0)
 
+      // Try it: what an alert will look like when the price gets there.
+      Button {
+        samples += 1
+        withAnimation(.spring(duration: 0.5, bounce: 0.25)) { showsSample = true }
+        Task {
+          try? await Task.sleep(for: .seconds(4))
+          withAnimation(.smooth) { showsSample = false }
+        }
+      } label: {
+        Label("Show Me an Alert", systemImage: "bell.badge.fill")
+          .font(.subheadline.weight(.bold))
+          .foregroundStyle(Brand.mint)
+          .padding(.horizontal, 16)
+          .frame(minHeight: 44)
+          .background(Brand.nightMiddle.opacity(0.82), in: .capsule)
+          .overlay(Capsule().strokeBorder(Brand.mint.opacity(0.45), lineWidth: 1))
+      }
+      .buttonStyle(.plain)
+      .sensoryFeedback(.impact(weight: .medium), trigger: samples)
+
       HStack(spacing: 8) {
         let promises: [LocalizedStringKey] = ["No login", "No ads", "Any broker"]
         ForEach(promises.indices, id: \.self) { index in
@@ -798,9 +821,54 @@ private struct RevealStep: View {
       .padding(.horizontal, 16)
       Spacer(minLength: 0)
     }
+    .overlay(alignment: .top) {
+      if showsSample {
+        sampleAlert
+          .padding(.horizontal, 14)
+          .transition(.move(edge: .top).combined(with: .opacity))
+      }
+    }
     .onAppear {
       withAnimation(.smooth(duration: 0.5).delay(0.15)) { shown = true }
     }
+  }
+}
+
+extension RevealStep {
+  /// The alert exactly as it will land, for the user's own first stock and zone.
+  fileprivate var sampleAlert: some View {
+    let symbol = model.focusSymbol ?? "NVDA"
+    let quote = model.focusQuote
+    let zone = quote.map { "\($0.formatted(model.zoneLower)) – \($0.formatted(model.zoneUpper))" } ?? ""
+    return HStack(alignment: .top, spacing: 12) {
+      Image(.appIconPreview)
+        .resizable()
+        .frame(width: 38, height: 38)
+        .clipShape(.rect(cornerRadius: 9, style: .continuous))
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 1) {
+        HStack {
+          Text("\(symbol) entered your buy zone")
+            .font(.system(size: 15, weight: .semibold))
+            .lineLimit(1)
+          Spacer(minLength: 4)
+          Text("now")
+            .font(.system(size: 13))
+            .foregroundStyle(NotificationPlatter.secondary)
+        }
+        Text(zone.isEmpty ? "It's inside the range you picked. Time to decide." : "Now inside \(zone), the range you picked. Time to decide.")
+          .font(.system(size: 15))
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+    .foregroundStyle(NotificationPlatter.ink)
+    .padding(.horizontal, 14)
+    .padding(.vertical, 12)
+    .background(NotificationPlatter.fill, in: .rect(cornerRadius: 24, style: .continuous))
+    .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
+    .environment(\.colorScheme, .light)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(Text("Sample alert: \(symbol) entered your buy zone"))
   }
 }
 

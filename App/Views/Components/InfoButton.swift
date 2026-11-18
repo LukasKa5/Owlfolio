@@ -79,6 +79,9 @@ struct HelpSheet: View {
         .padding(.bottom, 24)
       }
       .background(Palette.canvas)
+      // Its own colors, never the presenting row's secondary gray, which sheets otherwise inherit.
+      .foregroundStyle(.primary)
+      .tint(Palette.buy)
       .navigationTitle(topic.title)
       #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)

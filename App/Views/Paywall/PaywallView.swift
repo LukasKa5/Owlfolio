@@ -20,10 +20,14 @@ struct PaywallView: View {
   @State private var showsPrivacy = false
   @State private var showsManage = false
 
+  /// Short screens, like iPhone Duo's outer display, leave Dippy out of the header so the features show.
+  @State private var isShort = false
+
   var body: some View {
     ScrollView {
       VStack(spacing: 26) {
         header
+          .padding(.top, 36)
         // With plans to choose, they sit in the bar fixed at the bottom; only the other states show here.
         if subscription.activeProductID != nil || (products.isEmpty && !isTestMode) { plans }
         comparison
@@ -52,6 +56,7 @@ struct PaywallView: View {
       .frame(maxWidth: .infinity)
     }
     .scrollIndicators(.hidden)
+    .onGeometryChange(for: Bool.self) { $0.size.height < 760 } action: { isShort = $0 }
     .safeAreaInset(edge: .bottom, spacing: 0) {
       if subscription.activeProductID == nil && (!products.isEmpty || isTestMode) { purchaseBar }
     }
@@ -74,7 +79,8 @@ struct PaywallView: View {
       }
     }
     .task { await loadProducts() }
-    .onAppear { ProReminder.noteShown(isReminder: false) }
+    // Opened by the user, it counts as seen, so the next invitation waits.
+    .onAppear { ProInvitation.noteShown() }
     .task { await flapForever() }
   }
 

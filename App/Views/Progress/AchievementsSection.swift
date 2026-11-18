@@ -33,9 +33,8 @@ struct AchievementsSection: View {
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     .dipwiseSheet(item: $selected) { item in
       AchievementDetail(achievement: item, equipped: $equipped, onWear: wear)
-        .dipwiseMacClose { selected = nil }
         .dipwiseMacSheet(width: 460, height: 620)
-        .presentationDetents([.large])
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
   }
@@ -193,101 +192,130 @@ struct AchievementsSection: View {
   }
 }
 
-/// One achievement: what it asks, why it matters, how close you are, and its outfit, ready to wear once unlocked.
+/// One achievement, built like every sheet in the app: a title bar with the X, then cards. The reward first, as
+/// big as Dippy can be, then what it takes and how close you are, then one button.
 private struct AchievementDetail: View {
   var achievement: Achievement
   @Binding var equipped: DippyOutfit
   var onWear: (DippyOutfit) -> Void
+  @Environment(\.dismiss) private var dismiss
   @State private var showsPaywall = false
 
   private var reward: DippyOutfit? { DippyOutfit.reward(for: achievement.id) }
 
   var body: some View {
-    ScrollView {
-      VStack(spacing: 18) {
+    NavigationStack {
+      ScrollView {
+        VStack(spacing: 16) {
+          hero
+          progressCard
+          Text(achievement.explanation)
+            .font(.body)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .cardStyle()
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 24)
+      }
+      .background(Palette.canvas)
+      .foregroundStyle(.primary)
+      .safeAreaInset(edge: .bottom, spacing: 0) { action }
+      .navigationTitle(achievement.title)
+      #if os(iOS)
+      .navigationBarTitleDisplayMode(.inline)
+      #endif
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
+      }
+    }
+    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+  }
+
+  /// The reward on the app's navy, the way Dippy appears on Home.
+  private var hero: some View {
+    VStack(spacing: 12) {
+      Group {
         if let reward {
           LivelyOwl(greeting: achievement.isUnlocked ? .blush : nil)
             .environment(\.dippyOutfit, reward)
-            .frame(width: 120, height: 138)
-            .opacity(achievement.isUnlocked ? 1 : 0.45)
-            .padding(.top, 28)
+            .frame(width: 128, height: 148)
+            .saturation(achievement.isUnlocked ? 1 : 0.2)
+            .opacity(achievement.isUnlocked ? 1 : 0.7)
         } else {
-          ZStack {
-            Circle().stroke(.quaternary, lineWidth: 6)
-            Circle()
-              .trim(from: 0, to: achievement.progress)
-              .stroke(Palette.amber, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-              .rotationEffect(.degrees(-90))
-            Circle()
-              .fill(achievement.isUnlocked ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.quaternary))
-              .padding(10)
-            Image(systemName: achievement.systemImage)
-              .font(.system(size: 38))
-              .foregroundStyle(achievement.isUnlocked ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
-          }
-          .frame(width: 110, height: 110)
-          .padding(.top, 28)
-        }
-
-        VStack(spacing: 6) {
-          Text(achievement.title)
-            .font(.title2.bold())
-          Text(achievement.detail)
-            .font(.headline)
-            .foregroundStyle(Palette.amberText)
-            .multilineTextAlignment(.center)
-          if let reward {
-            Text("Reward: the \(reward.title)")
-              .font(.subheadline.weight(.semibold))
-              .foregroundStyle(Palette.secondaryText)
-          }
-        }
-        Text(achievement.explanation)
-          .font(.body)
-          .foregroundStyle(Palette.secondaryText)
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
-          .padding(.horizontal, 28)
-
-        VStack(spacing: 6) {
-          ProgressView(value: achievement.progress)
-            .tint(Palette.amber)
-          Text(achievement.progressLabel)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(achievement.isUnlocked ? Palette.buy : .secondary)
-        }
-        .padding(.horizontal, 40)
-
-        if let reward {
-          if achievement.isUnlocked {
-            Button {
-              onWear(equipped == reward ? .none : reward)
-            } label: {
-              Text(equipped == reward ? "Take It Off" : "Wear the \(reward.title)")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-            }
-            .buttonStyle(.dipwisePrimary)
-            .padding(.horizontal, 28)
-          } else if reward.requiresPro {
-            Button {
-              showsPaywall = true
-            } label: {
-              Text("Unlock with Pro")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-            }
-            .buttonStyle(.dipwisePrimary)
-            .padding(.horizontal, 28)
-          }
+          Image(systemName: achievement.systemImage)
+            .font(.system(size: 52, weight: .semibold))
+            .foregroundStyle(achievement.isUnlocked ? Brand.owlInk : .white.opacity(0.6))
+            .frame(width: 110, height: 110)
+            .background(achievement.isUnlocked ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.white.opacity(0.1)), in: .circle)
         }
       }
-      .frame(maxWidth: .infinity)
-      .padding(.bottom, 24)
+      .accessibilityHidden(true)
+      if let reward {
+        Label(achievement.isUnlocked ? "Reward: the \(reward.title)" : "Earns the \(reward.title)",
+              systemImage: achievement.isUnlocked ? "checkmark.seal.fill" : "lock.fill")
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(achievement.isUnlocked ? Brand.mint : .white.opacity(0.85))
+      }
     }
-    .background(Palette.canvas)
-    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, 22)
+    .heroCardStyle()
+  }
+
+  private var progressCard: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Text(achievement.detail)
+        .font(.headline)
+        .fixedSize(horizontal: false, vertical: true)
+      ProgressView(value: achievement.progress)
+        .tint(achievement.isUnlocked ? Palette.buy : Palette.amber)
+        .accessibilityHidden(true)
+      HStack {
+        Text(achievement.progressLabel)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(achievement.isUnlocked ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.secondaryText))
+        Spacer()
+        if achievement.levels > 1 {
+          HStack(spacing: 3) {
+            ForEach(0..<achievement.levels, id: \.self) { index in
+              Image(systemName: index < achievement.level ? "star.fill" : "star")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(index < achievement.level ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.tertiary))
+            }
+          }
+          .accessibilityElement()
+          .accessibilityLabel(Text("Level \(achievement.level) of \(achievement.levels)"))
+        }
+      }
+    }
+    .padding(18)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .cardStyle()
+    .accessibilityElement(children: .combine)
+  }
+
+  @ViewBuilder private var action: some View {
+    if let reward, achievement.isUnlocked || reward.requiresPro {
+      Button {
+        if achievement.isUnlocked {
+          onWear(equipped == reward ? .none : reward)
+        } else {
+          showsPaywall = true
+        }
+      } label: {
+        Text(!achievement.isUnlocked ? "Unlock with Pro" : equipped == reward ? "Take It Off" : "Wear the \(reward.title)")
+          .font(.headline)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 6)
+      }
+      .buttonStyle(.dipwisePrimary)
+      .padding(.horizontal, 20)
+      .padding(.top, 10)
+      .padding(.bottom, 8)
+      .background(Palette.canvas)
+    }
   }
 }

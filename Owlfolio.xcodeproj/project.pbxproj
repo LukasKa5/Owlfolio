@@ -236,7 +236,6 @@
 		CBA91125083B2FA2789AA377 /* MarketingSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6529D3A26E9FB3EA16871F6 /* MarketingSceneView.swift */; };
 		CCA88BC13579F256E11CC59F /* Benchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = F171C3AB893ABFD93D0FD007 /* Benchmark.swift */; };
 		CDA3F3A02A7223542F7C84A9 /* QuoteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F2035A3F5C36272E512F4DE /* QuoteService.swift */; };
-		CE7B43AEDB524D279B2E2D82 /* ProReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61CE0D83A2B24971A0F84CF3 /* ProReminder.swift */; };
 		CF2EAFEAC40614AEDDEEB031 /* AlertOdds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85A41749EF6BDDBA296378E6 /* AlertOdds.swift */; };
 		CF96CFB877DAC9F552E7C5F3 /* DippyStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90AC7FE079B701E865EB4CA8 /* DippyStatus.swift */; };
 		D0D0A606BA1A2D99629A3C39 /* WatchPortfolio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DED50D962FE2AF21D8C5E03 /* WatchPortfolio.swift */; };
@@ -466,7 +465,6 @@
 		5FEC619BEA1B46FEA8437E4D /* FlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlockView.swift; sourceTree = "<group>"; };
 		6014D0AD00EFE078ABB6D450 /* Achievement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Achievement.swift; sourceTree = "<group>"; };
 		607E9689C1AB1093DEB51C40 /* AlertInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertInsights.swift; sourceTree = "<group>"; };
-		61CE0D83A2B24971A0F84CF3 /* ProReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProReminder.swift; sourceTree = "<group>"; };
 		62594538794246D42E159F61 /* FlockReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlockReport.swift; sourceTree = "<group>"; };
 		625AC1318806D27C904AAB70 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
 		6296B2853B2420994AE10CEC /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
@@ -905,7 +903,6 @@
 			isa = PBXGroup;
 			children = (
 				FFEBADD0CD4B5A689E88A24B /* AccountStore.swift */,
-				61CE0D83A2B24971A0F84CF3 /* ProReminder.swift */,
 				A3DCBEA4392F4D518DE6F43D /* ProInvitation.swift */,
 				031047464C44165655952FC1 /* AlertActions.swift */,
 				2B3AAA7DC8F4FB7A702AB4A8 /* AlertEngine.swift */,
@@ -1379,7 +1376,6 @@
 			files = (
 				F054FC0467EF7758075EEDB4 /* AccountStep.swift in Sources */,
 				AEAD588B6AC1D1CD7879AC22 /* AccountStore.swift in Sources */,
-				CE7B43AEDB524D279B2E2D82 /* ProReminder.swift in Sources */,
 				B4CD50B8B4664DACA68772FD /* ProInvitation.swift in Sources */,
 				D73614165C8B8041D83C07FC /* Achievement.swift in Sources */,
 				BED29F75BC407D8ED2B8A9D4 /* AchievementsSection.swift in Sources */,
