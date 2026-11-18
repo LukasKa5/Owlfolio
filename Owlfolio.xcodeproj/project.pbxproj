@@ -1716,7 +1716,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Dipwise.app/Dipwise";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Owlfolio.app/Owlfolio";
 			};
 			name = Debug;
 		};
@@ -1843,7 +1843,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Dipwise.app/Dipwise";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Owlfolio.app/Owlfolio";
 			};
 			name = Release;
 		};

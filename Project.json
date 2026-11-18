@@ -101,7 +101,8 @@
         "CURRENT_PROJECT_VERSION": "1",
         "MARKETING_VERSION": "1.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "app.bitrig.lukaskaniansky.dipwise",
-        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "PRODUCT_MODULE_NAME": "Dipwise",
+        "PRODUCT_NAME": "Owlfolio",
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2"
       },
@@ -293,7 +294,9 @@
         "GENERATE_INFOPLIST_FILE": "YES",
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
-        "PRODUCT_BUNDLE_IDENTIFIER": "app.bitrig.lukaskaniansky.dipwise.tests"
+        "PRODUCT_BUNDLE_IDENTIFIER": "app.bitrig.lukaskaniansky.dipwise.tests",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Owlfolio.app/Owlfolio",
+        "BUNDLE_LOADER": "$(TEST_HOST)"
       }
     },
     "DipwiseUITests": {
