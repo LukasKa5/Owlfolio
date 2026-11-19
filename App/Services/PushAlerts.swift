@@ -57,6 +57,18 @@ enum PushAlerts {
     Task { _ = try? await URLSession.shared.data(for: request) }
   }
 
+  /// Empties this device's alerts on the server and waits for it, for Delete All My Data.
+  static func clearServer() async {
+    guard let base = MarketData.proxyURL, let token = UserDefaults.standard.string(forKey: tokenKey) else { return }
+    let payload = Registration(token: token, environment: environment, locale: Locale.current.identifier, alerts: [])
+    var request = URLRequest(url: base.appending(path: "devices"))
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = try? JSONEncoder().encode(payload)
+    _ = try? await URLSession.shared.data(for: request)
+    UserDefaults.standard.removeObject(forKey: syncedKey)
+  }
+
   /// The notification's words, written on the device in the user's language. `{price}` is filled in by the proxy.
   private static func text(for target: WatchedTarget, quote: Quote) -> (title: String, body: String) {
     let rule = target.rule

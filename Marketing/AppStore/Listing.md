@@ -15,65 +15,61 @@ alarm,tracker,portfolio,watchlist,dividend,invest,market,etf,signal,widget,zone,
 
 Words already in the name and subtitle (stock, price, alerts, buy, dip, track, stocks) are indexed automatically, so they aren't repeated here. "alarm" catches people searching for Stock Alarm, the U.S. leader for alerts; "tracker" isn't matched by "Track" in the subtitle. "xetra", "rsi" and "crash" moved out: few U.S. searches. See "Competitors" in `Marketing/StorePlan.md` for why.
 
-## Promotional text (143/170)
-Buy the dip with a plan. Draw your buy zone and Dippy taps you the second a stock gets there. No login, no ads. Widgets, Apple Watch, optimized for iPhone Duo.
+## Promotional text (167/170)
+Name the price you'd happily buy at. Dippy, your stock-watching owl, watches day and night and tells you the moment a stock gets there. No account, no ads, any broker.
 
-## Description
-Buy the dip. Calmly. No account, no login: open the app and start.
+## Description (3517/4000)
+Most people miss the dip not because they don't see it coming, but because they aren't looking when it happens. Owlfolio looks for you.
 
-Owlfolio turns "I'd buy it if it dropped" into a plan that watches itself. Draw the price range where you'd happily buy, and the range where you'd take profit. Dippy, your stock-watching owl, keeps an eye on the market day and night and taps you the moment a stock gets there.
+Pick the price range where you'd happily buy a stock, and the range where you'd take profit. Dippy, your stock-watching owl, checks the market every 15 minutes, day and night, and sends you a notification the moment a stock reaches your plan. No charts to stare at, no account to create, no ads.
 
-DRAW YOUR ZONES
-• Drag two handles on a real chart to set a buy zone or a sell zone
-• See where the crowd plans to buy, right on the same chart
-• Know your odds: how likely each plan is to trigger in the next 30 or 90 days
+YOUR PLAN, IN ONE DRAG
+• Set a buy zone and a sell zone by dragging two handles on the stock's real chart
+• See your odds before you commit: how likely your zone is to be reached within 30 and 90 days, and the typical wait
+• Add Dippy's pick, a buy zone plus the smart alerts dip buyers rely on, in one tap
 
-NEVER MISS YOUR MOMENT
-• An alert the minute a stock enters your zone, pushed from Owlfolio's servers so it never waits for your iPhone to check
-• A gentle heads-up when a stock gets close
-• Every plan in one place: buy zone, sell zone, and smart alerts set together
+ALERTS THAT EXPLAIN THEMSELVES
+• An alert the moment a stock enters your zone, sent from Owlfolio's servers so it arrives even when the app is closed
+• A heads-up when a stock gets close, so you have time to decide
+• 28 smart alerts in plain words: sharp drops, new 52-week lows, big daily moves, golden and death crosses, RSI, MACD, Bollinger Bands, trailing stops, stop losses, profit targets and dividends
+• Every alert comes with a one-line explanation from Dippy
 
-28 SMART ALERTS, IN PLAIN ENGLISH
-• Sharp drops, new 52-week lows, and big daily moves
-• Moving averages, golden crosses, and death crosses
-• RSI, MACD, and Bollinger Bands
-• Trailing stops, stop losses, profit targets, and back-to-break-even
-• Dividend alerts
-Every alert comes with a one-line explanation from Dippy, so you always know what it does.
+YOUR PORTFOLIO, CALM AND CLEAR
+• Your value, today's move, total return and dividend income, in your own currency
+• Import positions from any broker with a CSV file, or let an AI assistant make the file with the prompt built into the app
+• You vs the market: your portfolio against the S&P 500 or any ETF
+• Passive income planner: set a monthly goal and see when you'll reach it
+• US stocks and ETFs, plus Xetra, London, Paris, Amsterdam, Zurich, Milan and more
 
-US AND EUROPEAN MARKETS
-• US stocks and ETFs, plus the big exchanges in Europe and beyond: Xetra, London, Amsterdam, Paris, Zurich, Milan and more
-• Your world ETFs and savings-plan favorites, with zones and alerts like any stock
-• Prices refresh every 15 minutes, with a 1D chart for US stocks and ETFs
+THE FLOCK
+• Vote where a stock is heading and see what the crowd thinks
+• Where other Owlfolio investors plan to buy, shown on your own chart
+• The flock's fear and greed, from anonymous daily check-ins
+• Fully anonymous and fully optional: never your name, amounts or contact details
 
-YOUR PORTFOLIO, IN ONE CALM PLACE
-• Import positions from Robinhood, Fidelity, Charles Schwab, Vanguard, E*TRADE, Interactive Brokers, Trading 212, DEGIRO, or any spreadsheet
-• Value, today's move, total return, and dividend income in your own currency
-• Compare your portfolio with any ETF or stock over any period (Pro)
-• Your Profile: your investor DNA scored against the flock, the blind spots brokers watch for, and how often you go against the crowd (Pro)
-• Passive income planner: set a monthly income goal and see the year you reach it and what to invest each month (Pro)
-• Your Odds: a cone of where the price could go and the chance it reaches your buy or sell zone within 30 and 90 days, with the typical wait and the likely price range a month out (30-day buy odds free, everything else Pro)
-• Flock alerts: when a stock enters the crowd's buy zone, the flock starts buying, or a top investor adds it (Pro)
-• A watchlist with prices, trends, and how close each plan is
-
-LIVING WIDGETS AND APPLE WATCH
-• Six widgets, each with Dippy in the same corner: Portfolio, Your Plans (how far each stock is from your zone), Stock Plan, Flock Buy Zones (where every Owlfolio investor plans to buy), Flock Mood, and Market (open or closed, with a countdown to the bell)
-• Optimized for iPhone Duo: stand it on your desk and the outer display becomes a live stock tracker, edge to edge: the big indexes, your portfolio with a chart you can scrub, a heatmap of your stocks, your closest plans, and the flock's fear and greed. Tap any stock to zoom in
-• On Apple Watch: your portfolio, closest plans, and charts you scrub with the Digital Crown, plus complications for your portfolio and market hours
+EVERYWHERE YOU ARE
+• Six Home Screen and Lock Screen widgets
+• Live Activities that follow a stock on your Lock Screen
+• Apple Watch app and complications
+• A Mac app with a portfolio in your menu bar
+• Made for iPhone Duo: stand it up and the outer display becomes a live stock desk
+• Your stocks and alerts sync through your own iCloud, with no account
 
 A ONE-MINUTE DAILY HABIT
-• A short daily brief: how your stocks moved, your closest plans, and how you feel about the market, answered right back with the whole flock's anonymous fear and greed
-• Streaks and achievements that unlock outfits for Dippy, worn everywhere he appears
+• A short daily brief: how your stocks moved and your closest plans
+• Streaks and achievements that dress Dippy in outfits he wears in the app, on widgets and on your wrist
 
-DIPWISE PRO
-Free includes 10 price alerts, 4 smart alerts, early warnings, big portfolio day alerts, widgets, Apple Watch and the Mac app. Pro unlocks unlimited alerts, all 28 smart alerts with your own thresholds, odds for buy and sell zones, Your Profile, the passive income planner, comparisons with any ETF, heads-up alerts before a zone, and the dividend calendar.
+PRIVATE BY DESIGN
+No ads, no trackers, no data sales, and no account needed. Your portfolio stays in your own iCloud.
 
-Payment is charged to your Apple Account at confirmation of purchase. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel any time in your App Store account settings.
+OWLFOLIO PRO
+Free includes 10 price alerts, 4 smart alerts, widgets, Apple Watch and the Mac app. Pro unlocks unlimited alerts, all 28 smart alerts with your own settings, odds for every buy and sell zone, heads-up alerts, You vs the market, the passive income planner, your investor profile, the full crowd report and the dividend calendar. The yearly plan starts with a free week.
+
+Payment is charged to your Apple Account at confirmation of purchase. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel them anytime in your Apple Account settings.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: [your hosted copy of PrivacyPolicy.md]
 
-Owlfolio is not a broker, doesn't execute trades, and doesn't give investment advice. Market data may be delayed and is for information only.
+Owlfolio is not a broker, doesn't execute trades and doesn't give investment advice. Odds, crowd data and signals are information, not recommendations. Market data may be delayed.
 
 ## Pricing (Owlfolio Pro)
 
@@ -87,10 +83,14 @@ Set the base territory to Germany for euro prices (or the U.S. for dollar prices
 
 ## App Privacy (App Store Connect questionnaire)
 
-- Data used to track you: **None**
-- Data linked to you: **None**
-- Data not linked to you: **Financial Info → Other Financial Info** (anonymous alert price levels and portfolio percentages, only when the user turns on Flock sharing) and **Identifiers → User ID** (a random, app-generated ID that groups those anonymous records). Purpose for both: App Functionality.
-- An account is optional. Sign in with Apple or Google stays on the device. A Owlfolio account stores email, name, and a hashed password on the server, so declare Email Address and Name as linked to the user, for account management.
+Answer it to match `PrivacyPolicy.md` exactly:
+
+- **Data used to track you:** None.
+- **Data linked to you:** Contact Info → **Email Address** and **Name**, only for people who create an Owlfolio email account. Purpose: App Functionality (account management). Sign in with Apple and Google keep these on the device.
+- **Data not linked to you:**
+  - Financial Info → **Other Financial Info**: alert price levels sent to the server for push alerts, and, only with Flock sharing on, alert levels, votes and portfolio percentages. Purpose: App Functionality.
+  - Identifiers → **User ID**: the random, app-generated ID that groups anonymous Flock records. Purpose: App Functionality.
+- **Not collected:** location, contacts, browsing, health, usage analytics, diagnostics, advertising data.
 
 This matches `App/PrivacyInfo.xcprivacy`.
 

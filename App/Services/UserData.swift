@@ -78,6 +78,8 @@ enum UserData {
     if let account = AccountStore.shared.account, account.provider == .dipwise, let token = account.token {
       try? await DipwiseAccounts.delete(token: token)
     }
+    // The server's copy of this device's alerts, so nothing is sent for alerts that no longer exist.
+    await PushAlerts.clearServer()
     AccountStore.shared.signOut()
     if let domain = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: domain) }
     UserDefaults(suiteName: AppGroup.id)?.removePersistentDomain(forName: AppGroup.id)
