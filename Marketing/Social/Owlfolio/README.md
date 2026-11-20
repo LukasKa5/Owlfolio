@@ -1,6 +1,6 @@
 # Owlfolio social kit
 
-One look everywhere: the app icon as the hero, the App Store screenshots' night forest, and the app's mint price line running through every image. Someone who sees a post, then the App Store page, then the Home Screen icon recognises the same app each time.
+One look everywhere: the app icon as the hero, the App Store screenshots' forest with the whole day in every image (the sun over a teal day on the left, dusk glowing over the trees in the middle, the moon and stars on the right), and the app's mint price line running through it. The line people remember is **Your stock-watching owl.** Someone who sees a post, then the App Store page, then the Home Screen icon recognises the same app each time.
 
 Regenerate everything with:
 
@@ -12,12 +12,15 @@ python3 Marketing/ScreenshotStudio/social_kit.py Marketing/ScreenshotStudio/Raw 
 
 | Folder | File | Size | Use |
 |---|---|---|---|
-| `carousel/` | `01`–`07` | 1080 × 1350 | Instagram and LinkedIn carousel. Drawn as one panorama: the forest and the price line run on across every swipe, dip into the buy zone on slide 3 where the alert fires, and climb to the App Store button on slide 7. Post all seven, in order. |
+| `carousel/` | `01`–`07` | 1080 × 1350 | Instagram and LinkedIn carousel. Drawn as one panorama: one day runs across the swipe (sun on the cover, sunset in the middle, moon on the last slide), and the forest and the price line run on across every seam; dip into the buy zone on slide 3 where the alert fires, and climb to the App Store button on slide 7. Post all seven, in order. |
 | `stories/` | `launch` | 1080 × 1920 | Launch story. Put the link sticker under the white button. |
 | | `how-it-works` | 1080 × 1920 | Three steps and the alert you get. |
 | | `reel-cover` | 1080 × 1920 | Cover for Reels, TikTok and Shorts. Reads in the grid's 3:4 crop. |
 | `posts/` | `launch-square` | 1080 × 1080 | Launch post for Instagram, Facebook and Threads. |
 | | `launch-landscape` | 1600 × 900 | Launch post for X, LinkedIn and Threads. |
+| | `pinterest-pin` | 1000 × 1500 | Pinterest pin |
+| | `youtube-thumbnail` | 1280 × 720 | YouTube video thumbnail |
+| | `link-preview` | 1200 × 630 | The image shown when your website or App Store link is shared (Open Graph, iMessage, Slack, Facebook, LinkedIn) |
 | `profile/` | `profile-picture` | 1080 × 1080 | The app icon itself. Use it on every network; Dippy's eyes and beak stay whole in circle crops. |
 | | `x-header-en/de` | 1500 × 500 | X header |
 | | `linkedin-banner-en/de` | 1584 × 396 | LinkedIn banner |
@@ -32,7 +35,7 @@ All text sits inside each network's safe area: clear of the profile picture on b
 Use one handle everywhere: **@owlfolio**, or **@owlfolio.app** where it's taken. Bios are written without emoji, in the app's voice.
 
 - **Instagram / Threads** (150): `Dippy watches your stocks so you don't have to. Set a buy zone, get a tap when it dips. iPhone, iPad, Watch and Mac. Not financial advice.`
-- **TikTok** (80): `Your stock-watching owl. Buy the dip, with a plan. Not financial advice.`
+- **TikTok** (80): `Your stock-watching owl. Set a buy zone, get a tap when it dips. Not financial advice.`
 - **X** (160): `The stock-watching owl for iPhone, iPad, Apple Watch and Mac. Set your buy zone and Dippy taps you when it dips. Made in Munich. Not financial advice.`
 - **German** (Instagram): `Dippy passt auf deine Aktien auf. Kaufzone festlegen, Bescheid bekommen, wenn's so weit ist. iPhone, iPad, Watch und Mac. Keine Anlageberatung.`
 

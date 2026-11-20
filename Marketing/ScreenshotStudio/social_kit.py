@@ -1,4 +1,5 @@
-"""Owlfolio's social kit: the app icon as the hero, in the App Store set's night forest, with the app's mint price
+"""Owlfolio's social kit: the app icon as the hero, in the App Store set's forest with its whole day in every image (sun and
+teal day on the left, dusk glowing over the trees, starry night and moon on the right), with the app's mint price
 line running through everything, so a post, a story, a banner and the App Store page read as one brand.
 
   - A seven-slide Instagram / LinkedIn carousel (1080 × 1350) drawn as one panorama: the forest and the price line run
@@ -238,13 +239,89 @@ def fitted(layer, max_w, max_h):
     return layer.resize((round(layer.width * k), round(layer.height * k)), Image.LANCZOS)
 
 
-def night(size, count=1, forest=None, moon=None):
-    """The App Store set's night: navy sky, faint lines, stars, Dippy's forest along the bottom, a moon if asked."""
-    w, h = size
-    canvas = C.ForestStory(size, count, forest or round(h * 0.38)).canvas.convert("RGBA")
+def _smoothstep(e0, e1, x):
+    import numpy as np
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def world(size, count=1, forest=None, sun=None, moon=None):
+    """The App Store set's world, its whole day in one image: the teal day with the sun on the left, the warm dusk
+    glowing over the trees in the middle, the starry night with the full moon on the right, and the forest running
+    along the bottom in each light's tint. For a carousel (`count` slides) the day runs once across all of them.
+    `sun` and `moon` are (x, y, r) on the whole canvas."""
+    import random
+    import numpy as np
+    w1, h = size
+    W = w1 * count
+    unit = w1 / 1320
+    fh = forest or round(h * 0.38)
+    s = (np.arange(W) + 0.5) / W
+    day = 1 - _smoothstep(0.12, 0.5, s)
+    night = _smoothstep(0.5, 0.88, s)
+    dusk = 1 - day - night
+    skies = dict(C.HEADER_SKIES)
+    # The day a little brighter at the top than the App Store's, so it reads as day even beside the night.
+    skies["day"] = [(0, (34, 112, 150)), (0.45, (52, 142, 166)), (0.78, (84, 182, 178)), (1, (110, 204, 184))]
+    grads = {n: np.asarray(C.vertical_gradient((1, h), st).convert("RGB"), dtype=np.float32)[:, 0, :] for n, st in skies.items()}
+    sky = (grads["day"][:, None, :] * day[None, :, None] + grads["dusk"][:, None, :] * dusk[None, :, None]
+           + grads["night"][:, None, :] * night[None, :, None])
+    canvas = Image.fromarray(np.clip(sky, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    # The sunset's glow, wide and low over the trees where dusk is.
+    horizon = h - fh * 0.45
+    glow = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    cx = W * 0.5
+    gd.ellipse((cx - W * 0.22 - w1 * 0.25, horizon - h * 0.26, cx + W * 0.22 + w1 * 0.25, horizon + h * 0.2), fill=(255, 168, 112, 120))
+    canvas.alpha_composite(glow.filter(ImageFilter.GaussianBlur(h * 0.09)))
+    # The header's faint lines.
+    lines = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lines)
+    for k in range(1, 6):
+        ld.line([(0, h * 0.12 * k), (W, h * 0.12 * k)], fill=(160, 210, 230, 16), width=max(1, round(2 * unit)))
+    canvas.alpha_composite(lines)
+    # Stars come out as night falls.
+    rng = random.Random(7)
+    stars = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stars)
+    level = _smoothstep(0.35, 0.95, night)
+    for _ in range(int(60 * W / 1080 * h / 1350)):
+        x, y = rng.uniform(0, W), rng.uniform(h * 0.01, h * 0.6)
+        a = level[min(W - 1, int(x))]
+        if a < 0.02:
+            continue
+        r = rng.choice([1.6, 2.2, 3.0]) * unit * 1.5
+        sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, round(rng.randint(70, 190) * a)))
+    for _ in range(int(7 * W / 1080)):
+        x, y, r = rng.uniform(0, W), rng.uniform(h * 0.02, h * 0.42), rng.uniform(3.4, 4.6) * unit
+        a = level[min(W - 1, int(x))]
+        if a < 0.3:
+            continue
+        sd.ellipse((x - r * 1.8, y - r * 1.8, x + r * 1.8, y + r * 1.8), fill=(255, 255, 255, round(40 * a)))
+        sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, round(255 * a)))
+    canvas.alpha_composite(stars)
+    if sun:
+        x, y, r = sun
+        # A golden sun: a wide soft glow, a brighter ring close in, then the disc.
+        halo = Image.new("RGBA", (round(r * 16), round(r * 16)), (0, 0, 0, 0))
+        c0 = halo.width / 2
+        hd = ImageDraw.Draw(halo)
+        hd.ellipse((c0 - r * 6, c0 - r * 6, c0 + r * 6, c0 + r * 6), fill=(255, 224, 150, 90))
+        canvas.alpha_composite(halo.filter(ImageFilter.GaussianBlur(r * 2.2)), (round(x - c0), round(y - c0)))
+        ring = Image.new("RGBA", halo.size, (0, 0, 0, 0))
+        ImageDraw.Draw(ring).ellipse((c0 - r * 2, c0 - r * 2, c0 + r * 2, c0 + r * 2), fill=(255, 236, 170, 150))
+        canvas.alpha_composite(ring.filter(ImageFilter.GaussianBlur(r * 0.6)), (round(x - c0), round(y - c0)))
+        C.aa_shapes(canvas, lambda d, k: d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=255), (255, 222, 120))
     if moon:
-        x, y, r = moon
-        C._light(canvas, x, y, r, "moon")
+        C._light(canvas, *moon, "moon")
+    # The forest, tinted for the light above each column.
+    land = C.forest((W, fh), -10 ** 9, moon=False, drop=0.1, sky=False)
+    rgb = np.asarray(land.convert("RGB"), dtype=np.float32)
+    tint = {n: np.clip(rgb * np.array(sc, dtype=np.float32) + np.array(o, dtype=np.float32), 0, 255) for n, (sc, o) in C.HEADER_LAND.items()}
+    mixed = tint["day"] * day[None, :, None] + tint["dusk"] * dusk[None, :, None] + tint["night"] * night[None, :, None]
+    layer = Image.fromarray(np.clip(mixed, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    layer.putalpha(land.getchannel("A"))
+    canvas.alpha_composite(layer, (0, h - fh))
     return canvas
 
 
@@ -257,7 +334,8 @@ def carousel(raw):
     """Seven slides as one panorama. Swipe and the forest and the line run on: the line comes in from the left,
     dips into the buy zone on slide 3 where the alert fires, wanders past the features and ends at the icon."""
     u = CW / 1320
-    c = night((CW, CH), SLIDES, forest=560, moon=(CW * 0.83, 250, 46))
+    # One day across the swipe: the sun high over the cover, dusk glowing through the middle slides, the moon over the last.
+    c = world((CW, CH), SLIDES, forest=560, sun=(150, 230, 46), moon=(CW * 6 + CW - 150, 230, 40))
     X = lambda i, x: CW * i + x
 
     # The line, drawn first so the cards sit over it and it shows between them, running across every seam.
@@ -273,7 +351,7 @@ def carousel(raw):
     # 1 · The cover: the icon, the name, the promise.
     hero_icon(c, CW / 2, 470, 400)
     text(c, CW / 2, 730, "Owlfolio", 128, "Heavy")
-    text(c, CW / 2, 892, "Buy the dip. *With a plan.*", fit_size(c, "Buy the dip. With a plan.", 66, CW * 0.86))
+    text(c, CW / 2, 892, "Your *stock-watching* owl.", fit_size(c, "Your stock-watching owl.", 70, CW * 0.86))
     pill(c, "Swipe  →", CW / 2 + 290, 1050, 34, angle=4, fill=(12, 36, 56, 236), color=WHITE, weight="Bold")
 
     titles = [None, "Tell it where\nyou'd *buy.*", "Dippy *alerts* you.", "See the odds\n*before you buy.*",
@@ -306,9 +384,9 @@ def carousel(raw):
     # 7 · The call: Owlfolio, the store button, and the line climbing to it; Dippy waves from the trees.
     hero_icon(c, X(6, CW / 2), 360, 380)
     text(c, X(6, CW / 2), 600, "Owlfolio", 112, "Heavy")
-    text(c, X(6, CW / 2), 745, "Your stock-watching owl.", 48, "Semibold", color=SOFT)
+    text(c, X(6, CW / 2), 745, "Set a buy zone. Dippy watches it.", 46, "Semibold")
     pw, _ = store_pill(c, X(6, CW / 2), 900, 40)
-    text(c, X(6, CW / 2), 990, "iPhone · iPad · Apple Watch · Mac", 34, "Semibold", color=SOFT)
+    text(c, X(6, CW / 2), 990, "iPhone · iPad · Apple Watch · Mac", 34, "Semibold")
     wave = owl(raw, "wave", 250)
     c.alpha_composite(wave, (round(X(6, 845) - wave.width / 2), CH - wave.height - 30))
 
@@ -320,12 +398,12 @@ def carousel(raw):
 def story_launch(raw):
     """1080 × 1920. Everything important between y 250 and 1580, clear of the story's top bar and reply field."""
     w, h = 1080, 1920
-    c = night((w, h), forest=760, moon=(930, 215, 50))
+    c = world((w, h), forest=760, sun=(150, 300, 56), moon=(930, 300, 48))
     pill(c, "New on the App Store", w / 2, 360, 36, fill=(12, 36, 56, 236), color=MINT, weight="Bold")
     hero_icon(c, w / 2, 720, 500)
     text(c, w / 2, 1030, "Owlfolio", 150, "Heavy")
-    text(c, w / 2, 1220, "Set a buy zone.", 70)
-    text(c, w / 2, 1305, "Dippy *taps you* when it dips.", fit_size(c, "Dippy taps you when it dips.", 70, w * 0.88))
+    text(c, w / 2, 1215, "Your *stock-watching* owl.", fit_size(c, "Your stock-watching owl.", 76, w * 0.88))
+    text(c, w / 2, 1320, "Set a buy zone. Dippy taps you when it dips.", fit_size(c, "Set a buy zone. Dippy taps you when it dips.", 42, w * 0.86, "Semibold"), "Semibold")
     store_pill(c, w / 2, 1500, 44)
     return c.convert("RGB")
 
@@ -333,9 +411,8 @@ def story_launch(raw):
 def story_how(raw):
     """How it works, in three steps and the alert you get."""
     w, h = 1080, 1920
-    c = night((w, h), forest=700)
-    brand_row(c, 0, 260, 1.0)
-    headline(c, 0, w, "How *Owlfolio*\nworks", 360, 110)
+    c = world((w, h), forest=700, sun=(150, 300, 52), moon=(930, 300, 44))
+    headline(c, 0, w, "How *Owlfolio*\nworks", 330, 110)
     steps = [("1", "Pick a stock", "Stocks and ETFs, from any broker."), ("2", "Set your buy zone", "Dippy suggests one, or pick your own."),
              ("3", "Get the tap", "The moment it dips into your zone.")]
     y = 600
@@ -358,10 +435,10 @@ def story_how(raw):
 def reel_cover(raw):
     """The Reel and TikTok cover: big, readable in the grid's 3:4 middle crop (y 240 to 1680)."""
     w, h = 1080, 1920
-    c = night((w, h), forest=720, moon=(170, 420, 50))
+    c = world((w, h), forest=720, sun=(160, 330, 54), moon=(920, 330, 46))
     price_line(c, [(-40, 1420), (240, 1400), (430, 1520), (600, 1560), (760, 1490), (900, 1360), (1000, 1290)], 12)
     hero_icon(c, w / 2, 640, 380)
-    headline(c, 0, w, "Buy the dip.\n*With a plan.*", 920, 130, "Heavy")
+    headline(c, 0, w, "Your\n*stock-watching*\nowl.", 880, 124, "Heavy")
     peek = owl(raw, "look-up", 340)
     c.alpha_composite(peek, (round(w / 2 - peek.width / 2), h - peek.height - 120))
     return c.convert("RGB")
@@ -369,7 +446,7 @@ def reel_cover(raw):
 
 def square_launch(raw):
     w = h = 1080
-    c = night((w, h), forest=380, moon=(900, 170, 40))
+    c = world((w, h), forest=380, sun=(150, 160, 42), moon=(930, 160, 36))
     price_line(c, [(-40, 1000), (200, 985), (380, 1040), (560, 1060), (720, 1010), (860, 930), (960, 880)], 10)
     hero_icon(c, w / 2, 360, 360)
     text(c, w / 2, 590, "Owlfolio is here.", 104, "Heavy")
@@ -380,15 +457,45 @@ def square_launch(raw):
 def landscape_launch(raw):
     """1600 × 900 for X, Threads and LinkedIn posts: the icon left, the promise right, Dippy in the trees."""
     w, h = 1600, 900
-    c = night((w, h), forest=360, moon=(1450, 150, 40))
+    c = world((w, h), forest=360, sun=(130, 120, 40), moon=(1470, 120, 34))
     price_line(c, [(-40, 760), (300, 740), (560, 820), (760, 840), (980, 780), (1200, 690), (1340, 640)], 9)
     hero_icon(c, 380, 390, 400)
     x = 680
     text(c, x, 230, "Owlfolio", 128, "Heavy", anchor="la")
-    text(c, x, 400, "Buy the dip. *With a plan.*", 60, anchor="la")
-    text(c, x, 490, "Set a buy zone, Dippy taps you when it dips.", 38, "Semibold", color=SOFT, anchor="la")
+    text(c, x, 400, "Your *stock-watching* owl.", 60, anchor="la")
+    text(c, x, 490, "Set a buy zone. Dippy taps you when it dips.", 38, "Semibold", anchor="la")
     sw, _ = store_pill(c, 0, -400, 34)  # measure only (drawn off canvas)
     store_pill(c, x + sw / 2, 620, 34)
+    return c.convert("RGB")
+
+
+def poster(raw, size, store=True):
+    """The icon, the name and the line about Dippy, for any other size: Pinterest pins, YouTube thumbnails, link
+    previews. Side by side when the image is wide, stacked when it's tall."""
+    w, h = size
+    c = world(size, forest=round(h * 0.36), sun=(w * 0.12, h * 0.16, min(w, h) * 0.045), moon=(w * 0.88, h * 0.16, min(w, h) * 0.038))
+    price_line(c, [(-40, h * 0.88), (w * 0.25, h * 0.86), (w * 0.45, h * 0.93), (w * 0.62, h * 0.95), (w * 0.78, h * 0.88),
+                   (w * 0.9, h * 0.78)], max(5, min(w, h) * 0.01))
+    if w > h * 1.2:
+        icon = round(h * 0.42)
+        hero_icon(c, w * 0.27, h * 0.42, icon)
+        x, room = w * 0.27 + icon * 0.68, w * 0.95 - (w * 0.27 + icon * 0.68)
+        head = fit_size(c, "Owlfolio", round(h * 0.17), room, "Heavy")
+        line = fit_size(c, "Your stock-watching owl.", round(h * 0.075), room)
+        text(c, x, h * 0.2, "Owlfolio", head, "Heavy", anchor="la")
+        text(c, x, h * 0.2 + head * 1.25, "Your *stock-watching* owl.", line, anchor="la")
+        if store:
+            pw, _ = store_pill(c, -9999, -9999, round(h * 0.04))
+            store_pill(c, x + pw / 2, h * 0.2 + head * 1.25 + line * 2.4, round(h * 0.04))
+    else:
+        icon = round(w * 0.46)
+        hero_icon(c, w / 2, h * 0.3, icon)
+        head = fit_size(c, "Owlfolio", round(w * 0.14), w * 0.86, "Heavy")
+        text(c, w / 2, h * 0.3 + icon * 0.68, "Owlfolio", head, "Heavy")
+        y = h * 0.3 + icon * 0.68 + head * 1.3
+        text(c, w / 2, y, "Your *stock-watching* owl.", fit_size(c, "Your stock-watching owl.", round(w * 0.072), w * 0.88))
+        if store:
+            store_pill(c, w / 2, y + w * 0.2, round(w * 0.04))
     return c.convert("RGB")
 
 
@@ -403,7 +510,8 @@ def banner(raw, size, safe, title, sub):
     """A wide header: the icon and name inside the network's safe area, the promise beside them, Dippy on the right."""
     w, h = size
     left, top, right, bottom = safe
-    c = night(size, forest=round(h * 0.42), moon=(right - (right - left) * 0.3, top + (bottom - top) * 0.2, (bottom - top) * 0.07))
+    sh = bottom - top
+    c = world(size, forest=round(h * 0.42), sun=(w * 0.06, top + sh * 0.22, sh * 0.075), moon=(right - (right - left) * 0.3, top + sh * 0.2, sh * 0.065))
     sh = bottom - top
     price_line(c, [(-40, bottom - sh * 0.08), (left + (right - left) * 0.3, bottom - sh * 0.02), (left + (right - left) * 0.55, bottom + sh * 0.06),
                    (left + (right - left) * 0.75, bottom - sh * 0.1), (right - (right - left) * 0.16, top + sh * 0.6)], max(4, sh * 0.016))
@@ -422,7 +530,7 @@ def banner(raw, size, safe, title, sub):
     y = top + (sh - block) / 2 - sh * 0.04
     text(c, x, y, "Owlfolio", head, "Heavy", anchor="la")
     text(c, x, y + head * 1.15, title, line, anchor="la")
-    text(c, x, y + head * 1.15 + line * 1.3, sub, small, "Semibold", color=SOFT, anchor="la")
+    text(c, x, y + head * 1.15 + line * 1.3, sub, small, "Semibold", anchor="la")
     c.alpha_composite(o, (round(right - o.width), round(bottom - o.height)))
     return c.convert("RGB")
 
@@ -433,7 +541,7 @@ SYMBOLS = Path(__file__).parent / "Raw"
 def highlight(symbol, scale=1.0):
     """An Instagram highlight cover: the symbol in white inside a mint-ringed navy disc, centered for the circle."""
     w, h = 1080, 1920
-    c = C.vertical_gradient((w, h), [(0, C.NIGHT_TOP), (1, C.NIGHT_BOTTOM)]).convert("RGBA")
+    c = world((w, h), forest=640, sun=(150, 330, 50), moon=(930, 330, 42))
     k = 4
     disc = Image.new("RGBA", (720 * k, 720 * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(disc)
@@ -451,9 +559,8 @@ def highlight(symbol, scale=1.0):
 
 def highlight_icon():
     w, h = 1080, 1920
-    c = C.vertical_gradient((w, h), [(0, C.NIGHT_TOP), (1, C.NIGHT_BOTTOM)]).convert("RGBA")
-    tile = icon_tile(560)
-    c.alpha_composite(tile, ((w - 560) // 2, (h - 560) // 2))
+    c = world((w, h), forest=640, sun=(150, 330, 50), moon=(930, 330, 42))
+    hero_icon(c, w / 2, h / 2, 560)
     return c.convert("RGB")
 
 
@@ -477,9 +584,12 @@ def main(raw, out):
     save("stories/reel-cover", reel_cover(raw))
     save("posts/launch-square", square_launch(raw))
     save("posts/launch-landscape", landscape_launch(raw))
+    save("posts/pinterest-pin", poster(raw, (1000, 1500)))
+    save("posts/youtube-thumbnail", poster(raw, (1280, 720), store=False))
+    save("posts/link-preview", poster(raw, (1200, 630)))
     save("profile/profile-picture", avatar())
-    texts = {"en": ("Buy the dip. *With a plan.*", "The stock-watching owl for iPhone, iPad, Watch and Mac."),
-             "de": ("Kauf den Dip. *Mit Plan.*", "Die Börsen-Eule für iPhone, iPad, Watch und Mac.")}
+    texts = {"en": ("Your *stock-watching* owl.", "Set a buy zone. Dippy taps you when it dips."),
+             "de": ("Deine *Börsen-Eule.*", "Kaufzone festlegen. Dippy meldet sich im Dip.")}
     networks = [("x-header", (1500, 500), (300, 70, 1440, 430)), ("facebook-cover", (1640, 624), (300, 120, 1340, 504)),
                 ("linkedin-banner", (1584, 396), (440, 50, 1540, 346)), ("youtube-banner", (2560, 1440), (507, 509, 2053, 931))]
     for lang, (title, sub) in texts.items():
