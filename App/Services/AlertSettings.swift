@@ -29,7 +29,7 @@ enum AlertSettings {
   }
 
   static var headsUpEnabled: Bool {
-    UserDefaults.standard.object(forKey: headsUpEnabledKey) as? Bool ?? true
+    UserDefaults.standard.object(forKey: headsUpEnabledKey) as? Bool ?? false
   }
 
   /// A notification when the whole portfolio moves 3% or more in a day, up or down.

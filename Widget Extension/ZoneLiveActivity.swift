@@ -14,13 +14,17 @@ struct ZoneLiveActivity: Widget {
       let tint = context.attributes.isBuy ? Glance.buy : Glance.sell
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          Text(context.attributes.symbol).font(.headline)
+          HStack(spacing: 8) {
+            OwlMark().frame(width: 24, height: 28)
+            Text(context.attributes.symbol).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+          }
         }
         DynamicIslandExpandedRegion(.trailing) {
-          Text(context.state.price).font(.headline.monospacedDigit())
+          Text(context.state.price).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
         }
         DynamicIslandExpandedRegion(.bottom) {
           ZoneActivityProgress(state: context.state, zone: context.attributes.zone, tint: tint)
+            .padding(.top, 4)
         }
       } compactLeading: {
         Text(context.attributes.symbol).font(.caption.weight(.bold))
@@ -62,7 +66,9 @@ private struct ZoneActivityView: View {
           }
           Text(state.price).font(.caption.monospacedDigit())
         }
-        .padding(8)
+        .padding(10)
+        // StandBy, Apple Watch and CarPlay draw this small one on their own: the widgets' navy, never plain black.
+        .background(Glance.navy, in: .rect(cornerRadius: 14))
       } else {
         VStack(alignment: .leading, spacing: 10) {
           HStack(spacing: 10) {

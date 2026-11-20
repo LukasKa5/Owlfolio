@@ -99,7 +99,7 @@ struct ImportPortfolioView: View {
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding(12)
               .background(Palette.canvas, in: .rect(cornerRadius: 12))
-            Text("One row per stock: its ticker, how many shares you own, and the average price you paid. A name is optional. Commas or semicolons both work.")
+            Text("One row per stock: its ticker, how many shares you own, and the average price you paid. A name and the date you first bought it are optional. Commas or semicolons both work.")
               .font(.subheadline)
               .foregroundStyle(Palette.secondaryText)
               .fixedSize(horizontal: false, vertical: true)
@@ -286,9 +286,12 @@ struct ImportPortfolioView: View {
       if let existing = holdings.first(where: { $0.symbol == symbol }) {
         existing.shares = position.shares
         if position.averageCost > 0 { existing.averageCost = position.averageCost }
+        if let purchased = position.purchased { existing.addedAt = min(existing.addedAt, purchased) }
       } else {
-        modelContext.insert(Holding(symbol: symbol, name: position.name.isEmpty ? symbol : position.name,
-                                    shares: position.shares, averageCost: position.averageCost))
+        let holding = Holding(symbol: symbol, name: position.name.isEmpty ? symbol : position.name,
+                              shares: position.shares, averageCost: position.averageCost)
+        if let purchased = position.purchased { holding.addedAt = purchased }
+        modelContext.insert(holding)
       }
     }
     try? modelContext.save()

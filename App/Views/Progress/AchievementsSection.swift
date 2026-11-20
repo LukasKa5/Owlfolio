@@ -34,7 +34,7 @@ struct AchievementsSection: View {
     .dipwiseSheet(item: $selected) { item in
       AchievementDetail(achievement: item, equipped: $equipped, onWear: wear)
         .dipwiseMacSheet(width: 460, height: 620)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }
   }
@@ -221,7 +221,7 @@ private struct AchievementDetail: View {
         .padding(.bottom, 24)
       }
       .background(Palette.canvas)
-      .foregroundStyle(.primary)
+      .foregroundStyle(Color.primary)
       .safeAreaInset(edge: .bottom, spacing: 0) { action }
       .navigationTitle(achievement.title)
       #if os(iOS)

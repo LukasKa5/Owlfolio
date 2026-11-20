@@ -261,6 +261,9 @@ extension View {
     if isNavy {
       self
         .environment(\.colorScheme, .dark)
+        // Navy all the way to the top edge, behind the handle and the title bar too, never the sheet's own black.
+        .presentationBackground(Brand.nightMiddle)
+        .toolbarBackground(Brand.nightMiddle, for: .navigationBar)
         .presentationDragIndicator(.hidden)
         .overlay(alignment: .top) {
           Capsule()

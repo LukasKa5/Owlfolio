@@ -149,6 +149,7 @@
 		7F544086AC80F9114F6B2D99 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F3148248B9E2DD898F609CE /* WidgetIntents.swift */; };
 		80671F6F8EB7FE767FE55588 /* FlockInvestorComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0577418EC5877A9B368EE5FF /* FlockInvestorComponents.swift */; };
 		81BD864EE65086B5EA8E4381 /* StatTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C79CE5D753862305E1CD9B9 /* StatTile.swift */; };
+		E6303BF44E594D16B00A3DCE /* TileGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1962A548E534E76B648B9DC /* TileGrid.swift */; };
 		832448767FBF3C3D299B10C0 /* AddStockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A61F7F307298914C31D1EE /* AddStockView.swift */; };
 		83817284F13165211C747D55 /* Quote.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC760972283DC68202FB9057 /* Quote.swift */; };
 		83F00A907CD0E6BEAAE30BC7 /* AskDippyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5CAA0DE2E66C2322C25437 /* AskDippyView.swift */; };
@@ -517,6 +518,7 @@
 		992D3E4C1DE22AEC3AFF54C9 /* MacCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCommands.swift; sourceTree = "<group>"; };
 		9BFA9A6698EA8C8FB10729AF /* ReviewMoment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewMoment.swift; sourceTree = "<group>"; };
 		9C79CE5D753862305E1CD9B9 /* StatTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatTile.swift; sourceTree = "<group>"; };
+		F1962A548E534E76B648B9DC /* TileGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileGrid.swift; sourceTree = "<group>"; };
 		9DC53091E72E7C38E874B66B /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		9DD0990BBE7266BF50A837F7 /* Confetti.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Confetti.swift; sourceTree = "<group>"; };
 		9E021330B95C2AAD529D782A /* WatchTargetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTargetStore.swift; sourceTree = "<group>"; };
@@ -627,6 +629,7 @@
 				A71847427A1AB1AE37890472 /* SmoothLoad.swift */,
 				EA2B4ADAA5A4EB66252D698B /* Sparkline.swift */,
 				9C79CE5D753862305E1CD9B9 /* StatTile.swift */,
+				F1962A548E534E76B648B9DC /* TileGrid.swift */,
 				00E9086D361DA1BA3FF92D24 /* TargetTrack.swift */,
 				23E988DFA1428FE41084039B /* TickerBadge.swift */,
 				028C8AC369BC171102152BFC /* ToastOverlay.swift */,
@@ -1538,6 +1541,7 @@
 				94858F7565CB59514A129509 /* Sparkline.swift in Sources */,
 				B7D095B831A799AD12602BE3 /* SplashView.swift in Sources */,
 				81BD864EE65086B5EA8E4381 /* StatTile.swift in Sources */,
+				E6303BF44E594D16B00A3DCE /* TileGrid.swift in Sources */,
 				44D2344D2AF32EEA2A42A918 /* StockDetailView.swift in Sources */,
 				D66678177807B60E79E14A97 /* StockPlanWidget.swift in Sources */,
 				CA2D184781572FEFFB8F9D04 /* StockSetupView.swift in Sources */,

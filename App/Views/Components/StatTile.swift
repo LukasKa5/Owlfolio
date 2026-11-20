@@ -22,8 +22,9 @@ struct StatTile: View {
         .lineLimit(2, reservesSpace: true)
         .dipwiseScale(0.8)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(16)
+    // Fills the height its row gives it, so tiles side by side always match.
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .cardStyle(cornerRadius: 20)
     .accessibilityElement(children: .combine)
   }

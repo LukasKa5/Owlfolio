@@ -84,6 +84,8 @@ struct ZoneTrack: View {
       }
       .font(.caption2.monospacedDigit())
       .foregroundStyle(Palette.secondaryText)
+      // A row of three prices only fits so large; past that it stays readable instead of cutting off.
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
     .accessibilityElement()
     .accessibilityLabel("Price zones")
@@ -93,9 +95,12 @@ struct ZoneTrack: View {
 
 struct ZoneLegend: View {
   var showsCrowd = true
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    HStack(spacing: 14) {
+    // In a row while it fits; one under the other at the largest text sizes, never broken mid-word.
+    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+    layout {
       legend(color: Palette.buy, text: "Buy", dashed: false)
       legend(color: Palette.sell, text: "Sell", dashed: false)
       if showsCrowd {
@@ -104,6 +109,8 @@ struct ZoneLegend: View {
     }
     .font(.caption2.weight(.semibold))
     .foregroundStyle(Palette.secondaryText)
+    .lineLimit(1)
+    .fixedSize()
   }
 
   private func legend(color: Color, text: String, dashed: Bool) -> some View {

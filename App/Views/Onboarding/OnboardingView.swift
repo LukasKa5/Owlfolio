@@ -134,7 +134,6 @@ struct OnboardingView: View {
         .frame(maxWidth: 520)
         .sensoryFeedback(.impact(weight: .light), trigger: page)
       }
-      Confetti(trigger: celebration)
     }
     .sensoryFeedback(.success, trigger: model.missionCelebration)
     .onChange(of: model.missionCelebration) { OwlCue.shared.play(.dance) }
@@ -668,16 +667,11 @@ private struct FlockStep: View {
       .padding(.horizontal, 20)
       // Sharing is the user's call, and this is where it's made: on by default, in plain view, one tap to turn off.
       // The same card as the vote above it: its fill, corners, padding and type.
-      VStack(alignment: .leading, spacing: 6) {
-        Toggle("Share anonymously with the flock", isOn: $sharesWithFlock)
-          .font(.headline)
-          .tint(Palette.buy)
-        Text("Your alert levels and portfolio percentages, never your name or amounts.")
-          .font(.subheadline)
-          .foregroundStyle(Palette.secondaryText)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      .padding(18)
+      Toggle("Share anonymously with the flock", isOn: $sharesWithFlock)
+        .font(.headline)
+        .tint(Palette.buy)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
       .cardStyle()
       .padding(.horizontal, 20)
       .onAppear {
@@ -699,176 +693,197 @@ struct MissionChip: View {
     } icon: {
       Image(systemName: isDone ? "checkmark.circle.fill" : "hand.tap.fill")
     }
-      .font(.subheadline.weight(.bold))
-      .foregroundStyle(isDone ? Brand.owlInk : Palette.amber)
-      .padding(.horizontal, 14)
-      .padding(.vertical, 8)
-      // A dark pill so the amber reads on the brightest sky of the day.
-      .background(isDone ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Brand.nightMiddle.opacity(0.82)), in: .capsule)
-      .overlay(Capsule().strokeBorder(isDone ? .clear : Palette.amber.opacity(0.45), lineWidth: 1))
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(isDone ? Brand.owlInk : .white)
+      .labelStyle(MissionLabelStyle(isDone: isDone))
+      .padding(.horizontal, 16)
+      .padding(.vertical, 9)
+      // The intro's own glass: the same navy as its cards, so the hint reads on every sky and belongs to the page.
+      .background(isDone ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(Brand.nightMiddle.opacity(0.78)), in: .capsule)
+      .overlay(Capsule().strokeBorder(.white.opacity(isDone ? 0 : 0.14), lineWidth: 1))
       .animation(.bouncy, value: isDone)
       .accessibilityLabel(isDone ? Text("Done: \(Text(text))") : Text("Try it: \(Text(text))"))
   }
 }
 
-/// The last step: the user's own plan, and exactly what happens next, so they leave the intro knowing what Owlfolio
-/// will do for them.
-private struct RevealStep: View {
-  var model: OnboardingModel
-  var streak: Int
-  @Environment(\.introSpace) private var space
-  @State private var shown = false
-  @State private var showsSample = false
-  @State private var samples = 0
-
-  private var steps: [(String, LocalizedStringKey)] {
-    [("clock.fill", "Dippy checks your stocks every 15 minutes, day and night."),
-     ("bell.badge.fill", "The moment one reaches your price, you get a notification."),
-     ("plus.circle.fill", "Add zones and smart alerts to any stock, any time.")]
-  }
-
-  var body: some View {
-    VStack(spacing: space.isCompactIntro ? 12 : 18) {
-      StepTitle(title: "You're all set.\n*Dippy's on it.*", message: "Here's your plan, and what happens next.")
-        .padding(.top, space.isCompactIntro ? 4 : 16)
-      if !model.selected.isEmpty {
-      VStack(spacing: 0) {
-        ForEach(Array(model.selected.prefix(space.isCompactIntro ? 2 : 3).enumerated()), id: \.element) { index, symbol in
-          if index > 0 { Divider().overlay(.white.opacity(0.12)) }
-          HStack(spacing: 12) {
-            TickerBadge(symbol: symbol, size: 38)
-            Text(symbol)
-              .font(.headline)
-            Spacer(minLength: 8)
-            if symbol == model.focusSymbol, let quote = model.focusQuote, model.zoneUpper > 0 {
-              Label("\(quote.formatted(model.zoneLower)) – \(quote.formatted(model.zoneUpper))", systemImage: "arrow.down.to.line.compact")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Brand.mint)
-                .lineLimit(1)
-                .dipwiseScale(0.75)
-            } else {
-              Text("Watching")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.75))
-            }
-          }
-          .padding(.vertical, 10)
-          .accessibilityElement(children: .combine)
-        }
-      }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 6)
-      .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 22))
-      .padding(.horizontal, 20)
-      }
-
-      VStack(alignment: .leading, spacing: 12) {
-        ForEach(steps.indices, id: \.self) { index in
-          HStack(alignment: .top, spacing: 12) {
-            Image(systemName: steps[index].0)
-              .font(.subheadline.weight(.bold))
-              .foregroundStyle(Brand.owlInk)
-              .frame(width: 30, height: 30)
-              .background(Brand.mint, in: .circle)
-              .accessibilityHidden(true)
-            Text(steps[index].1)
-              .font(.subheadline.weight(.semibold))
-              .foregroundStyle(.white)
-              .fixedSize(horizontal: false, vertical: true)
-          }
-        }
-      }
-      .padding(16)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background(Brand.nightMiddle.opacity(0.72), in: .rect(cornerRadius: 22))
-      .padding(.horizontal, 20)
-      .scaleEffect(shown ? 1 : 0.96)
-      .opacity(shown ? 1 : 0)
-
-      // Try it: what an alert will look like when the price gets there.
-      Button {
-        samples += 1
-        withAnimation(.spring(duration: 0.5, bounce: 0.25)) { showsSample = true }
-        Task {
-          try? await Task.sleep(for: .seconds(4))
-          withAnimation(.smooth) { showsSample = false }
-        }
-      } label: {
-        Label("Show Me an Alert", systemImage: "bell.badge.fill")
-          .font(.subheadline.weight(.bold))
-          .foregroundStyle(Brand.mint)
-          .padding(.horizontal, 16)
-          .frame(minHeight: 44)
-          .background(Brand.nightMiddle.opacity(0.82), in: .capsule)
-          .overlay(Capsule().strokeBorder(Brand.mint.opacity(0.45), lineWidth: 1))
-      }
-      .buttonStyle(.plain)
-      .sensoryFeedback(.impact(weight: .medium), trigger: samples)
-
-      HStack(spacing: 8) {
-        let promises: [LocalizedStringKey] = ["No login", "No ads", "Any broker"]
-        ForEach(promises.indices, id: \.self) { index in
-          Label(promises[index], systemImage: "checkmark.circle.fill")
-            .font(.footnote.weight(.heavy))
-            .lineLimit(1)
-            .dipwiseScale(0.7)
-            .foregroundStyle(Brand.owlInk)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(Brand.mint, in: .capsule)
-        }
-      }
-      .padding(.horizontal, 16)
-      Spacer(minLength: 0)
-    }
-    .overlay(alignment: .top) {
-      if showsSample {
-        sampleAlert
-          .padding(.horizontal, 14)
-          .transition(.move(edge: .top).combined(with: .opacity))
-      }
-    }
-    .onAppear {
-      withAnimation(.smooth(duration: 0.5).delay(0.15)) { shown = true }
+private struct MissionLabelStyle: LabelStyle {
+  var isDone: Bool
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(spacing: 8) {
+      configuration.icon.foregroundStyle(isDone ? Brand.owlInk : Brand.mint)
+      configuration.title
     }
   }
 }
 
-extension RevealStep {
-  /// The alert exactly as it will land, for the user's own first stock and zone.
-  fileprivate var sampleAlert: some View {
-    let symbol = model.focusSymbol ?? "NVDA"
-    let quote = model.focusQuote
-    let zone = quote.map { "\($0.formatted(model.zoneLower)) – \($0.formatted(model.zoneUpper))" } ?? ""
-    return HStack(alignment: .top, spacing: 12) {
+/// The last step: how Owlfolio works, played out once on the user's own first stock. Dippy checks the price, the price
+/// dips into the buy zone, the alert lands. Each step lights up as it happens; tap to watch it again.
+private struct RevealStep: View {
+  var model: OnboardingModel
+  var streak: Int
+  @Environment(\.introSpace) private var space
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// 0 checking, 1 dipping into the zone, 2 the alert, 3 done.
+  @State private var phase = 0
+  @State private var progress = 0.0
+  @State private var runs = 0
+
+  private var symbol: String { model.focusSymbol ?? "NVDA" }
+
+  private var steps: [(String, LocalizedStringKey, LocalizedStringKey)] {
+    [("clock.fill", "Dippy checks every 15 minutes", "Day and night, while you get on with yours."),
+     ("arrow.down.to.line.compact", "The price reaches your plan", "Your buy zone, your sell zone, or a smart alert."),
+     ("bell.badge.fill", "You get the alert", "With your plan right in it, so you can decide.")]
+  }
+
+  var body: some View {
+    VStack(spacing: space.isCompactIntro ? 12 : 18) {
+      StepTitle(title: "You're *all set.*", message: "Here's how Owlfolio works.")
+        .padding(.top, space.isCompactIntro ? 4 : 16)
+
+      demo
+        .padding(.horizontal, 20)
+
+      VStack(alignment: .leading, spacing: 14) {
+        ForEach(steps.indices, id: \.self) { index in
+          let isActive = phase >= index
+          HStack(alignment: .top, spacing: 12) {
+            Image(systemName: steps[index].0)
+              .font(.subheadline.weight(.bold))
+              .foregroundStyle(isActive ? Brand.owlInk : .white.opacity(0.7))
+              .frame(width: 32, height: 32)
+              .background(isActive ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(0.12)), in: .circle)
+              .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(steps[index].1)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+              Text(steps[index].2)
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.8))
+                .fixedSize(horizontal: false, vertical: true)
+            }
+          }
+          .opacity(isActive ? 1 : 0.55)
+          .accessibilityElement(children: .combine)
+        }
+      }
+      .padding(18)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 22))
+      .padding(.horizontal, 20)
+      Spacer(minLength: 0)
+    }
+    .animation(.smooth(duration: 0.45), value: phase)
+    .task(id: runs) { await play() }
+  }
+
+  /// The price line, the buy zone, and the alert, on one small card. Tap it to watch again.
+  private var demo: some View {
+    let zoneTop = 0.68, zoneBottom = 0.86
+    return ZStack(alignment: .top) {
+      Canvas { context, size in
+        let band = CGRect(x: 0, y: size.height * zoneTop, width: size.width, height: size.height * (zoneBottom - zoneTop))
+        context.fill(Path(roundedRect: band, cornerRadius: 6), with: .color(Brand.mint.opacity(0.18)))
+        context.stroke(Path { $0.move(to: CGPoint(x: 0, y: band.minY)); $0.addLine(to: CGPoint(x: size.width, y: band.minY)) },
+                       with: .color(Brand.mint.opacity(0.6)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+        // A gently falling price that ends inside the zone.
+        let points = (0...60).map { step -> CGPoint in
+          let t = Double(step) / 60
+          let y = 0.22 + 0.55 * t * t + 0.06 * sin(t * 14)
+          return CGPoint(x: size.width * t, y: size.height * y)
+        }
+        let shown = max(1, Int(Double(points.count - 1) * progress))
+        var line = Path()
+        line.addLines(Array(points.prefix(shown + 1)))
+        context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+        let dot = points[shown]
+        context.fill(Path(ellipseIn: CGRect(x: dot.x - 6, y: dot.y - 6, width: 12, height: 12)),
+                     with: .color(phase >= 1 ? Brand.mint : .white))
+      }
+      .accessibilityHidden(true)
+      HStack {
+        Label("Buy zone", systemImage: "arrow.down.to.line.compact")
+          .font(.caption.weight(.bold))
+          .foregroundStyle(Brand.mint)
+        Spacer()
+        Label(phase == 0 ? "Checking…" : "Checked just now", systemImage: "clock")
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(.white.opacity(0.8))
+          .contentTransition(.opacity)
+      }
+      .padding(.horizontal, 14)
+      .padding(.top, 10)
+      if phase >= 2 {
+        alert
+          .padding(10)
+          .transition(.move(edge: .top).combined(with: .opacity))
+      }
+    }
+    .frame(height: space.isCompactIntro ? 150 : 190)
+    // An illustration: its labels stop growing past the largest standard size, so the picture always fits; the
+    // steps below carry the full text size, and VoiceOver reads the whole example.
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 22))
+    .clipShape(.rect(cornerRadius: 22))
+    .contentShape(.rect(cornerRadius: 22))
+    .onTapGesture { if phase == 3 { runs += 1 } }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text("How it works: \(symbol) dips into your buy zone and Dippy sends you an alert."))
+    .accessibilityAddTraits(.isButton)
+    .accessibilityHint("Plays the example again")
+    .accessibilityAction { runs += 1 }
+  }
+
+  private var alert: some View {
+    HStack(alignment: .top, spacing: 10) {
       Image(.appIconPreview)
         .resizable()
-        .frame(width: 38, height: 38)
-        .clipShape(.rect(cornerRadius: 9, style: .continuous))
-        .accessibilityHidden(true)
+        .frame(width: 32, height: 32)
+        .clipShape(.rect(cornerRadius: 8, style: .continuous))
       VStack(alignment: .leading, spacing: 1) {
         HStack {
           Text("\(symbol) entered your buy zone")
-            .font(.system(size: 15, weight: .semibold))
+            .font(.system(size: 14, weight: .semibold))
             .lineLimit(1)
           Spacer(minLength: 4)
           Text("now")
-            .font(.system(size: 13))
+            .font(.system(size: 12))
             .foregroundStyle(NotificationPlatter.secondary)
         }
-        Text(zone.isEmpty ? "It's inside the range you picked. Time to decide." : "Now inside \(zone), the range you picked. Time to decide.")
-          .font(.system(size: 15))
-          .fixedSize(horizontal: false, vertical: true)
+        Text("Inside the range you picked. Time to decide.")
+          .font(.system(size: 13))
+          .lineLimit(2)
       }
     }
     .foregroundStyle(NotificationPlatter.ink)
-    .padding(.horizontal, 14)
-    .padding(.vertical, 12)
-    .background(NotificationPlatter.fill, in: .rect(cornerRadius: 24, style: .continuous))
-    .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
+    .padding(.horizontal, 12)
+    .padding(.vertical, 10)
+    .background(NotificationPlatter.fill, in: .rect(cornerRadius: 18, style: .continuous))
+    .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
     .environment(\.colorScheme, .light)
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text("Sample alert: \(symbol) entered your buy zone"))
+  }
+
+  private func play() async {
+    if reduceMotion {
+      progress = 1
+      phase = 3
+      return
+    }
+    phase = 0
+    progress = 0
+    try? await Task.sleep(for: .seconds(0.6))
+    // The line draws itself, frame by frame; it reaches the zone about two thirds of the way.
+    for frame in 1...60 {
+      guard !Task.isCancelled else { return }
+      progress = Double(frame) / 60
+      if frame == 42 { phase = 1 }
+      try? await Task.sleep(for: .milliseconds(36))
+    }
+    try? await Task.sleep(for: .seconds(0.3))
+    withAnimation(.spring(duration: 0.5, bounce: 0.25)) { phase = 2 }
+    try? await Task.sleep(for: .seconds(1.6))
+    phase = 3
   }
 }
 

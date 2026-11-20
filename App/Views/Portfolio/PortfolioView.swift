@@ -85,7 +85,7 @@ struct PortfolioView: View {
   // MARK: Overview
 
   private func overview(_ summary: PortfolioSummary) -> some View {
-    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+    TileGrid {
       StatTile(title: "Total value", value: money(summary.totalValue), systemImage: "briefcase.fill", tint: Palette.green)
       StatTile(title: "Today", value: signed(summary.dayChangeAmount) + " (\(summary.dayChange.formatted(.percent.precision(.fractionLength(1)))))",
                systemImage: summary.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right", tint: summary.dayChange >= 0 ? Palette.green : Palette.loss)

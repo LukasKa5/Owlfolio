@@ -25,7 +25,7 @@ struct InfoButton: View {
     .dipwiseSheet(isPresented: $isPresented) {
       HelpSheet(topic: topic)
         .dipwiseMacSheet(width: 480, height: 600)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }
   }
@@ -80,7 +80,7 @@ struct HelpSheet: View {
       }
       .background(Palette.canvas)
       // Its own colors, never the presenting row's secondary gray, which sheets otherwise inherit.
-      .foregroundStyle(.primary)
+      .foregroundStyle(Color.primary)
       .tint(Palette.buy)
       .navigationTitle(topic.title)
       #if os(iOS)
@@ -116,7 +116,7 @@ struct AlertKindExplanation: View {
       }
       Text(kind.explanation)
         .font(.body)
-        .foregroundStyle(.primary)
+        .foregroundStyle(Color.primary)
         .fixedSize(horizontal: false, vertical: true)
       VStack(alignment: .leading, spacing: 4) {
         Text("How it works")
@@ -124,7 +124,7 @@ struct AlertKindExplanation: View {
           .foregroundStyle(.tint)
         Text(kind.howItWorks)
           .font(.subheadline)
-          .foregroundStyle(.primary)
+          .foregroundStyle(Color.primary)
           .fixedSize(horizontal: false, vertical: true)
       }
     }

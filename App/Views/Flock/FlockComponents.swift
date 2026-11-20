@@ -273,13 +273,9 @@ struct FlockTeaser: View {
                 Text("\(report.watcherCount) investors · \(report.alertsThisWeek) new alerts this week")
                   .font(.subheadline)
                   .foregroundStyle(Palette.secondaryText)
+                  .fixedSize(horizontal: false, vertical: true)
               }
               Spacer()
-            }
-            if let zone = report.buyZone, let quote {
-              Label("Crowd buys between \(quote.formatted(zone.lowerBound)) and \(quote.formatted(zone.upperBound))", systemImage: "scope")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Palette.buy)
             }
             HStack {
               Text("Open full crowd report")

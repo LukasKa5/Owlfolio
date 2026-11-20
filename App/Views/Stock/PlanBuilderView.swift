@@ -46,9 +46,10 @@ struct PlanBuilderForm: View {
   }
   @State private var budget: Double?
   @State private var showsPaywall = false
-  /// Alerts the price has already reached as they're saved: the user decides what they mean, instead of a ping
-  /// arriving the second they tap Save.
-  @State private var alreadyReached: [AlertRule] = []
+  /// For a plan the price has already reached: alert right away, instead of the next time it gets there.
+  @State private var alertNow = false
+  /// Early warnings are off until the user tries them, here, where they make sense.
+  @AppStorage(AlertSettings.headsUpEnabledKey) private var headsUpEnabled = false
   @State private var didLoad = false
 
   private var quote: Quote? { quotes[holding.symbol] }
@@ -134,13 +135,15 @@ struct PlanBuilderForm: View {
               recommendedCount: recommended.count,
               everyCount: every.count,
               isOwned: holding.isOwned,
-              isRecommendedOn: isAllOn,
+              isRecommendedOn: isAllOn && !isEveryOn,
               isEveryOn: isEveryOn,
               addRecommended: {
                 withAnimation(.snappy) {
-                  if isAllOn {
+                  if isAllOn && !isEveryOn {
                     draft.smart.subtract(recommended)
                   } else {
+                    // Dippy's pick on its own: just his set, even if every alert was on.
+                    draft.smart.subtract(every)
                     draft.buyZone = true
                     if holding.isOwned { draft.sellZone = true }
                     draft.smart.formUnion(recommended)
@@ -159,8 +162,35 @@ struct PlanBuilderForm: View {
                 }
               }
             )
+            // Room on every side, so the selected tile's outline is never cut by the row.
+            .padding(3)
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
+          }
+        }
+
+        // A plan the price has already reached says so where it's set, not in a pop-up.
+        if let quote, !reachedNow().isEmpty {
+          Section {
+            VStack(alignment: .leading, spacing: 10) {
+              Label {
+                Text(reachedNow().count == 1
+                     ? "\(holding.symbol) is already there, at \(quote.formatted(quote.price))."
+                     : "\(holding.symbol) is already past \(reachedNow().count) of these, at \(quote.formatted(quote.price)).")
+                  .font(.headline)
+                  .foregroundStyle(Color.primary)
+              } icon: {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.buy)
+              }
+              Text(alertNow ? "Dippy will alert you as soon as you save." : "Dippy will alert you the next time it moves away and comes back.")
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+              Toggle("Alert me right away", isOn: $alertNow)
+                .font(.subheadline.weight(.semibold))
+                .tint(Palette.buy)
+            }
+            .padding(.vertical, 4)
           }
         }
 
@@ -170,11 +200,18 @@ struct PlanBuilderForm: View {
               .foregroundStyle(Palette.buy)
           }
           if draft.buyZone, let quote {
-            ZoneEditorChart(values: quote.recent(64).values, side: .buy, lower: $draft.buyLower, upper: $draft.buyUpper,
+            Picker("Buy at", selection: $draft.buyExact.animation(.snappy)) {
+              Text("A range").tag(false)
+              Text("One price").tag(true)
+            }
+            .pickerStyle(.segmented)
+            ZoneEditorChart(values: quote.recent(64).values, side: .buy, lower: $draft.buyLower,
+                            upper: draft.buyExact ? nil : $draft.buyUpper,
                             crowdZone: flock.reports[holding.symbol]?.buyZone, format: format)
               .frame(height: 210)
               .padding(.vertical, 4)
-            LabeledContent("Zone", value: "\(format(draft.buyLower)) – \(format(draft.buyUpper))")
+            LabeledContent(draft.buyExact ? "Buy at or below" : "Zone",
+                           value: draft.buyExact ? format(draft.buyLower) : "\(format(draft.buyLower)) – \(format(draft.buyUpper))")
               .foregroundStyle(Palette.buy)
             LabeledContent("Budget") {
               TextField("Optional", value: $budget, format: .currency(code: quote.currency))
@@ -189,7 +226,8 @@ struct PlanBuilderForm: View {
             InfoButton(topic: .zones)
           }
         } footer: {
-          Text("Drag the green handles to the range where you'd happily buy.")
+          Text(draft.buyExact ? "Drag the green handle to the price you'd buy at. A range catches more dips, since nobody hits the exact bottom."
+                              : "Drag the green handles to the range where you'd happily buy.")
         }
 
         Section {
@@ -198,17 +236,43 @@ struct PlanBuilderForm: View {
               .foregroundStyle(Palette.sell)
           }
           if draft.sellZone, let quote {
-            ZoneEditorChart(values: quote.recent(64).values, side: .sell, lower: $draft.sellLower, upper: $draft.sellUpper,
+            Picker("Sell at", selection: $draft.sellExact.animation(.snappy)) {
+              Text("A range").tag(false)
+              Text("One price").tag(true)
+            }
+            .pickerStyle(.segmented)
+            ZoneEditorChart(values: quote.recent(64).values, side: .sell, lower: $draft.sellLower,
+                            upper: draft.sellExact ? nil : $draft.sellUpper,
                             crowdZone: flock.reports[holding.symbol]?.sellZone, format: format)
               .frame(height: 210)
               .padding(.vertical, 4)
-            LabeledContent("Zone", value: "\(format(draft.sellLower)) – \(format(draft.sellUpper))")
+            LabeledContent(draft.sellExact ? "Sell at or above" : "Zone",
+                           value: draft.sellExact ? format(draft.sellLower) : "\(format(draft.sellLower)) – \(format(draft.sellUpper))")
               .foregroundStyle(Palette.sell)
           }
         } header: {
           Text("Sell").dipwiseSectionTitle()
         } footer: {
-          Text("Drag the red handles to where you'd take profit.")
+          Text(draft.sellExact ? "Drag the red handle to the price you'd sell at." : "Drag the red handles to where you'd take profit.")
+        }
+
+        Section {
+          Toggle(isOn: Binding(get: { headsUpEnabled }, set: { on in
+            if on && !subscription.isPro { showsPaywall = true } else { headsUpEnabled = on }
+          })) {
+            VStack(alignment: .leading, spacing: 2) {
+              HStack(spacing: 6) {
+                Text("Early warning")
+                if !subscription.isPro { ProBadge() }
+              }
+              .font(.headline)
+              Text("A heads-up when a stock gets close to your zone, so you have time to decide. For every stock.")
+                .font(.footnote)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+          }
+          .tint(Palette.buy)
         }
 
         // Flock alerts appear once the flock is live.
@@ -276,20 +340,12 @@ struct PlanBuilderForm: View {
       }
       ToolbarItem(placement: .confirmationAction) {
         Button(needsPro ? "Unlock" : "Save") {
-          if needsPro { showsPaywall = true } else { saveOrAsk() }
+          if needsPro { showsPaywall = true } else { save(waitForNextTime: !alertNow) }
         }
         .disabled(rules.isEmpty || quote == nil)
       }
     }
     .navigationBarBackButtonHidden(isNewStock)
-    .confirmationDialog(reachedTitle, isPresented: Binding(get: { !alreadyReached.isEmpty }, set: { if !$0 { alreadyReached = [] } }),
-                        titleVisibility: .visible) {
-      Button("Alert Me Next Time") { save(waitForNextTime: true) }
-      Button("Alert Me Now") { save() }
-      Button("Change the Price", role: .cancel) { alreadyReached = [] }
-    } message: {
-      Text("Dippy can tell you the next time \(holding.symbol) gets there, after the price has moved away and come back. Or ping you right away.")
-    }
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     .onAppear {
       guard !didLoad else { return }
@@ -300,9 +356,17 @@ struct PlanBuilderForm: View {
       }
       // With no alerts yet, start with a buy zone. Otherwise show exactly what's set.
       let hasAlerts = !holding.activeAlerts.isEmpty
-      draft.buyZone = hasAlerts ? holding.buyZone != nil : true
-      draft.sellZone = hasAlerts ? holding.sellZone != nil : false
+      let buyPrice = holding.activeAlerts.first { $0.kind == .priceBelow }
+      let sellPrice = holding.activeAlerts.first { $0.kind == .priceAbove }
+      draft.buyExact = holding.buyZone == nil && buyPrice != nil
+      draft.sellExact = holding.sellZone == nil && sellPrice != nil
+      draft.buyZone = hasAlerts ? (holding.buyZone != nil || buyPrice != nil) : true
+      draft.sellZone = hasAlerts ? (holding.sellZone != nil || sellPrice != nil) : false
       guard let quote else { return }
+      defer {
+        if let buyPrice, draft.buyExact { draft.buyLower = round(buyPrice.rule.lower) }
+        if let sellPrice, draft.sellExact { draft.sellLower = round(sellPrice.rule.lower) }
+      }
       if let zone = holding.buyZone {
         draft.buyLower = zone.targetPrice
         draft.buyUpper = max(zone.upperPrice, zone.targetPrice * 1.01)
@@ -345,35 +409,17 @@ struct PlanBuilderForm: View {
     }
   }
 
-  private var reachedTitle: String {
-    let now = quote.map { $0.formatted($0.price) } ?? ""
-    if alreadyReached.count == 1, let rule = alreadyReached.first, let quote {
-      return String(localized: "\(holding.symbol) is already there: \(rule.summary(format: quote.formatted)), now \(now).")
-    }
-    return String(localized: "\(holding.symbol) is already past \(alreadyReached.count) of these alerts, now \(now).")
-  }
-
   /// Price alerts the price is already past, like "below $150" with the stock at $140.
   private func reachedNow() -> [AlertRule] {
     guard let quote else { return [] }
     return rules.map(\.rule).filter { !$0.kind.firesOnChangeOnly && !$0.kind.needsCrowd && $0.isMet(by: quote) }
   }
 
-  private func saveOrAsk() {
-    let reached = reachedNow()
-    if reached.isEmpty {
-      save()
-    } else {
-      alreadyReached = reached
-    }
-  }
-
   /// `waitForNextTime`: reached alerts count as already met, so they fire the next time the price leaves and comes
   /// back, not right now.
   private func save(waitForNextTime: Bool = false) {
     guard let quote else { return }
-    let reachedKinds = Set(alreadyReached.map(\.kind))
-    defer { alreadyReached = [] }
+    let reachedKinds = Set(reachedNow().map(\.kind))
     for item in rules {
       let existing: PriceAlert? = switch item.rule.kind {
       case .buyZone: holding.buyZone
@@ -396,9 +442,11 @@ struct PlanBuilderForm: View {
       progress.record(.alertCreated)
       Task { await flock.share(alert) }
     }
-    // Remove zones the user switched off.
-    if !draft.buyZone, let zone = holding.buyZone { modelContext.delete(zone) }
-    if !draft.sellZone, let zone = holding.sellZone { modelContext.delete(zone) }
+    // Remove what the user switched off, or replaced: a range by one price, or one price by a range.
+    if !draft.buyZone || draft.buyExact, let zone = holding.buyZone { modelContext.delete(zone) }
+    if !draft.sellZone || draft.sellExact, let zone = holding.sellZone { modelContext.delete(zone) }
+    for alert in holding.activeAlerts where alert.kind == .priceBelow && !(draft.buyZone && draft.buyExact) { modelContext.delete(alert) }
+    for alert in holding.activeAlerts where alert.kind == .priceAbove && !(draft.sellZone && draft.sellExact) { modelContext.delete(alert) }
     try? modelContext.save()
     SnapshotPublisher.publish(context: modelContext)
     ToastCenter.shared.show(isNewStock ? "Added \(holding.symbol)" : "Alerts saved for \(holding.symbol)", systemImage: "checkmark.circle.fill")
@@ -546,9 +594,7 @@ private struct PlanShortcuts: View {
         perform: addRecommended
       ) {
         LivelyOwl(mood: .calm)
-          .frame(width: 36, height: 42)
-          .frame(width: 44, height: 44)
-          .background(Palette.buy.opacity(0.14), in: .circle)
+          .frame(width: 38, height: 44)
       }
       tile(
         title: "Every alert",

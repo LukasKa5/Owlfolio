@@ -6,7 +6,7 @@ import UserNotifications
 
 struct SettingsView: View {
   @AppStorage("appearanceMode") private var appearance: AppearanceMode = .system
-  @AppStorage(AlertSettings.headsUpEnabledKey) private var headsUpEnabled = true
+  @AppStorage(AlertSettings.headsUpEnabledKey) private var headsUpEnabled = false
   @AppStorage(AlertSettings.headsUpThresholdKey) private var headsUpThreshold = 0.03
   @AppStorage(AlertSettings.bigDaysKey) private var bigDays = true
   @AppStorage(AlertSettings.shareWithFlockKey) private var shareWithFlock = false

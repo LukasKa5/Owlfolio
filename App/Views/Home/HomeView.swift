@@ -300,7 +300,12 @@ struct HomeView: View {
 
   @ViewBuilder
   private var nearTargets: some View {
-    let alerts = Array(summary.nearestAlerts.prefix(4))
+    // Only plans still on their way. One the price has already reached shows as reached on its own alert, in Alerts
+    // and on the stock, not here as if it were next.
+    let alerts = Array(summary.nearestAlerts.filter { alert in
+      guard !alert.conditionMet, let quote = quotes[alert.symbol], let distance = alert.distance(for: quote) else { return false }
+      return distance > 0
+    }.prefix(4))
     VStack(alignment: .leading, spacing: 14) {
       SectionHeader(title: "Your Plans", subtitle: alerts.isEmpty ? nil : "Closest to triggering first") {
         NavigationLink {

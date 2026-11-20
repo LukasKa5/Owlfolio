@@ -211,7 +211,7 @@ struct InvestorProfileView: View {
   private func numbers(_ profile: InvestorProfile) -> some View {
     VStack(alignment: .leading, spacing: 14) {
       SectionHeader(title: "Your Habits")
-      LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+      TileGrid {
         HabitTile(title: "Diversification", value: "\(profile.diversificationScore)", caption: "out of 100", systemImage: "circle.hexagongrid.fill")
         HabitTile(title: "Biggest position", value: profile.largestWeight.formatted(.percent.precision(.fractionLength(0))),
                   caption: LocalizedStringKey(profile.largestSymbol ?? "—"), systemImage: "chart.pie.fill")

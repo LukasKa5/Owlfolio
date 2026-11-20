@@ -8,6 +8,9 @@ struct ImportedPosition: Identifiable, Hashable {
   var name: String
   var shares: Double
   var averageCost: Double
+  /// When it was first bought, if the file says. Optional: returns come from the average cost either way; the date
+  /// only makes "held since" and the market comparison start on the right day.
+  var purchased: Date?
   /// The Yahoo ticker after checking it exists. Nil until resolved, or when it couldn't be found.
   var symbol: String?
   var isIncluded = true
@@ -81,6 +84,7 @@ enum PortfolioImport {
     var totalCost: Int?
     var price: Int?
     var action: Int?
+    var date: Int?
 
     init?(headers: [String]) {
       func find(_ names: [String]) -> Int? {
@@ -101,6 +105,7 @@ enum PortfolioImport {
       totalCost = find(["cost basis", "cost basis total", "total cost", "total cost basis", "book cost", "book value", "cost basis (total)", "invested"])
       price = find(["price", "price / share", "price per share", "trade price", "t. price", "execution price"])
       action = find(["action", "type", "trans code", "transaction type", "side", "activity", "buy/sell", "transaction"])
+      date = find(["date bought", "purchase date", "date acquired", "acquired", "open date", "trade date", "date", "buy date"])
     }
   }
 
@@ -112,7 +117,8 @@ enum PortfolioImport {
       var cost = columns.averageCost.flatMap { number(value(row, $0)) } ?? 0
       if cost <= 0, let total = columns.totalCost.flatMap({ number(value(row, $0)) }), total > 0 { cost = total / shares }
       let name = columns.name.map { value(row, $0) } ?? ""
-      positions.append(ImportedPosition(rawSymbol: raw, name: name, shares: shares, averageCost: max(0, cost)))
+      let purchased = columns.date.flatMap { date(value(row, $0)) }
+      positions.append(ImportedPosition(rawSymbol: raw, name: name, shares: shares, averageCost: max(0, cost), purchased: purchased))
     }
     return merged(positions)
   }
@@ -147,6 +153,19 @@ enum PortfolioImport {
   }
 
   /// Combines the same ticker held in several accounts, with a weighted average cost.
+  /// Reads the dates brokers write: 2024-03-15, 03/15/2024, 15.03.2024, 15/03/2024.
+  static func date(_ text: String) -> Date? {
+    let trimmed = text.trimmingCharacters(in: .whitespaces).prefix(10)
+    guard !trimmed.isEmpty else { return nil }
+    for format in ["yyyy-MM-dd", "MM/dd/yyyy", "dd.MM.yyyy", "dd/MM/yyyy", "yyyy/MM/dd"] {
+      let formatter = DateFormatter()
+      formatter.locale = Locale(identifier: "en_US_POSIX")
+      formatter.dateFormat = format
+      if let date = formatter.date(from: String(trimmed)), date <= .now { return date }
+    }
+    return nil
+  }
+
   private static func merged(_ positions: [ImportedPosition]) -> [ImportedPosition] {
     var result: [ImportedPosition] = []
     for position in positions {
@@ -155,6 +174,8 @@ enum PortfolioImport {
         let shares = existing.shares + position.shares
         result[index].averageCost = shares > 0 ? (existing.averageCost * existing.shares + position.averageCost * position.shares) / shares : 0
         result[index].shares = shares
+        // The earliest purchase, when several rows have one.
+        if let date = position.purchased { result[index].purchased = min(existing.purchased ?? date, date) }
       } else {
         result.append(position)
       }

@@ -9,16 +9,23 @@ struct PlanDraft: Equatable {
   var sellZone = true
   var sellLower = 0.0
   var sellUpper = 0.0
+  /// One exact price instead of a range: "buy below" the lower handle, "sell above" the sell's lower handle.
+  var buyExact = false
+  var sellExact = false
   var smart: Set<AlertKind> = []
   /// Thresholds people set themselves, by alert. Missing ones use Dippy's defaults.
   var thresholds: [AlertKind: Double] = [:]
 
   func rules(price: Double, cost: Double) -> [(rule: AlertRule, budget: Double)] {
     var rules: [(AlertRule, Double)] = []
-    if buyZone, buyUpper > buyLower, buyLower > 0 {
+    if buyZone, buyExact, buyLower > 0 {
+      rules.append((AlertRule(kind: .priceBelow, lower: buyLower, upper: buyLower), budget))
+    } else if buyZone, buyUpper > buyLower, buyLower > 0 {
       rules.append((AlertRule(kind: .buyZone, lower: buyLower, upper: buyUpper), budget))
     }
-    if sellZone, sellUpper > sellLower, sellLower > 0 {
+    if sellZone, sellExact, sellLower > 0 {
+      rules.append((AlertRule(kind: .priceAbove, lower: sellLower, upper: sellLower), 0))
+    } else if sellZone, sellUpper > sellLower, sellLower > 0 {
       rules.append((AlertRule(kind: .sellZone, lower: sellLower, upper: sellUpper), 0))
     }
     for kind in AlertKind.smart where smart.contains(kind) {

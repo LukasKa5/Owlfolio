@@ -190,7 +190,7 @@ struct AlertInsightsView: View {
   }
 
   private func summary(_ insights: AlertInsights) -> some View {
-    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+    TileGrid {
       StatTile(title: "Watching now", value: "\(insights.active.count)", systemImage: "eye.fill", tint: Palette.buy)
       StatTile(title: "Fired so far", value: "\(insights.fired.count)", systemImage: "bell.badge.fill", tint: Palette.amber)
       StatTile(title: "Hit rate", value: insights.hitRate.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "—", systemImage: "target", tint: Palette.buy)

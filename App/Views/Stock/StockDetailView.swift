@@ -341,7 +341,7 @@ struct StockDetailView: View {
   private func keyStats(_ quote: Quote) -> some View {
     VStack(alignment: .leading, spacing: 14) {
       SectionHeader(title: "Key Numbers")
-      LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+      TileGrid {
         StatTile(title: "52-week range", value: "\(format(quote.low52)) – \(format(quote.high52))", systemImage: "arrow.left.and.right", tint: Palette.green)
         StatTile(title: "From 52-week high", value: quote.drawdownFromHigh.formatted(.percent.precision(.fractionLength(1))), systemImage: "chart.line.downtrend.xyaxis", tint: Palette.amber)
         if let average = quote.movingAverage(days: 200) {
