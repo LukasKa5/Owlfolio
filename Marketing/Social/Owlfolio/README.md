@@ -12,7 +12,7 @@ python3 Marketing/ScreenshotStudio/social_kit.py Marketing/ScreenshotStudio/Raw 
 
 | Folder | File | Size | Use |
 |---|---|---|---|
-| `carousel/` | `01`–`07` | 1080 × 1350 | Instagram and LinkedIn carousel. Drawn as one panorama: one day runs across the swipe (sun on the cover, sunset in the middle, moon on the last slide), and the forest and the price line run on across every seam; dip into the buy zone on slide 3 where the alert fires, and climb to the App Store button on slide 7. Post all seven, in order. |
+| `carousel/` | `01`–`07` | 1080 × 1350 | Instagram and LinkedIn carousel. Drawn as one panorama: one day runs across the swipe (sun on the cover, sunset in the middle, moon on the last slide), and the forest and the price line run on across every seam. The line dips into the buy zone on slide 3, where the alert fires, and climbs to the App Store button on slide 7. Post all seven, in order. |
 | `stories/` | `launch` | 1080 × 1920 | Launch story. Put the link sticker under the white button. |
 | | `how-it-works` | 1080 × 1920 | Three steps and the alert you get. |
 | | `reel-cover` | 1080 × 1920 | Cover for Reels, TikTok and Shorts. Reads in the grid's 3:4 crop. |
@@ -35,7 +35,7 @@ All text sits inside each network's safe area: clear of the profile picture on b
 Use one handle everywhere: **@owlfolio**, or **@owlfolio.app** where it's taken. Bios are written without emoji, in the app's voice.
 
 - **Instagram / Threads** (150): `Dippy watches your stocks so you don't have to. Set a buy zone, get a tap when it dips. iPhone, iPad, Watch and Mac. Not financial advice.`
-- **TikTok** (80): `Your stock-watching owl. Set a buy zone, get a tap when it dips. Not financial advice.`
+- **TikTok** (80): `Your stock-watching owl. Set a buy zone, get a tap. Not financial advice.`
 - **X** (160): `The stock-watching owl for iPhone, iPad, Apple Watch and Mac. Set your buy zone and Dippy taps you when it dips. Made in Munich. Not financial advice.`
 - **German** (Instagram): `Dippy passt auf deine Aktien auf. Kaufzone festlegen, Bescheid bekommen, wenn's so weit ist. iPhone, iPad, Watch und Mac. Keine Anlageberatung.`
 
