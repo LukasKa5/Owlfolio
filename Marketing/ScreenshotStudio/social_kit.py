@@ -503,6 +503,59 @@ def banner(raw, size, safe, title, sub=None):
     return c.convert("RGB")
 
 
+# Every network's profile picture: (file, network, upload size, how the network crops it).
+PROFILE_SIZES = [
+    ("instagram", "Instagram and Threads", 1080, "circle"), ("tiktok", "TikTok", 1080, "circle"),
+    ("x", "X", 1000, "circle"), ("facebook", "Facebook", 1080, "circle"), ("youtube", "YouTube", 800, "circle"),
+    ("linkedin", "LinkedIn page", 800, "square"), ("pinterest", "Pinterest", 1000, "circle"),
+    ("reddit", "Reddit", 256, "circle"), ("bluesky", "Bluesky", 1000, "circle"), ("discord", "Discord", 1024, "circle"),
+    ("twitch", "Twitch", 512, "circle"), ("whatsapp", "WhatsApp Business", 640, "circle"),
+    ("telegram", "Telegram", 640, "circle"), ("mastodon", "Mastodon", 400, "square"),
+]
+
+
+def profile_night(size):
+    """The alternative: the icon in its rounded square on the App Store forest's day, dusk and night, for places where
+    the icon's light grey would melt into a white page."""
+    big = 1080
+    c = world((big, big), forest=330, sun=(250, 330, 40), moon=(830, 330, 34))
+    hero_icon(c, big / 2, big / 2, 560)
+    return c.convert("RGB").resize((size, size), Image.LANCZOS)
+
+
+def profile_pictures(out):
+    """Each network's picture, at the size it asks for, and a board that shows each one cropped as the network
+    crops it, on a light and a dark page."""
+    folder = out / "profile" / "pictures"
+    (folder / "night").mkdir(parents=True, exist_ok=True)
+    night_master = profile_night(1080)
+    cells = []
+    for key, name, size, crop in PROFILE_SIZES:
+        icon = ICON.resize((size, size), Image.LANCZOS)
+        icon.save(folder / f"{key}.png", optimize=True)
+        night = night_master.resize((size, size), Image.LANCZOS)
+        night.save(folder / "night" / f"{key}.png", optimize=True)
+        cells.append((name, size, crop, icon, night))
+    cell, cols = 300, 4
+    rows = math.ceil(len(cells) / cols)
+    board = Image.new("RGB", (cols * cell * 2, rows * (cell + 60)), (255, 255, 255))
+    d = ImageDraw.Draw(board)
+    for n, (name, size, crop, icon, night) in enumerate(cells):
+        x0, y0 = (n % cols) * cell * 2, (n // cols) * (cell + 60)
+        d.rectangle((x0 + cell, y0, x0 + cell * 2, y0 + cell + 60), fill=(0, 0, 0))
+        for k, (image, page) in enumerate(((icon, (255, 255, 255)), (night, (0, 0, 0)))):
+            t = 220
+            m = Image.new("L", (t * 4, t * 4), 0)
+            if crop == "circle":
+                ImageDraw.Draw(m).ellipse((0, 0, t * 4 - 1, t * 4 - 1), fill=255)
+            else:
+                ImageDraw.Draw(m).rounded_rectangle((0, 0, t * 4 - 1, t * 4 - 1), radius=t * 4 * 0.08, fill=255)
+            board.paste(image.resize((t, t), Image.LANCZOS), (x0 + k * cell + 40, y0 + 30), m.resize((t, t), Image.LANCZOS))
+            d.text((x0 + k * cell + cell / 2, y0 + cell + 10), f"{name}  {size}px" if k == 0 else "night", font=C.font(C.ROUNDED, 22, "Semibold"),
+                   fill=(0, 0, 0) if k == 0 else (255, 255, 255), anchor="ma")
+    board.save(out / "profile" / "pictures" / "preview.png")
+
+
 SYMBOLS = Path(__file__).parent / "Raw"
 
 
@@ -556,6 +609,7 @@ def main(raw, out):
     save("posts/youtube-thumbnail", poster(raw, (1280, 720), store=False))
     save("posts/link-preview", poster(raw, (1200, 630)))
     save("profile/profile-picture", avatar())
+    profile_pictures(out)
     texts = {"en": ("Your *stock-watching* owl.", "Set a buy zone. Dippy taps you when it dips."),
              "de": ("Deine *Börsen-Eule.*", "Kaufzone festlegen. Dippy meldet sich im Dip.")}
     networks = [("x-header", (1500, 500), (300, 70, 1440, 430)), ("facebook-cover", (1640, 624), (300, 120, 1340, 504)),

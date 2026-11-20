@@ -22,6 +22,7 @@ python3 Marketing/ScreenshotStudio/social_kit.py Marketing/ScreenshotStudio/Raw 
 | | `youtube-thumbnail` | 1280 × 720 | YouTube video thumbnail |
 | | `link-preview` | 1200 × 630 | The image shown when your website or App Store link is shared (Open Graph, iMessage, Slack, Facebook, LinkedIn) |
 | `profile/` | `profile-picture` | 1080 × 1080 | The app icon itself. Use it on every network; Dippy's eyes and beak stay whole in circle crops. Dippy appears only as the icon, nowhere else, so the icon is what people remember. |
+| `profile/pictures/` | one file per network | each network's size | Profile pictures, see below |
 | | `x-header-en/de` | 1500 × 500 | X header |
 | | `linkedin-banner-en/de` | 1584 × 396 | LinkedIn banner |
 | | `facebook-cover-en/de` | 1640 × 624 | Facebook cover |
@@ -29,6 +30,29 @@ python3 Marketing/ScreenshotStudio/social_kit.py Marketing/ScreenshotStudio/Raw 
 | `highlights/` | `owlfolio`, `alerts`, `flock`, `tips`, `new` | 1080 × 1920 | Instagram story highlight covers |
 
 All text sits inside each network's safe area: clear of the profile picture on banners, of the top bar and reply field on stories, and of the grid crop on covers.
+
+## Profile pictures
+
+`profile/pictures/` has the app icon at the size each network asks for. `profile/pictures/night/` has the same files as the icon in its rounded square on the forest's day, dusk and night, for when the light icon disappears against a white page. Use the same version everywhere. `preview.png` shows each one cropped the way its network crops it, on a light and a dark page.
+
+| File | Network | Size | Shown as |
+|---|---|---|---|
+| `instagram.png` | Instagram and Threads | 1080 | circle |
+| `tiktok.png` | TikTok | 1080 | circle |
+| `x.png` | X | 1000 | circle |
+| `facebook.png` | Facebook | 1080 | circle |
+| `youtube.png` | YouTube | 800 | circle |
+| `linkedin.png` | LinkedIn page | 800 | rounded square |
+| `pinterest.png` | Pinterest | 1000 | circle |
+| `reddit.png` | Reddit | 256 | circle |
+| `bluesky.png` | Bluesky | 1000 | circle |
+| `discord.png` | Discord | 1024 | circle |
+| `twitch.png` | Twitch | 512 | circle |
+| `whatsapp.png` | WhatsApp Business | 640 | circle |
+| `telegram.png` | Telegram | 640 | circle |
+| `mastodon.png` | Mastodon | 400 | rounded square |
+
+Every file is well under each network's upload limit.
 
 ## Handle and bios
 
