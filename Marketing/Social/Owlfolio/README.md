@@ -1,6 +1,6 @@
 # Owlfolio social kit
 
-One look everywhere: the app icon as the hero, the App Store screenshots' forest with the whole day in every image (the sun over a teal day on the left, dusk glowing over the trees in the middle, the moon and stars on the right), and the app's mint price line running through it. The line people remember is **Your stock-watching owl.** Someone who sees a post, then the App Store page, then the Home Screen icon recognises the same app each time.
+One look everywhere: the app icon as the hero, the App Store screenshots' forest with the whole day in every image (the sun over a teal day on the left, dusk glowing over the trees in the middle, the moon and stars on the right). The line people remember is **Your stock-watching owl.** Someone who sees a post, then the App Store page, then the Home Screen icon recognises the same app each time.
 
 Regenerate everything with:
 
@@ -12,7 +12,7 @@ python3 Marketing/ScreenshotStudio/social_kit.py Marketing/ScreenshotStudio/Raw 
 
 | Folder | File | Size | Use |
 |---|---|---|---|
-| `carousel/` | `01`–`07` | 1080 × 1350 | Instagram and LinkedIn carousel. Drawn as one panorama: one day runs across the swipe (sun on the cover, sunset in the middle, moon on the last slide), and the forest and the price line run on across every seam. The line dips into the buy zone on slide 3, where the alert fires, and climbs to the App Store button on slide 7. Post all seven, in order. |
+| `carousel/` | `01`–`07` | 1080 × 1350 | Instagram and LinkedIn carousel. Drawn as one panorama: one day runs across the swipe (sun on the cover, sunset in the middle, moon on the last slide), and the forest runs on across every seam, ending at the App Store button on slide 7. Post all seven, in order. |
 | `stories/` | `launch` | 1080 × 1920 | Launch story. Put the link sticker under the white button. |
 | | `how-it-works` | 1080 × 1920 | Three steps and the alert you get. |
 | | `reel-cover` | 1080 × 1920 | Cover for Reels, TikTok and Shorts. Reads in the grid's 3:4 crop. |
@@ -21,7 +21,7 @@ python3 Marketing/ScreenshotStudio/social_kit.py Marketing/ScreenshotStudio/Raw 
 | | `pinterest-pin` | 1000 × 1500 | Pinterest pin |
 | | `youtube-thumbnail` | 1280 × 720 | YouTube video thumbnail |
 | | `link-preview` | 1200 × 630 | The image shown when your website or App Store link is shared (Open Graph, iMessage, Slack, Facebook, LinkedIn) |
-| `profile/` | `profile-picture` | 1080 × 1080 | The app icon itself. Use it on every network; Dippy's eyes and beak stay whole in circle crops. |
+| `profile/` | `profile-picture` | 1080 × 1080 | The app icon itself. Use it on every network; Dippy's eyes and beak stay whole in circle crops. Dippy appears only as the icon, nowhere else, so the icon is what people remember. |
 | | `x-header-en/de` | 1500 × 500 | X header |
 | | `linkedin-banner-en/de` | 1584 × 396 | LinkedIn banner |
 | | `facebook-cover-en/de` | 1640 × 624 | Facebook cover |

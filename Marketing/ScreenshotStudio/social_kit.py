@@ -338,16 +338,6 @@ def carousel(raw):
     c = world((CW, CH), SLIDES, forest=560, sun=(150, 230, 46), moon=(CW * 6 + CW - 150, 230, 40))
     X = lambda i, x: CW * i + x
 
-    # The line, drawn first so the cards sit over it and it shows between them, running across every seam.
-    points = [(X(0, -40), 1180), (X(0, 300), 1160), (X(0, 700), 1210), (X(0, 1000), 1120), (X(1, 200), 1170),
-              (X(1, 620), 1215), (X(1, 960), 1150), (X(2, 140), 1080), (X(2, 360), 1170), (X(2, 520), 1236),
-              (X(2, 700), 1244), (X(2, 880), 1180), (X(3, 120), 1110), (X(3, 520), 1150), (X(3, 900), 1080),
-              (X(4, 240), 1130), (X(4, 640), 1060), (X(4, 980), 1100), (X(5, 320), 1040), (X(5, 760), 1080),
-              (X(6, 0), 1040), (X(6, 90), 980), (X(6, 160), 925), (X(6, 222), 902)]
-    zone = (X(2, 300), X(2, 960), 1200, 1262)
-    buy_zone(c, *zone, "Your buy zone  $206 – $218", u)
-    price_line(c, points, 9, dot=True, fade_from=(0, 260))
-
     # 1 · The cover: the icon, the name, the promise.
     hero_icon(c, CW / 2, 470, 400)
     text(c, CW / 2, 730, "Owlfolio", 128, "Heavy")
@@ -364,31 +354,24 @@ def carousel(raw):
             ends[i] = headline(c, CW * i, CW, t, 150, 92)
 
     # 2, 4, 5, 6 · One card each, under its headline with room for Dippy on its top edge, above the line.
-    perch = 190
+    perch = 0
     for i, key, pose, angle, width in [(1, "plan", "look-down", -3, 860), (3, "odds", "look-down", -3, 900),
                                        (4, "crowd-conviction", "look-down-left", 3, 900), (5, "matchup", "look-down", -3, 860)]:
-        top = ends[i] + perch + 10
+        top = ends[i] + 70
         card = fitted(F.card(key, 1200), width, 1290 - top)
         cy = top + card.height / 2
         place_turned(c, card, X(i, CW / 2), cy, angle)
-        E.perch_on(c, raw, pose, (X(i, CW / 2), cy), card.size, angle, along=0.8 if angle < 0 else 0.2, height=perch)
 
     # 3 · The alert, right above where the line dips into the zone.
     alert = C.lock_alert_card(raw, "en", width=960)
-    cy = ends[2] + perch + 40 + alert.height / 2
+    cy = 640
     place_turned(c, alert, X(2, CW / 2), cy, 3)
-    E.perch_on(c, raw, "look-down-left", (X(2, CW / 2), cy), alert.size, 3, along=0.2, height=perch)
-    live_dot(c, X(2, 700), 1244, 9)
     pill(c, "28 kinds of alerts", X(2, CW / 2 + 170), cy + alert.height / 2 + 120, 40, angle=-3)
 
     # 7 · The call: Owlfolio, the store button, and the line climbing to it; Dippy waves from the trees.
-    hero_icon(c, X(6, CW / 2), 360, 380)
-    text(c, X(6, CW / 2), 600, "Owlfolio", 112, "Heavy")
-    text(c, X(6, CW / 2), 745, "Set a buy zone. Dippy watches it.", 46, "Semibold")
-    pw, _ = store_pill(c, X(6, CW / 2), 900, 40)
-    text(c, X(6, CW / 2), 990, "iPhone · iPad · Apple Watch · Mac", 34, "Semibold")
-    wave = owl(raw, "wave", 250)
-    c.alpha_composite(wave, (round(X(6, 845) - wave.width / 2), CH - wave.height - 30))
+    hero_icon(c, X(6, CW / 2), 430, 400)
+    text(c, X(6, CW / 2), 680, "Owlfolio", 120, "Heavy")
+    pw, _ = store_pill(c, X(6, CW / 2), 900, 42)
 
     return [c.crop((CW * i, 0, CW * (i + 1), CH)).convert("RGB") for i in range(SLIDES)]
 
@@ -403,7 +386,6 @@ def story_launch(raw):
     hero_icon(c, w / 2, 720, 500)
     text(c, w / 2, 1030, "Owlfolio", 150, "Heavy")
     text(c, w / 2, 1215, "Your *stock-watching* owl.", fit_size(c, "Your stock-watching owl.", 76, w * 0.88))
-    text(c, w / 2, 1320, "Set a buy zone. Dippy taps you when it dips.", fit_size(c, "Set a buy zone. Dippy taps you when it dips.", 42, w * 0.86, "Semibold"), "Semibold")
     store_pill(c, w / 2, 1500, 44)
     return c.convert("RGB")
 
@@ -427,8 +409,7 @@ def story_how(raw):
         C.shadowed(c, card, (w - 920) / 2, y, blur=30, offset=18, opacity=120)
         y += 185
     alert = C.lock_alert_card(raw, "en", width=940)
-    place_turned(c, alert, w / 2, 1450, -2)
-    E.perch_on(c, raw, "look-down-left", (w / 2, 1450), alert.size, -2, along=0.84, height=210)
+    place_turned(c, alert, w / 2, 1290, -2)
     return c.convert("RGB")
 
 
@@ -436,18 +417,14 @@ def reel_cover(raw):
     """The Reel and TikTok cover: big, readable in the grid's 3:4 middle crop (y 240 to 1680)."""
     w, h = 1080, 1920
     c = world((w, h), forest=720, sun=(160, 330, 54), moon=(920, 330, 46))
-    price_line(c, [(-40, 1420), (240, 1400), (430, 1520), (600, 1560), (760, 1490), (900, 1360), (1000, 1290)], 12)
     hero_icon(c, w / 2, 640, 380)
     headline(c, 0, w, "Your\n*stock-watching*\nowl.", 880, 124, "Heavy")
-    peek = owl(raw, "look-up", 340)
-    c.alpha_composite(peek, (round(w / 2 - peek.width / 2), h - peek.height - 120))
     return c.convert("RGB")
 
 
 def square_launch(raw):
     w = h = 1080
     c = world((w, h), forest=380, sun=(150, 160, 42), moon=(930, 160, 36))
-    price_line(c, [(-40, 1000), (200, 985), (380, 1040), (560, 1060), (720, 1010), (860, 930), (960, 880)], 10)
     hero_icon(c, w / 2, 360, 360)
     text(c, w / 2, 590, "Owlfolio is here.", 104, "Heavy")
     text(c, w / 2, 725, "Your stock-watching owl, *free* on the App Store.", fit_size(c, "Your stock-watching owl, free on the App Store.", 44, w * 0.86), "Semibold")
@@ -458,12 +435,10 @@ def landscape_launch(raw):
     """1600 × 900 for X, Threads and LinkedIn posts: the icon left, the promise right, Dippy in the trees."""
     w, h = 1600, 900
     c = world((w, h), forest=360, sun=(130, 120, 40), moon=(1470, 120, 34))
-    price_line(c, [(-40, 760), (300, 740), (560, 820), (760, 840), (980, 780), (1200, 690), (1340, 640)], 9)
     hero_icon(c, 380, 390, 400)
     x = 680
     text(c, x, 230, "Owlfolio", 128, "Heavy", anchor="la")
     text(c, x, 400, "Your *stock-watching* owl.", 60, anchor="la")
-    text(c, x, 490, "Set a buy zone. Dippy taps you when it dips.", 38, "Semibold", anchor="la")
     sw, _ = store_pill(c, 0, -400, 34)  # measure only (drawn off canvas)
     store_pill(c, x + sw / 2, 620, 34)
     return c.convert("RGB")
@@ -474,8 +449,6 @@ def poster(raw, size, store=True):
     previews. Side by side when the image is wide, stacked when it's tall."""
     w, h = size
     c = world(size, forest=round(h * 0.36), sun=(w * 0.12, h * 0.16, min(w, h) * 0.045), moon=(w * 0.88, h * 0.16, min(w, h) * 0.038))
-    price_line(c, [(-40, h * 0.88), (w * 0.25, h * 0.86), (w * 0.45, h * 0.93), (w * 0.62, h * 0.95), (w * 0.78, h * 0.88),
-                   (w * 0.9, h * 0.78)], max(5, min(w, h) * 0.01))
     if w > h * 1.2:
         icon = round(h * 0.42)
         hero_icon(c, w * 0.27, h * 0.42, icon)
@@ -506,32 +479,27 @@ def avatar():
     return ICON.resize((1080, 1080), Image.LANCZOS)
 
 
-def banner(raw, size, safe, title, sub):
-    """A wide header: the icon and name inside the network's safe area, the promise beside them, Dippy on the right."""
+def banner(raw, size, safe, title, sub=None):
+    """A wide header: the icon, the name and the line about Dippy, centered in the network's safe area."""
     w, h = size
     left, top, right, bottom = safe
     sh = bottom - top
-    c = world(size, forest=round(h * 0.42), sun=(w * 0.06, top + sh * 0.22, sh * 0.075), moon=(right - (right - left) * 0.3, top + sh * 0.2, sh * 0.065))
-    sh = bottom - top
-    price_line(c, [(-40, bottom - sh * 0.08), (left + (right - left) * 0.3, bottom - sh * 0.02), (left + (right - left) * 0.55, bottom + sh * 0.06),
-                   (left + (right - left) * 0.75, bottom - sh * 0.1), (right - (right - left) * 0.16, top + sh * 0.6)], max(4, sh * 0.016))
-    icon = round(sh * 0.5)
-    ix = left + (right - left) * 0.03
-    iy = top + (sh - icon) / 2 - sh * 0.05
-    hero_icon(c, ix + icon / 2, iy + icon / 2, icon)
-    x = ix + icon + sh * 0.1
-    owl_h = round(sh * 0.62)
-    o = owl(raw, "wave", owl_h)
-    room = right - o.width - sh * 0.06 - x
-    head = fit_size(c, "Owlfolio", round(sh * 0.24), room, "Heavy")
-    line = fit_size(c, title, round(sh * 0.1), room)
-    small = fit_size(c, sub, round(sh * 0.065), room, "Semibold")
-    block = head * 1.15 + line * 1.3 + small
-    y = top + (sh - block) / 2 - sh * 0.04
+    c = world(size, forest=round(h * 0.42), sun=(w * 0.07, top + sh * 0.22, sh * 0.075), moon=(w * 0.93, top + sh * 0.22, sh * 0.065))
+    icon = round(sh * 0.56)
+    gap = sh * 0.12
+    room = (right - left) * 0.94 - icon - gap
+    head = fit_size(c, "Owlfolio", round(sh * 0.27), room, "Heavy")
+    line = fit_size(c, title, round(sh * 0.12), room)
+    d = ImageDraw.Draw(c)
+    tw = max(d.textlength("Owlfolio", font=C.font(C.ROUNDED, head, "Heavy")), d.textlength(title.replace("*", ""), font=C.font(C.ROUNDED, line, "Bold")))
+    ix = left + ((right - left) - (icon + gap + tw)) / 2
+    cy = top + sh * 0.46
+    hero_icon(c, ix + icon / 2, cy, icon)
+    x = ix + icon + gap
+    block = head * 1.2 + line
+    y = cy - block / 2 - head * 0.08
     text(c, x, y, "Owlfolio", head, "Heavy", anchor="la")
-    text(c, x, y + head * 1.15, title, line, anchor="la")
-    text(c, x, y + head * 1.15 + line * 1.3, sub, small, "Semibold", anchor="la")
-    c.alpha_composite(o, (round(right - o.width), round(bottom - o.height)))
+    text(c, x, y + head * 1.2, title, line, anchor="la")
     return c.convert("RGB")
 
 
