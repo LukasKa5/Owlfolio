@@ -232,10 +232,8 @@ def mac(raw_dir):
     # 2 · Tell me where you'd buy: the Alerts window with every stock's zones.
     page(1, "Tell me where you'd *buy.*", "alerts", 2, "look-down", 0.9, pill_text="Buy at $206 – $218")
 
-    # 3 · The odds: Dippy thrilled on the stock page, his words beside him.
-    center, size = page(2, "See the odds *before you buy.*", "odds", -2, "surprise", 0.1, dx=60)
-    owl_x = center[0] - size[0] / 2 + size[0] * 0.1
-    s.bubble("66% chance?\nI like it!", owl_x - 520, TOP + 120, (owl_x - 90, TOP - 60))
+    # 3 · The odds, as on iPhone: Dippy on the window's corner, the chance in a pill.
+    page(2, "See the odds *before you buy.*", "odds", -2, "look-down", 0.1, dx=60, pill_text="66% within 30 days")
 
     # 4 · Are you beating the market: the comparison, Dippy blushing, the result in a pill.
     page(3, "Are you beating the *market?*", "matchup", 2, "blush", 0.9, pill_text="+41.4 points")
@@ -284,7 +282,9 @@ def duo(raw_dir):
     device = inner("duo-inner-home", 1640)
     center = (s.gx(0, W / 2), 1900)
     s.put(K.rotated(device, -3), *center)
-    s.perch("wave", center, device.size, -3, 0.8, 250)
+    # Sitting calmly on the corner, as on iPhone, not mid-wave.
+    s.perch("look-down-left", center, device.size, -3, 0.8, 250)
+    A.pill(s.canvas, "+17.7% this year", s.gx(0, W / 2 + 300), center[1] + device.size[1] * 0.36, 96, angle=3)
 
     # 2 · Desk Mode: the Duo standing as a tent, seen straight on, so its whole Desk Mode screen faces you, flat and
     # whole; its shadow on the forest floor, Dippy sitting on the hinge along its top edge.
@@ -313,8 +313,8 @@ def duo(raw_dir):
     device = inner("duo-inner-odds", 1660)
     center = (s.gx(3, W / 2 + 40), 1880)
     s.put(K.rotated(device, -3), *center)
-    s.perch("surprise", center, device.size, -3, 0.2, 250)
-    s.bubble("66% chance?\nI like it!", s.gx(3, 900), 720, (s.gx(3, 760), 900))
+    s.perch("look-down", center, device.size, -3, 0.2, 250)
+    A.pill(s.canvas, "66% within 30 days", s.gx(3, W / 2 + 40), center[1] + device.size[1] * 0.5 + 40, 96, angle=2)
 
     # 5 · The crowd, the flock's eyes in the trees.
     s.headline(4, "Is the crowd\n*scared or greedy?*", 190, 190)

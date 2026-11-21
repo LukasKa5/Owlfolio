@@ -28,6 +28,7 @@ struct CreateAccountView: View {
   private var canSubmit: Bool { isEmailValid && isPasswordLongEnough && !isWorking }
 
   var body: some View {
+    NavigationStack {
     VStack(spacing: 0) {
       ScrollView {
         VStack(spacing: 22) {
@@ -102,11 +103,11 @@ struct CreateAccountView: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(HelpSheet.background(isNavy: isNavy).ignoresSafeArea())
-    .tint(isNavy ? Brand.mint : Palette.buy)
-    .overlay(alignment: .topLeading) {
-      DipwiseCloseButton { dismiss() }
-        .padding(14)
+    .toolbar {
+      ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
     }
+    }
+    .tint(isNavy ? Brand.mint : Palette.buy)
     .dipwiseMacSheet(width: 480, height: 640)
     .onChange(of: mode) {
       withAnimation(.smooth) { errorMessage = nil }

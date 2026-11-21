@@ -24,10 +24,12 @@ struct PaywallView: View {
   @State private var isShort = false
 
   var body: some View {
+    // In a navigation stack only for its bar: the same X in the same place as every other sheet.
+    NavigationStack {
     ScrollView {
       VStack(spacing: 26) {
         header
-          .padding(.top, 36)
+          .padding(.top, 4)
         // With plans to choose, they sit in the bar fixed at the bottom; only the other states show here.
         if subscription.activeProductID != nil || (products.isEmpty && !isTestMode) { plans }
         comparison
@@ -60,17 +62,17 @@ struct PaywallView: View {
     .safeAreaInset(edge: .bottom, spacing: 0) {
       if subscription.activeProductID == nil && (!products.isEmpty || isTestMode) { purchaseBar }
     }
+    .background(Brand.nightMiddle.ignoresSafeArea())
+    .toolbar {
+      ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
+    }
+    }
     .dipwiseManageSubscriptions(isPresented: $showsManage)
     .foregroundStyle(.white)
     .background(Brand.nightMiddle.ignoresSafeArea())
     // A proper Mac window, wide enough for the devices on the Pro pages that follow a purchase.
     .dipwiseMacSheet(width: 640, height: 760)
     .environment(\.colorScheme, .dark)
-    .overlay(alignment: .topLeading) {
-      DipwiseCloseButton { dismiss() }
-        .environment(\.colorScheme, .dark)
-        .padding(8)
-    }
     .dipwiseNavySheet()
     .overlay {
       if didPurchase {

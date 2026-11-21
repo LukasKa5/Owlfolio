@@ -182,7 +182,7 @@ struct OnboardingView: View {
       .font(.body.weight(.semibold))
       .buttonStyle(.glass)
       .buttonBorderShape(.circle)
-      .controlSize(.large)
+      .controlSize(Self.barControlSize)
       .opacity(page > 0 && page < 9 ? 1 : 0)
       .disabled(page == 0 || page >= 9)
       .accessibilityHidden(page == 0 || page >= 9)
@@ -190,7 +190,7 @@ struct OnboardingView: View {
       Button("Skip") { showsPaywall = true }
         .font(.subheadline.weight(.semibold))
         .buttonStyle(.glass)
-        .controlSize(.large)
+        .controlSize(Self.barControlSize)
         .opacity(page < 9 ? 1 : 0)
         .disabled(page >= 9)
         .accessibilityHidden(page >= 9)
@@ -198,6 +198,15 @@ struct OnboardingView: View {
     .padding(.horizontal, 20)
     // A display whose status bar sits on the side has almost no top inset; keep the buttons off its edge.
     .padding(.top, topInset < 30 ? 30 - topInset + 12 : 8)
+  }
+
+  /// The Mac's large controls are small next to the intro's big type; there the bar takes the extra-large size.
+  private static var barControlSize: ControlSize {
+    #if os(macOS)
+    .extraLarge
+    #else
+    .large
+    #endif
   }
 
   private func advance() {
@@ -308,17 +317,35 @@ struct StepTitle: View {
     }
   }
 
+  /// The intro's type. The Mac has no Dynamic Type and sets its title styles small, so there it's set larger, to the
+  /// iPad's sizes, and the intro reads from across a desk as it does in the hand.
+  private var titleFont: Font {
+    #if os(macOS)
+    .system(size: space.isCompactIntro ? 36 : 46, weight: .bold, design: .rounded)
+    #else
+    .system(space.isCompactIntro ? .title : .largeTitle, design: .rounded, weight: .bold)
+    #endif
+  }
+
+  private var messageFont: Font {
+    #if os(macOS)
+    .system(size: space.isCompactIntro ? 18 : 22, weight: .semibold)
+    #else
+    space.isCompactIntro ? .body.weight(.semibold) : .title3.weight(.semibold)
+    #endif
+  }
+
   var body: some View {
     VStack(spacing: space.isCompactIntro ? 6 : 10) {
       headline
-        .font(.system(space.isCompactIntro ? .title : .largeTitle, design: .rounded, weight: .bold))
+        .font(titleFont)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
         .accessibilityLabel(String(localized: title).replacingOccurrences(of: "*", with: ""))
       if let message {
         Text(message)
-          .font(space.isCompactIntro ? .body.weight(.semibold) : .title3.weight(.semibold))
+          .font(messageFont)
           .foregroundStyle(.white)
           .multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
@@ -682,16 +709,14 @@ private struct FlockStep: View {
   }
 }
 
-/// A gentle hint that teaches a feature by doing it; it turns mint with a check when done. Liquid Glass, so it takes
-/// on the sky behind it at every step instead of sitting on it as a dark block. Pictures rendered off screen
-/// (`isGlass: false`) draw the same capsule in the night's navy, since glass needs a live window.
+/// A gentle hint that teaches a feature by doing it; it turns mint with a check when done. The intro's own navy, the
+/// same as its cards, so the hint reads on every sky and belongs to the page.
 struct MissionChip: View {
   var text: LocalizedStringKey
   var isDone: Bool
-  var isGlass = true
 
   var body: some View {
-    let label = Label {
+    Label {
       Text(isDone ? "Nice!" : "Try it: \(Text(text))")
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -705,16 +730,8 @@ struct MissionChip: View {
       .padding(.horizontal, 18)
       .padding(.vertical, 11)
       .frame(minHeight: 44)
-    Group {
-      if isGlass {
-        label
-          .glassEffect(isDone ? .regular.tint(Brand.mint) : .regular.tint(Brand.nightMiddle.opacity(0.32)), in: .capsule)
-      } else {
-        label
-          .background(isDone ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(Brand.nightMiddle.opacity(0.78)), in: .capsule)
-          .overlay(Capsule().strokeBorder(.white.opacity(isDone ? 0 : 0.14), lineWidth: 1))
-      }
-    }
+      .background(isDone ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(Brand.nightMiddle.opacity(0.78)), in: .capsule)
+      .overlay(Capsule().strokeBorder(.white.opacity(isDone ? 0 : 0.14), lineWidth: 1))
       .padding(.horizontal, 24)
       .animation(.bouncy, value: isDone)
       .accessibilityElement(children: .ignore)
@@ -732,221 +749,138 @@ private struct MissionLabelStyle: LabelStyle {
   }
 }
 
-/// The last step: how Owlfolio works, played out once on the user's own first stock. Dippy checks the price, the price
-/// dips into the buy zone, the alert lands. Each step lights up as it happens; tap to watch it again.
+/// The last step: how Owlfolio works, played out on the user's own first stock and the buy zone they just drew, in the
+/// app's own pieces: the stock's card with its price on the zone track, the price sliding into the zone, and the alert
+/// landing on top. The timeline beneath plays in step, a moment every few seconds, and then it all plays again.
 private struct RevealStep: View {
   var model: OnboardingModel
   var streak: Int
   @Environment(\.introSpace) private var space
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  /// 0 checking, 1 dipping into the zone, 2 the alert, 3 done.
+  /// 0 checking, 1 the price reaches the zone, 2 the alert, 3 all done.
   @State private var phase = 0
-  @State private var progress = 0.0
-  @State private var runs = 0
 
   private var symbol: String { model.focusSymbol ?? "NVDA" }
-
-  private var steps: [(String, LocalizedStringKey, LocalizedStringKey)] {
-    [("clock.fill", "Dippy checks every 15 minutes", "Day and night, while you get on with yours."),
-     ("arrow.down.to.line.compact", "The price reaches your plan", "Your buy zone, your sell zone, or a smart alert."),
-     ("bell.badge.fill", "You get the alert", "With your plan right in it, so you can decide.")]
+  private var quote: Quote? { model.focusQuote }
+  private var price: Double { quote?.price ?? 120 }
+  private var zone: ClosedRange<Double> {
+    let lower = model.zoneLower > 0 ? model.zoneLower : price * 0.86
+    let upper = model.zoneUpper > lower ? model.zoneUpper : price * 0.92
+    return lower...upper
   }
+  /// Where the price stands at each moment: today's, then inside the zone from the moment it gets there.
+  private var shownPrice: Double { phase >= 1 ? (zone.lowerBound + zone.upperBound) / 2 : price }
+  private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.currency(code: "USD")) }
+
+  private let steps = [
+    StoryStep(symbol: "clock.fill", title: "Dippy checks every 15 minutes", detail: "Day and night, while you get on with yours."),
+    StoryStep(symbol: "arrow.down.to.line.compact", title: "The price reaches your plan", detail: "Your buy zone, your sell zone, or any alert you set."),
+    StoryStep(symbol: "bell.badge.fill", title: "You get the alert", detail: "With your plan right in it, so you can decide."),
+  ]
 
   var body: some View {
     VStack(spacing: space.isCompactIntro ? 12 : 18) {
       StepTitle(title: "You're *all set.*", message: "Here's how Owlfolio works.")
         .padding(.top, space.isCompactIntro ? 4 : 16)
-
-      demo
+      planCard
         .padding(.horizontal, 20)
-
-      timeline
+      StoryTimeline(steps: steps, phase: phase)
         .padding(.horizontal, 20)
       Spacer(minLength: 0)
     }
-    .animation(.smooth(duration: 0.45), value: phase)
-    .task(id: runs) { await play() }
-  }
-
-  /// The three moments as a timeline: each stop lights up mint as it happens, the line between them fills in, and the
-  /// moment happening now says so. It plays again and again, in step with the card above.
-  private var timeline: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      ForEach(steps.indices, id: \.self) { index in
-        let isReached = phase >= index
-        let isNow = phase == index
-        HStack(alignment: .top, spacing: 14) {
-          VStack(spacing: 0) {
-            Image(systemName: steps[index].0)
-              .font(.subheadline.weight(.bold))
-              .foregroundStyle(isReached ? Brand.owlInk : .white.opacity(0.75))
-              .frame(width: 34, height: 34)
-              .background(isReached ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(0.12)), in: .circle)
-              .overlay {
-                Circle()
-                  .stroke(Brand.mint.opacity(isNow ? 0.45 : 0), lineWidth: 6)
-                  .scaleEffect(isNow ? 1.25 : 1)
-              }
-              .accessibilityHidden(true)
-            if index < steps.count - 1 {
-              ZStack(alignment: .top) {
-                Capsule().fill(.white.opacity(0.16))
-                Capsule().fill(Brand.mint)
-                  .scaleEffect(x: 1, y: phase > index ? 1 : 0, anchor: .top)
-              }
-              .frame(width: 3)
-              .frame(minHeight: 14, maxHeight: .infinity)
-              .padding(.vertical, 4)
-            }
-          }
-          VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-              Text(steps[index].1)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.white)
-                .fixedSize(horizontal: false, vertical: true)
-              Spacer(minLength: 0)
-              if isNow && phase < 3 {
-                Text("Now")
-                  .font(.caption2.weight(.heavy))
-                  .foregroundStyle(Brand.owlInk)
-                  .padding(.horizontal, 8)
-                  .padding(.vertical, 3)
-                  .background(Brand.mint, in: .capsule)
-                  .transition(.scale.combined(with: .opacity))
-              }
-            }
-            Text(steps[index].2)
-              .font(.footnote)
-              .foregroundStyle(.white.opacity(0.8))
-              .fixedSize(horizontal: false, vertical: true)
-          }
-          .padding(.top, 6)
-          .padding(.bottom, index < steps.count - 1 ? 14 : 0)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .opacity(isReached ? 1 : 0.6)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(isReached ? Text("Done") : Text(""))
+    .frame(maxWidth: 560)
+    .task {
+      await StoryTimeline.play(steps: steps.count, hold: .seconds(3.2), rest: .seconds(3.4), reduceMotion: reduceMotion) { step in
+        withAnimation(step == 1 ? .smooth(duration: 1.8) : .spring(duration: 0.6, bounce: 0.25)) { phase = step }
       }
     }
-    .padding(18)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 22))
   }
 
-  /// The price line, the buy zone, and the alert, on one small card. Tap it to watch again.
-  private var demo: some View {
-    let zoneTop = 0.68, zoneBottom = 0.86
-    return ZStack(alignment: .top) {
-      Canvas { context, size in
-        let band = CGRect(x: 0, y: size.height * zoneTop, width: size.width, height: size.height * (zoneBottom - zoneTop))
-        context.fill(Path(roundedRect: band, cornerRadius: 6), with: .color(Brand.mint.opacity(0.18)))
-        context.stroke(Path { $0.move(to: CGPoint(x: 0, y: band.minY)); $0.addLine(to: CGPoint(x: size.width, y: band.minY)) },
-                       with: .color(Brand.mint.opacity(0.6)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-        // A gently falling price that ends inside the zone.
-        let points = (0...60).map { step -> CGPoint in
-          let t = Double(step) / 60
-          let y = 0.22 + 0.55 * t * t + 0.06 * sin(t * 14)
-          return CGPoint(x: size.width * t, y: size.height * y)
+  /// The stock's card as Alerts shows it: logo, name, price, and the zone track with the price on it.
+  private var planCard: some View {
+    let inZone = phase >= 1
+    return VStack(alignment: .leading, spacing: 14) {
+      HStack(spacing: 12) {
+        TickerBadge(symbol: symbol, size: 44)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(symbol)
+            .font(.headline)
+          if let name = quote?.name, name != symbol, !name.isEmpty {
+            Text(name)
+              .font(.subheadline)
+              .foregroundStyle(.white.opacity(0.75))
+              .lineLimit(1)
+          }
         }
-        let shown = max(1, Int(Double(points.count - 1) * progress))
-        var line = Path()
-        line.addLines(Array(points.prefix(shown + 1)))
-        context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-        let dot = points[shown]
-        context.fill(Path(ellipseIn: CGRect(x: dot.x - 6, y: dot.y - 6, width: 12, height: 12)),
-                     with: .color(phase >= 1 ? Brand.mint : .white))
+        Spacer(minLength: 8)
+        VStack(alignment: .trailing, spacing: 2) {
+          Text(format(shownPrice))
+            .font(.headline.monospacedDigit())
+            .contentTransition(.numericText(value: shownPrice))
+          Label(phase == 0 ? "Checking…" : "Checked just now", systemImage: "clock")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.75))
+            .contentTransition(.opacity)
+            .symbolEffect(.pulse, isActive: phase == 0 && !reduceMotion)
+            // Words swap quickly, even while the price slides slowly, so two labels never blur into each other.
+            .transaction { $0.animation = .easeInOut(duration: 0.25) }
+        }
       }
-      .accessibilityHidden(true)
-      HStack {
-        Label("Buy zone", systemImage: "arrow.down.to.line.compact")
-          .font(.caption.weight(.bold))
-          .foregroundStyle(Brand.mint)
-        Spacer()
-        Label(phase == 0 ? "Checking…" : "Checked just now", systemImage: "clock")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.white.opacity(0.8))
+      ZoneTrack(price: shownPrice, bands: [ZoneTrack.Band(range: zone, side: .buy, isCrowd: false)], low: nil, high: nil, format: format)
+      HStack(spacing: 6) {
+        Image(systemName: inZone ? "checkmark.circle.fill" : "arrow.down.to.line.compact")
+        Text(inZone ? "In your buy zone" : "Buy between \(format(zone.lowerBound)) and \(format(zone.upperBound))")
           .contentTransition(.opacity)
       }
-      .padding(.horizontal, 14)
-      .padding(.top, 10)
-      if phase >= 2 {
+      .transaction { $0.animation = .easeInOut(duration: 0.25) }
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(Brand.mint)
+    }
+    .padding(18)
+    .background(Brand.nightMiddle.opacity(0.97), in: .rect(cornerRadius: 24, style: .continuous))
+    .overlay(alignment: .top) {
+      if phase == 2 {
         alert
-          .padding(10)
+          .padding(.horizontal, 10)
+          .padding(.top, 8)
           .transition(.move(edge: .top).combined(with: .opacity))
       }
     }
-    .frame(height: space.isCompactIntro ? 150 : 190)
     // An illustration: its labels stop growing past the largest standard size, so the picture always fits; the
-    // steps below carry the full text size, and VoiceOver reads the whole example.
+    // timeline below carries the full text size, and VoiceOver reads the whole example.
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 22))
-    .clipShape(.rect(cornerRadius: 22))
-    .contentShape(.rect(cornerRadius: 22))
-    .onTapGesture { runs += 1 }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text("How it works: \(symbol) dips into your buy zone and Dippy sends you an alert."))
-    .accessibilityAddTraits(.isButton)
-    .accessibilityHint("Plays the example again")
-    .accessibilityAction { runs += 1 }
+    .accessibilityLabel(Text("How it works: \(symbol) comes down into your buy zone and Dippy sends you an alert."))
   }
 
+  /// The alert as it lands on the Lock Screen.
   private var alert: some View {
     HStack(alignment: .top, spacing: 10) {
       Image(.appIconPreview)
         .resizable()
-        .frame(width: 32, height: 32)
-        .clipShape(.rect(cornerRadius: 8, style: .continuous))
-      VStack(alignment: .leading, spacing: 1) {
+        .frame(width: 36, height: 36)
+        .clipShape(.rect(cornerRadius: 9, style: .continuous))
+      VStack(alignment: .leading, spacing: 2) {
         HStack {
           Text("\(symbol) entered your buy zone")
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: 15, weight: .semibold))
             .lineLimit(1)
           Spacer(minLength: 4)
           Text("now")
-            .font(.system(size: 12))
+            .font(.system(size: 13))
             .foregroundStyle(NotificationPlatter.secondary)
         }
-        Text("Inside the range you picked. Time to decide.")
-          .font(.system(size: 13))
+        Text("Now \(format(shownPrice)), inside the range you picked. Time to decide.")
+          .font(.system(size: 14))
           .lineLimit(2)
       }
     }
     .foregroundStyle(NotificationPlatter.ink)
-    .padding(.horizontal, 12)
-    .padding(.vertical, 10)
-    .background(NotificationPlatter.fill, in: .rect(cornerRadius: 18, style: .continuous))
-    .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+    .padding(.horizontal, 14)
+    .padding(.vertical, 12)
+    .background(NotificationPlatter.fill, in: .rect(cornerRadius: 22, style: .continuous))
+    .shadow(color: .black.opacity(0.3), radius: 16, y: 8)
     .environment(\.colorScheme, .light)
-  }
-
-  /// Plays the example, then again after a short pause, for as long as the step is on screen.
-  private func play() async {
-    if reduceMotion {
-      progress = 1
-      phase = 3
-      return
-    }
-    while !Task.isCancelled {
-      withAnimation(.smooth(duration: 0.4)) {
-        phase = 0
-        progress = 0
-      }
-      try? await Task.sleep(for: .seconds(0.8))
-      // The line draws itself, frame by frame; it reaches the zone about two thirds of the way.
-      for frame in 1...60 {
-        guard !Task.isCancelled else { return }
-        progress = Double(frame) / 60
-        if frame == 42 { phase = 1 }
-        try? await Task.sleep(for: .milliseconds(36))
-      }
-      try? await Task.sleep(for: .seconds(0.3))
-      withAnimation(.spring(duration: 0.5, bounce: 0.25)) { phase = 2 }
-      try? await Task.sleep(for: .seconds(1.8))
-      phase = 3
-      try? await Task.sleep(for: .seconds(2.6))
-    }
   }
 }
 

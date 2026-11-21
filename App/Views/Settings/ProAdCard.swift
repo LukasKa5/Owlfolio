@@ -104,20 +104,7 @@ struct ProAdCard: View {
       }
       .frame(maxWidth: .infinity)
 
-      VStack(spacing: 8) {
-        Button(action: action) {
-          Text("See Owlfolio Pro")
-            .font(.headline)
-            .foregroundStyle(Palette.onTint)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Palette.buy, in: .capsule)
-            .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-        Text("7 days free on the yearly plan. Cancel anytime.")
-          .font(.footnote.weight(.medium))
-          .foregroundStyle(.white.opacity(0.8))
-      }
+      TrialButton(action: action)
     }
     .padding(20)
     .foregroundStyle(.white)

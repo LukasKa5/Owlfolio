@@ -50,7 +50,6 @@ struct PeriodPicker: View {
     .sensoryFeedback(.selection, trigger: period)
     .dipwiseSheet(isPresented: $showsCustom) {
       CustomPeriodSheet(period: $period, earliest: earliest)
-        .presentationDetents([.medium, .large])
         .presentationBackground(Brand.nightMiddle)
         .dipwiseNavySheet()
     }

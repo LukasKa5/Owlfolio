@@ -32,11 +32,11 @@ extension SearchFieldPlacement {
 extension View {
   /// A sheet that's navy in dark mode and unchanged in light mode.
   func dipwiseSheet<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View {
-    sheet(isPresented: isPresented, onDismiss: onDismiss) { content().modifier(SheetSurface()) }
+    sheet(isPresented: isPresented, onDismiss: onDismiss) { content().modifier(SheetSurface()).dipwiseGrabber() }
   }
 
   func dipwiseSheet<Item: Identifiable, Content: View>(item: Binding<Item?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (Item) -> Content) -> some View {
-    sheet(item: item, onDismiss: onDismiss) { content($0).modifier(SheetSurface()) }
+    sheet(item: item, onDismiss: onDismiss) { content($0).modifier(SheetSurface()).dipwiseGrabber() }
   }
 
   /// Text that shrinks to fit. The Mac shrinks such text even when it fits, so there it's shown full size whenever
@@ -203,6 +203,8 @@ private struct SheetSurface: ViewModifier {
       #if os(macOS)
       // A Mac sheet's bar with Cancel and Save shows its window's own background, black or white by default.
       .background(SheetWindowBackground())
+      // Never smaller than a comfortable window, so lists and forms inside a sheet always have room to show.
+      .frame(minWidth: 480, minHeight: 560)
       #endif
   }
 
@@ -256,8 +258,7 @@ extension View {
     #endif
   }
 
-  /// A sheet's grabber in the app's own drawing, instead of the system's. On navy the system grabber starts out black
-  /// and only turns light once the sheet has settled; this one has its final color from the first frame.
+  /// Hides a sheet's grabber; the X in the sheet's top corner closes it, like every sheet in the app.
   @ViewBuilder func dipwiseGrabber() -> some View {
     #if os(iOS)
     modifier(SheetGrabber())
@@ -274,7 +275,6 @@ extension View {
     // own white one.
     if isNavy {
       self
-        // Inside the dark environment, so the grabber is drawn light from the start.
         .modifier(SheetGrabber())
         .environment(\.colorScheme, .dark)
         // Navy all the way to the top edge, behind the handle and the title bar too, never the sheet's own black.
@@ -300,21 +300,10 @@ extension View {
 }
 
 #if os(iOS)
-/// The app's own grabber: light on navy and dark sheets, dark on light ones, never the system's color change.
+/// No grabber on any sheet: every sheet closes the same way, with the X in its top corner (or a swipe down).
 private struct SheetGrabber: ViewModifier {
-  @Environment(\.colorScheme) private var colorScheme
-
   func body(content: Content) -> some View {
-    content
-      .presentationDragIndicator(.hidden)
-      .overlay(alignment: .top) {
-        Capsule()
-          .fill(colorScheme == .dark ? Color.white.opacity(0.45) : Color.black.opacity(0.22))
-          .frame(width: 36, height: 5)
-          .padding(.top, 5)
-          .accessibilityHidden(true)
-          .allowsHitTesting(false)
-      }
+    content.presentationDragIndicator(.hidden)
   }
 }
 #endif

@@ -15,6 +15,8 @@ struct HomeView: View {
   @State private var showsAddStock = Router.startSheet == "add"
   /// Development only: `-show matchup` opens You vs the Market inside Home, for screenshots.
   @State private var showsMatchup = Router.startSheet == "matchup"
+  /// Development only: `-show tour` opens a Pro tour, for checking its layout.
+  @State private var showsTour = Router.startSheet == "tour"
   @State private var showsAddPosition = false
   @State private var showsImport = false
   @Environment(SubscriptionManager.self) private var subscription
@@ -192,6 +194,7 @@ struct HomeView: View {
         }
       }
       .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
+      .dipwiseSheet(isPresented: $showsTour) { ProFeatureTour(feature: .odds) }
 
       .dipwiseSheet(isPresented: $showsAddPosition) {
         AddPositionSheet {

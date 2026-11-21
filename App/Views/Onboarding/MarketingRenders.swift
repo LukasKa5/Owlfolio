@@ -184,7 +184,7 @@ struct MarketingRenders: View {
   /// The intro's own "Try it" chip, for the hint on the buy zone screenshot.
   private func renderHint() {
     let renderer = ImageRenderer(content:
-      MissionChip(text: "Drag a green handle", isDone: false, isGlass: false)
+      MissionChip(text: "Drag a green handle", isDone: false)
         .environment(\.colorScheme, .dark)
         .padding(4)
         .background(Brand.nightMiddle, in: .capsule)

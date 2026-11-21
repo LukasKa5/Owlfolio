@@ -134,10 +134,15 @@ struct SettingsView: View {
           }
         }
       }
-      Toggle(isOn: $headsUpEnabled) {
+      // Early warning is Pro, as on a stock's alerts: for everyone else it stays off and offers Pro when turned on.
+      Toggle(isOn: Binding(get: { subscription.isPro && headsUpEnabled },
+                           set: { isOn in if subscription.isPro { headsUpEnabled = isOn } else if isOn { showsPaywall = true } })) {
         Label {
           VStack(alignment: .leading, spacing: 2) {
-            Text("Early warning")
+            HStack(spacing: 6) {
+              Text("Early warning")
+              if !subscription.isPro { ProBadge() }
+            }
             Text("A nudge when a stock is within \(headsUpThreshold.formatted(.percent.precision(.fractionLength(0)))) of your plan, before it gets there.")
               .font(.caption)
               .foregroundStyle(Palette.secondaryText)

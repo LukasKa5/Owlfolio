@@ -62,7 +62,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
                     ("text.bubble.fill", "In plain words", "What each signal means, without the jargon."),
                     ("bell.badge.fill", "As alerts", "Turn any signal into an alert with one tap.")]
     case .profile: [("person.text.rectangle.fill", "Investor DNA", "Patience, diversification and discipline, scored."),
-                    ("eye.fill", "Blind spots", "The risks a broker would point out, in your portfolio today."),
+                    ("eye.fill", "Blind spots", "The risks Dippy spots in your portfolio today."),
                     ("person.3.fill", "You vs the flock", "How your results compare, anonymously.")]
     case .income: [("leaf.fill", "Your goal", "Pick the monthly income you want from dividends."),
                    ("calendar.badge.clock", "The year you get there", "Based on your yield and how much you add."),
@@ -113,6 +113,8 @@ struct ProFeatureTour: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(SubscriptionManager.self) private var subscription
   @State private var showsPaywall = false
+  @State private var phase = 0
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(feature: LockedFeature) {
     _feature = State(initialValue: feature)
@@ -124,7 +126,7 @@ struct ProFeatureTour: View {
         VStack(spacing: 20) {
           VStack(spacing: 10) {
             LivelyOwl(mood: .calm)
-              .frame(width: 78, height: 90)
+              .frame(width: 60, height: 70)
               .accessibilityHidden(true)
             ProBadge()
             Text(feature.title)
@@ -144,7 +146,16 @@ struct ProFeatureTour: View {
           Label("Example numbers. Pro uses yours.", systemImage: "info.circle")
             .font(.footnote)
             .foregroundStyle(.white.opacity(0.8))
-          benefits
+          VStack(alignment: .leading, spacing: 12) {
+            Text("How it works").font(.title3.bold())
+            StoryTimeline(steps: feature.benefits.map { StoryStep(symbol: $0.symbol, title: $0.title, detail: $0.detail) },
+                          phase: phase)
+          }
+          .task(id: feature) {
+            await StoryTimeline.play(steps: feature.benefits.count, hold: .seconds(2.8), rest: .seconds(3), reduceMotion: reduceMotion) { step in
+              phase = step
+            }
+          }
           moreInPro
         }
         .padding(.horizontal, 24)
@@ -154,64 +165,28 @@ struct ProFeatureTour: View {
         .frame(maxWidth: .infinity)
       }
       .safeAreaInset(edge: .bottom, spacing: 0) {
-        Button {
-          showsPaywall = true
-        } label: {
-          VStack(spacing: 2) {
-            Text("Try Pro")
-              .font(.headline)
-            Text("7 days free on the yearly plan")
-              .font(.caption.weight(.semibold))
-          }
-            .foregroundStyle(Palette.onTint)
-            .frame(maxWidth: 516, minHeight: 54)
-            .background(Palette.buy, in: .capsule)
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 22)
-        .padding(.vertical, 10)
+        TrialButton { showsPaywall = true }
+          .frame(maxWidth: 516)
+          .padding(.horizontal, 22)
+          .padding(.top, 12)
+          .padding(.bottom, 8)
+          .frame(maxWidth: .infinity)
+          .background(Brand.nightMiddle.ignoresSafeArea(edges: .bottom))
       }
       .foregroundStyle(.white)
       .background(Brand.nightMiddle.ignoresSafeArea())
-      #if os(iOS)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) { dismiss() }
         }
       }
-      #endif
     }
-    .dipwiseMacClose { dismiss() }
     .dipwiseNavySheet()
     .dipwiseMacSheet(width: 600, height: 720)
     .environment(\.colorScheme, .dark)
     .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
       if subscription.isPro { dismiss() }
     }) { PaywallView() }
-  }
-
-  /// What this feature gives, in three lines.
-  private var benefits: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      Text("What you get").font(.headline)
-      ForEach(Array(feature.benefits.enumerated()), id: \.offset) { _, benefit in
-        HStack(alignment: .top, spacing: 12) {
-          Image(systemName: benefit.symbol)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Palette.buy)
-            .frame(width: 34, height: 34)
-            .background(Palette.buy.opacity(0.14), in: .circle)
-            .accessibilityHidden(true)
-          VStack(alignment: .leading, spacing: 2) {
-            Text(benefit.title).font(.subheadline.weight(.semibold))
-            Text(benefit.detail).font(.footnote).foregroundStyle(.white.opacity(0.8))
-              .fixedSize(horizontal: false, vertical: true)
-          }
-        }
-        .accessibilityElement(children: .combine)
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   /// Every other demo, one tap away.

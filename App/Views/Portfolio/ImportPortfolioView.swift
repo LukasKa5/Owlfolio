@@ -51,6 +51,8 @@ struct ImportPortfolioView: View {
         }
       }
     }
+    // A list has no height of its own: without a window size the Mac sheet shrank until no stock showed.
+    .dipwiseMacSheet(width: 600, height: 720)
   }
 
   // MARK: Choose

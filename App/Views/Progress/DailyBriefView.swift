@@ -65,8 +65,8 @@ struct DailyBriefView: View {
   }
 
   var body: some View {
+    NavigationStack {
     VStack(spacing: 0) {
-      header
       ScrollView {
         Group {
           switch current {
@@ -99,6 +99,16 @@ struct DailyBriefView: View {
       .frame(maxWidth: 600)
     }
     .background(Palette.canvas)
+    // The same bar as every sheet: the X where every X is, the progress in the middle, the streak at the end.
+    .toolbar {
+      ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
+      ToolbarItem(placement: .principal) { progressBar }
+      ToolbarItem(placement: .confirmationAction) {
+        StreakChip(streak: progress.streak, isDoneToday: progress.isBriefDoneToday)
+      }
+    }
+    .navigationBarTitleDisplayMode(.inline)
+    }
     .onAppear {
       guard !didPickKind else { return }
       didPickKind = true
@@ -111,25 +121,18 @@ struct DailyBriefView: View {
 
   // MARK: Header
 
-  private var header: some View {
-    HStack(spacing: 14) {
-      DipwiseCloseButton { dismiss() }
-      GeometryReader { geometry in
-        ZStack(alignment: .leading) {
-          Capsule().fill(.quaternary)
-          Capsule().fill(Palette.buy)
-            .frame(width: geometry.size.width * Double(step + 1) / Double(steps))
-        }
+  private var progressBar: some View {
+    GeometryReader { geometry in
+      ZStack(alignment: .leading) {
+        Capsule().fill(.quaternary)
+        Capsule().fill(Palette.buy)
+          .frame(width: geometry.size.width * Double(step + 1) / Double(steps))
       }
-      .frame(height: 14)
-      .animation(.snappy, value: step)
-      .accessibilityElement()
-      .accessibilityLabel("Step \(step + 1) of \(steps)")
-      StreakChip(streak: progress.streak, isDoneToday: progress.isBriefDoneToday)
     }
-    .padding(.horizontal, 20)
-    .padding(.top, 20)
-    .padding(.bottom, 8)
+    .frame(width: 180, height: 12)
+    .animation(.snappy, value: step)
+    .accessibilityElement()
+    .accessibilityLabel("Step \(step + 1) of \(steps)")
   }
 
   /// Before the open (or on a weekend) the brief recaps the last session; once the market is open, it's today's moves.

@@ -22,6 +22,8 @@ final class SubscriptionManager {
   private(set) var hasActiveSubscription = AlertSettings.isPro
   /// The plan the user already has, so the paywall never sells them a second one.
   private(set) var activeProductID: String?
+  /// Whether this Apple Account can still start the yearly plan's free week, so buttons only offer it when it's real.
+  private(set) var isTrialEligible = true
   #if DEBUG
   /// Lets you try Pro features in the simulator, where sandbox purchases can't complete.
   var previewPro = UserDefaults.standard.bool(forKey: "previewPro") {
@@ -82,6 +84,10 @@ final class SubscriptionManager {
     activeProductID = active
     hasActiveSubscription = active != nil
     cacheProState()
+    if let yearly = try? await Product.products(for: [Self.yearlyID]).first, let info = yearly.subscription {
+      let hasTrial = info.introductoryOffer?.paymentMode == .freeTrial
+      isTrialEligible = hasTrial ? await info.isEligibleForIntroOffer : false
+    }
   }
 
   /// Checks the Apple Account's purchases again without asking anything, for example right after signing in.

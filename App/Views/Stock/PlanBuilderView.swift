@@ -162,10 +162,11 @@ struct PlanBuilderForm: View {
                 }
               }
             )
-            // Room on every side, so the selected tile's outline is never cut by the row.
+            // Room on every side, so the selected tile's outline is never cut by the row; no row behind the tiles,
+            // on iPhone or on the Mac, so they sit on the page like every other card.
             .padding(3)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .dipwiseBareRow()
           }
         }
 
@@ -661,10 +662,11 @@ private struct PlanShortcuts: View {
       }
       .padding(16)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      .cardStyle(cornerRadius: 22)
+      // Flat, like the form's own rows: a shadow would be cut off at the row's edges and show as a box behind.
+      .background(Palette.card, in: .rect(cornerRadius: 22, style: .continuous))
       .overlay {
         RoundedRectangle(cornerRadius: 22, style: .continuous)
-          .strokeBorder(isOn ? Palette.buy : .clear, lineWidth: 2)
+          .strokeBorder(isOn ? Palette.buy : Color.primary.opacity(0.06), lineWidth: isOn ? 2 : 1)
       }
       .contentShape(.rect(cornerRadius: 22))
     }

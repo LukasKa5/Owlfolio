@@ -78,7 +78,6 @@ struct PortfolioView: View {
     .navigationBarTitleDisplayMode(.inline)
     .dipwiseSheet(isPresented: $showsCashEditor) {
       CashEditorView(cash: $cash, currency: quotes.baseCurrency)
-        .presentationDetents([.height(260)])
     }
   }
 

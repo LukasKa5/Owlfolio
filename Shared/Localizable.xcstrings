@@ -100636,6 +100636,1754 @@
           }
         }
       }
+    },
+    "Shows what Owlfolio Pro adds here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, was Owlfolio Pro hier ergänzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra lo que Owlfolio Pro añade aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre ce qu'Owlfolio Pro ajoute ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra cosa aggiunge qui Owlfolio Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owlfolio Proでここに加わる機能を表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 Owlfolio Pro가 더하는 기능을 보여 줘요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra o que o Owlfolio Pro adiciona aqui."
+          }
+        }
+      }
+    },
+    "Turn a few off, or let Dippy watch everything with Pro." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte ein paar aus oder lass Dippy mit Pro alles beobachten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva algunas o deja que Dippy lo vigile todo con Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactives-en quelques-unes, ou laisse Dippy tout surveiller avec Pro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattivane qualcuna o lascia che Dippy controlli tutto con Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いくつかオフにするか、ProでDippyにすべてを見守らせましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몇 개를 끄거나, Pro로 Dippy가 모두 지켜보게 하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desative alguns ou deixe o Dippy vigiar tudo com o Pro."
+          }
+        }
+      }
+    },
+    "Unlimited Alerts with Pro" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbegrenzte Alarme mit Pro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas ilimitadas con Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertes illimitées avec Pro"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisi illimitati con Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proで通知が無制限に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro로 알림 무제한"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas ilimitados com Pro"
+          }
+        }
+      }
+    },
+    "This plan makes %lld alerts. The free plan watches %lld at a time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Plan ergibt %lld Alarme. Der kostenlose Plan beobachtet %lld gleichzeitig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan crea %lld alertas. El plan gratuito vigila %lld a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce plan crée %lld alertes. L'offre gratuite en surveille %lld à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo piano crea %lld avvisi. Il piano gratuito ne controlla %lld alla volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプランで通知は%lld件になります。無料プランで同時に見守れるのは%lld件です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계획은 알림 %lld개를 만들어요. 무료 플랜은 한 번에 %lld개까지 지켜봐요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plano cria %lld alertas. O plano gratuito vigia %lld de cada vez."
+          }
+        }
+      }
+    },
+    "Unlimited alerts and your odds for each" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbegrenzte Alarme und deine Chancen für jeden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas ilimitadas y tus probabilidades para cada una"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertes illimitées et tes chances pour chacune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisi illimitati e le tue probabilità per ciascuno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無制限の通知と、それぞれの確率"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무제한 알림과 알림별 확률"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas ilimitados e suas chances em cada um"
+          }
+        }
+      }
+    },
+    "Pro works out the odds for every plan, and watches as many stocks as you like." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro berechnet die Chancen für jeden Plan und beobachtet so viele Aktien, wie du willst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro calcula las probabilidades de cada plan y vigila todas las acciones que quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro calcule les chances de chaque plan et surveille autant d'actions que tu veux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro calcola le probabilità di ogni piano e controlla tutte le azioni che vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proはすべてのプランの確率を計算し、好きなだけ銘柄を見守ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro는 모든 계획의 확률을 계산하고 원하는 만큼 종목을 지켜봐요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pro calcula as chances de cada plano e vigia quantas ações você quiser."
+          }
+        }
+      }
+    },
+    "Pro adds unlimited alerts, your odds for every plan, and what the whole Flock is doing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro bringt unbegrenzte Alarme, deine Chancen für jeden Plan und was der ganze Schwarm macht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro añade alertas ilimitadas, tus probabilidades para cada plan y lo que hace toda la Bandada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro ajoute des alertes illimitées, tes chances pour chaque plan et ce que fait toute la Volée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro aggiunge avvisi illimitati, le tue probabilità per ogni piano e cosa fa tutto lo Stormo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proでは通知が無制限になり、すべてのプランの確率と群れ全体の動きがわかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro는 무제한 알림, 모든 계획의 확률, 무리 전체의 움직임을 더해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pro adiciona alertas ilimitados, suas chances em cada plano e o que todo o Bando está fazendo."
+          }
+        }
+      }
+    },
+    "Every stock you own, every alert you like, no limit of 10" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Aktie, die du besitzt, jeder Alarm, den du willst, ohne Grenze von 10"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas tus acciones, todas las alertas que quieras, sin límite de 10"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque action que tu possèdes, chaque alerte que tu veux, sans limite de 10"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni azione che possiedi, ogni avviso che vuoi, senza limite di 10"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持っているすべての銘柄に、好きなだけ通知を。10件の上限なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보유한 모든 종목에 원하는 모든 알림을, 10개 제한 없이"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as suas ações, todos os alertas que quiser, sem limite de 10"
+          }
+        }
+      }
+    },
+    "Every kind of alert is free, up to 10 at a time. Pro adds unlimited alerts, full odds, your portfolio's risk, comparison with any index, the income planner, the full Flock, and Pro widgets. It works on every device with your Apple Account." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Art von Alarm ist kostenlos, bis zu 10 gleichzeitig. Pro bringt unbegrenzte Alarme, alle Chancen, das Risiko deines Portfolios, den Vergleich mit jedem Index, den Einkommensplaner, den ganzen Schwarm und Pro-Widgets. Es funktioniert auf jedem Gerät mit deinem Apple Account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los tipos de alerta son gratis, hasta 10 a la vez. Pro añade alertas ilimitadas, todas las probabilidades, el riesgo de tu cartera, la comparación con cualquier índice, el planificador de ingresos, toda la Bandada y los widgets Pro. Funciona en todos tus dispositivos con tu Apple Account."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les types d'alerte sont gratuits, jusqu'à 10 à la fois. Pro ajoute les alertes illimitées, toutes les chances, le risque de ton portefeuille, la comparaison avec n'importe quel indice, le planificateur de revenus, toute la Volée et les widgets Pro. Il fonctionne sur tous tes appareils avec ton Apple Account."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni tipo di avviso è gratuito, fino a 10 alla volta. Pro aggiunge avvisi illimitati, tutte le probabilità, il rischio del portafoglio, il confronto con qualsiasi indice, il pianificatore di reddito, tutto lo Stormo e i widget Pro. Funziona su tutti i dispositivi con il tuo Apple Account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知はどの種類も無料で、同時に10件まで使えます。Proでは通知が無制限になり、すべての確率、ポートフォリオのリスク、あらゆる指数との比較、インカムプランナー、群れのすべて、Proウィジェットが加わります。同じApple Accountのすべてのデバイスで使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 종류의 알림은 무료이며 한 번에 10개까지 쓸 수 있어요. Pro는 무제한 알림, 모든 확률, 포트폴리오 위험, 모든 지수와의 비교, 배당 소득 플래너, 무리 전체, Pro 위젯을 더해요. 같은 Apple Account의 모든 기기에서 작동해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os tipos de alerta são gratuitos, até 10 de cada vez. O Pro adiciona alertas ilimitados, todas as chances, o risco da sua carteira, a comparação com qualquer índice, o planejador de renda, todo o Bando e os widgets Pro. Funciona em todos os dispositivos com sua Apple Account."
+          }
+        }
+      }
+    },
+    "Your buy zone, your sell zone, or any alert you set." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Kaufzone, deine Verkaufszone oder jeder Alarm, den du setzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu zona de compra, tu zona de venta o cualquier alerta que pongas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta zone d'achat, ta zone de vente ou toute alerte que tu crées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua zona di acquisto, di vendita o qualsiasi avviso che imposti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買いゾーン、売りゾーン、または設定したどの通知でも。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매수 구간, 매도 구간, 또는 설정한 어떤 알림이든요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua zona de compra, sua zona de venda ou qualquer alerta que você definir."
+          }
+        }
+      }
+    },
+    "How it works: %@ comes down into your buy zone and Dippy sends you an alert." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So funktioniert's: %@ fällt in deine Kaufzone und Dippy schickt dir einen Alarm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así funciona: %@ baja a tu zona de compra y Dippy te envía una alerta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment ça marche : %@ descend dans ta zone d'achat et Dippy t'envoie une alerte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come funziona: %@ scende nella tua zona di acquisto e Dippy ti manda un avviso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "しくみ：%@が買いゾーンまで下がると、Dippyが通知します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작동 방식: %@이(가) 매수 구간으로 내려오면 Dippy가 알림을 보내요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como funciona: %@ desce até sua zona de compra e o Dippy envia um alerta."
+          }
+        }
+      }
+    },
+    "Now %@, inside the range you picked. Time to decide." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt %@, in dem Bereich, den du gewählt hast. Zeit zu entscheiden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora %@, dentro del rango que elegiste. Hora de decidir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant %@, dans la fourchette choisie. À toi de décider."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora %@, nell'intervallo che hai scelto. È il momento di decidere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在%@。選んだ範囲内です。判断のときです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 %@, 고른 범위 안이에요. 결정할 때예요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora %@, dentro da faixa que você escolheu. Hora de decidir."
+          }
+        }
+      }
+    },
+    "Try 7 Days for Free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 Tage kostenlos testen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba 7 días gratis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit de 7 jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova 7 giorni gratis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7日間無料で試す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 무료 체험"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste 7 dias grátis"
+          }
+        }
+      }
+    },
+    "Get Owlfolio Pro" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owlfolio Pro holen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener Owlfolio Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir Owlfolio Pro"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ottieni Owlfolio Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owlfolio Proを入手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owlfolio Pro 받기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinar o Owlfolio Pro"
+          }
+        }
+      }
+    },
+    "Then the yearly plan. Cancel anytime before it ends." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach das Jahresabo. Jederzeit vorher kündbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, el plan anual. Cancela cuando quieras antes de que termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puis l'abonnement annuel. Résiliable à tout moment avant la fin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poi il piano annuale. Annulla quando vuoi prima della fine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その後は年間プランに移行します。終了前ならいつでも解約できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이후 연간 플랜으로 전환돼요. 끝나기 전 언제든 취소할 수 있어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois, o plano anual. Cancele quando quiser antes do fim."
+          }
+        }
+      }
+    },
+    "Yearly or monthly. Cancel anytime." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jährlich oder monatlich. Jederzeit kündbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anual o mensual. Cancela cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuel ou mensuel. Résiliable à tout moment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuale o mensile. Annulla quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年額または月額。いつでも解約できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연간 또는 월간. 언제든 취소할 수 있어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anual ou mensal. Cancele quando quiser."
+          }
+        }
+      }
+    },
+    "The risks Dippy spots in your portfolio today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Risiken, die Dippy heute in deinem Portfolio sieht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los riesgos que Dippy ve hoy en tu cartera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les risques que Dippy repère aujourd'hui dans ton portefeuille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I rischi che Dippy vede oggi nel tuo portafoglio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dippyが今日あなたのポートフォリオに見つけたリスク。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dippy가 오늘 포트폴리오에서 찾은 위험이에요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os riscos que o Dippy vê hoje na sua carteira."
+          }
+        }
+      }
+    },
+    "Unlimited alerts, your odds, and the full flock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbegrenzte Alarme, deine Chancen und der ganze Schwarm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas ilimitadas, tus probabilidades y toda la bandada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertes illimitées, tes chances et toute la volée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisi illimitati, le tue probabilità e tutto lo stormo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無制限の通知、確率、群れのすべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무제한 알림, 확률, 무리 전체"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas ilimitados, suas chances e todo o bando"
+          }
+        }
+      }
+    },
+    "Happy %@! The market is closed, so here's your week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schönen %@! Die Börse ist geschlossen, also hier ist deine Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Feliz %@! La bolsa está cerrada, así que aquí tienes tu semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bon %@ ! La bourse est fermée, alors voici ta semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buon %@! La borsa è chiusa, ecco la tua settimana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ですね！市場はお休みなので、今週をふり返りましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐거운 %@이에요! 시장이 쉬니까 이번 주를 돌아봐요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bom %@! A bolsa está fechada, então aqui está sua semana."
+          }
+        }
+      }
+    },
+    "The market is closed today for a holiday. Here's how your week went." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Börse ist heute wegen eines Feiertags geschlossen. So lief deine Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy la bolsa cierra por festivo. Así fue tu semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bourse est fermée aujourd'hui pour un jour férié. Voici comment s'est passée ta semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi la borsa è chiusa per festività. Ecco com'è andata la tua settimana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は祝日で市場はお休みです。今週の動きはこちら。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘은 휴일이라 시장이 쉬어요. 이번 주는 이랬어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bolsa está fechada hoje por feriado. Veja como foi sua semana."
+          }
+        }
+      }
+    },
+    "Best day: %@. Toughest: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bester Tag: %@. Schwerster: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor día: %@. El más duro: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meilleur jour : %@. Le plus dur : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno migliore: %@. Il più duro: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いちばん良かった日：%@。厳しかった日：%@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 좋았던 날: %@. 가장 힘든 날: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melhor dia: %@. Mais difícil: %@."
+          }
+        }
+      }
+    },
+    "Your week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta semaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 주"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua semana"
+          }
+        }
+      }
+    },
+    "Your stocks this week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Aktien diese Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus acciones esta semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes actions cette semaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue azioni questa settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週の銘柄"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 주 종목"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas ações nesta semana"
+          }
+        }
+      }
+    },
+    "this week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diese Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esta semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cette semaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "questa settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 주"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nesta semana"
+          }
+        }
+      }
+    },
+    "Add a few stocks and the owl will recap every week for you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge ein paar Aktien hinzu und die Eule fasst dir jede Woche zusammen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade algunas acciones y el búho te resumirá cada semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute quelques actions et la chouette te résumera chaque semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi qualche azione e il gufo ti riassumerà ogni settimana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "銘柄を追加すると、フクロウが毎週まとめてくれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종목을 몇 개 추가하면 부엉이가 매주 정리해 줘요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione algumas ações e a coruja resume cada semana para você."
+          }
+        }
+      }
+    },
+    "A calm day is the best time to plan. Here's what's coming." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein ruhiger Tag ist die beste Zeit zum Planen. Das kommt als Nächstes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día tranquilo es el mejor momento para planificar. Esto es lo que viene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un jour calme est le meilleur moment pour planifier. Voici ce qui arrive."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un giorno tranquillo è il momento migliore per pianificare. Ecco cosa arriva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "落ち着いた日は計画にぴったり。これからの予定です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조용한 날이 계획하기 가장 좋아요. 다가올 일이에요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dia calmo é a melhor hora para planejar. Veja o que vem por aí."
+          }
+        }
+      }
+    },
+    "The market opens again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Börse öffnet wieder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bolsa vuelve a abrir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bourse rouvre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La borsa riapre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "市場の再開"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시장 재개"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bolsa reabre"
+          }
+        }
+      }
+    },
+    "Your alerts are ready. Dippy checks the first prices for you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Alarme sind bereit. Dippy prüft die ersten Kurse für dich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus alertas están listas. Dippy revisa los primeros precios por ti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes alertes sont prêtes. Dippy vérifie les premiers cours pour toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi avvisi sono pronti. Dippy controlla i primi prezzi per te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知の準備はできています。最初の価格はDippyが確認します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림이 준비됐어요. 첫 가격은 Dippy가 확인해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus alertas estão prontos. O Dippy confere os primeiros preços para você."
+          }
+        }
+      }
+    },
+    "Dividends coming" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommende Dividenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividendos próximos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividendes à venir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividendi in arrivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後の配当"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다가오는 배당"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividendos a caminho"
+          }
+        }
+      }
+    },
+    "None of your stocks pays a dividend in the next week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine deiner Aktien zahlt in der nächsten Woche eine Dividende."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna de tus acciones paga dividendo la próxima semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune de tes actions ne verse de dividende la semaine prochaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna delle tue azioni paga un dividendo la prossima settimana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来週配当を出す銘柄はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 주에 배당을 주는 종목이 없어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma das suas ações paga dividendos na próxima semana."
+          }
+        }
+      }
+    },
+    "If you'd bought the dip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hättest du im Dip gekauft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si hubieras comprado en la caída"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu avais acheté le creux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se avessi comprato il ribasso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もし押し目で買っていたら"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하락 때 샀다면"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você tivesse comprado na queda"
+          }
+        }
+      }
+    },
+    "Buying every time, held to today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Mal gekauft, bis heute gehalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprando cada vez, mantenido hasta hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En achetant à chaque fois, gardé jusqu'à aujourd'hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprando ogni volta, tenuto fino a oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎回買って、今日まで保有した場合"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매번 사서 오늘까지 보유했다면"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprando todas as vezes, mantido até hoje"
+          }
+        }
+      }
+    },
+    "See what every dip into your zone would have earned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh, was jeder Dip in deine Zone gebracht hätte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira cuánto habría ganado cada caída a tu zona"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vois ce qu'aurait rapporté chaque creux dans ta zone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scopri quanto avrebbe reso ogni ribasso nella tua zona"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゾーンへの各押し目でいくら得られたかを見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구간에 들어온 하락마다 얼마를 벌었을지 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja quanto cada queda até sua zona teria rendido"
+          }
+        }
+      }
+    },
+    "Past prices, not a promise. Dips can keep falling." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergangene Kurse, kein Versprechen. Dips können weiter fallen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precios pasados, no una promesa. Las caídas pueden seguir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des cours passés, pas une promesse. Un creux peut continuer de baisser."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prezzi passati, non una promessa. I ribassi possono continuare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去の価格であり、約束ではありません。下落が続くこともあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "과거 가격일 뿐 약속이 아니에요. 하락은 더 이어질 수 있어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preços passados, não uma promessa. Quedas podem continuar."
+          }
+        }
+      }
+    },
+    "In the past year %@ never came down to your zone. Its lowest close stayed %@ above it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im letzten Jahr kam %@ nie in deine Zone. Der tiefste Schlusskurs lag %@ darüber."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el último año %@ nunca bajó a tu zona. Su cierre más bajo quedó un %@ por encima."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l'année écoulée, %@ n'est jamais descendu dans ta zone. Sa clôture la plus basse est restée %@ au-dessus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nell'ultimo anno %@ non è mai sceso nella tua zona. La chiusura più bassa è rimasta %@ sopra."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この1年、%@はゾーンまで下がりませんでした。最安終値もゾーンより%@上でした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 1년 동안 %@은(는) 구간까지 내려오지 않았어요. 최저 종가도 %@ 위였어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No último ano, %@ nunca desceu até sua zona. O menor fechamento ficou %@ acima."
+          }
+        }
+      }
+    },
+    "In the past year %@ came down into your buy zone once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im letzten Jahr kam %@ einmal in deine Kaufzone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el último año %@ bajó a tu zona de compra una vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l'année écoulée, %@ est descendu une fois dans ta zone d'achat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nell'ultimo anno %@ è sceso una volta nella tua zona di acquisto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この1年で、%@は1回買いゾーンまで下がりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 1년 동안 %@은(는) 매수 구간에 한 번 내려왔어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No último ano, %@ desceu até sua zona de compra uma vez."
+          }
+        }
+      }
+    },
+    "In the past year %@ came down into your buy zone %lld times." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im letzten Jahr kam %@ %lld-mal in deine Kaufzone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el último año %@ bajó a tu zona de compra %lld veces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l'année écoulée, %@ est descendu %lld fois dans ta zone d'achat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nell'ultimo anno %@ è sceso %lld volte nella tua zona di acquisto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この1年で、%@は%lld回買いゾーンまで下がりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 1년 동안 %@은(는) 매수 구간에 %lld번 내려왔어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No último ano, %@ desceu até sua zona de compra %lld vezes."
+          }
+        }
+      }
+    },
+    "The past year of %@ prices with your buy zone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kurse von %@ im letzten Jahr mit deiner Kaufzone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El último año de precios de %@ con tu zona de compra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'année écoulée des cours de %@ avec ta zone d'achat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ultimo anno di prezzi di %@ con la tua zona di acquisto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の過去1年の価格と買いゾーン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 지난 1년 가격과 매수 구간"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O último ano de preços de %@ com sua zona de compra"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

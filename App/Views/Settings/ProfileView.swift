@@ -195,7 +195,7 @@ struct ProfileView: View {
         if subscription.isPro { showsManage = true } else { showsPaywall = true }
       } label: {
         row(subscription.isPro ? "Owlfolio Pro" : "Upgrade to Owlfolio Pro",
-            detail: subscription.isPro ? "Manage your subscription" : "Every alert, your odds, and the full flock",
+            detail: subscription.isPro ? "Manage your subscription" : "Unlimited alerts, your odds, and the full flock",
             systemImage: "crown.fill", tint: Palette.amber)
           .padding(16)
       }
