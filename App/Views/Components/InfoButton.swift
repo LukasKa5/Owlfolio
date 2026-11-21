@@ -26,7 +26,7 @@ struct InfoButton: View {
       HelpSheet(topic: topic)
         .dipwiseMacSheet(width: 480, height: 600)
         .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        .dipwiseGrabber()
     }
   }
 }

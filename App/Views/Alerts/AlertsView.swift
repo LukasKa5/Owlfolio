@@ -434,7 +434,7 @@ private struct FreePlanUsage: View {
       Button(action: upgrade) {
         HStack {
           ProBadge()
-          Text("Unlimited alerts, 28 smart alert types & odds")
+          Text("Unlimited alerts and your odds for each")
             .font(.subheadline.weight(.semibold))
           Spacer()
           Image(systemName: "chevron.forward")

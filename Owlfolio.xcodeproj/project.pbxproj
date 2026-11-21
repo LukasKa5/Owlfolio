@@ -87,6 +87,10 @@
 		57FDE27489E1FDB28392B03B /* WidgetComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A444F6CA6A427A07ED1EAC3E /* WidgetComponents.swift */; };
 		580CB4FB57B4C781A29204F1 /* MarketData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887D738B7BC431D4EEEFCFAE /* MarketData.swift */; };
 		58D899BD7C6DB4222DF125E0 /* AlertGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AADED9E729B7C23083308FB /* AlertGuide.swift */; };
+		5959741130B1A94400F9DCB1 /* ZoneReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5948EBE430B1A944006405A7 /* ZoneReplay.swift */; };
+		596CA32730B1A8B7005AE988 /* MacTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5959A76030B1A8B6002D55BE /* MacTypography.swift */; };
+		5980C98330B1A94500EFFB56 /* ZoneReplayCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 596C804930B1A9450054F5AF /* ZoneReplayCard.swift */; };
+		59A0BF8130B1A7AF00AF0F01 /* WeekRecap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 599FD33830B1A7AE009EB378 /* WeekRecap.swift */; };
 		59F42029A42563608DEC8BAD /* AlertGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AADED9E729B7C23083308FB /* AlertGuide.swift */; };
 		5A80CAABF3EC460CDF467E70 /* ZoneActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952BE164DBFE596DF0D38579 /* ZoneActivity.swift */; };
 		5AB8662CE9933075CB18B0BE /* OddsForecastCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7CAE0AE1AE9A891A7BBCFCA /* OddsForecastCard.swift */; };
@@ -149,7 +153,6 @@
 		7F544086AC80F9114F6B2D99 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F3148248B9E2DD898F609CE /* WidgetIntents.swift */; };
 		80671F6F8EB7FE767FE55588 /* FlockInvestorComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0577418EC5877A9B368EE5FF /* FlockInvestorComponents.swift */; };
 		81BD864EE65086B5EA8E4381 /* StatTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C79CE5D753862305E1CD9B9 /* StatTile.swift */; };
-		E6303BF44E594D16B00A3DCE /* TileGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1962A548E534E76B648B9DC /* TileGrid.swift */; };
 		832448767FBF3C3D299B10C0 /* AddStockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A61F7F307298914C31D1EE /* AddStockView.swift */; };
 		83817284F13165211C747D55 /* Quote.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC760972283DC68202FB9057 /* Quote.swift */; };
 		83F00A907CD0E6BEAAE30BC7 /* AskDippyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5CAA0DE2E66C2322C25437 /* AskDippyView.swift */; };
@@ -272,6 +275,7 @@
 		E4A40CFFC764AAD34B6114E3 /* AppFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F7B8112B37204D936C3348 /* AppFlowUITests.swift */; };
 		E5255B91A2C785F49B2D5956 /* AlertActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 031047464C44165655952FC1 /* AlertActions.swift */; };
 		E54198BF7536BD94FF0068C1 /* OwlMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348006B331D348954FDA3EFA /* OwlMark.swift */; };
+		E6303BF44E594D16B00A3DCE /* TileGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1962A548E534E76B648B9DC /* TileGrid.swift */; };
 		E670FFE6DFAA2DED147BFF86 /* FlockComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BCBC1E7C98B18F7298EA0DB /* FlockComponents.swift */; };
 		E6A5B0786BD6A92F2D37C1C4 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8A440066FE0FDB2DB14C5B8 /* Brand.swift */; };
 		E6D40A2D9D1EE2AB5379859A /* Dipwise.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 2B9A44EA98C6FAE9079BD069 /* Dipwise.storekit */; };
@@ -459,6 +463,10 @@
 		5449253C62F268B51163AE2B /* AlertInsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertInsightsView.swift; sourceTree = "<group>"; };
 		55283ED13049F9FF2F755B95 /* ImportPortfolioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportPortfolioView.swift; sourceTree = "<group>"; };
 		58390029366BF8074F4F3755 /* WatchlistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistView.swift; sourceTree = "<group>"; };
+		5948EBE430B1A944006405A7 /* ZoneReplay.swift */ = {isa = PBXFileReference; name = ZoneReplay.swift; path = App/Models/ZoneReplay.swift; sourceTree = "<group>"; };
+		5959A76030B1A8B6002D55BE /* MacTypography.swift */ = {isa = PBXFileReference; name = MacTypography.swift; path = App/Theme/MacTypography.swift; sourceTree = "<group>"; };
+		596C804930B1A9450054F5AF /* ZoneReplayCard.swift */ = {isa = PBXFileReference; name = ZoneReplayCard.swift; path = App/Views/Stock/ZoneReplayCard.swift; sourceTree = "<group>"; };
+		599FD33830B1A7AE009EB378 /* WeekRecap.swift */ = {isa = PBXFileReference; name = WeekRecap.swift; path = App/Models/WeekRecap.swift; sourceTree = "<group>"; };
 		5A23FE9033D40D51F8D6E6CC /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		5A27971DCABC80B19C2F5B59 /* FlockDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlockDetailView.swift; sourceTree = "<group>"; };
 		5ABA099129C1A8FAF901185C /* IntroBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntroBackdrop.swift; sourceTree = "<group>"; };
@@ -518,7 +526,6 @@
 		992D3E4C1DE22AEC3AFF54C9 /* MacCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCommands.swift; sourceTree = "<group>"; };
 		9BFA9A6698EA8C8FB10729AF /* ReviewMoment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewMoment.swift; sourceTree = "<group>"; };
 		9C79CE5D753862305E1CD9B9 /* StatTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatTile.swift; sourceTree = "<group>"; };
-		F1962A548E534E76B648B9DC /* TileGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileGrid.swift; sourceTree = "<group>"; };
 		9DC53091E72E7C38E874B66B /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		9DD0990BBE7266BF50A837F7 /* Confetti.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Confetti.swift; sourceTree = "<group>"; };
 		9E021330B95C2AAD529D782A /* WatchTargetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTargetStore.swift; sourceTree = "<group>"; };
@@ -590,6 +597,7 @@
 		F0D48A913C087D049C8EDDD7 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		F1386AD12FFCE08968D90F2E /* FlockService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlockService.swift; sourceTree = "<group>"; };
 		F171C3AB893ABFD93D0FD007 /* Benchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Benchmark.swift; sourceTree = "<group>"; };
+		F1962A548E534E76B648B9DC /* TileGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileGrid.swift; sourceTree = "<group>"; };
 		F22AB28BFD8F587182CD5DF3 /* ProFeatureTour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProFeatureTour.swift; sourceTree = "<group>"; };
 		F459385BAC598AED5FB3A61D /* ExposureCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExposureCard.swift; sourceTree = "<group>"; };
 		F73186BBC5239F28DFCF1FFF /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
@@ -748,6 +756,8 @@
 				2099932C381177801E78F560 /* PortfolioSummary.swift */,
 				10E0D6D42E928A316935710E /* PriceAlert.swift */,
 				8E90BBDD300DF9D684F33308 /* SignalScanner.swift */,
+				599FD33830B1A7AE009EB378 /* WeekRecap.swift */,
+				5948EBE430B1A944006405A7 /* ZoneReplay.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -771,6 +781,7 @@
 				877F76A1C9C19ABD19F47EF5 /* StockDetailView.swift */,
 				63C5C51A6198E83D3987BA98 /* StockSetupView.swift */,
 				308A1D027880405183E24910 /* ZoneEditorChart.swift */,
+				596C804930B1A9450054F5AF /* ZoneReplayCard.swift */,
 			);
 			path = Stock;
 			sourceTree = "<group>";
@@ -1031,6 +1042,7 @@
 				298180250A0771203F1C4A3B /* Palette.swift */,
 				3058AC94F5B1C36D5492C1F3 /* PlatformShims.swift */,
 				D67CC55215F7C7383E9D0D3A /* PrimaryButtonStyle.swift */,
+				5959A76030B1A8B6002D55BE /* MacTypography.swift */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
@@ -1386,6 +1398,7 @@
 				832448767FBF3C3D299B10C0 /* AddStockView.swift in Sources */,
 				E5255B91A2C785F49B2D5956 /* AlertActions.swift in Sources */,
 				D91205984A19CA11D103BB70 /* AlertCard.swift in Sources */,
+				5980C98330B1A94500EFFB56 /* ZoneReplayCard.swift in Sources */,
 				AAEA1E4FE0BD191CD28315A8 /* AlertDraft.swift in Sources */,
 				A1C573AB27B1D495C5D8EBBD /* AlertEngine.swift in Sources */,
 				68959B6D838816A65EFC1B7C /* AlertGuide.swift in Sources */,
@@ -1431,6 +1444,7 @@
 				84C6899AECF5EE6B8A77ABF7 /* ETFHoldings.swift in Sources */,
 				9D22C073622B9841AB2A4DDB /* Exposure.swift in Sources */,
 				F1BCB37068054226B7DB3A85 /* ExposureCard.swift in Sources */,
+				596CA32730B1A8B7005AE988 /* MacTypography.swift in Sources */,
 				667D605B15DA085EADCE7CF2 /* FiredAlertCard.swift in Sources */,
 				25FDE674C4F42B283A11E5E3 /* FirstPositionCard.swift in Sources */,
 				DD23533040734EC642FA9785 /* FitsNumber.swift in Sources */,
@@ -1510,6 +1524,7 @@
 				D8167336D72CC0A613867DDC /* PriceAlert.swift in Sources */,
 				A8F70543D4E5C08BB4A33938 /* PriceAudioGraph.swift in Sources */,
 				5CA3D93CC0B75115BD81BC09 /* PriceFreshness.swift in Sources */,
+				59A0BF8130B1A7AF00AF0F01 /* WeekRecap.swift in Sources */,
 				1FEA7DA38F3E312FC97585A1 /* PrimaryButtonStyle.swift in Sources */,
 				001EC087F904337076F1761B /* PrivacyPolicyView.swift in Sources */,
 				C6C43945A1F3896476434FC8 /* ProAdCard.swift in Sources */,
@@ -1521,6 +1536,7 @@
 				239841AB6D5BAA37735AA9B5 /* ProfileView.swift in Sources */,
 				77ADADAE31A7D555953A7FF5 /* ProgressHubView.swift in Sources */,
 				7DC0584D3E10C5B68737AFA1 /* ProgressSnapshot.swift in Sources */,
+				5959741130B1A94400F9DCB1 /* ZoneReplay.swift in Sources */,
 				49548BDD3F34275C1C9857D7 /* ProgressStore.swift in Sources */,
 				CA04D2F88751E61B81EEF1FB /* PushAlerts.swift in Sources */,
 				196DE2BF21C9CB1D63A27ADD /* Quote.swift in Sources */,

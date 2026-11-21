@@ -69,12 +69,25 @@ struct HeroCard: View {
 
       PeriodPicker(period: $period, presets: [.day, .week, .month, .threeMonths, .year], earliest: earliest)
 
-      HStack(spacing: 10) {
-        ForEach(stats) { stat in
-          HeroStatTile(stat: stat)
+      // Three tiles side by side when their numbers fit at full size; on narrow screens, like iPhone Duo's outer
+      // display, or at large text sizes, rows instead, so no number is ever shrunk to fit.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 10) {
+          ForEach(stats) { stat in
+            HeroStatTile(stat: stat)
+          }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+          ForEach(stats) { stat in
+            HeroStatRow(stat: stat)
+            if stat.id != stats.last?.id {
+              Divider().overlay(.white.opacity(0.08)).padding(.leading, 44)
+            }
+          }
+        }
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 16))
       }
-      .fixedSize(horizontal: false, vertical: true)
       .contentShape(.rect)
       .onTapGesture { openDetails?() }
     }
@@ -162,16 +175,40 @@ struct HeroStatTile: View {
       Text(stat.value)
         .font(.title3.bold())
         .lineLimit(1)
-        .dipwiseScale(0.5)
+        .fixedSize()
         .contentTransition(.numericText())
       Text(LocalizedStringKey(stat.label))
         .font(.caption.weight(.semibold))
         .lineLimit(1)
-        .dipwiseScale(0.8)
+        .fixedSize()
     }
     .frame(maxWidth: .infinity, minHeight: 74, maxHeight: .infinity, alignment: .topLeading)
     .padding(14)
     .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 16))
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// A hero number as a row, for when three tiles side by side would have to shrink their numbers.
+struct HeroStatRow: View {
+  var stat: HeroStat
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(systemName: stat.systemImage)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(stat.tint)
+        .frame(width: 20)
+      Text(LocalizedStringKey(stat.label))
+        .font(.subheadline.weight(.semibold))
+      Spacer(minLength: 8)
+      Text(stat.value)
+        .font(.headline.monospacedDigit())
+        .multilineTextAlignment(.trailing)
+        .contentTransition(.numericText())
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 12)
     .accessibilityElement(children: .combine)
   }
 }

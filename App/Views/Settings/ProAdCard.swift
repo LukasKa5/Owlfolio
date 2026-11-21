@@ -153,7 +153,7 @@ private enum ProSlide {
     switch self {
     case .odds: "Your odds"
     case .crash: "Crash test"
-    case .alerts: "Smart alerts"
+    case .alerts: "Unlimited alerts"
     case .market: "You vs the market"
     case .income: "Dividend calendar"
     case .investors: "Top investors"
@@ -200,8 +200,8 @@ private enum ProSlide {
       }
     case .alerts:
       VStack(alignment: .leading, spacing: 10) {
-        Text("Smart alerts").font(.caption.weight(.bold)).foregroundStyle(Palette.buy)
-        Text("24 more ways for Dippy to tap you").font(.headline)
+        Text("Unlimited alerts").font(.caption.weight(.bold)).foregroundStyle(Palette.buy)
+        Text("Every stock you own, every alert you like, no limit of 10").font(.headline)
         FlowLayout(spacing: 6) {
           ForEach(Array(["RSI oversold", "Golden cross", "Trailing stop", "MACD turns up", "New 52-week low", "Volume spike", "Top investor buys"].enumerated()), id: \.offset) { index, title in
             Text(LocalizedStringKey(title))

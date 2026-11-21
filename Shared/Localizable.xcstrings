@@ -8226,48 +8226,48 @@
         }
       }
     },
-    "A good part of your return comes as income. Brokers see a long-term, low-turnover investor." : {
+    "A good part of your return comes as income. Dippy sees a long-term, low-turnover investor." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein guter Teil deiner Rendite kommt als Einkommen. Broker sehen einen langfristigen Anleger mit wenig Umschlag."
+            "value" : "Ein guter Teil deiner Rendite kommt als Einkommen. Dippy sieht einen langfristigen Anleger mit wenig Umschlag."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buena parte de tu rentabilidad llega como ingresos. Los brókers ven un inversor a largo plazo que opera poco."
+            "value" : "Buena parte de tu rentabilidad llega como ingresos. Dippy ve un inversor a largo plazo que opera poco."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une bonne part de ton rendement vient des revenus. Les courtiers voient un investisseur long terme qui bouge peu."
+            "value" : "Une bonne part de ton rendement vient des revenus. Dippy voit un investisseur long terme qui bouge peu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buona parte del rendimento arriva come reddito. I broker vedono un investitore di lungo periodo che opera poco."
+            "value" : "Buona parte del rendimento arriva come reddito. Dippy vede un investitore di lungo periodo che opera poco."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リターンの多くがインカムです。証券会社は売買の少ない長期投資家とみなします。"
+            "value" : "リターンの多くがインカムです。Dippyは売買の少ない長期投資家とみなします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "수익의 상당 부분이 배당 수입이에요. 증권사는 매매가 적은 장기 투자자로 봐요."
+            "value" : "수익의 상당 부분이 배당 수입이에요. Dippy는 매매가 적은 장기 투자자로 봐요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boa parte do seu retorno vem como renda. Corretoras veem um investidor de longo prazo que negocia pouco."
+            "value" : "Boa parte do seu retorno vem como renda. Dippy vê um investidor de longo prazo que negocia pouco."
           }
         }
       }
@@ -17566,48 +17566,48 @@
         }
       }
     },
-    "Broad funds make up much of what you own. Brokers see a disciplined, low-risk investor." : {
+    "Broad funds make up much of what you own. Dippy sees a disciplined, low-risk investor." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breite Fonds machen viel deines Besitzes aus. Broker sehen einen disziplinierten Anleger mit geringem Risiko."
+            "value" : "Breite Fonds machen viel deines Besitzes aus. Dippy sieht einen disziplinierten Anleger mit geringem Risiko."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los fondos amplios son buena parte de lo que tienes. Los brókers ven un inversor disciplinado y de bajo riesgo."
+            "value" : "Los fondos amplios son buena parte de lo que tienes. Dippy ve un inversor disciplinado y de bajo riesgo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fonds larges forment une grande part de ce que tu possèdes. Les courtiers voient un investisseur discipliné et peu risqué."
+            "value" : "Les fonds larges forment une grande part de ce que tu possèdes. Dippy voit un investisseur discipliné et peu risqué."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I fondi ampi sono gran parte di ciò che possiedi. I broker vedono un investitore disciplinato e a basso rischio."
+            "value" : "I fondi ampi sono gran parte di ciò che possiedi. Dippy vede un investitore disciplinato e a basso rischio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保有の多くが幅広いファンドです。証券会社は規律ある低リスク投資家とみなします。"
+            "value" : "保有の多くが幅広いファンドです。Dippyは規律ある低リスク投資家とみなします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보유 자산의 상당 부분이 광범위한 펀드예요. 증권사는 규율 있는 저위험 투자자로 봐요."
+            "value" : "보유 자산의 상당 부분이 광범위한 펀드예요. Dippy는 규율 있는 저위험 투자자로 봐요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fundos amplos são boa parte do que você tem. Corretoras veem um investidor disciplinado e de baixo risco."
+            "value" : "Fundos amplos são boa parte do que você tem. Dippy vê um investidor disciplinado e de baixo risco."
           }
         }
       }
@@ -66723,48 +66723,48 @@
         }
       }
     },
-    "See everything a broker learns about you with Pro" : {
+    "See everything Dippy notices about you with Pro" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sieh mit Pro alles, was ein Broker über dich erfährt"
+            "value" : "Sieh mit Pro alles, was Dippy über dich bemerkt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ve con Pro todo lo que un bróker sabe de ti"
+            "value" : "Ve con Pro todo lo que Dippy nota de ti"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vois avec Pro tout ce qu'un courtier apprend sur toi"
+            "value" : "Vois avec Pro tout ce que Dippy remarque sur toi"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vedi con Pro tutto ciò che un broker sa di te"
+            "value" : "Vedi con Pro tutto ciò che Dippy nota di te"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proで証券会社が知るすべてを見る"
+            "value" : "ProでDippyが気づいたすべてを見る"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro로 증권사가 아는 모든 것 보기"
+            "value" : "Pro로 Dippy가 알아챈 모든 것 보기"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veja com o Pro tudo o que a corretora sabe sobre você"
+            "value" : "Veja com o Pro tudo o que o Dippy percebe sobre você"
           }
         }
       }
@@ -88530,48 +88530,48 @@
         }
       }
     },
-    "What a Broker Sees" : {
+    "What Dippy Sees" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was ein Broker sieht"
+            "value" : "Was Dippy sieht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que ve un bróker"
+            "value" : "Lo que ve Dippy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que voit un courtier"
+            "value" : "Ce que voit Dippy"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa vede un broker"
+            "value" : "Cosa vede Dippy"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "証券会社に見えていること"
+            "value" : "Dippyに見えていること"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "증권사가 보는 것"
+            "value" : "Dippy가 보는 것"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que uma corretora vê"
+            "value" : "O que o Dippy vê"
           }
         }
       }
@@ -93217,94 +93217,94 @@
         }
       }
     },
-    "You hold fast-moving stocks. Brokers see a high-risk, high-reward profile." : {
+    "You hold fast-moving stocks. Dippy sees a high-risk, high-reward profile." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hältst schnelle Aktien. Broker sehen ein Profil mit hohem Risiko und hoher Chance."
+            "value" : "Du hältst schnelle Aktien. Dippy sieht ein Profil mit hohem Risiko und hoher Chance."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes acciones muy movidas. Los brókers ven un perfil de alto riesgo y alta recompensa."
+            "value" : "Tienes acciones muy movidas. Dippy ve un perfil de alto riesgo y alta recompensa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu détiens des actions qui bougent vite. Les courtiers voient un profil à haut risque et haut rendement."
+            "value" : "Tu détiens des actions qui bougent vite. Dippy voit un profil à haut risque et haut rendement."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possiedi azioni molto mobili. I broker vedono un profilo ad alto rischio e alto rendimento."
+            "value" : "Possiedi azioni molto mobili. Dippy vede un profilo ad alto rischio e alto rendimento."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "値動きの速い銘柄を保有しています。証券会社はハイリスク・ハイリターンとみなします。"
+            "value" : "値動きの速い銘柄を保有しています。Dippyはハイリスク・ハイリターンとみなします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "빠르게 움직이는 종목을 보유해요. 증권사는 고위험·고수익 프로필로 봐요."
+            "value" : "빠르게 움직이는 종목을 보유해요. Dippy는 고위험·고수익 프로필로 봐요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você tem ações que se mexem rápido. Corretoras veem um perfil de alto risco e alto retorno."
+            "value" : "Você tem ações que se mexem rápido. Dippy vê um perfil de alto risco e alto retorno."
           }
         }
       }
     },
-    "You plan to buy below today's price and wait for it. Brokers see you as calm and price-aware." : {
+    "You plan to buy below today's price and wait for it. Dippy sees you as calm and price-aware." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du planst, unter dem heutigen Kurs zu kaufen, und wartest darauf. Broker sehen dich als ruhig und preisbewusst."
+            "value" : "Du planst, unter dem heutigen Kurs zu kaufen, und wartest darauf. Dippy sieht dich als ruhig und preisbewusst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planeas comprar por debajo del precio actual y esperas. Los brókers te ven tranquilo y atento al precio."
+            "value" : "Planeas comprar por debajo del precio actual y esperas. Dippy te ve tranquilo y atento al precio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu prévois d'acheter sous le cours actuel et tu attends. Les courtiers te voient calme et attentif aux prix."
+            "value" : "Tu prévois d'acheter sous le cours actuel et tu attends. Dippy te voit calme et attentif aux prix."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pianifichi di comprare sotto il prezzo di oggi e aspetti. I broker ti vedono calmo e attento al prezzo."
+            "value" : "Pianifichi di comprare sotto il prezzo di oggi e aspetti. Dippy ti vede calmo e attento al prezzo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日より安い価格での購入を計画し、待っています。証券会社は冷静で価格に敏感な投資家とみなします。"
+            "value" : "今日より安い価格での購入を計画し、待っています。Dippyは冷静で価格に敏感な投資家とみなします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘보다 낮은 가격에 사려고 기다려요. 증권사는 차분하고 가격에 민감한 투자자로 봐요."
+            "value" : "오늘보다 낮은 가격에 사려고 기다려요. Dippy는 차분하고 가격에 민감한 투자자로 봐요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você planeja comprar abaixo do preço de hoje e espera. Corretoras veem você como calmo e atento ao preço."
+            "value" : "Você planeja comprar abaixo do preço de hoje e espera. Dippy vê você como calmo e atento ao preço."
           }
         }
       }
@@ -95630,48 +95630,48 @@
         }
       }
     },
-    "Your money is spread out and your risk is moderate. Brokers see a balanced, long-term investor." : {
+    "Your money is spread out and your risk is moderate. Dippy sees a balanced, long-term investor." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Geld ist gestreut, dein Risiko moderat. Broker sehen einen ausgewogenen, langfristigen Anleger."
+            "value" : "Dein Geld ist gestreut, dein Risiko moderat. Dippy sieht einen ausgewogenen, langfristigen Anleger."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu dinero está repartido y tu riesgo es moderado. Los brókers ven un inversor equilibrado a largo plazo."
+            "value" : "Tu dinero está repartido y tu riesgo es moderado. Dippy ve un inversor equilibrado a largo plazo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton argent est réparti et ton risque modéré. Les courtiers voient un investisseur équilibré de long terme."
+            "value" : "Ton argent est réparti et ton risque modéré. Dippy voit un investisseur équilibré de long terme."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il denaro è distribuito e il rischio è moderato. I broker vedono un investitore bilanciato di lungo periodo."
+            "value" : "Il denaro è distribuito e il rischio è moderato. Dippy vede un investitore bilanciato di lungo periodo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資金は分散され、リスクは中程度です。証券会社はバランスの取れた長期投資家とみなします。"
+            "value" : "資金は分散され、リスクは中程度です。Dippyはバランスの取れた長期投資家とみなします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자산이 분산되어 있고 위험은 보통이에요. 증권사는 균형 잡힌 장기 투자자로 봐요."
+            "value" : "자산이 분산되어 있고 위험은 보통이에요. Dippy는 균형 잡힌 장기 투자자로 봐요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu dinheiro está distribuído e o risco é moderado. Corretoras veem um investidor equilibrado de longo prazo."
+            "value" : "Seu dinheiro está distribuído e o risco é moderado. Dippy vê um investidor equilibrado de longo prazo."
           }
         }
       }

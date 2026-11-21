@@ -20,12 +20,12 @@ struct InvestorProfile {
 
     var detail: String {
       switch self {
-      case .dipHunter: String(localized: "You plan to buy below today's price and wait for it. Brokers see you as calm and price-aware.")
-      case .dividendBuilder: String(localized: "A good part of your return comes as income. Brokers see a long-term, low-turnover investor.")
+      case .dipHunter: String(localized: "You plan to buy below today's price and wait for it. Dippy sees you as calm and price-aware.")
+      case .dividendBuilder: String(localized: "A good part of your return comes as income. Dippy sees a long-term, low-turnover investor.")
       case .concentrated: String(localized: "A few positions carry most of your portfolio. Brokers flag this as higher risk: one stock can move everything.")
-      case .steadyIndexer: String(localized: "Broad funds make up much of what you own. Brokers see a disciplined, low-risk investor.")
-      case .growthChaser: String(localized: "You hold fast-moving stocks. Brokers see a high-risk, high-reward profile.")
-      case .balanced: String(localized: "Your money is spread out and your risk is moderate. Brokers see a balanced, long-term investor.")
+      case .steadyIndexer: String(localized: "Broad funds make up much of what you own. Dippy sees a disciplined, low-risk investor.")
+      case .growthChaser: String(localized: "You hold fast-moving stocks. Dippy sees a high-risk, high-reward profile.")
+      case .balanced: String(localized: "Your money is spread out and your risk is moderate. Dippy sees a balanced, long-term investor.")
       }
     }
 

@@ -117,6 +117,9 @@ struct StockDetailView: View {
                   .id("odds")
                 followButton(holding: holding, quote: quote)
               }
+              if let zone = holding.buyZone, let replay = ZoneReplay(symbol: symbol, quote: quote, rule: zone.rule) {
+                ZoneReplayCard(replay: replay, quote: quote, isPro: subscription.isPro)
+              }
             }
           } trailing: {
             if let quote { keyStats(quote) }

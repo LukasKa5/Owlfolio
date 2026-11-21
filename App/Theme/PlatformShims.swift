@@ -39,10 +39,14 @@ extension View {
     sheet(item: item, onDismiss: onDismiss) { content($0).modifier(SheetSurface()) }
   }
 
-  /// Text that shrinks to fit on iPhone and iPad. The Mac has the room, and it shrinks such text even when it fits.
+  /// Text that shrinks to fit. The Mac shrinks such text even when it fits, so there it's shown full size whenever
+  /// it fits and only shrinks when it really doesn't.
   @ViewBuilder func dipwiseScale(_ factor: CGFloat) -> some View {
     #if os(macOS)
-    self
+    ViewThatFits(in: .horizontal) {
+      self
+      minimumScaleFactor(factor)
+    }
     #else
     minimumScaleFactor(factor)
     #endif
@@ -252,6 +256,16 @@ extension View {
     #endif
   }
 
+  /// A sheet's grabber in the app's own drawing, instead of the system's. On navy the system grabber starts out black
+  /// and only turns light once the sheet has settled; this one has its final color from the first frame.
+  @ViewBuilder func dipwiseGrabber() -> some View {
+    #if os(iOS)
+    modifier(SheetGrabber())
+    #else
+    self
+    #endif
+  }
+
   /// Sheets that are always navy, like the Pro demos and the paywall. On the Mac their window bars match too.
   @ViewBuilder func dipwiseNavySheet(_ isNavy: Bool = true) -> some View {
     #if os(iOS)
@@ -260,19 +274,12 @@ extension View {
     // own white one.
     if isNavy {
       self
+        // Inside the dark environment, so the grabber is drawn light from the start.
+        .modifier(SheetGrabber())
         .environment(\.colorScheme, .dark)
         // Navy all the way to the top edge, behind the handle and the title bar too, never the sheet's own black.
         .presentationBackground(Brand.nightMiddle)
         .toolbarBackground(Brand.nightMiddle, for: .navigationBar)
-        .presentationDragIndicator(.hidden)
-        .overlay(alignment: .top) {
-          Capsule()
-            .fill(.white.opacity(0.45))
-            .frame(width: 36, height: 5)
-            .padding(.top, 5)
-            .accessibilityHidden(true)
-            .allowsHitTesting(false)
-        }
     } else {
       self
     }
@@ -291,6 +298,26 @@ extension View {
     #endif
   }
 }
+
+#if os(iOS)
+/// The app's own grabber: light on navy and dark sheets, dark on light ones, never the system's color change.
+private struct SheetGrabber: ViewModifier {
+  @Environment(\.colorScheme) private var colorScheme
+
+  func body(content: Content) -> some View {
+    content
+      .presentationDragIndicator(.hidden)
+      .overlay(alignment: .top) {
+        Capsule()
+          .fill(colorScheme == .dark ? Color.white.opacity(0.45) : Color.black.opacity(0.22))
+          .frame(width: 36, height: 5)
+          .padding(.top, 5)
+          .accessibilityHidden(true)
+          .allowsHitTesting(false)
+      }
+  }
+}
+#endif
 
 #if os(macOS)
 private struct HoverLift: ViewModifier {

@@ -80,7 +80,7 @@ struct PlanBuilderForm: View {
 
   private var needsPro: Bool {
     guard !subscription.isPro else { return false }
-    return draft.smart.contains(where: \.requiresPro) || AlertLimits.activeAlertCount(in: modelContext) + newAlertCount > FreeTier.maxActiveAlerts
+    return AlertLimits.activeAlertCount(in: modelContext) + newAlertCount > FreeTier.maxActiveAlerts
   }
 
   var body: some View {
@@ -166,6 +166,37 @@ struct PlanBuilderForm: View {
             .padding(3)
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
+          }
+        }
+
+        // Every kind of alert is free; only the number of active alerts is limited. Over it, say so plainly here,
+        // with the way out, instead of a Save button that suddenly reads Unlock.
+        if needsPro {
+          let total = AlertLimits.activeAlertCount(in: modelContext) + newAlertCount
+          Section {
+            HStack(alignment: .top, spacing: 12) {
+              Image(systemName: "bell.badge.fill")
+                .font(.headline)
+                .foregroundStyle(Palette.amberText)
+                .frame(width: 36, height: 36)
+                .background(Palette.amber.opacity(0.18), in: .circle)
+                .accessibilityHidden(true)
+              VStack(alignment: .leading, spacing: 6) {
+                Text("This plan makes \(total) alerts. The free plan watches \(FreeTier.maxActiveAlerts) at a time.")
+                  .font(.subheadline.weight(.semibold))
+                  .fixedSize(horizontal: false, vertical: true)
+                Text("Turn a few off, or let Dippy watch everything with Pro.")
+                  .font(.footnote)
+                  .foregroundStyle(Palette.secondaryText)
+                  .fixedSize(horizontal: false, vertical: true)
+                Button("Unlimited Alerts with Pro") { showsPaywall = true }
+                  .font(.subheadline.weight(.semibold))
+                  .buttonStyle(.borderless)
+                  .padding(.top, 2)
+              }
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .contain)
           }
         }
 
@@ -515,9 +546,6 @@ struct SmartChips: View {
         HStack(spacing: 6) {
           Image(systemName: kind.systemImage)
           Text(kind.title)
-          if kind.requiresPro && !isPro {
-            Image(systemName: "lock.fill").font(.caption2)
-          }
         }
         .font(.subheadline.weight(.semibold))
         .padding(.horizontal, 12)

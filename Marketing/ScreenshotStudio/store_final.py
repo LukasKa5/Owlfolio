@@ -261,7 +261,14 @@ def forest_eyes(canvas, i, avoid, region=(H - 1150, H - 140), count=3, seed=3, k
                     break
             if not ok:
                 break
-        if not ok or any(abs(lx - sx) < 260 and abs(y - sy) < 200 for sx, sy in spots):
+        if not ok:
+            continue
+        # Inside one tree's body: a little way out on both sides the row opens onto the sky (not a fir behind),
+        # so eyes never sit in the dark band where the trunks merge.
+        light = lambda x: sum(canvas.getpixel((round(W * i + x), round(y)))[:3]) > 300 if 0 <= x < W else False
+        if not all(any(light(lx + side * d) for d in range(round(size * 4.5), round(size * 16), 4)) for side in (-1, 1)):
+            continue
+        if any(abs(lx - sx) < 260 and abs(y - sy) < 200 for sx, sy in spots):
             continue
         spots.append((lx, y))
         C.glowing_eyes(canvas, W * i + lx, y, size, look=rng.uniform(-0.6, 0.6))

@@ -33,8 +33,8 @@ enum DippyFAQ {
     Activities (Follow on Lock Screen on a stock), Apple Watch app and complications, the Mac menu bar, Siri \
     ("How's my portfolio in Owlfolio?"), iPhone Duo Desk Mode (stand it like a tent, landscape).
     Data: US stocks and ETFs update every 15 minutes while the market is open; other exchanges show their latest \
-    close and their alerts are checked at the close. Free: 10 alerts and 4 smart alerts. Pro: unlimited alerts, \
-    all 28 smart alerts, full odds, risk, market comparison, income planner, the full Flock, Pro widgets, on every \
+    close and their alerts are checked at the close. Free: up to 10 active alerts of any kind, all 28 smart alerts included. Pro: unlimited alerts, \
+    full odds, risk, market comparison, income planner, the full Flock, Pro widgets, on every \
     device with the same Apple Account. Sync: through the user's own iCloud once signed in.
     Fixes: no alerts → Settings, Alerts, turn notifications on, and check Focus. Prices not loading → pull down on \
     Home to refresh, check the connection. Pro missing → Your Profile, Restore Purchases, same Apple Account. Not \
@@ -73,7 +73,7 @@ enum DippyFAQ {
     (["share", "sharing", "stop sharing"], String(localized: "You can turn sharing with the Flock on or off in Settings, The Flock. Turning it off removes what you shared."), .settingsFlock),
     (["vote", "voting", "brief", "daily brief", "streak", "check-in"], String(localized: "The daily brief takes a minute: how your stocks moved, a quick vote on where they're heading, and the flock's mood. Doing it each day builds your streak and earns outfits for me."), .dailyBrief),
     (["outfit", "hat", "flag", "achievement", "level", "xp"], String(localized: "Achievements unlock outfits for me, and I wear them everywhere, even on your widgets. Find them in Your Progress, from the streak button on Home."), .progress),
-    (["pro", "premium", "what does pro", "worth"], String(localized: "Pro adds unlimited alerts, every smart alert, full odds, your portfolio's risk, comparison with any index, the income planner, the full Flock, and Pro widgets. It works on every device with your Apple Account."), .pro),
+    (["pro", "premium", "what does pro", "worth"], String(localized: "Every kind of alert is free, up to 10 at a time. Pro adds unlimited alerts, full odds, your portfolio's risk, comparison with any index, the income planner, the full Flock, and Pro widgets. It works on every device with your Apple Account."), .pro),
     (["price", "cost", "how much", "trial", "free trial"], String(localized: "The yearly plan starts with a 7-day free trial. You can also pay monthly, or once for life. You'll see the price in your currency on the Pro screen."), .pro),
     (["cancel", "unsubscribe", "stop subscription", "refund"], String(localized: "Subscriptions are handled by Apple. Open Your Profile, then Manage Subscription, or your Apple Account settings. For refunds, Apple decides at reportaproblem.apple.com."), .settingsProfile),
     (["restore", "lost pro", "new phone", "pro gone"], String(localized: "Pro belongs to your Apple Account. Open Your Profile and tap Restore Purchases, and it comes back on any device with the same Apple Account."), .settingsProfile),

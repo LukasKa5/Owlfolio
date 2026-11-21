@@ -35,7 +35,7 @@ struct AchievementsSection: View {
       AchievementDetail(achievement: item, equipped: $equipped, onWear: wear)
         .dipwiseMacSheet(width: 460, height: 620)
         .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        .dipwiseGrabber()
     }
   }
 

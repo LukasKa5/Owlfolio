@@ -19,6 +19,7 @@ import compose_mac as M
 import concepts as K
 import editorial as E
 import playful as P
+import store_a as A
 
 
 class Set:
@@ -58,22 +59,31 @@ class Set:
         P.speech(self.canvas, text, round(x), round(y), (round(tip[0]), round(tip[1])), max_width=round(440 * self.u),
                  size=round(60 * self.u))
 
-    def eyes(self, i, avoid, count=7):
-        """The flock's eyes, only where the trees are solid all around them, clear of the device in the middle."""
-        alpha = self.land.getchannel("A")
+    def eyes(self, i, avoid, count=7, snug=1.0):
+        """The flock's eyes, only inside the trees (`snug` below 1 for narrower firs, like the Mac's): every point around them must be the front firs' darkest color on
+        the image itself (so a lighter fir behind, showing in a gap, fails), and a little way out on both sides the
+        row must open onto the sky, so they sit in one tree's body, never in the dark band where the trunks merge."""
         rng = random.Random(3 + i)
         spots = []
         top = self.H - self.forest_height
-        for _ in range(6000):
-            lx, y = rng.uniform(40, self.W - 40), rng.uniform(top + self.forest_height * 0.3, self.H - 60)
-            size = rng.choice([16, 18, 20, 22, 26]) * self.u
-            ax, ay = round(self.W * i + lx), round(y - top)
-            if not all(alpha.getpixel((min(alpha.width - 1, max(0, round(ax + dx))), min(alpha.height - 1, max(0, round(ay + dy))))) > 250
-                       for dx in (-size * 3, 0, size * 3) for dy in (-size * 2, 0, size * 2)):
-                continue
+        dark = lambda x, y: sum(self.canvas.getpixel((round(x), min(self.H - 1, max(0, round(y)))))[:3]) < 110
+        for _ in range(20000):
+            lx = rng.uniform(60, self.W - 60)
+            y = rng.uniform(top + self.forest_height * 0.18, top + self.forest_height * 0.72)
+            size = rng.choice([16, 18, 20, 22, 24]) * self.u
             if avoid[0] < lx < avoid[2] and avoid[1] < y < avoid[3]:
                 continue
-            if any(abs(lx - sx) < 170 * self.u and abs(y - sy) < 140 * self.u for sx, sy, _ in spots):
+            gx = self.W * i + lx
+            if not all(dark(gx + dx, y + dy) for dx in [k * size * 0.5 * snug for k in range(-8, 9)]
+                       for dy in [k * size * 0.5 * snug for k in range(-5, 6)]):
+                continue
+            reach = size * 16
+            sky = lambda x: sum(self.canvas.getpixel((round(x), round(y)))[:3]) > 300
+            edges = [next((d for d in range(round(size * 4.5 * snug), round(reach), 4) if sky(gx + side * d)), None)
+                     for side in (-1, 1)]
+            if None in edges:
+                continue
+            if any(abs(lx - sx) < 200 * self.u and abs(y - sy) < 160 * self.u for sx, sy, _ in spots):
                 continue
             spots.append((lx, y, size))
             if len(spots) == count:
@@ -180,71 +190,74 @@ def mac_window(raw_dir, name, width, lift=None, scale=1.14, radius=46):
 
 
 def mac(raw_dir):
+    """The Mac set, built like the iPhone set so the two read as one: the same order, windows turned a little like the
+    phones, Dippy sitting on each window's corner, the same mint pills, and the same sky story. The sun and then the
+    moon step from left to right image by image, low on the left, up, across, and down, never jumping back."""
     raw = Path(raw_dir)
-    s = Set(raw_dir, (2880, 1800), 7, 760, sky_top=0.4, moments=[
-            (0.38, "sun", 0.15), (0.05, "sun", 0.5), (0.2, "sun", 0.85), (0.58, "moon", 0.12), (0.8, "moon", 0.37), (1.0, "moon", 0.62), (1.0, "moon", 0.87)])
+    # Placed in the Mac's own pixels; the sky story measures in a 1320-wide image's points.
+    k = 1320 / 2880
+    sky = [(0.38, "sun", 330, 1070), (0.08, "sun", 420, 640), (0.0, "sun", 2470, 600), (0.26, "sun", 2580, 1050),
+           (0.58, "moon", 320, 1060, "sun", 2740, 1320), (0.85, "moon", 330, 420), (1.0, "moon", 2480, 700)]
+    sky = [tuple(v * k if isinstance(v, (int, float)) and n > 0 else v for n, v in enumerate(m)) for m in sky]
+    s = Set(raw_dir, (2880, 1800), 7, 760, sky_top=0.4, moments=sky)
     W, H = s.W, s.H
-    TOP = 480
+    TOP = 520
+    PILL = 64
 
-    def page(i, text, name, lift, width=1820, pose=None, along=0.9, dx=0):
+    def pill(i, text, cx, cy, angle):
+        A.pill(s.canvas, text, s.gx(i, cx), cy, PILL, angle=angle)
+
+    def page(i, text, name, angle, pose, along, width=1540, dx=0, pill_text=None):
+        """A headline, the window turned by `angle` with Dippy on its top edge, and its point in a pill on its lower edge."""
         s.headline(i, text, 110, 128)
-        layer, pad, size, corner = mac_window(raw, name, width, lift)
+        layer, pad, size, _ = mac_window(raw, name, width)
         center = (s.gx(i, W / 2 + dx), TOP + size[1] / 2)
-        s.put(layer, *center)
-        if pose:
-            s.perch(pose, center, size, 0, along, 180)
-        return center, size, pad, corner
+        s.put(K.rotated(layer, angle), *center)
+        s.perch(pose, center, size, angle, along, 190)
+        if pill_text:
+            pill(i, pill_text, W / 2 + dx + (size[0] * 0.26 if angle < 0 else -size[0] * 0.26), TOP + size[1] - 10, -angle / 1.5)
+        return center, size
 
-    # 1 · Hi, I'm Dippy: always on your Mac's screen; the menu bar's panel open, Dippy waving on the window.
-    ox = s.gx(0, 0)
-    layer, pad, size, _ = mac_window(raw, "home", 1760, (328, 148, 1279, 1240), scale=1.1)
-    center = (s.gx(0, 1000), 560 + size[1] / 2)
-    s.put(layer, *center)
-    s.perch("wave", center, size, 0, 0.86, 210)
-    d = ImageDraw.Draw(s.canvas)
-    head = C.font(C.ROUNDED, 132, "Bold")
-    d.text((ox + 140, 130), "Track your", font=head, fill=P.WHITE)
-    d.text((ox + 140, 280), "portfolio.", font=head, fill=P.MINT)
-    pop = M.panel(raw, 840)
-    C.shadowed(s.canvas, pop, s.gx(0, 1980), 74, blur=40, offset=26, opacity=170)
-    M.menu_bar(s.canvas, ox, raw)
+    # 1 · Track your portfolio: the window, the menu bar's panel open over its side, Dippy waving on the window.
+    s.headline(0, "Track your *portfolio.*", 110, 128)
+    layer, pad, size, _ = mac_window(raw, "home", 1500)
+    center = (s.gx(0, W / 2 - 80), TOP + size[1] / 2)
+    s.put(K.rotated(layer, -2), *center)
+    s.perch("wave", center, size, -2, 0.1, 200)
+    pop = K.rotated(M.panel(raw, 700), 3)
+    s.put(pop, s.gx(0, 2330), 860, shadow=190)
+    M.menu_bar(s.canvas, s.gx(0, 0), raw)
+    pill(0, "+17.7% this year", W / 2 - 420, TOP + size[1] - 20, 2)
 
-    # 2 · Tell me where you'd buy: a stock's buy and sell zones lifted out of the Alerts window.
-    page(1, "Tell me where you'd *buy.*", "alerts", (1327, 272, 2284, 1062), pose="look-down", along=0.95)
+    # 2 · Tell me where you'd buy: the Alerts window with every stock's zones.
+    page(1, "Tell me where you'd *buy.*", "alerts", 2, "look-down", 0.9, pill_text="Buy at $206 – $218")
 
-    # 3 · The odds card lifted out of the stock page; Dippy thrilled on the window, his words over its corner.
-    center, size, pad, corner = page(2, "See the odds *before you buy.*", "odds", (328, 238, 1279, 1386), pose="surprise", along=0.94)
-    owl_x = center[0] - size[0] / 2 + size[0] * 0.94
-    s.bubble("66% chance?\nI like it!", owl_x - 640, TOP + 90, (owl_x - 110, TOP - 30))
+    # 3 · The odds: Dippy thrilled on the stock page, his words beside him.
+    center, size = page(2, "See the odds *before you buy.*", "odds", -2, "surprise", 0.1, dx=60)
+    owl_x = center[0] - size[0] / 2 + size[0] * 0.1
+    s.bubble("66% chance?\nI like it!", owl_x - 520, TOP + 120, (owl_x - 90, TOP - 60))
 
-    # 4 · The crowd: the investors card lifted out; the flock's eyes in the trees.
-    s.eyes(3, (380, 0, W - 380, H), count=6)
-    page(3, "Is the crowd *scared or greedy?*", "flock", (647, 148, 1967, 708))
+    # 4 · Are you beating the market: the comparison, Dippy blushing, the result in a pill.
+    page(3, "Are you beating the *market?*", "matchup", 2, "blush", 0.9, pill_text="+41.4 points")
 
-    # 5 · Are you beating the market: the comparison lifted out; Dippy peeks from behind the window.
-    s.headline(4, "Are you beating the *market?*", 110, 128)
-    peek = K.rotated(s.owl("blush", 560), -16)
-    s.canvas.alpha_composite(peek, (round(s.gx(4, 2520) - peek.width / 2), 700))
-    layer, pad, size, _ = mac_window(raw, "matchup", 1940, (647, 172, 1967, 1154), scale=1.1)
-    center = (s.gx(4, W / 2 - 160), TOP + size[1] / 2)
-    s.put(layer, *center)
-    # The bubble ends above his head, so its tail always shows, as on every other image.
-    s.bubble("We are!\n+41.4 points.", s.gx(4, 2040), TOP - 30, (s.gx(4, 2440), 770))
+    # 5 · The crowd at moonrise; the flock's eyes inside the trees.
+    s.eyes(4, (640, 0, W - 640, H), count=4, snug=0.7)
+    page(4, "Is the crowd *scared or greedy?*", "flock", -2, "look-down", 0.1)
 
     # 6 · Every device: the MacBook in the middle with Dippy on its lid, iPad, iPhone and watch beside it.
     s.headline(5, "One owl, *every device.*", 110, 128)
     mac_shot = Image.open(raw / "macreal-home.png").convert("RGB")
     laptop = P.macbook(mac_shot, 1420)
-    lc = (s.gx(5, 1120), 500 + laptop.height / 2)
+    lc = (s.gx(5, 1160), 520 + laptop.height / 2)
     s.put(laptop, *lc)
-    C.perch(s.canvas, raw_dir, "wink", s.gx(5, 1120 - 480), 500 + 8, 180)
+    C.perch(s.canvas, raw_dir, "wink", s.gx(5, 1160 + 480), 520 + 8, 180)
     graw = C.Raw(raw)
     tablet = C.Bezel("ipad-pro-13").device(C.fix_ipad_status(graw("ipad-home")), 1060)[0]
-    s.put(K.rotated(tablet, 3), s.gx(5, 2160), 1120)
+    s.put(K.rotated(tablet, 3), s.gx(5, 2180), 1120)
     phone = K.phone(K.screens(raw)[0]("iphone-home"), 860)
-    s.put(K.rotated(phone, -4), s.gx(5, 2560), 1220)
+    s.put(K.rotated(phone, -4), s.gx(5, 2570), 1220)
     watch, _ = C.Bezel("watch-series-11").device(P.watch_home(graw), 460)
-    s.put(K.rotated(watch, -5), s.gx(5, 1880), 1470)
+    s.put(K.rotated(watch, -5), s.gx(5, 1900), 1470)
 
     # 7 · Sleep well.
     i = 6
@@ -273,23 +286,21 @@ def duo(raw_dir):
     s.put(K.rotated(device, -3), *center)
     s.perch("wave", center, device.size, -3, 0.8, 250)
 
-    # 2 · Desk Mode: the Duo standing like a tent on the forest floor, Dippy beside it.
+    # 2 · Desk Mode: the Duo standing as a tent, seen straight on, so its whole Desk Mode screen faces you, flat and
+    # whole; its shadow on the forest floor, Dippy sitting on the hinge along its top edge.
     s.headline(1, "Stand it up.\n*Desk Mode.*", 190, 210)
-    # The app's own 3D iPhone Duo standing as a tent, turned toward you so the Desk Mode screen reads; Dippy on the hinge.
-    tent = Image.open(Path(raw_dir) / "duo-tent-3d.png").convert("RGBA")
-    tent = tent.crop(tent.getchannel("A").getbbox())
-    tent = tent.resize((1760, round(tent.height * 1760 / tent.width)), Image.LANCZOS)
-    top = 1250
-    left = round(s.gx(1, W / 2) - tent.width / 2)
-    s.canvas.alpha_composite(tent, (left, top))
-    # The hinge is the tent's top edge; its middle sits a little left of the image's center.
-    alpha = tent.getchannel("A")
-    row = next(y for y in range(tent.height) if alpha.crop((0, y, tent.width, y + 1)).getbbox())
-    span = round(tent.height * 0.035)
-    x0, _, x1, _ = alpha.crop((0, row + span, tent.width, row + span + 1)).getbbox()
-    C.perch(s.canvas, raw_dir, "blush", left + (x0 + x1) / 2, top + row + span + 6, 330)
-    floor = top + round(tent.height * 0.78)
-    s.subline(1, "A live ticker on your desk, all day.", floor + 140, 80)
+    front = C.Bezel("iphone-duo-outer-landscape", upside_down=True).device(raw("desk-mode"), 1100)[0]
+    front = front.resize((1760, round(front.height * 1760 / front.width)), Image.LANCZOS)
+    top = 1230
+    left = round(s.gx(1, W / 2) - front.width / 2)
+    floor = top + front.height
+    shadow = Image.new("RGBA", (front.width + 400, 260), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse((120, 70, shadow.width - 120, 190), fill=(0, 0, 0, 170))
+    from PIL import ImageFilter
+    s.canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(36)), (left - 200, floor - 130))
+    C.shadowed(s.canvas, front, left, top, blur=60, offset=30, opacity=150)
+    C.perch(s.canvas, raw_dir, "blush", left + front.width * 0.5, top + 14, 300)
+    s.subline(1, "A live ticker on your desk, all day.", floor + 150, 80)
 
     # 3 · Closed: the alert on the outside.
     end = s.headline(2, "I'll *alert* you.", 190, 210)

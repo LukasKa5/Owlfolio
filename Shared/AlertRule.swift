@@ -199,12 +199,8 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     ![.buyZone, .sellZone, .priceBelow, .priceAbove, .dropFromHigh, .trailingStop, .stopLoss, .profitTarget, .breakEven, .averageDown].contains(self)
   }
 
-  /// Smart alerts are part of Owlfolio Pro.
-  /// Anything beyond a buy or sell zone.
+  /// Anything beyond a buy or sell zone. Every kind is free; the free plan only limits how many alerts are active.
   var isSmart: Bool { category != .zones }
-  /// The everyday protections stay free: a big drop, a big day, a stop loss, and a profit target.
-  /// Technical signals, crowd alerts and the rest are Pro.
-  var requiresPro: Bool { isSmart && ![.dropFromHigh, .dailyMove, .stopLoss, .profitTarget].contains(self) }
 
   static var smart: [AlertKind] { allCases.filter { $0.category != .zones } }
   /// Smart alerts that work from prices alone, which is what widgets, the watch, and counts in copy refer to.

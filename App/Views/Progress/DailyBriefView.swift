@@ -18,12 +18,22 @@ struct DailyBriefView: View {
   @State private var didCheckIn = false
 
   private enum Step {
-    case movers, plans, mood, crowd, question, lesson, finish
+    case movers, week, plans, ahead, mood, crowd, question, lesson, finish
+  }
+
+  /// Weekends and market holidays get their own brief: nothing traded today, so it recaps the week and looks ahead to
+  /// the next session instead of showing a day's moves that already happened. Worked out once, when the brief opens.
+  @State private var quietDay: WeekRecap.Reason?
+  @State private var didPickKind = false
+
+  private var recap: WeekRecap? {
+    quietDay.map { WeekRecap.make(reason: $0, holdings: holdings, quotes: quotes.quotes, toBase: quotes.toBase) }
   }
 
   /// The mood check-in appears once the flock is live, since its answer is the flock's own mood.
   private var stepList: [Step] {
-    flock.isAvailable ? [.movers, .plans, .mood, .crowd, .question, .lesson, .finish] : [.movers, .plans, .question, .lesson, .finish]
+    let opening: [Step] = quietDay == nil ? [.movers, .plans] : [.week, .plans, .ahead]
+    return opening + (flock.isAvailable ? [.mood, .crowd] : []) + [.question, .lesson, .finish]
   }
 
   private var steps: Int { stepList.count }
@@ -61,6 +71,8 @@ struct DailyBriefView: View {
         Group {
           switch current {
           case .movers: movers
+          case .week: week
+          case .ahead: ahead
           case .plans: plans
           case .mood: mood
           case .crowd: crowd
@@ -87,6 +99,11 @@ struct DailyBriefView: View {
       .frame(maxWidth: 600)
     }
     .background(Palette.canvas)
+    .onAppear {
+      guard !didPickKind else { return }
+      didPickKind = true
+      quietDay = WeekRecap.reason(quotes: holdings.compactMap { quotes[$0.symbol] })
+    }
     .overlay { Confetti(trigger: celebration) }
     .sensoryFeedback(.success, trigger: celebration)
     .sensoryFeedback(.selection, trigger: step)
@@ -125,6 +142,124 @@ struct DailyBriefView: View {
   }
 
   // MARK: Steps
+
+  /// The weekend's first step: the week behind, day by day, and the stocks that moved most.
+  @ViewBuilder
+  private var week: some View {
+    if let recap {
+      VStack(alignment: .leading, spacing: 18) {
+        OwlSays(text: LocalizedStringKey(recap.greeting))
+        if recap.days.isEmpty {
+          EmptyHint(systemImage: "binoculars", text: "Add a few stocks and the owl will recap every week for you.")
+        } else {
+          VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline) {
+              Text(summary.hasPositions ? "Your week" : "Your stocks this week")
+                .font(.headline)
+              Spacer()
+              if let change = recap.weekChange {
+                ChangeBadge(change: change, caption: recap.weekAmount.map { quotes.formatBase($0) })
+                  .font(.headline)
+              }
+            }
+            WeekStrip(days: recap.days)
+            if let line = recap.weekLine {
+              Text(line)
+                .font(.footnote)
+                .foregroundStyle(Palette.secondaryText)
+            }
+          }
+          .padding(18)
+          .cardStyle()
+          VStack(spacing: 0) {
+            ForEach(recap.movers) { mover in
+              HStack(spacing: 12) {
+                TickerBadge(symbol: mover.symbol, size: 38)
+                VStack(alignment: .leading, spacing: 2) {
+                  Text(mover.symbol).font(.headline)
+                  Text(mover.price)
+                    .lineLimit(1)
+                    .dipwiseScale(0.5)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Palette.secondaryText)
+                }
+                Spacer()
+                ChangeBadge(change: mover.change, caption: String(localized: "this week"))
+                  .font(.headline)
+              }
+              .padding(14)
+              .accessibilityElement(children: .combine)
+              if mover.id != recap.movers.last?.id {
+                Divider().padding(.leading, 64)
+              }
+            }
+          }
+          .cardStyle()
+        }
+      }
+    }
+  }
+
+  /// The weekend's look ahead: when the market opens again, in the user's own time, and the dividends due.
+  @ViewBuilder
+  private var ahead: some View {
+    if let recap {
+      VStack(alignment: .leading, spacing: 18) {
+        OwlSays(text: "A calm day is the best time to plan. Here's what's coming.")
+        HStack(spacing: 14) {
+          Image(systemName: "bell.and.waves.left.and.right.fill")
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Palette.buy)
+            .frame(width: 48, height: 48)
+            .background(Palette.buy.opacity(0.14), in: .circle)
+            .accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: 3) {
+            Text("The market opens again")
+              .font(.subheadline)
+              .foregroundStyle(Palette.secondaryText)
+            Text(recap.nextOpen.formatted(.dateTime.weekday(.wide).hour().minute()))
+              .font(.title3.bold())
+            Text("Your alerts are ready. Dippy checks the first prices for you.")
+              .font(.footnote)
+              .foregroundStyle(Palette.secondaryText)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          Spacer(minLength: 0)
+        }
+        .padding(18)
+        .cardStyle()
+        .accessibilityElement(children: .combine)
+
+        VStack(alignment: .leading, spacing: 12) {
+          Label("Dividends coming", systemImage: "leaf.fill")
+            .font(.headline)
+            .foregroundStyle(Palette.buy)
+          if recap.dividends.isEmpty {
+            Text("None of your stocks pays a dividend in the next week.")
+              .font(.subheadline)
+              .foregroundStyle(Palette.secondaryText)
+          } else {
+            ForEach(recap.dividends) { dividend in
+              HStack {
+                Text(dividend.symbol).font(.subheadline.bold())
+                Text(dividend.date.formatted(.dateTime.weekday(.wide).day().month()))
+                  .font(.subheadline)
+                  .foregroundStyle(Palette.secondaryText)
+                Spacer()
+                Text(dividend.amount)
+                  .font(.subheadline.weight(.semibold).monospacedDigit())
+                  .foregroundStyle(Palette.gain)
+              }
+              .accessibilityElement(children: .combine)
+            }
+          }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+      }
+    }
+  }
 
   private var movers: some View {
     VStack(alignment: .leading, spacing: 18) {
@@ -408,6 +543,39 @@ struct DailyBriefView: View {
       }
     } else {
       dismiss()
+    }
+  }
+}
+
+/// The week's five sessions side by side, like days on a streak: each a green or red disc with its move.
+private struct WeekStrip: View {
+  var days: [WeekRecap.Day]
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  var body: some View {
+    let columns = typeSize.isAccessibilitySize ? 3 : max(days.count, 1)
+    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 12) {
+      ForEach(days) { day in
+        let isUp = day.change >= 0
+        VStack(spacing: 6) {
+          Text(day.date.formatted(.dateTime.weekday(.abbreviated)))
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Palette.secondaryText)
+          Image(systemName: isUp ? "arrow.up" : "arrow.down")
+            .font(.subheadline.weight(.heavy))
+            .foregroundStyle(isUp ? Palette.gain : Palette.loss)
+            .frame(width: 40, height: 40)
+            .background((isUp ? Palette.gain : Palette.loss).opacity(0.16), in: .circle)
+          Text(day.change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))
+            .font(.caption2.weight(.semibold).monospacedDigit())
+            .lineLimit(1)
+            .dipwiseScale(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(day.date.formatted(.dateTime.weekday(.wide))))
+        .accessibilityValue(Text(day.change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))))
+      }
     }
   }
 }

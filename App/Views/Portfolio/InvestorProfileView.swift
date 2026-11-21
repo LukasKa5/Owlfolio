@@ -185,7 +185,7 @@ struct InvestorProfileView: View {
 
   private func brokerView(_ profile: InvestorProfile) -> some View {
     VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "What a Broker Sees", subtitle: "Worked out from your holdings and decisions") {
+      SectionHeader(title: "What Dippy Sees", subtitle: "Worked out from your holdings and decisions") {
         if !isPro { ProBadge() }
       }
       VStack(alignment: .leading, spacing: 14) {
@@ -200,7 +200,7 @@ struct InvestorProfileView: View {
               .font(.subheadline)
               .fixedSize(horizontal: false, vertical: true)
           }
-          .proLocked(!isPro && index >= 2, message: "See everything a broker learns about you with Pro", feature: .profile, prompt: false)
+          .proLocked(!isPro && index >= 2, message: "See everything Dippy notices about you with Pro", feature: .profile, prompt: false)
         }
       }
       .padding(18)

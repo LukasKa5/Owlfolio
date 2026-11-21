@@ -682,26 +682,42 @@ private struct FlockStep: View {
   }
 }
 
-/// A gentle hint that teaches a feature by doing it; it turns green with a check when done.
+/// A gentle hint that teaches a feature by doing it; it turns mint with a check when done. Liquid Glass, so it takes
+/// on the sky behind it at every step instead of sitting on it as a dark block. Pictures rendered off screen
+/// (`isGlass: false`) draw the same capsule in the night's navy, since glass needs a live window.
 struct MissionChip: View {
   var text: LocalizedStringKey
   var isDone: Bool
+  var isGlass = true
 
   var body: some View {
-    Label {
+    let label = Label {
       Text(isDone ? "Nice!" : "Try it: \(Text(text))")
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
     } icon: {
       Image(systemName: isDone ? "checkmark.circle.fill" : "hand.tap.fill")
+        .symbolEffect(.bounce, value: isDone)
     }
       .font(.subheadline.weight(.semibold))
       .foregroundStyle(isDone ? Brand.owlInk : .white)
       .labelStyle(MissionLabelStyle(isDone: isDone))
-      .padding(.horizontal, 16)
-      .padding(.vertical, 9)
-      // The intro's own glass: the same navy as its cards, so the hint reads on every sky and belongs to the page.
-      .background(isDone ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(Brand.nightMiddle.opacity(0.78)), in: .capsule)
-      .overlay(Capsule().strokeBorder(.white.opacity(isDone ? 0 : 0.14), lineWidth: 1))
+      .padding(.horizontal, 18)
+      .padding(.vertical, 11)
+      .frame(minHeight: 44)
+    Group {
+      if isGlass {
+        label
+          .glassEffect(isDone ? .regular.tint(Brand.mint) : .regular.tint(Brand.nightMiddle.opacity(0.32)), in: .capsule)
+      } else {
+        label
+          .background(isDone ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(Brand.nightMiddle.opacity(0.78)), in: .capsule)
+          .overlay(Capsule().strokeBorder(.white.opacity(isDone ? 0 : 0.14), lineWidth: 1))
+      }
+    }
+      .padding(.horizontal, 24)
       .animation(.bouncy, value: isDone)
+      .accessibilityElement(children: .ignore)
       .accessibilityLabel(isDone ? Text("Done: \(Text(text))") : Text("Try it: \(Text(text))"))
   }
 }
@@ -744,38 +760,79 @@ private struct RevealStep: View {
       demo
         .padding(.horizontal, 20)
 
-      VStack(alignment: .leading, spacing: 14) {
-        ForEach(steps.indices, id: \.self) { index in
-          let isActive = phase >= index
-          HStack(alignment: .top, spacing: 12) {
-            Image(systemName: steps[index].0)
-              .font(.subheadline.weight(.bold))
-              .foregroundStyle(isActive ? Brand.owlInk : .white.opacity(0.7))
-              .frame(width: 32, height: 32)
-              .background(isActive ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(0.12)), in: .circle)
-              .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-              Text(steps[index].1)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.white)
-              Text(steps[index].2)
-                .font(.footnote)
-                .foregroundStyle(.white.opacity(0.8))
-                .fixedSize(horizontal: false, vertical: true)
-            }
-          }
-          .opacity(isActive ? 1 : 0.55)
-          .accessibilityElement(children: .combine)
-        }
-      }
-      .padding(18)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 22))
-      .padding(.horizontal, 20)
+      timeline
+        .padding(.horizontal, 20)
       Spacer(minLength: 0)
     }
     .animation(.smooth(duration: 0.45), value: phase)
     .task(id: runs) { await play() }
+  }
+
+  /// The three moments as a timeline: each stop lights up mint as it happens, the line between them fills in, and the
+  /// moment happening now says so. It plays again and again, in step with the card above.
+  private var timeline: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach(steps.indices, id: \.self) { index in
+        let isReached = phase >= index
+        let isNow = phase == index
+        HStack(alignment: .top, spacing: 14) {
+          VStack(spacing: 0) {
+            Image(systemName: steps[index].0)
+              .font(.subheadline.weight(.bold))
+              .foregroundStyle(isReached ? Brand.owlInk : .white.opacity(0.75))
+              .frame(width: 34, height: 34)
+              .background(isReached ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(.white.opacity(0.12)), in: .circle)
+              .overlay {
+                Circle()
+                  .stroke(Brand.mint.opacity(isNow ? 0.45 : 0), lineWidth: 6)
+                  .scaleEffect(isNow ? 1.25 : 1)
+              }
+              .accessibilityHidden(true)
+            if index < steps.count - 1 {
+              ZStack(alignment: .top) {
+                Capsule().fill(.white.opacity(0.16))
+                Capsule().fill(Brand.mint)
+                  .scaleEffect(x: 1, y: phase > index ? 1 : 0, anchor: .top)
+              }
+              .frame(width: 3)
+              .frame(minHeight: 14, maxHeight: .infinity)
+              .padding(.vertical, 4)
+            }
+          }
+          VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+              Text(steps[index].1)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+              Spacer(minLength: 0)
+              if isNow && phase < 3 {
+                Text("Now")
+                  .font(.caption2.weight(.heavy))
+                  .foregroundStyle(Brand.owlInk)
+                  .padding(.horizontal, 8)
+                  .padding(.vertical, 3)
+                  .background(Brand.mint, in: .capsule)
+                  .transition(.scale.combined(with: .opacity))
+              }
+            }
+            Text(steps[index].2)
+              .font(.footnote)
+              .foregroundStyle(.white.opacity(0.8))
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          .padding(.top, 6)
+          .padding(.bottom, index < steps.count - 1 ? 14 : 0)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .opacity(isReached ? 1 : 0.6)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isReached ? Text("Done") : Text(""))
+      }
+    }
+    .padding(18)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 22))
   }
 
   /// The price line, the buy zone, and the alert, on one small card. Tap it to watch again.
@@ -827,7 +884,7 @@ private struct RevealStep: View {
     .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 22))
     .clipShape(.rect(cornerRadius: 22))
     .contentShape(.rect(cornerRadius: 22))
-    .onTapGesture { if phase == 3 { runs += 1 } }
+    .onTapGesture { runs += 1 }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text("How it works: \(symbol) dips into your buy zone and Dippy sends you an alert."))
     .accessibilityAddTraits(.isButton)
@@ -864,26 +921,32 @@ private struct RevealStep: View {
     .environment(\.colorScheme, .light)
   }
 
+  /// Plays the example, then again after a short pause, for as long as the step is on screen.
   private func play() async {
     if reduceMotion {
       progress = 1
       phase = 3
       return
     }
-    phase = 0
-    progress = 0
-    try? await Task.sleep(for: .seconds(0.6))
-    // The line draws itself, frame by frame; it reaches the zone about two thirds of the way.
-    for frame in 1...60 {
-      guard !Task.isCancelled else { return }
-      progress = Double(frame) / 60
-      if frame == 42 { phase = 1 }
-      try? await Task.sleep(for: .milliseconds(36))
+    while !Task.isCancelled {
+      withAnimation(.smooth(duration: 0.4)) {
+        phase = 0
+        progress = 0
+      }
+      try? await Task.sleep(for: .seconds(0.8))
+      // The line draws itself, frame by frame; it reaches the zone about two thirds of the way.
+      for frame in 1...60 {
+        guard !Task.isCancelled else { return }
+        progress = Double(frame) / 60
+        if frame == 42 { phase = 1 }
+        try? await Task.sleep(for: .milliseconds(36))
+      }
+      try? await Task.sleep(for: .seconds(0.3))
+      withAnimation(.spring(duration: 0.5, bounce: 0.25)) { phase = 2 }
+      try? await Task.sleep(for: .seconds(1.8))
+      phase = 3
+      try? await Task.sleep(for: .seconds(2.6))
     }
-    try? await Task.sleep(for: .seconds(0.3))
-    withAnimation(.spring(duration: 0.5, bounce: 0.25)) { phase = 2 }
-    try? await Task.sleep(for: .seconds(1.6))
-    phase = 3
   }
 }
 

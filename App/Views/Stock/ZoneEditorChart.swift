@@ -2,7 +2,7 @@ import Charts
 import SwiftUI
 
 /// A price chart where the user drags handles to set a buy or sell zone, or a single level.
-/// Dragging toward the edge zooms the chart out, so the zone never leaves the view.
+/// The chart follows the zone while it's dragged: it zooms out as a handle heads for an edge and back in as it returns.
 struct ZoneEditorChart: View {
   var values: [Double]
   var side: TradeSide
@@ -14,6 +14,9 @@ struct ZoneEditorChart: View {
 
   @State private var domain: ClosedRange<Double>?
   @State private var dragStart: (lower: Double, upper: Double)?
+  /// The scale when a drag began. The finger is read against it for the whole drag, so the chart can grow and shrink
+  /// live underneath without the price under the finger jumping around.
+  @State private var dragDomain: ClosedRange<Double>?
 
   private var tint: Color { side.color }
   private var upperValue: Double { upper?.wrappedValue ?? lower }
@@ -47,7 +50,7 @@ struct ZoneEditorChart: View {
         let delta = max(direction == .increment ? step : -step, minimumPrice - lower)
         lower = round(lower + delta)
         upper?.wrappedValue = round(upperValue + delta)
-        makeRoom(for: lower...upperValue)
+        followZone()
       }
   }
 
@@ -120,41 +123,44 @@ struct ZoneEditorChart: View {
   }
 
   private func price(atY y: CGFloat, proxy: ChartProxy, frame: CGRect) -> Double? {
-    proxy.value(atY: y - frame.minY, as: Double.self)
+    // Read against the scale the drag started with, also beyond the chart's edges, so pulling past the top or bottom
+    // keeps moving the zone while the chart zooms out to follow it.
+    guard let scale = dragDomain, frame.height > 0 else { return proxy.value(atY: y - frame.minY, as: Double.self) }
+    let span = scale.upperBound - scale.lowerBound
+    return scale.upperBound - Double((y - frame.minY) / frame.height) * span
   }
 
-  /// When a drag ends, the chart fits the prices and the zone again: it grows for a zone far away and shrinks back
-  /// once the zone moves closer, so it's never left zoomed out.
+  /// Fits the chart to the prices and the zone while the finger is still moving: it widens as the zone heads for an
+  /// edge and settles back as it returns, frame by frame.
+  private func followZone() {
+    let fitted = initialDomain
+    guard fitted != currentDomain else { return }
+    withAnimation(.interactiveSpring(duration: 0.3)) { domain = fitted }
+  }
+
+  /// When a drag ends, the chart settles on the prices and the zone.
   private func fitToZone() {
     let fitted = initialDomain
     guard fitted != currentDomain else { return }
     withAnimation(.smooth(duration: 0.4)) { domain = fitted }
   }
 
-  /// Widens the chart when a zone gets close to its top or bottom edge.
-  private func makeRoom(for range: ClosedRange<Double>) {
-    let current = currentDomain
-    let span = current.upperBound - current.lowerBound
-    let margin = span * 0.1
-    var low = current.lowerBound
-    var high = current.upperBound
-    if range.lowerBound < low + margin { low = range.lowerBound - span * 0.25 }
-    if range.upperBound > high - margin { high = range.upperBound + span * 0.25 }
-    guard low != current.lowerBound || high != current.upperBound else { return }
-    withAnimation(.smooth(duration: 0.35)) { domain = max(0, low)...high }
-  }
-
   private func handleDrag(proxy: ChartProxy, frame: CGRect, isUpper: Bool) -> some Gesture {
     DragGesture(coordinateSpace: .named("zoneEditor"))
       .onChanged { drag in
+        if dragDomain == nil { dragDomain = currentDomain }
         guard let value = price(atY: drag.location.y, proxy: proxy, frame: frame) else { return }
         if isUpper {
           upper?.wrappedValue = round(max(value, lower + minimumGap))
         } else {
           lower = max(minimumPrice, round(upper == nil ? value : min(value, upperValue - minimumGap)))
         }
+        followZone()
       }
-      .onEnded { _ in fitToZone() }
+      .onEnded { _ in
+        dragDomain = nil
+        fitToZone()
+      }
   }
 
   /// Dragging the middle of the band moves the whole zone.
@@ -170,6 +176,7 @@ struct ZoneEditorChart: View {
         DragGesture(coordinateSpace: .named("zoneEditor"))
           .onChanged { drag in
             if dragStart == nil { dragStart = (lower, upperValue) }
+            if dragDomain == nil { dragDomain = currentDomain }
             guard let start = dragStart,
                   let from = price(atY: drag.startLocation.y, proxy: proxy, frame: frame),
                   let to = price(atY: drag.location.y, proxy: proxy, frame: frame) else { return }
@@ -177,9 +184,11 @@ struct ZoneEditorChart: View {
             let delta = max(to - from, minimumPrice - start.lower)
             lower = round(start.lower + delta)
             upper?.wrappedValue = round(start.upper + delta)
+            followZone()
           }
           .onEnded { _ in
             dragStart = nil
+            dragDomain = nil
             fitToZone()
           }
       )
