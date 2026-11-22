@@ -14,6 +14,8 @@ struct StoryStep {
 struct StoryTimeline: View {
   var steps: [StoryStep]
   var phase: Int
+  /// The "Now" chip on the moment playing. Stories that explain a feature rather than tell what's happening leave it out.
+  var showsNow = true
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -51,7 +53,7 @@ struct StoryTimeline: View {
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
               Spacer(minLength: 0)
-              if isNow {
+              if isNow && showsNow {
                 Text("Now")
                   .font(.caption2.weight(.heavy))
                   .foregroundStyle(Brand.owlInk)
@@ -72,7 +74,7 @@ struct StoryTimeline: View {
         .fixedSize(horizontal: false, vertical: true)
         .opacity(isReached ? 1 : 0.55)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(isNow ? Text("Now") : isReached ? Text("Done") : Text(""))
+        .accessibilityValue(isNow && showsNow ? Text("Now") : isReached ? Text("Done") : Text(""))
       }
     }
     .padding(20)

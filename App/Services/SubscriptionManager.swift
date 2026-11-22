@@ -24,6 +24,9 @@ final class SubscriptionManager {
   private(set) var activeProductID: String?
   /// Whether this Apple Account can still start the yearly plan's free week, so buttons only offer it when it's real.
   private(set) var isTrialEligible = true
+  /// The yearly plan's price in the App Store's own words, like "€49.99", so every button that offers the trial can say
+  /// what follows it.
+  private(set) var yearlyPrice: String?
   #if DEBUG
   /// Lets you try Pro features in the simulator, where sandbox purchases can't complete.
   var previewPro = UserDefaults.standard.bool(forKey: "previewPro") {
@@ -85,6 +88,7 @@ final class SubscriptionManager {
     hasActiveSubscription = active != nil
     cacheProState()
     if let yearly = try? await Product.products(for: [Self.yearlyID]).first, let info = yearly.subscription {
+      yearlyPrice = yearly.displayPrice
       let hasTrial = info.introductoryOffer?.paymentMode == .freeTrial
       isTrialEligible = hasTrial ? await info.isEligibleForIntroOffer : false
     }

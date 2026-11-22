@@ -87,6 +87,7 @@
 		57FDE27489E1FDB28392B03B /* WidgetComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A444F6CA6A427A07ED1EAC3E /* WidgetComponents.swift */; };
 		580CB4FB57B4C781A29204F1 /* MarketData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887D738B7BC431D4EEEFCFAE /* MarketData.swift */; };
 		58D899BD7C6DB4222DF125E0 /* AlertGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AADED9E729B7C23083308FB /* AlertGuide.swift */; };
+		592E363530B369D100F9AB1E /* StreakWeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592C1F2F30B369D100AB48A3 /* StreakWeek.swift */; };
 		5959741130B1A94400F9DCB1 /* ZoneReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5948EBE430B1A944006405A7 /* ZoneReplay.swift */; };
 		596CA32730B1A8B7005AE988 /* MacTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5959A76030B1A8B6002D55BE /* MacTypography.swift */; };
 		5971DF6C30B1B9C700011566 /* StoryTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595B11E630B1B9C600D310EA /* StoryTimeline.swift */; };
@@ -465,6 +466,7 @@
 		5449253C62F268B51163AE2B /* AlertInsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertInsightsView.swift; sourceTree = "<group>"; };
 		55283ED13049F9FF2F755B95 /* ImportPortfolioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportPortfolioView.swift; sourceTree = "<group>"; };
 		58390029366BF8074F4F3755 /* WatchlistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistView.swift; sourceTree = "<group>"; };
+		592C1F2F30B369D100AB48A3 /* StreakWeek.swift */ = {isa = PBXFileReference; name = StreakWeek.swift; path = App/Views/Progress/StreakWeek.swift; sourceTree = "<group>"; };
 		5948EBE430B1A944006405A7 /* ZoneReplay.swift */ = {isa = PBXFileReference; name = ZoneReplay.swift; path = App/Models/ZoneReplay.swift; sourceTree = "<group>"; };
 		5959A76030B1A8B6002D55BE /* MacTypography.swift */ = {isa = PBXFileReference; name = MacTypography.swift; path = App/Theme/MacTypography.swift; sourceTree = "<group>"; };
 		595B11E630B1B9C600D310EA /* StoryTimeline.swift */ = {isa = PBXFileReference; name = StoryTimeline.swift; path = App/Views/Components/StoryTimeline.swift; sourceTree = "<group>"; };
@@ -886,6 +888,7 @@
 				1D9E8A1BFF8E1972930C50CC /* DailyBriefView.swift */,
 				1A277615E9753A8798DDA79A /* ProgressHubView.swift */,
 				B02002C4919570D5FEB65F7C /* StreakChip.swift */,
+				592C1F2F30B369D100AB48A3 /* StreakWeek.swift */,
 			);
 			path = Progress;
 			sourceTree = "<group>";
@@ -1516,6 +1519,7 @@
 				A1F912B5244347782C91B97B /* Palette.swift in Sources */,
 				D2A78FE470DB544920BDA0BA /* PaywallView.swift in Sources */,
 				999205D1691BF934E25859AE /* PeriodPicker.swift in Sources */,
+				592E363530B369D100F9AB1E /* StreakWeek.swift in Sources */,
 				FE28B60F3CC5E09BD21E343C /* PillPicker.swift in Sources */,
 				37B698996F7433982262131A /* PlanBuilderView.swift in Sources */,
 				503476752FAF87C579E121E8 /* PlansWidget.swift in Sources */,

@@ -161,7 +161,7 @@ struct PaywallView: View {
       LivelyOwl(hopsOnTap: true, mood: .calm)
         .frame(width: 70, height: 80)
         .owlFlight(trigger: flaps, height: 10)
-        .padding(.top, 34)
+        .padding(.top, 14)
         .accessibilityHidden(true)
       HStack(spacing: 8) {
         Text(verbatim: "Owlfolio")
@@ -424,6 +424,10 @@ struct PaywallView: View {
 
   private var ctaTitle: LocalizedStringKey {
     if let offer = selected?.subscription?.introductoryOffer, offer.paymentMode == .freeTrial {
+      // The same words as every "Try" button that led here, so the promise reads the same at the moment of purchase.
+      if offer.period.unit == .week && offer.period.value == 1 || offer.period.unit == .day && offer.period.value == 7 {
+        return "Try 7 Days for Free"
+      }
       return "Start \(trialText(offer)) Free Trial"
     }
     return selected?.id == SubscriptionManager.lifetimeID ? "Unlock Forever" : "Continue"

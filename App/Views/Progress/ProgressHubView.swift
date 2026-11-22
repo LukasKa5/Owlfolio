@@ -51,7 +51,7 @@ struct ProgressHubView: View {
         Spacer()
         InfoButton(topic: .streak)
       }
-      WeekStrip(progress: progress)
+      StreakWeek(progress: progress)
       if !progress.isBriefDoneToday {
         Button {
           dismiss()
@@ -112,37 +112,6 @@ struct ProgressHubView: View {
           }
         }
         .cardStyle()
-      }
-    }
-  }
-}
-
-/// The last seven days, marked with flames or empty circles.
-private struct WeekStrip: View {
-  var progress: ProgressStore
-
-  var body: some View {
-    let calendar = Calendar.current
-    let days = (0..<7).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: .now) }
-    HStack {
-      ForEach(days, id: \.self) { day in
-        VStack(spacing: 6) {
-          Text(day, format: .dateTime.weekday(.narrow))
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(Palette.secondaryText)
-          Group {
-            if progress.wasCheckedIn(on: day) {
-              Image(systemName: "flame.fill").foregroundStyle(Palette.amber)
-            } else {
-              Image(systemName: "circle").foregroundStyle(.quaternary)
-            }
-          }
-          .font(.title3)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.formatted(.dateTime.weekday(.wide)))
-        .accessibilityValue(progress.wasCheckedIn(on: day) ? "Done" : "Missed")
       }
     }
   }

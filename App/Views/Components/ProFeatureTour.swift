@@ -149,7 +149,7 @@ struct ProFeatureTour: View {
           VStack(alignment: .leading, spacing: 12) {
             Text("How it works").font(.title3.bold())
             StoryTimeline(steps: feature.benefits.map { StoryStep(symbol: $0.symbol, title: $0.title, detail: $0.detail) },
-                          phase: phase)
+                          phase: phase, showsNow: false)
           }
           .task(id: feature) {
             await StoryTimeline.play(steps: feature.benefits.count, hold: .seconds(2.8), rest: .seconds(3), reduceMotion: reduceMotion) { step in

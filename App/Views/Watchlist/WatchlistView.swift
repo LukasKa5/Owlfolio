@@ -220,12 +220,15 @@ private struct WatchlistRow: View {
               .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
           }
         }
+        // "120 shares" reads in full before the sparkline gets its room; the line narrows instead.
+        .layoutPriority(1)
         Spacer(minLength: 4)
         if let quote {
           // Long names truncate before anything else, so the price never wraps.
           if !dynamicTypeSize.isAccessibilitySize {
             Sparkline(values: (today?.count ?? 0) > 1 ? today! : Array(quote.closes.suffix(22)))
-              .frame(width: 56, height: 30)
+              .frame(minWidth: 32, maxWidth: 56)
+              .frame(height: 30)
           }
           VStack(alignment: .trailing, spacing: 4) {
             Text(quote.formatted(quote.price))

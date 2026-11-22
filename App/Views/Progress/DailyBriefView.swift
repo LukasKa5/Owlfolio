@@ -10,6 +10,15 @@ struct DailyBriefView: View {
   @Environment(FlockService.self) private var flock
   @Environment(ProgressStore.self) private var progress
   @State private var step = 0
+
+  /// Development only: `-briefFinish` opens the brief on its last screen, for checking the streak.
+  private static var debugStartsAtFinish: Bool {
+    #if DEBUG
+    ProcessInfo.processInfo.arguments.contains("-briefFinish")
+    #else
+    false
+    #endif
+  }
   @State private var celebration = 0
   @State private var vote: Bool?
   @State private var didRecord = false
@@ -113,6 +122,7 @@ struct DailyBriefView: View {
       guard !didPickKind else { return }
       didPickKind = true
       quietDay = WeekRecap.reason(quotes: holdings.compactMap { quotes[$0.symbol] })
+      if Self.debugStartsAtFinish { step = steps - 1 }
     }
     .overlay { Confetti(trigger: celebration) }
     .sensoryFeedback(.success, trigger: celebration)
@@ -507,25 +517,26 @@ struct DailyBriefView: View {
   }
 
   private var finish: some View {
-    VStack(spacing: 22) {
-      ZStack {
-        Image(systemName: "flame.fill")
-          .font(.system(size: 120))
-          .foregroundStyle(Palette.amber)
-          .symbolEffect(.bounce, value: celebration)
-        Text("\(progress.streak)")
-          .font(.system(size: 44, weight: .heavy, design: .rounded))
-          .foregroundStyle(.white)
-          .offset(y: 18)
-          .contentTransition(.numericText())
-      }
-      .padding(.top, 20)
+    VStack(spacing: 24) {
+      Image(systemName: "flame.fill")
+        .font(.system(size: 104))
+        .foregroundStyle(Palette.amber.gradient)
+        .symbolEffect(.bounce, value: celebration)
+        .padding(.top, 20)
+        .accessibilityHidden(true)
       VStack(spacing: 6) {
-        Text(progress.streak == 1 ? "Streak started!" : "\(progress.streak)-day streak!")
+        Text(progress.streak <= 1 ? "Streak started!" : "\(progress.streak)-day streak!")
           .font(.largeTitle.bold())
+          .contentTransition(.numericText())
+          .multilineTextAlignment(.center)
         Text("Come back tomorrow to keep it going.")
           .foregroundStyle(Palette.secondaryText)
+          .multilineTextAlignment(.center)
       }
+      StreakWeek(progress: progress, celebrate: celebration)
+        .padding(.vertical, 16)
+        .padding(.horizontal, 12)
+        .cardStyle()
     }
     .frame(maxWidth: .infinity)
   }

@@ -948,15 +948,17 @@ private struct AccountFinale: View {
           }
           .frame(maxWidth: 380)
           .padding(.horizontal, 28)
+          // Signing in is the offer here, so skipping it is the quieter glass button: nobody taps a big green
+          // "Continue" wondering whether it signs them in.
           Button(action: onFinish) {
-            Text("Continue")
+            Text("Not Now")
               .font(.headline)
               .frame(maxWidth: .infinity)
-              .padding(.vertical, 8)
+              .padding(.vertical, 6)
           }
-          // The intro's own green button, the same as on every step before.
-          .buttonStyle(.dipwisePrimary)
-          .tint(Palette.buy)
+          .buttonStyle(.glass)
+          .buttonBorderShape(.capsule)
+          .controlSize(.large)
           .padding(.horizontal, 28)
           .padding(.bottom, 8)
           .frame(maxWidth: 520)
