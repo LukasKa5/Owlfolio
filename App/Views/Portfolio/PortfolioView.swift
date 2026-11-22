@@ -74,6 +74,13 @@ struct PortfolioView: View {
     .task(id: period) {
       if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
     }
+    #if DEBUG
+    // Development only: `-startLive` starts the Live Activity once prices are in, for checking its layouts.
+    .task(id: quotes.lastUpdated) {
+      guard ProcessInfo.processInfo.arguments.contains("-startLive"), summary.hasPositions, isFollowingLive != true else { return }
+      if (try? PortfolioActivityManager.start(summary, format: quotes.formatBase)) != nil { isFollowingLive = true }
+    }
+    #endif
     .navigationTitle("Portfolio")
     .navigationBarTitleDisplayMode(.inline)
     .dipwiseSheet(isPresented: $showsCashEditor) {
@@ -85,11 +92,23 @@ struct PortfolioView: View {
 
   private func overview(_ summary: PortfolioSummary) -> some View {
     TileGrid {
-      StatTile(title: "Total value", value: money(summary.totalValue), systemImage: "briefcase.fill", tint: Palette.green)
-      StatTile(title: "Today", value: signed(summary.dayChangeAmount) + " (\(summary.dayChange.formatted(.percent.precision(.fractionLength(1)))))",
-               systemImage: summary.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right", tint: summary.dayChange >= 0 ? Palette.green : Palette.loss)
-      StatTile(title: "Unrealized gain", value: summary.costBasis > 0 ? signed(summary.unrealizedGain) : "Add costs", systemImage: "plus.forwardslash.minus", tint: summary.unrealizedGain >= 0 ? Palette.green : Palette.loss)
-      StatTile(title: "Total return", value: summary.totalReturn.map { $0.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())) } ?? "—", systemImage: "chart.line.uptrend.xyaxis", tint: Palette.green)
+      let percent = FloatingPointFormatStyle<Double>.Percent.percent.precision(.fractionLength(1)).sign(strategy: .always())
+      let dayTint = summary.dayChange >= 0 ? Palette.gain : Palette.loss
+      let gainTint = summary.unrealizedGain >= 0 ? Palette.gain : Palette.loss
+      let missing = String(localized: "Add what you paid")
+      StatTile(title: "Total value", value: money(summary.totalValue), systemImage: "briefcase.fill", tint: Palette.green,
+               detail: String(localized: "\(summary.positions.count) positions"))
+      StatTile(title: "Today", value: signed(summary.dayChangeAmount),
+               systemImage: summary.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right", tint: dayTint,
+               detail: summary.dayChange.formatted(percent), detailTint: dayTint)
+      StatTile(title: "Unrealized gain", value: summary.costBasis > 0 ? signed(summary.unrealizedGain) : "—",
+               systemImage: "plus.forwardslash.minus", tint: summary.costBasis > 0 ? gainTint : Palette.green,
+               detail: summary.costBasis > 0 ? String(localized: "Paid \(money(summary.costBasis))") : missing,
+               detailTint: summary.costBasis > 0 ? nil : Palette.buy)
+      StatTile(title: "Total return", value: summary.totalReturn.map { $0.formatted(percent) } ?? "—",
+               systemImage: "chart.line.uptrend.xyaxis", tint: (summary.totalReturn ?? 0) >= 0 ? Palette.green : Palette.loss,
+               detail: summary.totalReturn == nil ? missing : String(localized: "Since you bought"),
+               detailTint: summary.totalReturn == nil ? Palette.buy : nil)
     }
     .padding(.top, 8)
   }
@@ -279,26 +298,44 @@ struct PortfolioView: View {
   private func followLiveButton(_ summary: PortfolioSummary) -> some View {
     if ZoneActivityManager.isEnabled {
       let following = isFollowingLive ?? PortfolioActivityManager.isFollowing
-      Button {
-        guard subscription.isPro else { showsLivePaywall = true; return }
-        Task {
-          if following {
-            await PortfolioActivityManager.stop()
-            isFollowingLive = false
-          } else if (try? PortfolioActivityManager.start(summary, format: quotes.formatBase)) != nil {
-            isFollowingLive = true
+      // Something that stays on, so a switch, like Settings: the portfolio on the Lock Screen and in the Dynamic Island.
+      let binding = Binding(
+        get: { following && subscription.isPro },
+        set: { isOn in
+          guard subscription.isPro else { showsLivePaywall = true; return }
+          Task {
+            if !isOn {
+              await PortfolioActivityManager.stop()
+              isFollowingLive = false
+            } else if (try? PortfolioActivityManager.start(summary, format: quotes.formatBase)) != nil {
+              isFollowingLive = true
+            }
           }
         }
-      } label: {
-        HStack(spacing: 8) {
-          Label(following ? "Stop Following Live" : "Follow Portfolio Live", systemImage: following ? "stop.circle" : "dot.radiowaves.left.and.right")
-            .font(.subheadline.weight(.semibold))
-          if !subscription.isPro { ProBadge() }
+      )
+      Toggle(isOn: binding) {
+        HStack(spacing: 12) {
+          Image(systemName: "dot.radiowaves.left.and.right")
+            .font(.headline)
+            .foregroundStyle(Palette.buy)
+            .frame(width: 36, height: 36)
+            .background(Palette.buy.opacity(0.14), in: .circle)
+            .accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+              Text("Follow Live").font(.headline)
+              if !subscription.isPro { ProBadge() }
+            }
+            Text("Your portfolio on the Lock Screen and in the Dynamic Island")
+              .font(.subheadline)
+              .foregroundStyle(Palette.secondaryText)
+              .fixedSize(horizontal: false, vertical: true)
+          }
         }
-        .frame(maxWidth: .infinity, minHeight: 44)
       }
-      .buttonStyle(.bordered)
       .tint(Palette.buy)
+      .padding(16)
+      .cardStyle(cornerRadius: 20)
       .dipwiseSheet(isPresented: $showsLivePaywall) { PaywallView() }
     }
   }
@@ -487,8 +524,10 @@ private struct PositionRow: View {
           Text("\(position.holding.shares.formatted()) × \(position.quote.formatted(position.quote.price))")
             .font(.caption)
             .foregroundStyle(Palette.secondaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
         }
-        Spacer()
+        Spacer(minLength: 8)
         VStack(alignment: .trailing, spacing: 2) {
           Text(money(position.value)).font(.headline.monospacedDigit())
           HStack(spacing: 8) {
@@ -497,9 +536,13 @@ private struct PositionRow: View {
               Text(total, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
                 .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(total >= 0 ? Palette.green : Palette.loss)
+                .accessibilityLabel(Text("\(total.formatted(.percent.precision(.fractionLength(1)))) since you bought"))
             }
           }
         }
+        // The numbers never wrap; the shares line beside them gives way first.
+        .fixedSize()
+        .layoutPriority(1)
       }
       GeometryReader { geometry in
         Capsule()

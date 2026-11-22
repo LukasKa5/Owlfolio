@@ -14,17 +14,34 @@ struct ZoneLiveActivity: Widget {
       let tint = context.attributes.isBuy ? Glance.buy : Glance.sell
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          HStack(spacing: 8) {
-            OwlMark().frame(width: 24, height: 28)
-            Text(context.attributes.symbol).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+          HStack(spacing: 6) {
+            OwlMark().frame(width: 20, height: 23)
+            Text(context.attributes.symbol).font(.subheadline.weight(.semibold)).lineLimit(1)
           }
+          .padding(.leading, 8)
+          .padding(.top, 2)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          Text(context.state.price).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
+          Text(context.attributes.isBuy ? "Buy zone" : "Sell zone")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(tint)
+            .padding(.trailing, 8)
+            .padding(.top, 2)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          ZoneActivityProgress(state: context.state, zone: context.attributes.zone, tint: tint)
-            .padding(.top, 4)
+          VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+              Text(context.state.price).font(.title2.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+              Spacer(minLength: 8)
+              Text(ZoneActivityView.distanceText(context.state))
+                .font(.headline.monospacedDigit())
+                .foregroundStyle(tint)
+            }
+            ZoneActivityProgress(state: context.state, zone: context.attributes.zone, tint: tint)
+          }
+          .foregroundStyle(Glance.text)
+          .padding(.horizontal, 8)
+          .padding(.bottom, 4)
         }
       } compactLeading: {
         Text(context.attributes.symbol).font(.caption.weight(.bold))
@@ -126,44 +143,48 @@ struct PortfolioLiveActivity: Widget {
       let tint = context.state.dayChange >= 0 ? Glance.buy : Glance.sell
       let change = context.state.dayChange.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
       return DynamicIsland {
-        // Kept away from the island's rounded corners, which clip anything placed at the very edge, and on iPhone
-        // Duo's taller island especially.
+        // Apple's own layout: a small header either side of the island, the substance across the bottom. The same
+        // number, colors and three boxes as on the Lock Screen, so it reads as one thing wherever it shows.
         DynamicIslandExpandedRegion(.leading) {
-          HStack(spacing: 8) {
-            OwlMark().frame(width: 26, height: 30)
-            VStack(alignment: .leading, spacing: 0) {
-              Text("Portfolio").font(.caption2.weight(.semibold)).foregroundStyle(Glance.secondary)
-              Text(context.state.value).font(.headline.monospacedDigit())
-                .lineLimit(1).minimumScaleFactor(0.5)
-            }
+          HStack(spacing: 6) {
+            OwlMark().frame(width: 20, height: 23)
+            Text("Portfolio").font(.subheadline.weight(.semibold))
           }
-          .padding(.leading, 6)
-          .dynamicIsland(verticalPlacement: .belowIfTooWide)
+          .padding(.leading, 8)
+          .padding(.top, 2)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          VStack(alignment: .trailing, spacing: 0) {
-            Text(change).font(.headline.monospacedDigit()).foregroundStyle(tint)
-              .lineLimit(1).minimumScaleFactor(0.6)
-            Text(context.state.dayAmount).font(.caption2.monospacedDigit()).foregroundStyle(Glance.secondary)
-              .lineLimit(1).minimumScaleFactor(0.6)
-          }
-          .padding(.trailing, 6)
-          .dynamicIsland(verticalPlacement: .belowIfTooWide)
+          Text(context.state.updatedAt, format: .dateTime.hour().minute())
+            .font(.subheadline.monospacedDigit())
+            .foregroundStyle(Glance.secondary)
+            .padding(.trailing, 8)
+            .padding(.top, 2)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          HStack(spacing: 12) {
-            if let mover = context.state.mover {
-              Label(mover, systemImage: "arrow.up.arrow.down").lineLimit(1).minimumScaleFactor(0.7)
+          VStack(spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+              Text(context.state.value)
+                .font(.title2.bold().monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+              Spacer(minLength: 8)
+              VStack(alignment: .trailing, spacing: 0) {
+                Label(change, systemImage: context.state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
+                  .font(.headline.monospacedDigit())
+                  .foregroundStyle(tint)
+                Text(context.state.dayAmount)
+                  .font(.caption.weight(.semibold).monospacedDigit())
+                  .foregroundStyle(Glance.secondary)
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.7)
+              }
+              .layoutPriority(1)
             }
-            Spacer(minLength: 4)
-            if let plan = context.state.closestPlan {
-              Label(plan, systemImage: "scope").lineLimit(1).minimumScaleFactor(0.7)
-            }
+            PortfolioActivityDetails(state: context.state)
           }
-          .font(.caption)
-          .foregroundStyle(Glance.secondary)
-          .padding(.horizontal, 10)
-          .padding(.top, 4)
+          .foregroundStyle(Glance.text)
+          .padding(.horizontal, 8)
+          .padding(.bottom, 4)
         }
       } compactLeading: {
         Image(systemName: context.state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")

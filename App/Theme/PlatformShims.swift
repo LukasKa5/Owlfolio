@@ -55,7 +55,8 @@ extension View {
   /// Gives a sheet a size that suits a Mac window. iPhone and iPad sheets size themselves.
   @ViewBuilder func dipwiseMacSheet(width: CGFloat = 520, height: CGFloat = 640) -> some View {
     #if os(macOS)
-    frame(minWidth: width, idealWidth: width, minHeight: height, idealHeight: height)
+    // The Mac's type runs a step larger than iPhone's, so its sheets get the room to match.
+    frame(minWidth: width * 1.1, idealWidth: width * 1.1, minHeight: height * 1.1, idealHeight: height * 1.1)
     #else
     self
     #endif
@@ -203,8 +204,10 @@ private struct SheetSurface: ViewModifier {
       #if os(macOS)
       // A Mac sheet's bar with Cancel and Save shows its window's own background, black or white by default.
       .background(SheetWindowBackground())
-      // Never smaller than a comfortable window, so lists and forms inside a sheet always have room to show.
-      .frame(minWidth: 480, minHeight: 560)
+      // Never smaller than a comfortable window, so lists and forms inside a sheet always have room to show. Only a
+      // minimum: the sheet opens at its content's own size (`dipwiseMacSheet`), so nothing wider is ever cut off.
+      .frame(minWidth: 560, minHeight: 640)
+      .presentationSizing(.fitted)
       #endif
   }
 

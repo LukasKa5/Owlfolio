@@ -45,29 +45,42 @@ struct ZoneStoryChart: View, Animatable {
       }
       context.stroke(history, with: .color(.white.opacity(0.85)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
 
-      // The way down: a smooth curve from today's price to the middle of the zone, drawn as far as `progress`.
-      let start = CGPoint(x: size.width * historyWidth, y: y(points.last ?? zone.upperBound))
-      let end = CGPoint(x: size.width * 0.9, y: y((zone.lowerBound + zone.upperBound) / 2))
-      let control1 = CGPoint(x: start.x + (end.x - start.x) * 0.45, y: start.y)
-      let control2 = CGPoint(x: start.x + (end.x - start.x) * 0.55, y: end.y)
+      // What comes next, drawn like the past: a white price line with the small ups and downs real prices have,
+      // drifting down to the zone (or, when the price is already in it, wandering inside it), as far as `progress`.
+      let startValue = points.last ?? zone.upperBound
+      let target = startValue <= zone.upperBound ? min(max(startValue, zone.lowerBound), zone.upperBound)
+                                                 : (zone.lowerBound + zone.upperBound) / 2
+      let start = CGPoint(x: size.width * historyWidth, y: y(startValue))
+      let end = CGPoint(x: size.width * 0.92, y: y(target))
+      let wiggle = max(4, min(10, abs(band.height) * 0.35))
+      var seed: UInt64 = 7
+      func noise() -> CGFloat {
+        seed = seed &* 6364136223846793005 &+ 1442695040888963407
+        return CGFloat(seed >> 33) / CGFloat(UInt32.max >> 1) * 2 - 1
+      }
+      let count = 22
+      let path: [CGPoint] = (0...count).map { index in
+        let t = CGFloat(index) / CGFloat(count)
+        let eased = t * t * (3 - 2 * t)
+        let taper = sin(.pi * t)
+        let jitter = index == 0 || index == count ? 0 : noise() * wiggle * taper
+        return CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * eased + jitter)
+      }
+      let reach = max(0, min(1, progress)) * CGFloat(count)
+      let whole = Int(reach)
       var future = Path()
       future.move(to: start)
-      future.addCurve(to: end, control1: control1, control2: control2)
-      let t = max(0, min(1, progress))
-      if t > 0 {
-        context.stroke(future.trimmedPath(from: 0, to: t), with: .color(Brand.mint),
-                       style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+      for index in 1..<(whole + 1) where index <= count { future.addLine(to: path[index]) }
+      var dot = path[min(whole, count)]
+      if whole < count, reach > CGFloat(whole) {
+        let a = path[whole], b = path[whole + 1], f = reach - CGFloat(whole)
+        dot = CGPoint(x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f)
+        future.addLine(to: dot)
       }
+      context.stroke(future, with: .color(.white.opacity(0.85)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
 
-      // The price now, riding the tip of the line.
-      func bezier(_ t: Double) -> CGPoint {
-        let u = 1 - t
-        let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
-        return CGPoint(x: a * start.x + b * control1.x + c * control2.x + d * end.x,
-                       y: a * start.y + b * control1.y + c * control2.y + d * end.y)
-      }
-      let dot = bezier(t)
-      let inside = t >= 0.98
+      // The price now, riding the tip of the line; mint once it's inside the zone.
+      let inside = dot.y >= band.minY - 1 && dot.y <= band.maxY + 1 && progress > 0.98 || startValue <= zone.upperBound
       if inside {
         context.fill(Path(ellipseIn: CGRect(x: dot.x - 13, y: dot.y - 13, width: 26, height: 26)), with: .color(Brand.mint.opacity(0.3)))
       }

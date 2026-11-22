@@ -94,7 +94,7 @@ private struct IntroSky: View, Animatable {
   /// The sun until it sets, then the full moon rising opposite it: one of them in the sky, on a low winter arc.
   @ViewBuilder private func light(in size: CGSize) -> some View {
     let sun = progress / 0.69
-    let moon = (progress - 0.6) / 0.48
+    let moon = (progress - 0.74) / 0.42
     ZStack {
       if sun <= 1.04 { celestial(at: sun, in: size, isSun: true) }
       if moon >= 0 { celestial(at: moon, in: size, isSun: false) }

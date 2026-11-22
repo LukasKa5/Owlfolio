@@ -631,7 +631,7 @@ private struct ZoneStep: View {
           }
           .padding(.horizontal, 16)
           .padding(.vertical, 10)
-          .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 24))
+          .background(Brand.nightMiddle, in: .rect(cornerRadius: 24))
           .padding(.horizontal, 16)
         VStack(spacing: 6) {
         VStack(spacing: 2) {
@@ -662,7 +662,7 @@ private struct ZoneStep: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 24))
+        .background(Brand.nightMiddle, in: .rect(cornerRadius: 24))
         // The same width and corners as the chart's card above it.
         .padding(.horizontal, 16)
       }
@@ -873,7 +873,12 @@ private struct RevealStep: View {
     return lower...upper
   }
   /// Where the price stands at each moment: today's, then inside the zone from the moment it gets there.
-  private var shownPrice: Double { phase >= 1 ? (zone.lowerBound + zone.upperBound) / 2 : price }
+  private var isAlreadyInZone: Bool { price <= zone.upperBound }
+  /// Already in the zone: the price stays where it is. Otherwise it comes down to the middle of the zone.
+  private var shownPrice: Double {
+    guard phase >= 1, !isAlreadyInZone else { return price }
+    return (zone.lowerBound + zone.upperBound) / 2
+  }
   private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.currency(code: "USD")) }
 
   private let steps = [
@@ -915,7 +920,7 @@ private struct RevealStep: View {
   /// The stock as the app shows it: logo, name and price, its recent prices with the buy zone drawn below, and the
   /// price carrying on down into the zone.
   private func planCard(chartHeight: CGFloat) -> some View {
-    let inZone = phase >= 1
+    let inZone = phase >= 1 || isAlreadyInZone
     return VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 12) {
         TickerBadge(symbol: symbol, size: 40)
@@ -959,7 +964,7 @@ private struct RevealStep: View {
       .foregroundStyle(Brand.mint)
     }
     .padding(16)
-    .background(Brand.nightMiddle.opacity(0.97), in: .rect(cornerRadius: 24, style: .continuous))
+    .background(Brand.nightMiddle, in: .rect(cornerRadius: 24, style: .continuous))
     .overlay(alignment: .top) {
       if phase == 2 {
         alert

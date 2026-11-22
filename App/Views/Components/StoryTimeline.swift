@@ -72,7 +72,8 @@ struct StoryTimeline: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
           }
-          .padding(.top, 7)
+          // The title's first line centred on its symbol.
+          .padding(.top, 5)
           .padding(.bottom, index < steps.count - 1 ? (showsDetails ? 16 : 10) : 0)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -83,7 +84,7 @@ struct StoryTimeline: View {
     }
     .padding(showsDetails ? 20 : 16)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Brand.nightMiddle.opacity(0.97), in: .rect(cornerRadius: 24, style: .continuous))
+    .background(Brand.nightMiddle, in: .rect(cornerRadius: 24, style: .continuous))
     .animation(.smooth(duration: 0.6), value: phase)
   }
 

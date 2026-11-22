@@ -80,19 +80,29 @@ struct PortfolioActivityView: View {
             .layoutPriority(1)
           }
           // Three tiles of the same size, one line each, so nothing ever wraps or crowds on any iPhone.
-          HStack(spacing: 6) {
-            detail("arrow.up.arrow.down", "Mover", state.mover)
-            detail("scope", "Closest plan", state.closestPlan)
-            detail("banknote", "Dividend", state.nextDividend)
-          }
+          PortfolioActivityDetails(state: state)
         }
         .padding(14)
       }
     }
     .foregroundStyle(Glance.text)
   }
+}
 
-  private func detail(_ symbol: String, _ title: LocalizedStringKey, _ value: String?) -> some View {
+/// The three things worth a glance, as three boxes of the same size with one line each, so nothing ever wraps or
+/// crowds. Shared by the Lock Screen and the Dynamic Island.
+struct PortfolioActivityDetails: View {
+  var state: PortfolioActivityAttributes.ContentState
+
+  var body: some View {
+    HStack(spacing: 6) {
+      tile("arrow.up.arrow.down", "Mover", state.mover)
+      tile("scope", "Closest plan", state.closestPlan)
+      tile("banknote", "Dividend", state.nextDividend)
+    }
+  }
+
+  private func tile(_ symbol: String, _ title: LocalizedStringKey, _ value: String?) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       Label(title, systemImage: symbol)
         .font(.caption2.weight(.semibold))
@@ -101,6 +111,7 @@ struct PortfolioActivityView: View {
         .minimumScaleFactor(0.75)
       Text(value ?? "–")
         .font(.caption.weight(.bold).monospacedDigit())
+        .foregroundStyle(Glance.text)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
     }
