@@ -15,7 +15,9 @@ struct StoryTimeline: View {
   var steps: [StoryStep]
   var phase: Int
   /// The "Now" chip on the moment playing. Stories that explain a feature rather than tell what's happening leave it out.
-  var showsNow = true
+  var showsNow = false
+  /// The line under each title. Short screens, like iPhone Duo's outer display, show the titles alone.
+  var showsDetails = true
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -63,13 +65,15 @@ struct StoryTimeline: View {
                   .transition(.scale.combined(with: .opacity))
               }
             }
-            Text(steps[index].detail)
-              .font(.subheadline)
-              .foregroundStyle(.white.opacity(0.8))
-              .fixedSize(horizontal: false, vertical: true)
+            if showsDetails {
+              Text(steps[index].detail)
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.8))
+                .fixedSize(horizontal: false, vertical: true)
+            }
           }
           .padding(.top, 7)
-          .padding(.bottom, index < steps.count - 1 ? 16 : 0)
+          .padding(.bottom, index < steps.count - 1 ? (showsDetails ? 16 : 10) : 0)
         }
         .fixedSize(horizontal: false, vertical: true)
         .opacity(isReached ? 1 : 0.55)
@@ -77,7 +81,7 @@ struct StoryTimeline: View {
         .accessibilityValue(isNow && showsNow ? Text("Now") : isReached ? Text("Done") : Text(""))
       }
     }
-    .padding(20)
+    .padding(showsDetails ? 20 : 16)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(Brand.nightMiddle.opacity(0.97), in: .rect(cornerRadius: 24, style: .continuous))
     .animation(.smooth(duration: 0.6), value: phase)

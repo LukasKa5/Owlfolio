@@ -91,6 +91,7 @@
 		5959741130B1A94400F9DCB1 /* ZoneReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5948EBE430B1A944006405A7 /* ZoneReplay.swift */; };
 		596CA32730B1A8B7005AE988 /* MacTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5959A76030B1A8B6002D55BE /* MacTypography.swift */; };
 		5971DF6C30B1B9C700011566 /* StoryTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595B11E630B1B9C600D310EA /* StoryTimeline.swift */; };
+		5975F0BA30B371FF009F3643 /* ZoneStoryChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5973EAFB30B371FE00B462B7 /* ZoneStoryChart.swift */; };
 		5980C98330B1A94500EFFB56 /* ZoneReplayCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 596C804930B1A9450054F5AF /* ZoneReplayCard.swift */; };
 		599AA18B30B1B9C80006ECD3 /* TrialButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5986FCA530B1B9C700D5F3F0 /* TrialButton.swift */; };
 		59A0BF8130B1A7AF00AF0F01 /* WeekRecap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 599FD33830B1A7AE009EB378 /* WeekRecap.swift */; };
@@ -471,6 +472,7 @@
 		5959A76030B1A8B6002D55BE /* MacTypography.swift */ = {isa = PBXFileReference; name = MacTypography.swift; path = App/Theme/MacTypography.swift; sourceTree = "<group>"; };
 		595B11E630B1B9C600D310EA /* StoryTimeline.swift */ = {isa = PBXFileReference; name = StoryTimeline.swift; path = App/Views/Components/StoryTimeline.swift; sourceTree = "<group>"; };
 		596C804930B1A9450054F5AF /* ZoneReplayCard.swift */ = {isa = PBXFileReference; name = ZoneReplayCard.swift; path = App/Views/Stock/ZoneReplayCard.swift; sourceTree = "<group>"; };
+		5973EAFB30B371FE00B462B7 /* ZoneStoryChart.swift */ = {isa = PBXFileReference; name = ZoneStoryChart.swift; path = App/Views/Onboarding/ZoneStoryChart.swift; sourceTree = "<group>"; };
 		5986FCA530B1B9C700D5F3F0 /* TrialButton.swift */ = {isa = PBXFileReference; name = TrialButton.swift; path = App/Views/Components/TrialButton.swift; sourceTree = "<group>"; };
 		599FD33830B1A7AE009EB378 /* WeekRecap.swift */ = {isa = PBXFileReference; name = WeekRecap.swift; path = App/Models/WeekRecap.swift; sourceTree = "<group>"; };
 		5A23FE9033D40D51F8D6E6CC /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
@@ -824,6 +826,7 @@
 				D6529D3A26E9FB3EA16871F6 /* MarketingSceneView.swift */,
 				0AD88DE7460E99BC95CE307A /* OnboardingView.swift */,
 				3E8AE7DB6BA7132D9D9E52E6 /* ShowcaseSteps.swift */,
+				5973EAFB30B371FE00B462B7 /* ZoneStoryChart.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -1467,6 +1470,7 @@
 				674C3E7F395EB8DCE1E6F0B3 /* FlockPortfolios.swift in Sources */,
 				F2BA311A4BFDE779FDC0C5F7 /* FlockReport.swift in Sources */,
 				6F5F9D6D33D66EF9959DA106 /* FlockSentimentCard.swift in Sources */,
+				5975F0BA30B371FF009F3643 /* ZoneStoryChart.swift in Sources */,
 				EBFEEEA42C671E6D6584A162 /* FlockService.swift in Sources */,
 				300726616BF9A082BD320B1F /* FlockSnapshot.swift in Sources */,
 				5971DF6C30B1B9C700011566 /* StoryTimeline.swift in Sources */,

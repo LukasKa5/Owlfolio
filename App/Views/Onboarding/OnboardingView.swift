@@ -113,15 +113,16 @@ struct OnboardingView: View {
             .buttonStyle(.dipwisePrimary)
             .tint(Palette.buy)
           } else {
-            // Not ready yet: a solid navy pill whose words read on any sky, saying what's needed.
+            // Not ready yet: a dark pill saying what's needed.
             Text(buttonTitle)
               .font(.headline)
               .foregroundStyle(.white.opacity(0.9))
               .frame(maxWidth: .infinity)
               // The same height as the ready button: its 8 points plus the style's own 10, on each side.
               .padding(.vertical, 18)
-              .background(Brand.nightMiddle.opacity(0.85), in: .capsule)
-              .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 1))
+              // The stock tiles' own dark glass, so the waiting button belongs to the page it's waiting on.
+              .background(Brand.nightMiddle.opacity(0.62), in: .capsule)
+              .overlay(Capsule().strokeBorder(.white.opacity(0.12), lineWidth: 1))
               .accessibilityAddTraits(.isButton)
               .accessibilityHint("Not available yet")
           }
@@ -393,6 +394,10 @@ private struct WelcomeStep: View {
           })
           .accessibilityLabel("Dippy the owl")
           .accessibilityAddTraits(.isButton)
+          .overlay(alignment: .bottomTrailing) {
+            CoachHand(motion: .tap, isActive: taps == 0)
+              .offset(x: -owlHeight * 0.12, y: -owlHeight * 0.2)
+          }
       }
       Spacer(minLength: 12)
       MissionChip(text: "Tap Dippy 4 times", isDone: model.completedMissions.contains("welcome"))
@@ -612,13 +617,18 @@ private struct ZoneStep: View {
     VStack(spacing: space.isCompactIntro ? 10 : 18) {
       StepTitle(title: "Tell me where\nyou'd *buy.*", message: "Drag the green handles to where you'd happily buy \(model.focusSymbol ?? "more").")
         .padding(.top, space.isCompactIntro ? 4 : 24)
-      MissionChip(text: "Drag a green handle", isDone: model.completedMissions.contains("zone"))
+      MissionChip(text: "Drag a green handle", isDone: model.completedMissions.contains("zone"), symbol: "hand.draw.fill")
       Spacer()
       if let quote {
         ZoneEditorChart(values: quote.recent(64).values, side: .buy, lower: $model.zoneLower, upper: $model.zoneUpper,
                         crowdZone: nil, format: { quote.formatted($0) })
           // Leaves room for the zone and its odds below on short screens, like iPhone Duo's outer display.
           .frame(height: min(250, stage.height * (space.isCompactIntro ? 0.42 : 0.55)))
+          // The handles sit at the chart's right edge, so that's where the hand shows the drag.
+          .overlay(alignment: .bottomTrailing) {
+            CoachHand(motion: .drag, isActive: !model.completedMissions.contains("zone"))
+              .offset(x: -40, y: -6)
+          }
           .padding(.horizontal, 16)
           .padding(.vertical, 10)
           .background(Brand.nightMiddle.opacity(0.9), in: .rect(cornerRadius: 24))
@@ -709,43 +719,137 @@ private struct FlockStep: View {
   }
 }
 
-/// A gentle hint that teaches a feature by doing it; it turns mint with a check when done. The intro's own navy, the
-/// same as its cards, so the hint reads on every sky and belongs to the page.
+/// What to try on this step, in one quiet line under the title: a gesture symbol and the words, no button shape, so it
+/// never looks like something to tap. When it's done the line turns mint with a check. The gesture itself is shown
+/// right on the thing to touch by `CoachHand`.
 struct MissionChip: View {
   var text: LocalizedStringKey
   var isDone: Bool
+  var symbol = "hand.tap.fill"
 
   var body: some View {
-    Label {
-      Text(isDone ? "Nice!" : "Try it: \(Text(text))")
+    HStack(spacing: 7) {
+      Image(systemName: isDone ? "checkmark.circle.fill" : symbol)
+        .symbolEffect(.bounce, value: isDone)
+      Text(isDone ? "Nice!" : text)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-    } icon: {
-      Image(systemName: isDone ? "checkmark.circle.fill" : "hand.tap.fill")
-        .symbolEffect(.bounce, value: isDone)
+        .contentTransition(.opacity)
     }
-      .font(.subheadline.weight(.semibold))
-      .foregroundStyle(isDone ? Brand.owlInk : .white)
-      .labelStyle(MissionLabelStyle(isDone: isDone))
-      .padding(.horizontal, 18)
-      .padding(.vertical, 11)
-      .frame(minHeight: 44)
-      .background(isDone ? AnyShapeStyle(Brand.mint) : AnyShapeStyle(Brand.nightMiddle.opacity(0.78)), in: .capsule)
-      .overlay(Capsule().strokeBorder(.white.opacity(isDone ? 0 : 0.14), lineWidth: 1))
-      .padding(.horizontal, 24)
-      .animation(.bouncy, value: isDone)
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(isDone ? Text("Done: \(Text(text))") : Text("Try it: \(Text(text))"))
+    .font(.subheadline.weight(.semibold))
+    .foregroundStyle(isDone ? Brand.mint : .white.opacity(0.92))
+    .shadow(color: .black.opacity(0.35), radius: 8, y: 1)
+    .padding(.horizontal, 24)
+    .frame(minHeight: 28)
+    .animation(.bouncy, value: isDone)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(isDone ? Text("Done: \(Text(text))") : Text("Try it: \(Text(text))"))
   }
 }
 
-private struct MissionLabelStyle: LabelStyle {
-  var isDone: Bool
-  func makeBody(configuration: Configuration) -> some View {
-    HStack(spacing: 8) {
-      configuration.icon.foregroundStyle(isDone ? Brand.owlInk : Brand.mint)
-      configuration.title
+/// A hand showing the gesture on the very thing to touch, the way games and Apple's own setup teach: it taps, or drags
+/// up and down, over and over until the person does it, then fades away. Never in the way of a touch; with Reduce
+/// Motion it simply rests there.
+struct CoachHand: View {
+  enum Motion { case tap, drag }
+  var motion: Motion
+  var isActive: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  private struct Pose {
+    var offset: CGFloat = 0
+    var scale: CGFloat = 1
+    var ripple: CGFloat = 0
+    var opacity: Double = 0
+  }
+
+  var body: some View {
+    Group {
+      if isActive {
+        if reduceMotion {
+          hand(Pose(opacity: 1))
+        } else {
+          hand(Pose()).hidden()
+            .overlay {
+              if motion == .tap { tapping } else { dragging }
+            }
+        }
+      }
     }
+    .transition(.opacity)
+    .animation(.smooth, value: isActive)
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+
+  private var tapping: some View {
+    KeyframeAnimator(initialValue: Pose(), repeating: true) { pose in
+      hand(pose)
+    } keyframes: { _ in
+      KeyframeTrack(\.opacity) {
+        LinearKeyframe(1, duration: 0.3)
+        LinearKeyframe(1, duration: 1.3)
+        LinearKeyframe(0, duration: 0.3)
+        LinearKeyframe(0, duration: 0.5)
+      }
+      KeyframeTrack(\.scale) {
+        LinearKeyframe(1, duration: 0.5)
+        SpringKeyframe(0.82, duration: 0.18)
+        SpringKeyframe(1, duration: 0.3)
+        SpringKeyframe(0.82, duration: 0.18)
+        SpringKeyframe(1, duration: 0.3)
+        LinearKeyframe(1, duration: 0.94)
+      }
+      KeyframeTrack(\.ripple) {
+        LinearKeyframe(0, duration: 0.6)
+        LinearKeyframe(1, duration: 0.5)
+        LinearKeyframe(0, duration: 0.01)
+        LinearKeyframe(1, duration: 0.5)
+        LinearKeyframe(0, duration: 0.79)
+      }
+    }
+  }
+
+  private var dragging: some View {
+    KeyframeAnimator(initialValue: Pose(), repeating: true) { pose in
+      hand(pose)
+    } keyframes: { _ in
+      KeyframeTrack(\.opacity) {
+        LinearKeyframe(1, duration: 0.3)
+        LinearKeyframe(1, duration: 1.6)
+        LinearKeyframe(0, duration: 0.3)
+        LinearKeyframe(0, duration: 0.6)
+      }
+      KeyframeTrack(\.scale) {
+        SpringKeyframe(0.88, duration: 0.3)
+        LinearKeyframe(0.88, duration: 1.6)
+        SpringKeyframe(1, duration: 0.3)
+        LinearKeyframe(1, duration: 0.6)
+      }
+      KeyframeTrack(\.offset) {
+        LinearKeyframe(0, duration: 0.3)
+        CubicKeyframe(-46, duration: 0.8)
+        CubicKeyframe(0, duration: 0.8)
+        LinearKeyframe(0, duration: 0.9)
+      }
+    }
+  }
+
+  private func hand(_ pose: Pose) -> some View {
+    ZStack(alignment: .topLeading) {
+      Circle()
+        .stroke(.white.opacity(0.8 * (1 - pose.ripple)), lineWidth: 2)
+        .frame(width: 22 + 34 * pose.ripple, height: 22 + 34 * pose.ripple)
+        .frame(width: 56, height: 56)
+        .offset(x: -24, y: -24)
+      Image(systemName: "hand.point.up.left.fill")
+        .font(.system(size: 40))
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+        .scaleEffect(pose.scale, anchor: .topLeading)
+    }
+    .offset(y: pose.offset)
+    .opacity(pose.opacity)
   }
 }
 
@@ -779,13 +883,18 @@ private struct RevealStep: View {
   ]
 
   var body: some View {
-    VStack(spacing: space.isCompactIntro ? 12 : 18) {
+    VStack(spacing: space.isCompactIntro ? 10 : 16) {
       StepTitle(title: "You're *all set.*", message: "Here's how Owlfolio works.")
         .padding(.top, space.isCompactIntro ? 4 : 16)
-      planCard
-        .padding(.horizontal, 20)
-      StoryTimeline(steps: steps, phase: phase)
-        .padding(.horizontal, 20)
+      // Always the whole story on one screen, never scrolling: the full picture where there's room, then the
+      // timeline's titles alone, then a smaller chart, as on iPhone Duo's short outer display.
+      ViewThatFits(in: .vertical) {
+        story(chartHeight: 130, details: true)
+        story(chartHeight: 96, details: true)
+        story(chartHeight: 110, details: false)
+        story(chartHeight: 76, details: false)
+      }
+      .padding(.horizontal, 20)
       Spacer(minLength: 0)
     }
     .frame(maxWidth: 560)
@@ -796,12 +905,20 @@ private struct RevealStep: View {
     }
   }
 
-  /// The stock's card as Alerts shows it: logo, name, price, and the zone track with the price on it.
-  private var planCard: some View {
+  private func story(chartHeight: CGFloat, details: Bool) -> some View {
+    VStack(spacing: details ? 14 : 10) {
+      planCard(chartHeight: chartHeight)
+      StoryTimeline(steps: steps, phase: phase, showsDetails: details)
+    }
+  }
+
+  /// The stock as the app shows it: logo, name and price, its recent prices with the buy zone drawn below, and the
+  /// price carrying on down into the zone.
+  private func planCard(chartHeight: CGFloat) -> some View {
     let inZone = phase >= 1
-    return VStack(alignment: .leading, spacing: 14) {
+    return VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 12) {
-        TickerBadge(symbol: symbol, size: 44)
+        TickerBadge(symbol: symbol, size: 40)
         VStack(alignment: .leading, spacing: 2) {
           Text(symbol)
             .font(.headline)
@@ -826,17 +943,22 @@ private struct RevealStep: View {
             .transaction { $0.animation = .easeInOut(duration: 0.25) }
         }
       }
-      ZoneTrack(price: shownPrice, bands: [ZoneTrack.Band(range: zone, side: .buy, isCrowd: false)], low: nil, high: nil, format: format)
+      ZoneStoryChart(values: quote.map { $0.recent(40).values } ?? Self.examplePrices(price), zone: zone, progress: inZone ? 1 : 0)
+        .frame(height: chartHeight)
+        // Back to the start at once when the story begins again, rather than the line rolling back up.
+        .transaction { if phase == 0 { $0.animation = nil } }
       HStack(spacing: 6) {
         Image(systemName: inZone ? "checkmark.circle.fill" : "arrow.down.to.line.compact")
         Text(inZone ? "In your buy zone" : "Buy between \(format(zone.lowerBound)) and \(format(zone.upperBound))")
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
           .contentTransition(.opacity)
       }
       .transaction { $0.animation = .easeInOut(duration: 0.25) }
       .font(.subheadline.weight(.semibold))
       .foregroundStyle(Brand.mint)
     }
-    .padding(18)
+    .padding(16)
     .background(Brand.nightMiddle.opacity(0.97), in: .rect(cornerRadius: 24, style: .continuous))
     .overlay(alignment: .top) {
       if phase == 2 {
@@ -851,6 +973,14 @@ private struct RevealStep: View {
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text("How it works: \(symbol) comes down into your buy zone and Dippy sends you an alert."))
+  }
+
+  /// A gentle month of prices drifting around today's, for when the real ones haven't loaded.
+  private static func examplePrices(_ price: Double) -> [Double] {
+    (0..<40).map { index in
+      let t = Double(index)
+      return price * (1.04 + 0.03 * sin(t / 4) - 0.001 * t)
+    }
   }
 
   /// The alert as it lands on the Lock Screen.
@@ -948,17 +1078,15 @@ private struct AccountFinale: View {
           }
           .frame(maxWidth: 380)
           .padding(.horizontal, 28)
-          // Signing in is the offer here, so skipping it is the quieter glass button: nobody taps a big green
-          // "Continue" wondering whether it signs them in.
+          // The intro's own green button, the same as on every step before, saying plainly that it skips signing in.
           Button(action: onFinish) {
             Text("Not Now")
               .font(.headline)
               .frame(maxWidth: .infinity)
-              .padding(.vertical, 6)
+              .padding(.vertical, 8)
           }
-          .buttonStyle(.glass)
-          .buttonBorderShape(.capsule)
-          .controlSize(.large)
+          .buttonStyle(.dipwisePrimary)
+          .tint(Palette.buy)
           .padding(.horizontal, 28)
           .padding(.bottom, 8)
           .frame(maxWidth: 520)

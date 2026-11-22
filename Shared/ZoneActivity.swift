@@ -52,41 +52,62 @@ struct PortfolioActivityView: View {
         }
         .padding(8)
       } else {
-        VStack(alignment: .leading, spacing: 8) {
-          HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 1) {
-              Text(state.value).font(.title2.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
-              Text("\(change) · \(state.dayAmount) today")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+        VStack(alignment: .leading, spacing: 10) {
+          // The total and today, with Dippy, the way the Home hero card shows them.
+          HStack(alignment: .center, spacing: 10) {
+            OwlMark().frame(width: 34, height: 39)
+            VStack(alignment: .leading, spacing: 0) {
+              Text("Portfolio · \(state.updatedAt, format: .dateTime.hour().minute())")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Glance.secondary)
+              Text(state.value)
+                .font(.title2.bold().monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 0) {
+              Label(change, systemImage: state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
+                .font(.headline.monospacedDigit())
                 .foregroundStyle(tint)
+                .lineLimit(1)
+              Text(state.dayAmount)
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Glance.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             }
-            Spacer(minLength: 8)
-            OwlMark().frame(width: 42, height: 48)
+            .layoutPriority(1)
           }
-          HStack(alignment: .top, spacing: 8) {
-            detail("Biggest move", state.mover)
-            detail("Closest plan", state.closestPlan)
-            detail("Next dividend", state.nextDividend)
+          // Three tiles of the same size, one line each, so nothing ever wraps or crowds on any iPhone.
+          HStack(spacing: 6) {
+            detail("arrow.up.arrow.down", "Mover", state.mover)
+            detail("scope", "Closest plan", state.closestPlan)
+            detail("banknote", "Dividend", state.nextDividend)
           }
-          Text("Prices 15 min delayed · \(state.updatedAt, format: .dateTime.hour().minute())")
-            .font(.caption2)
-            .foregroundStyle(Glance.secondary)
         }
         .padding(14)
       }
     }
     .foregroundStyle(Glance.text)
-    
   }
 
-  private func detail(_ title: LocalizedStringKey, _ value: String?) -> some View {
-    VStack(alignment: .leading, spacing: 1) {
-      Text(title).font(.caption2).foregroundStyle(Glance.secondary).lineLimit(1).minimumScaleFactor(0.8)
-      Text(value ?? "–").font(.caption.weight(.semibold).monospacedDigit()).lineLimit(2).minimumScaleFactor(0.8)
+  private func detail(_ symbol: String, _ title: LocalizedStringKey, _ value: String?) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Label(title, systemImage: symbol)
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(Glance.secondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+      Text(value ?? "–")
+        .font(.caption.weight(.bold).monospacedDigit())
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
+    .padding(.horizontal, 8)
+    .padding(.vertical, 6)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .background(Glance.tile, in: .rect(cornerRadius: 10, style: .continuous))
   }
 }
 #endif

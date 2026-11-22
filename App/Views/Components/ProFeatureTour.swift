@@ -114,6 +114,7 @@ struct ProFeatureTour: View {
   @Environment(SubscriptionManager.self) private var subscription
   @State private var showsPaywall = false
   @State private var phase = 0
+  @State private var isTopOfferVisible = true
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(feature: LockedFeature) {
@@ -132,12 +133,19 @@ struct ProFeatureTour: View {
             Text(feature.title)
               .font(.title.bold())
               .multilineTextAlignment(.center)
-            Text(feature.hint)
-              .font(.body)
-              .foregroundStyle(.white.opacity(0.8))
-              .multilineTextAlignment(.center)
           }
           .padding(.top, 8)
+          // The offer right at the top, where people decide; once it scrolls away the same button waits at the
+          // bottom, so it's always one tap away and never covers the demo while it's in view.
+          TrialButton { showsPaywall = true }
+            .onScrollVisibilityChange(threshold: 0.2) { visible in
+              withAnimation(.smooth(duration: 0.3)) { isTopOfferVisible = visible }
+            }
+          Text(feature.hint)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.85))
+            .multilineTextAlignment(.center)
+            .padding(.top, 6)
           demo
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -149,7 +157,7 @@ struct ProFeatureTour: View {
           VStack(alignment: .leading, spacing: 12) {
             Text("How it works").font(.title3.bold())
             StoryTimeline(steps: feature.benefits.map { StoryStep(symbol: $0.symbol, title: $0.title, detail: $0.detail) },
-                          phase: phase, showsNow: false)
+                          phase: phase)
           }
           .task(id: feature) {
             await StoryTimeline.play(steps: feature.benefits.count, hold: .seconds(2.8), rest: .seconds(3), reduceMotion: reduceMotion) { step in
@@ -165,13 +173,16 @@ struct ProFeatureTour: View {
         .frame(maxWidth: .infinity)
       }
       .safeAreaInset(edge: .bottom, spacing: 0) {
-        TrialButton { showsPaywall = true }
-          .frame(maxWidth: 516)
-          .padding(.horizontal, 22)
-          .padding(.top, 12)
-          .padding(.bottom, 8)
-          .frame(maxWidth: .infinity)
-          .background(Brand.nightMiddle.ignoresSafeArea(edges: .bottom))
+        if !isTopOfferVisible {
+          TrialButton { showsPaywall = true }
+            .frame(maxWidth: 516)
+            .padding(.horizontal, 22)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background(Brand.nightMiddle.ignoresSafeArea(edges: .bottom))
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
       }
       .foregroundStyle(.white)
       .background(Brand.nightMiddle.ignoresSafeArea())

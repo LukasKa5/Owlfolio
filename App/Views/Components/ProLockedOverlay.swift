@@ -15,7 +15,8 @@ struct ProLockedModifier: ViewModifier {
   func body(content: Content) -> some View {
     Group {
       if isLocked {
-        ZStack {
+        // The invitation at the top of the locked part, so it's seen first, however tall the content behind it.
+        ZStack(alignment: .top) {
           content
             .blur(radius: reduceTransparency ? 12 : 7)
             .opacity(prompt ? 0.45 : 0.6)

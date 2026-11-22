@@ -14,6 +14,7 @@ struct AskDippyView: View {
   @State private var isThinking = false
   @State private var session: LanguageModelSession?
   @FocusState private var isTyping: Bool
+  @Environment(\.openURL) private var openURL
 
   private var isModelAvailable: Bool {
     if case .available = SystemLanguageModel.default.availability { return true }
@@ -87,7 +88,53 @@ struct AskDippyView: View {
         .padding(.leading, 38)
         .accessibilityHint("Closes the chat and opens it")
       }
+      if message.question != nil {
+        feedback(message)
+          .padding(.leading, 38)
+      }
     }
+  }
+
+  /// Under every answer: helped, or didn't. "Didn't help" opens an email to a person with the question and the answer
+  /// already in it, so nobody is ever stuck with an owl that doesn't understand.
+  @ViewBuilder
+  private func feedback(_ message: DippyMessage) -> some View {
+    if message.isRated {
+      Label("Thanks for telling me", systemImage: "checkmark")
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(Palette.secondaryText)
+        .transition(.opacity)
+    } else {
+      HStack(spacing: 8) {
+        Button("Helpful", systemImage: "hand.thumbsup") { rate(message, helped: true) }
+          .labelStyle(.iconOnly)
+          .frame(minWidth: 36, minHeight: 36)
+        Button("This Didn't Help", systemImage: "hand.thumbsdown") { rate(message, helped: false) }
+          .labelStyle(.titleAndIcon)
+          .padding(.horizontal, 12)
+          .frame(minHeight: 36)
+          .background(Palette.card, in: .capsule)
+      }
+      .font(.footnote.weight(.semibold))
+      .foregroundStyle(Palette.secondaryText)
+      .buttonStyle(.plain)
+    }
+  }
+
+  private func rate(_ message: DippyMessage, helped: Bool) {
+    guard let index = messages.firstIndex(where: { $0.id == message.id }) else { return }
+    withAnimation(.smooth) { messages[index].isRated = true }
+    guard !helped else { return }
+    withAnimation(.smooth) {
+      messages.append(DippyMessage(isDippy: true, text: String(localized: "Sorry about that! I've opened an email to the people who made me, with your question in it. A real person will write back.")))
+    }
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    let body = String(localized: "My question:\n\(message.question ?? "")\n\nDippy's answer:\n\(message.text)\n\nWhat I was looking for:\n")
+    var components = URLComponents()
+    components.scheme = "mailto"
+    components.path = AppLinks.supportEmail
+    components.queryItems = [URLQueryItem(name: "subject", value: "Owlfolio \(version): Ask Dippy"), URLQueryItem(name: "body", value: body)]
+    if let url = components.url { openURL(url) }
   }
 
   private func text(_ message: DippyMessage) -> some View {
@@ -167,7 +214,7 @@ struct AskDippyView: View {
       let reply = await answer(question)
       withAnimation(.smooth) {
         isThinking = false
-        messages.append(DippyMessage(isDippy: true, text: reply.text, action: reply.action))
+        messages.append(DippyMessage(isDippy: true, text: reply.text, action: reply.action, question: question))
       }
     }
   }
@@ -204,6 +251,9 @@ struct DippyMessage: Identifiable {
   var isDippy: Bool
   var text: String
   var action: DippyAction?
+  /// What the user asked, for an answer, so "This didn't help" can pass both on to a person.
+  var question: String?
+  var isRated = false
 }
 
 /// Dippy's answer and, when it helps, the place in Dipwise he takes the user to.
