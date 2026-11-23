@@ -62,23 +62,9 @@ extension View {
     #if os(macOS)
     self
     #else
-    ProposedWidth { self }
+    // With both a minimum and a maximum, a frame takes exactly the width offered, whatever its content asks for.
+    frame(minWidth: 0, maxWidth: .infinity)
     #endif
   }
 }
 
-#if os(iOS)
-/// Exactly as wide as offered, whatever its content asks for.
-private struct ProposedWidth: Layout {
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    guard let child = subviews.first else { return .zero }
-    let width = proposal.width ?? child.sizeThatFits(.unspecified).width
-    let height = child.sizeThatFits(ProposedViewSize(width: width, height: proposal.height)).height
-    return CGSize(width: width, height: height)
-  }
-
-  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-    subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
-  }
-}
-#endif

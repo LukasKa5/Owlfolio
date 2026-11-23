@@ -856,9 +856,11 @@ private struct RevealStep: View {
   var model: OnboardingModel
   var streak: Int
   @Environment(\.introSpace) private var space
+  @Environment(\.onboardingStage) private var stage
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  /// 0 checking, 1 the price reaches the zone, 2 the alert, 3 all done.
-  @State private var phase = 0
+  /// How many of the coming days the line has reached.
+  @State private var revealed = 0
+  @State private var showsAlert = false
 
   private var symbol: String { model.focusSymbol ?? "NVDA" }
   private var quote: Quote? { model.focusQuote }
@@ -868,137 +870,99 @@ private struct RevealStep: View {
     let upper = model.zoneUpper > lower ? model.zoneUpper : price * 0.92
     return lower...upper
   }
-  /// Where the price stands at each moment: today's, then inside the zone from the moment it gets there.
-  private var isAlreadyInZone: Bool { price <= zone.upperBound }
-  /// Already in the zone: the price stays where it is. Otherwise it comes down to the zone's top edge, the moment the
-  /// alert really fires.
-  /// The picture always starts above the zone and comes down into it, the way an alert fires: the real recent prices
-  /// when they all stay above it, otherwise the example walk, lifted clear of the zone.
-  private var storyPrices: [Double] {
-    if let values = quote?.recent(40).values, values.count > 8, values.allSatisfy({ $0 > zone.upperBound }) { return values }
-    let start = isAlreadyInZone ? zone.upperBound * 1.06 : price
-    let floor = zone.upperBound * 1.015
-    return Self.examplePrices(start).map { max($0, floor) }
+  private var story: AllSetStory {
+    AllSetStory(closes: quote?.recent(64).values ?? [], price: price, zone: zone)
   }
-  private var shownPrice: Double {
-    guard phase >= 1, !isAlreadyInZone else { return price }
-    return ZoneStoryChart.entryPrice(zone)
-  }
+  private var isInside: Bool { revealed >= story.future.count }
   private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.currency(code: "USD")) }
 
-  private let steps = [
-    StoryStep(symbol: "clock.fill", title: "Dippy checks every 15 minutes", detail: "Day and night, while you get on with yours."),
-    StoryStep(symbol: "arrow.down.to.line.compact", title: "The price reaches your plan", detail: "Your buy zone, your sell zone, or any alert you set."),
-    StoryStep(symbol: "bell.badge.fill", title: "You get the alert", detail: "With your plan right in it, so you can decide."),
-  ]
-
+  /// Laid out like the step where the zone was set: the title, the same chart card, and one card under it.
   var body: some View {
-    VStack(spacing: space.isCompactIntro ? 10 : 16) {
-      StepTitle(title: "You're *all set.*", message: "Here's how Owlfolio works.")
-        .padding(.top, space.isCompactIntro ? 4 : 16)
-      // Always the whole story on one screen, never scrolling: the full picture where there's room, then the
-      // timeline's titles alone, then a smaller chart, as on iPhone Duo's short outer display.
-      ViewThatFits(in: .vertical) {
-        story(chartHeight: 130, details: true)
-        story(chartHeight: 96, details: true)
-        story(chartHeight: 110, details: false)
-        story(chartHeight: 76, details: false)
-      }
-      .padding(.horizontal, 20)
+    VStack(spacing: space.isCompactIntro ? 10 : 18) {
+      StepTitle(title: "You're *all set.*", message: "Dippy is watching \(symbol) for you. Here's what happens when it dips.")
+        .padding(.top, space.isCompactIntro ? 4 : 24)
+        // On a short screen, like iPhone Duo's outer display, the alert lands over the title so the chart stays seen.
+        .overlay(alignment: .top) {
+          if showsAlert && space.isCompactIntro { landingAlert }
+        }
+      Spacer(minLength: 0)
+      AllSetChart(story: story, zone: zone, revealed: revealed, format: format)
+        .frame(height: space.isCompactIntro ? max(150, stage.height * 0.4) : min(250, stage.height * 0.5))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Brand.nightMiddle, in: .rect(cornerRadius: 24))
+        .overlay(alignment: .top) {
+          if showsAlert && !space.isCompactIntro { landingAlert }
+        }
+        .padding(.horizontal, 16)
+      watchingCard
+        .padding(.horizontal, 16)
       Spacer(minLength: 0)
     }
     .frame(maxWidth: 560)
-    .task {
-      await StoryTimeline.play(steps: steps.count, hold: .seconds(3.2), rest: .seconds(3.4), reduceMotion: reduceMotion) { step in
-        withAnimation(step == 1 ? .smooth(duration: 1.8) : .spring(duration: 0.6, bounce: 0.25)) { phase = step }
-      }
-    }
+    .accessibilityElement(children: .combine)
+    .task(id: story) { await play() }
   }
 
-  private func story(chartHeight: CGFloat, details: Bool) -> some View {
-    VStack(spacing: details ? 14 : 10) {
-      planCard(chartHeight: chartHeight)
-      StoryTimeline(steps: steps, phase: phase, showsDetails: details)
-    }
+  private var landingAlert: some View {
+    alert
+      .padding(.horizontal, 10)
+      .padding(.top, 10)
+      .transition(.move(edge: .top).combined(with: .opacity))
   }
 
-  /// The stock as the app shows it: logo, name and price, its recent prices with the buy zone drawn below, and the
-  /// price carrying on down into the zone.
-  private func planCard(chartHeight: CGFloat) -> some View {
-    let inZone = phase >= 1
-    return VStack(alignment: .leading, spacing: 12) {
-      HStack(spacing: 12) {
-        TickerBadge(symbol: symbol, size: 40)
-        VStack(alignment: .leading, spacing: 2) {
-          Text(symbol)
-            .font(.headline)
-          if let name = quote?.name, name != symbol, !name.isEmpty {
-            Text(name)
-              .font(.subheadline)
-              .foregroundStyle(.white.opacity(0.75))
-              .lineLimit(1)
-          }
-        }
-        Spacer(minLength: 8)
-        VStack(alignment: .trailing, spacing: 2) {
-          Text(format(shownPrice))
-            .font(.headline.monospacedDigit())
-            .contentTransition(.numericText(value: shownPrice))
-          Label(phase == 0 ? "Checking…" : "Checked just now", systemImage: "clock")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.75))
-            .contentTransition(.opacity)
-            .symbolEffect(.pulse, isActive: phase == 0 && !reduceMotion)
-            // Words swap quickly, even while the price slides slowly, so two labels never blur into each other.
-            .transaction { $0.animation = .easeInOut(duration: 0.25) }
-        }
-      }
-      ZoneStoryChart(values: storyPrices, zone: zone, progress: phase >= 1 ? 1 : 0)
-        .frame(height: chartHeight)
-        // Back to the start at once when the story begins again, rather than the line rolling back up.
-        .transaction { if phase == 0 { $0.animation = nil } }
-      HStack(spacing: 6) {
-        Image(systemName: inZone ? "checkmark.circle.fill" : "arrow.down.to.line.compact")
-        Text(inZone ? "In your buy zone" : "Buy between \(format(zone.lowerBound)) and \(format(zone.upperBound))")
+  /// What Dippy is doing, in the same dark card as the zone under the chart where it was set.
+  private var watchingCard: some View {
+    HStack(spacing: 14) {
+      TickerBadge(symbol: symbol, size: 44)
+      VStack(alignment: .leading, spacing: 2) {
+        Text("\(format(zone.lowerBound)) – \(format(zone.upperBound))")
+          .font(.headline.monospacedDigit())
+          .foregroundStyle(Brand.mint)
           .lineLimit(1)
-          .minimumScaleFactor(0.8)
+          .minimumScaleFactor(0.7)
+        Label(isInside ? "In your buy zone. Dippy tells you." : "Dippy checks every 15 minutes",
+              systemImage: isInside ? "checkmark.circle.fill" : "clock.fill")
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(isInside ? Brand.mint : .white.opacity(0.8))
+          .lineLimit(2)
           .contentTransition(.opacity)
       }
-      .transaction { $0.animation = .easeInOut(duration: 0.25) }
-      .font(.subheadline.weight(.semibold))
-      .foregroundStyle(Brand.mint)
+      Spacer(minLength: 0)
+      LivelyOwl(mood: isInside ? .celebrating : .calm)
+        .frame(width: 36, height: 42)
     }
-    .padding(16)
-    .background(Brand.nightMiddle, in: .rect(cornerRadius: 24, style: .continuous))
-    .overlay(alignment: .top) {
-      if phase == 2 {
-        alert
-          .padding(.horizontal, 10)
-          .padding(.top, 8)
-          .transition(.move(edge: .top).combined(with: .opacity))
-      }
-    }
-    // An illustration: its labels stop growing past the largest standard size, so the picture always fits; the
-    // timeline below carries the full text size, and VoiceOver reads the whole example.
-    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text("How it works: \(symbol) comes down into your buy zone and Dippy sends you an alert."))
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .background(Brand.nightMiddle, in: .rect(cornerRadius: 24))
+    .animation(.smooth(duration: 0.3), value: isInside)
+    .accessibilityElement(children: .combine)
   }
 
-  /// Two months of prices with the small daily ups and downs real ones have, ending on today's, for when the real ones
-  /// haven't loaded. Always the same, so the picture never jumps.
-  private static func examplePrices(_ price: Double) -> [Double] {
-    var seed: UInt64 = 42
-    var value = 1.08
-    var prices: [Double] = []
-    for index in 0..<40 {
-      seed = seed &* 6364136223846793005 &+ 1442695040888963407
-      let noise = Double(seed >> 33) / Double(UInt32.max >> 1) - 1
-      value += noise * 0.014 + 0.004 * sin(Double(index) / 5) - 0.002
-      prices.append(value)
+  /// Plays the story on a loop: the past, the days ahead drawn one by one down into the zone, the alert landing,
+  /// then again. With Reduce Motion, the finished picture.
+  private func play() async {
+    let days = story.future.count
+    if reduceMotion {
+      revealed = days
+      showsAlert = true
+      return
     }
-    let last = prices.last ?? 1
-    return prices.map { price * $0 / last }
+    while !Task.isCancelled {
+      revealed = 0
+      showsAlert = false
+      try? await Task.sleep(for: .seconds(1.4))
+      for day in 1...days {
+        revealed = day
+        try? await Task.sleep(for: .milliseconds(130))
+        if Task.isCancelled { return }
+      }
+      try? await Task.sleep(for: .seconds(0.5))
+      withAnimation(.spring(duration: 0.5, bounce: 0.25)) { showsAlert = true }
+      try? await Task.sleep(for: .seconds(3.6))
+      withAnimation(.smooth(duration: 0.3)) { showsAlert = false }
+      try? await Task.sleep(for: .seconds(0.6))
+    }
   }
 
   /// The alert as it lands on the Lock Screen.
@@ -1018,7 +982,7 @@ private struct RevealStep: View {
             .font(.system(size: 13))
             .foregroundStyle(NotificationPlatter.secondary)
         }
-        Text("Now \(format(shownPrice)), inside the range you picked. Time to decide.")
+        Text("Now \(format(story.future.last ?? zone.upperBound)), inside the range you picked. Time to decide.")
           .font(.system(size: 14))
           .lineLimit(2)
       }

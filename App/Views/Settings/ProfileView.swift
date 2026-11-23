@@ -14,6 +14,7 @@ struct ProfileView: View {
   @State private var showsSignOut = false
   @State private var showsDelete = false
   @AppStorage(DippyName.key) private var nickname = ""
+  @AppStorage(AvatarColor.key) private var avatarColor = AvatarColor.mint.rawValue
   @State private var showsRedeem = false
   @State private var showsCreate = false
   @State private var isRestoring = false
@@ -171,7 +172,33 @@ struct ProfileView: View {
         .onAppear {
           if nickname.isEmpty, let first = DippyName.firstName(account?.name) { nickname = first }
         }
+      colorPicker
+        .padding(.top, 6)
     }
+  }
+
+  /// The picture's color, picked right under it.
+  private var colorPicker: some View {
+    HStack(spacing: 12) {
+      ForEach(AvatarColor.allCases) { option in
+        let isOn = avatarColor == option.rawValue
+        Button {
+          withAnimation(.snappy) { avatarColor = option.rawValue }
+        } label: {
+          Circle()
+            .fill(option.gradient)
+            .frame(width: 28, height: 28)
+            .padding(4)
+            .overlay { Circle().strokeBorder(.white, lineWidth: isOn ? 2.5 : 0) }
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(option.title))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+      }
+    }
+    .sensoryFeedback(.selection, trigger: avatarColor)
   }
 
   // MARK: Stats
@@ -299,93 +326,73 @@ struct ProfileView: View {
   }
 }
 
-/// Dippy holding up a little sign with the person's name, the way a friend waits at arrivals: both wings come down
-/// in front of him and grip the sign's edges. Before there's a name the sign simply says hello.
+/// Your picture: Dippy, in the outfit you've earned, on a circle in the color you picked, with your initial on a
+/// small badge, the way a contact's photo carries a monogram. Before there's a name, just Dippy.
 struct ProfileAvatar: View {
   var size: CGFloat
   @AppStorage(DippyName.key) private var nickname = ""
-
-  /// Where the sign sits, in fractions of `size`.
-  private static let sign = CGRect(x: 0.11, y: 0.71, width: 0.78, height: 0.25)
+  @AppStorage(AvatarColor.key) private var colorName = AvatarColor.mint.rawValue
 
   var body: some View {
-    let name = DippyName.resolve(nickname)
-    let sign = Self.sign
-    ZStack(alignment: .topLeading) {
-      // His own folded wings hide: the ones holding the sign are his only pair.
-      OwlMark(showsFoldedWings: false)
-        .frame(width: size * 0.74, height: size * 0.85)
-        .offset(x: size * 0.13)
-      // The wings, folded forward from his shoulders, run down behind the sign…
-      Canvas { context, _ in
-        for side in [CGFloat(-1), 1] { context.drawArm(side: side, size: size) }
-      }
-      signCard(name ?? String(localized: "Hi!"))
-        .frame(width: size * sign.width, height: size * sign.height)
-        .offset(x: size * sign.minX, y: size * sign.minY)
-      // …and their tips wrap over its edges, in front.
-      Canvas { context, _ in
-        for side in [CGFloat(-1), 1] { context.drawHand(side: side, size: size, signMidY: sign.midY) }
+    let color = AvatarColor(rawValue: colorName) ?? .mint
+    ZStack {
+      Circle()
+        .fill(color.gradient)
+      OwlMark()
+        .frame(width: size * 0.62, height: size * 0.7)
+        .offset(y: size * 0.06)
+    }
+    .frame(width: size, height: size)
+    .clipShape(.circle)
+    .overlay {
+      Circle().strokeBorder(.white.opacity(0.9), lineWidth: max(1.5, size * 0.03))
+    }
+    .overlay(alignment: .bottomTrailing) {
+      if let initial = DippyName.resolve(nickname)?.first {
+        Text(String(initial).uppercased())
+          .font(.system(size: size * 0.2, weight: .heavy, design: .rounded))
+          .foregroundStyle(.white)
+          .frame(width: size * 0.34, height: size * 0.34)
+          .background(color.badge, in: .circle)
+          .overlay { Circle().strokeBorder(.white, lineWidth: max(1.5, size * 0.03)) }
+          .offset(x: size * 0.02, y: size * 0.02)
+          .transition(.scale.combined(with: .opacity))
       }
     }
-    .frame(width: size, height: size, alignment: .topLeading)
+    .animation(.bouncy, value: nickname.isEmpty)
     .accessibilityHidden(true)
-  }
-
-  /// A white card with a mint edge, the name in the app's navy.
-  private func signCard(_ text: String) -> some View {
-    Text(text)
-      .font(.system(size: size * 0.16, weight: .heavy, design: .rounded))
-      .foregroundStyle(Brand.owlInk)
-      .lineLimit(1)
-      .minimumScaleFactor(0.4)
-      .padding(.horizontal, size * 0.1)
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(.white, in: .rect(cornerRadius: size * 0.06, style: .continuous))
-      .overlay {
-        RoundedRectangle(cornerRadius: size * 0.06, style: .continuous)
-          .strokeBorder(Brand.mint, lineWidth: max(1, size * 0.022))
-      }
-      .shadow(color: .black.opacity(0.2), radius: size * 0.03, y: size * 0.015)
   }
 }
 
-private extension GraphicsContext {
-  /// One wing as an arm: from the side of Dippy's body, bowing out a little, down to the sign's edge. `side` is -1
-  /// for the wing on the viewer's left and 1 for the right.
-  func drawArm(side: CGFloat, size: CGFloat) {
-    let x: (CGFloat) -> CGFloat = { size * (0.5 + side * (0.5 - $0)) }
-    let y: (CGFloat) -> CGFloat = { size * $0 }
-    let arm = Path { path in
-      path.move(to: CGPoint(x: x(0.15), y: y(0.38)))
-      path.addQuadCurve(to: CGPoint(x: x(0.07), y: y(0.78)), control: CGPoint(x: x(0.03), y: y(0.52)))
-      path.addLine(to: CGPoint(x: x(0.2), y: y(0.8)))
-      path.addQuadCurve(to: CGPoint(x: x(0.25), y: y(0.48)), control: CGPoint(x: x(0.19), y: y(0.58)))
-      path.closeSubpath()
+/// The colors people can give their picture, each a soft gradient with a deeper shade for the initial's badge.
+enum AvatarColor: String, CaseIterable, Identifiable {
+  case mint, sky, sunset, violet, coral, night
+
+  static let key = "profile.avatarColor"
+  var id: Self { self }
+
+  private var colors: (Color, Color) {
+    switch self {
+    case .mint: (Color(red: 0.36, green: 0.86, blue: 0.66), Color(red: 0.05, green: 0.55, blue: 0.42))
+    case .sky: (Color(red: 0.45, green: 0.75, blue: 1.0), Color(red: 0.13, green: 0.42, blue: 0.85))
+    case .sunset: (Color(red: 1.0, green: 0.78, blue: 0.36), Color(red: 0.93, green: 0.5, blue: 0.13))
+    case .violet: (Color(red: 0.72, green: 0.6, blue: 1.0), Color(red: 0.42, green: 0.27, blue: 0.86))
+    case .coral: (Color(red: 1.0, green: 0.6, blue: 0.58), Color(red: 0.88, green: 0.3, blue: 0.35))
+    case .night: (Color(red: 0.25, green: 0.36, blue: 0.55), Color(red: 0.06, green: 0.12, blue: 0.24))
     }
-    fill(arm, with: .color(Brand.owlWing))
-    stroke(arm, with: .color(Brand.owlFeather), style: StrokeStyle(lineWidth: max(1, size * 0.014), lineJoin: .round))
-    // A feather line down the wing, like the folded wings on his body.
-    let feather = Path { path in
-      path.move(to: CGPoint(x: x(0.14), y: y(0.5)))
-      path.addQuadCurve(to: CGPoint(x: x(0.14), y: y(0.7)), control: CGPoint(x: x(0.11), y: y(0.6)))
-    }
-    stroke(feather, with: .color(Brand.owlFeather.opacity(0.8)), style: StrokeStyle(lineWidth: max(1, size * 0.012), lineCap: .round))
   }
 
-  /// The wing's tip, curled over the front of the sign like a hand, with three feather fingers.
-  func drawHand(side: CGFloat, size: CGFloat, signMidY: CGFloat) {
-    let x: (CGFloat) -> CGFloat = { size * (0.5 + side * (0.5 - $0)) }
-    let center = CGPoint(x: x(0.135), y: size * (signMidY - 0.01))
-    let hand = Path(ellipseIn: CGRect(x: center.x - size * 0.06, y: center.y - size * 0.07, width: size * 0.12, height: size * 0.14))
-    fill(hand, with: .color(Brand.owlWing))
-    stroke(hand, with: .color(Brand.owlFeather), style: StrokeStyle(lineWidth: max(1, size * 0.014)))
-    let fingers = Path { path in
-      for dy in [CGFloat(-0.025), 0.01, 0.045] {
-        path.move(to: CGPoint(x: center.x - side * size * 0.005, y: center.y + size * dy))
-        path.addLine(to: CGPoint(x: center.x - side * size * 0.045, y: center.y + size * dy))
-      }
+  var gradient: LinearGradient { LinearGradient(colors: [colors.0, colors.1], startPoint: .top, endPoint: .bottom) }
+  var badge: Color { colors.1 }
+
+  var title: LocalizedStringKey {
+    switch self {
+    case .mint: "Mint"
+    case .sky: "Sky"
+    case .sunset: "Sunset"
+    case .violet: "Violet"
+    case .coral: "Coral"
+    case .night: "Night"
     }
-    stroke(fingers, with: .color(Brand.owlFeather.opacity(0.85)), style: StrokeStyle(lineWidth: max(1, size * 0.011), lineCap: .round))
   }
 }

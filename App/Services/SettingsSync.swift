@@ -10,7 +10,7 @@ enum SettingsSync {
     AlertSettings.shareWithFlockKey, AlertSettings.baseCurrencyKey, AlertSettings.cashBalanceKey,
     AlertSettings.quietHoursKey, AlertSettings.briefReminderKey, AlertSettings.briefReminderMinutesKey,
     AlertSettings.investorStyleKey, AlertSettings.showsBriefKey, "appearanceMode", DippyOutfit.storageKey,
-    ProgressStore.storageKey, ProgressStore.dailyKey, "flock.checkIn", "flock.checkInHistory", "flock.following", "menuBar.showsValue",
+    ProgressStore.storageKey, ProgressStore.dailyKey, "flock.checkIn", "flock.checkInHistory", "flock.following", "menuBar.showsValue", DippyName.key, AvatarColor.key,
   ]
 
   private static var store: NSUbiquitousKeyValueStore { .default }

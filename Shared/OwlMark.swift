@@ -16,8 +16,6 @@ struct OwlMark: View, Animatable {
   var rightWing: Double = 0
   var eyeScale: Double = 1
   var joy: Double = 0
-  /// Hides the wings folded against his body, for poses that draw his wings themselves, like holding a sign.
-  var showsFoldedWings = true
 
   var animatableData: OwlPoseVector {
     get {
@@ -169,7 +167,7 @@ struct OwlMark: View, Animatable {
         path.move(to: CGPoint(x: x(330), y: 600))
         path.addQuadCurve(to: CGPoint(x: x(392), y: 700), control: CGPoint(x: x(372), y: 640))
       }
-      inner.opacity = showsFoldedWings ? 1 - opened[index] : 0
+      inner.opacity = 1 - opened[index]
       inner.fill(folded, with: .color(Brand.owlWing))
       inner.stroke(line, with: .color(Brand.owlFeather), style: StrokeStyle(lineWidth: 9, lineCap: .round))
     }
