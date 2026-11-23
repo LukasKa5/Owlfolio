@@ -45,6 +45,8 @@ final class Router {
   /// Everything Home shows, stocks and its own screens alike, on one path. Mixing a path with screens shown by a
   /// flag crashed SwiftUI when a stock was opened from one of those screens, like a position on the Portfolio.
   var homePath = Router.startPath
+  /// Logging what the user did after an alert fired, from Home's card or the notification's "Log What I Did".
+  var journal: JournalRequest?
   var showsBrief = Router.startSheet == "brief"
   /// Development only: `-show brief|progress|plan|income` opens that screen at launch, for screenshots.
   static var startSheet: String? {
@@ -130,6 +132,13 @@ final class Router {
       showsBrief = true
     }
   }
+}
+
+/// Which fired alert to log, and the answer already picked, if any.
+struct JournalRequest: Identifiable, Hashable {
+  var alertID: UUID
+  var action: JournalAction?
+  var id: UUID { alertID }
 }
 
 /// Home's own screens, pushed on its path next to stocks.

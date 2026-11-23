@@ -49,7 +49,7 @@ struct ZoneStoryChart: View, Animatable {
       // drifting down to the zone (or, when the price is already in it, wandering inside it), as far as `progress`.
       let startValue = points.last ?? zone.upperBound
       let target = startValue <= zone.upperBound ? min(max(startValue, zone.lowerBound), zone.upperBound)
-                                                 : (zone.lowerBound + zone.upperBound) / 2
+                                                 : Self.entryPrice(zone)
       let start = CGPoint(x: size.width * historyWidth, y: y(startValue))
       let end = CGPoint(x: size.width * 0.92, y: y(target))
       let wiggle = max(4, min(10, abs(band.height) * 0.35))
@@ -97,6 +97,11 @@ struct ZoneStoryChart: View, Animatable {
       }
     }
     .accessibilityHidden(true)
+  }
+
+  /// Where a falling price first counts as inside the zone: just through its top edge, the way an alert really fires.
+  static func entryPrice(_ zone: ClosedRange<Double>) -> Double {
+    zone.upperBound - (zone.upperBound - zone.lowerBound) * 0.08
   }
 
   /// Just under the band's top edge, or above it when the band sits at the very bottom.

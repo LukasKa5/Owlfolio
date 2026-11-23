@@ -4,6 +4,8 @@ import SwiftUI
 struct JournalSheet: View {
   var alert: PriceAlert
   var quote: Quote?
+  /// The answer already picked on Home's card, like Bought.
+  var initialAction: JournalAction? = nil
   @Environment(\.dismiss) private var dismiss
   @Environment(ProgressStore.self) private var progress
   @State private var action: JournalAction?
@@ -77,9 +79,7 @@ struct JournalSheet: View {
         ToolbarItem(placement: .confirmationAction) {
           Button("Save") {
             let isNew = alert.journalAction == nil
-            alert.journalAction = action
-            alert.journalPrice = action?.needsPrice == true ? (price ?? 0) : 0
-            alert.journalDate = .now
+            if let action { AlertActions.log(action, for: alert, price: price) }
             if isNew { progress.record(.journal) }
             dismiss()
           }
@@ -87,7 +87,7 @@ struct JournalSheet: View {
         }
       }
       .onAppear {
-        action = alert.journalAction
+        action = initialAction ?? alert.journalAction
         price = alert.journalPrice > 0 ? alert.journalPrice : alert.triggeredPrice
       }
     }

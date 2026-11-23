@@ -125,16 +125,16 @@ struct ProFeatureTour: View {
     NavigationStack {
       ScrollView {
         VStack(spacing: 20) {
-          VStack(spacing: 10) {
+          // Dippy and the title start right under the close button: the Pro badge sits in the bar beside it, so the
+          // sheet opens on the feature, not on empty space.
+          VStack(spacing: 8) {
             LivelyOwl(mood: .calm)
-              .frame(width: 60, height: 70)
+              .frame(width: 52, height: 60)
               .accessibilityHidden(true)
-            ProBadge()
             Text(feature.title)
               .font(.title.bold())
               .multilineTextAlignment(.center)
           }
-          .padding(.top, 8)
           // The offer right at the top, where people decide; once it scrolls away the same button waits at the
           // bottom, so it's always one tap away and never covers the demo while it's in view.
           TrialButton { showsPaywall = true }
@@ -167,7 +167,6 @@ struct ProFeatureTour: View {
           moreInPro
         }
         .padding(.horizontal, 24)
-        .padding(.top, 20)
         .padding(.bottom, 24)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
@@ -190,7 +189,14 @@ struct ProFeatureTour: View {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) { dismiss() }
         }
+        ToolbarItem(placement: .principal) {
+          ProBadge()
+        }
+        .sharedBackgroundVisibility(.hidden)
       }
+      #if os(iOS)
+      .navigationBarTitleDisplayMode(.inline)
+      #endif
     }
     .dipwiseNavySheet()
     .dipwiseMacSheet(width: 600, height: 720)

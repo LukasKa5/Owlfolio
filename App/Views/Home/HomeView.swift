@@ -154,6 +154,12 @@ struct HomeView: View {
         }
       }
       .dipwiseSheet(isPresented: $showsProgress) { ProgressHubView() }
+      // "What did you do?" from Home's card or straight from the alert's notification.
+      .dipwiseSheet(item: Bindable(router).journal) { request in
+        if let alert = Self.alert(request.alertID, in: holdings) {
+          JournalSheet(alert: alert, quote: quotes[alert.symbol], initialAction: request.action)
+        }
+      }
       .dipwiseCover(isPresented: $showsDesk) { DeskModeView() }
       .dipwiseSheet(isPresented: $showsDeskGuide) { DeskPoseGuide() }
       .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { landscape in
@@ -362,12 +368,21 @@ struct HomeView: View {
   private var firedAlerts: some View {
     let fired = Self.unansweredFired(in: holdings)
     if !fired.isEmpty {
-      FiredAlertsCard(alerts: Array(fired.prefix(4)), quotes: quotes.quotes) { alert in
-        withAnimation(.smooth) { alert.seenAt = .now }
-        askForRatingIfDue()
-      } keepWatching: { alert in
+      FiredAlertsCard(alerts: Array(fired.prefix(4)), quotes: quotes.quotes) { alert, action in
+        if action.needsPrice {
+          // Bought or sold: the journal opens on that answer to confirm the price.
+          router.journal = JournalRequest(alertID: alert.id, action: action)
+        } else {
+          withAnimation(.smooth) { AlertActions.log(action, for: alert) }
+          progress.record(.journal)
+          ToastCenter.shared.show("Logged in your Dip Journal", systemImage: "book.closed.fill")
+          askForRatingIfDue()
+        }
+      } notYet: { alert in
         withAnimation(.smooth) { AlertActions.keepWatching(alert) }
-        askForRatingIfDue()
+        ToastCenter.shared.show("Dippy will tell you next time", systemImage: "binoculars.fill")
+      } turnOff: { alert in
+        withAnimation(.smooth) { alert.seenAt = .now }
       } open: { alert in
         router.homePath.append(alert.symbol)
       }
@@ -413,6 +428,10 @@ struct HomeView: View {
         .buttonStyle(.plain)
       }
     }
+  }
+
+  private static func alert(_ id: UUID, in holdings: [Holding]) -> PriceAlert? {
+    holdings.lazy.flatMap { $0.alerts ?? [] }.first { $0.id == id }
   }
 
   private static func unansweredFired(in holdings: [Holding]) -> [PriceAlert] {

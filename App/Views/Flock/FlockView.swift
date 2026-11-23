@@ -78,8 +78,10 @@ struct FlockView: View {
       .task { await flock.loadSentiment() }
       .refreshable { await flock.loadOverview() }
       .dipwiseHomeScreens()
-      .navigationDestination(for: String.self) { symbol in
-        FlockDetailView(symbol: symbol)
+      // Its own route type: on the Mac every tab's stack stays alive in the sidebar, and a plain String here would
+      // answer the Watchlist's and Home's stock links with a crowd report.
+      .navigationDestination(for: CrowdReport.self) { report in
+        FlockDetailView(symbol: report.symbol)
       }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     }
@@ -161,7 +163,7 @@ struct FlockView: View {
             .font(.subheadline.weight(.semibold))
           HStack(spacing: 8) {
             ForEach(flock.radar.prefix(3)) { item in
-              NavigationLink(value: item.symbol) {
+              NavigationLink(value: CrowdReport(symbol: item.symbol)) {
                 HStack(spacing: 6) {
                   TickerBadge(symbol: item.symbol, size: 24)
                   Text(item.symbol)
@@ -219,7 +221,7 @@ struct FlockView: View {
         SectionHeader(title: "What the Flock Owns", subtitle: "Share of members holding each stock")
         VStack(spacing: 0) {
           ForEach(Array(flock.ownership.prefix(8).enumerated()), id: \.element.id) { index, stat in
-            NavigationLink(value: stat.symbol) {
+            NavigationLink(value: CrowdReport(symbol: stat.symbol)) {
               OwnershipRow(rank: index + 1, stat: stat)
             }
             .buttonStyle(.plain)
@@ -242,7 +244,7 @@ struct FlockView: View {
         }
         VStack(spacing: 0) {
           ForEach(Array(flock.flows.prefix(6).enumerated()), id: \.element.id) { index, stat in
-            NavigationLink(value: stat.symbol) {
+            NavigationLink(value: CrowdReport(symbol: stat.symbol)) {
               FlowRow(stat: stat)
             }
             .buttonStyle(.plain)
@@ -288,7 +290,7 @@ struct FlockView: View {
     } else {
       let freeCount = 2
       ForEach(Array(flock.radar.enumerated()), id: \.element.id) { index, item in
-        NavigationLink(value: item.symbol) {
+        NavigationLink(value: CrowdReport(symbol: item.symbol)) {
           RadarCard(item: item)
         }
         .buttonStyle(.plain)
@@ -300,7 +302,7 @@ struct FlockView: View {
   private var trending: some View {
     VStack(spacing: 0) {
       ForEach(Array(flock.overview.trending.enumerated()), id: \.element.id) { index, item in
-        NavigationLink(value: item.symbol) {
+        NavigationLink(value: CrowdReport(symbol: item.symbol)) {
           TrendingRow(rank: index + 1, item: item)
         }
         .buttonStyle(.plain)
@@ -318,7 +320,7 @@ struct FlockView: View {
     let events = showsFullFeed ? available : Array(available.prefix(5))
     return VStack(alignment: .leading, spacing: 14) {
       ForEach(events) { event in
-        NavigationLink(value: event.symbol) {
+        NavigationLink(value: CrowdReport(symbol: event.symbol)) {
           FeedRow(event: event)
         }
         .buttonStyle(.plain)
@@ -360,7 +362,7 @@ struct FlockView: View {
         SectionHeader(title: "Your Stocks", subtitle: "Crowd conviction on what you follow")
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
           ForEach(holdings) { holding in
-            NavigationLink(value: holding.symbol) {
+            NavigationLink(value: CrowdReport(symbol: holding.symbol)) {
               FlockSnapshotCard(symbol: holding.symbol, report: flock.reports[holding.symbol])
             }
             .buttonStyle(.plain)
@@ -376,7 +378,7 @@ struct FlockView: View {
   private var searchResults: some View {
     VStack(spacing: 0) {
       ForEach(results) { match in
-        NavigationLink(value: match.symbol) {
+        NavigationLink(value: CrowdReport(symbol: match.symbol)) {
           HStack(spacing: 12) {
             TickerBadge(symbol: match.symbol, size: 38)
             VStack(alignment: .leading, spacing: 2) {
@@ -481,4 +483,9 @@ private struct FlockSnapshotCard: View {
     .cardStyle(cornerRadius: 20)
     .accessibilityElement(children: .combine)
   }
+}
+
+/// A stock's crowd report, pushed in the Flock tab. Distinct from the plain symbol other tabs push for a stock's page.
+struct CrowdReport: Hashable {
+  var symbol: String
 }

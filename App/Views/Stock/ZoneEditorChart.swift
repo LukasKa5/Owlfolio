@@ -11,6 +11,8 @@ struct ZoneEditorChart: View {
   var upper: Binding<Double>?
   var crowdZone: ClosedRange<Double>?
   var format: (Double) -> String
+  /// Shows a hand dragging the top handle, right on it, until the person has tried it. Used by the intro.
+  var showsCoachHand = false
 
   @State private var domain: ClosedRange<Double>?
   @State private var dragStart: (lower: Double, upper: Double)?
@@ -114,6 +116,15 @@ struct ZoneEditorChart: View {
             .position(x: handleX, y: yUpper)
             .gesture(handleDrag(proxy: proxy, frame: frame, isUpper: true))
         }
+        // The fingertip sits on the handle itself, wherever the handle is on any screen size.
+        Color.clear
+          .frame(width: 1, height: 1)
+          .overlay(alignment: .topLeading) {
+            CoachHand(motion: .drag, isActive: showsCoachHand)
+              .fixedSize()
+          }
+          .position(x: handleX + 14, y: upper == nil ? yLower : yUpper)
+          .allowsHitTesting(false)
       }
     }
   }

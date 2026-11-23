@@ -151,6 +151,8 @@ struct InteractiveChart: View {
       }
     }
     .chartXSelection(value: $selectedIndex)
+    // Scrubbing from left to right reads the chart; it never slides the page back.
+    .keepsHorizontalDrags()
     .chartOverlay { proxy in
       GeometryReader { geometry in
         if showsOwl, let index = perchIndex ?? defaultPerch, values.indices.contains(index),

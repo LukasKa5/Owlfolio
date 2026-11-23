@@ -10,9 +10,11 @@ enum AlertActions {
   static let seen = "SEEN"
   static let keepWatching = "KEEP_WATCHING"
   static let later = "LATER"
+  static let journal = "JOURNAL"
 
   static func register() {
     let actions = [
+      UNNotificationAction(identifier: journal, title: String(localized: "Log What I Did"), options: [.foreground], icon: UNNotificationActionIcon(systemImageName: "book.closed")),
       UNNotificationAction(identifier: seen, title: String(localized: "Done, Turn Off"), options: [], icon: UNNotificationActionIcon(systemImageName: "checkmark")),
       UNNotificationAction(identifier: keepWatching, title: String(localized: "Alert Me Again Next Time"), options: [], icon: UNNotificationActionIcon(systemImageName: "binoculars")),
       UNNotificationAction(identifier: later, title: String(localized: "Remind Me in an Hour"), options: [], icon: UNNotificationActionIcon(systemImageName: "clock")),
@@ -25,7 +27,7 @@ enum AlertActions {
   @MainActor
   static func handle(_ response: UNNotificationResponse, context: ModelContext) async -> Bool {
     let info = response.notification.request.content.userInfo
-    guard [seen, keepWatching, later].contains(response.actionIdentifier),
+    guard [seen, keepWatching, later, journal].contains(response.actionIdentifier),
           let id = (info["alertID"] as? String).flatMap(UUID.init) else { return false }
     let alert = (try? context.fetch(FetchDescriptor<PriceAlert>(predicate: #Predicate { $0.id == id })))?.first
     switch response.actionIdentifier {
@@ -33,6 +35,9 @@ enum AlertActions {
       alert?.seenAt = .now
     case keepWatching:
       if let alert { keepWatching(alert) }
+    case journal:
+      Router.shared.selectedTab = .home
+      Router.shared.journal = JournalRequest(alertID: id, action: nil)
     default:
       let content = response.notification.request.content.mutableCopy() as? UNMutableNotificationContent
       if let content {
@@ -43,6 +48,15 @@ enum AlertActions {
     }
     try? context.save()
     return true
+  }
+
+  /// Writes what the user did into the Dip Journal, at the price the alert fired at, and settles the alert.
+  @MainActor
+  static func log(_ action: JournalAction, for alert: PriceAlert, price: Double? = nil) {
+    alert.journalAction = action
+    alert.journalPrice = action.needsPrice ? (price ?? alert.triggeredPrice ?? 0) : 0
+    alert.journalDate = .now
+    if alert.seenAt == nil { alert.seenAt = .now }
   }
 
   /// Leaves the alert on. It fires again once the price has left the condition and comes back.

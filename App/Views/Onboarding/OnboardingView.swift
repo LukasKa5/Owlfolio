@@ -621,14 +621,10 @@ private struct ZoneStep: View {
       Spacer()
       if let quote {
         ZoneEditorChart(values: quote.recent(64).values, side: .buy, lower: $model.zoneLower, upper: $model.zoneUpper,
-                        crowdZone: nil, format: { quote.formatted($0) })
+                        crowdZone: nil, format: { quote.formatted($0) },
+                        showsCoachHand: !model.completedMissions.contains("zone"))
           // Leaves room for the zone and its odds below on short screens, like iPhone Duo's outer display.
           .frame(height: min(250, stage.height * (space.isCompactIntro ? 0.42 : 0.55)))
-          // The handles sit at the chart's right edge, so that's where the hand shows the drag.
-          .overlay(alignment: .bottomTrailing) {
-            CoachHand(motion: .drag, isActive: !model.completedMissions.contains("zone"))
-              .offset(x: -40, y: -6)
-          }
           .padding(.horizontal, 16)
           .padding(.vertical, 10)
           .background(Brand.nightMiddle, in: .rect(cornerRadius: 24))
@@ -874,10 +870,11 @@ private struct RevealStep: View {
   }
   /// Where the price stands at each moment: today's, then inside the zone from the moment it gets there.
   private var isAlreadyInZone: Bool { price <= zone.upperBound }
-  /// Already in the zone: the price stays where it is. Otherwise it comes down to the middle of the zone.
+  /// Already in the zone: the price stays where it is. Otherwise it comes down to the zone's top edge, the moment the
+  /// alert really fires.
   private var shownPrice: Double {
     guard phase >= 1, !isAlreadyInZone else { return price }
-    return (zone.lowerBound + zone.upperBound) / 2
+    return ZoneStoryChart.entryPrice(zone)
   }
   private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.currency(code: "USD")) }
 
@@ -980,12 +977,20 @@ private struct RevealStep: View {
     .accessibilityLabel(Text("How it works: \(symbol) comes down into your buy zone and Dippy sends you an alert."))
   }
 
-  /// A gentle month of prices drifting around today's, for when the real ones haven't loaded.
+  /// Two months of prices with the small daily ups and downs real ones have, ending on today's, for when the real ones
+  /// haven't loaded. Always the same, so the picture never jumps.
   private static func examplePrices(_ price: Double) -> [Double] {
-    (0..<40).map { index in
-      let t = Double(index)
-      return price * (1.04 + 0.03 * sin(t / 4) - 0.001 * t)
+    var seed: UInt64 = 42
+    var value = 1.08
+    var prices: [Double] = []
+    for index in 0..<40 {
+      seed = seed &* 6364136223846793005 &+ 1442695040888963407
+      let noise = Double(seed >> 33) / Double(UInt32.max >> 1) - 1
+      value += noise * 0.014 + 0.004 * sin(Double(index) / 5) - 0.002
+      prices.append(value)
     }
+    let last = prices.last ?? 1
+    return prices.map { price * $0 / last }
   }
 
   /// The alert as it lands on the Lock Screen.

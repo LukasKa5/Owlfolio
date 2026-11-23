@@ -219,25 +219,8 @@ struct MarketMatchupView: View {
       VStack(alignment: .leading, spacing: 14) {
         SectionHeader(title: "Month by Month", subtitle: "You beat \(shortName) in \(beaten) of \(months.count) months")
         VStack(alignment: .leading, spacing: 10) {
-          Chart(months) { month in
-            BarMark(x: .value("Month", month.start, unit: .month), y: .value("Gap", month.difference * 100))
-              .foregroundStyle(month.difference >= 0 ? Palette.buy : Palette.sell)
-              .cornerRadius(3)
-          }
-          .chartXAxis {
-            AxisMarks(values: .stride(by: .month)) { _ in
-              AxisValueLabel(format: .dateTime.month(.narrow), centered: true)
-            }
-          }
-          .chartYAxis {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-              AxisGridLine()
-              AxisValueLabel { if let points = value.as(Double.self) { Text("\(points, format: .number.precision(.fractionLength(0)))") } }
-            }
-          }
-          .frame(height: 150)
-          .accessibilityChartDescriptor(MonthsDescriptor(months: months, name: shortName))
-          Text("Bars show how many points you were ahead (green) or behind (red) each month.")
+          MonthByMonthChart(months: months, marketName: shortName)
+          Text("Bars show how many points you were ahead (green) or behind (red) each month. Touch a bar for its numbers.")
             .font(.caption)
             .foregroundStyle(Palette.secondaryText)
         }
@@ -483,7 +466,7 @@ struct MatchupChart: View {
 }
 
 /// The month-by-month bars as an Audio Graph, for VoiceOver.
-private struct MonthsDescriptor: AXChartDescriptorRepresentable {
+struct MonthsDescriptor: AXChartDescriptorRepresentable {
   var months: [MarketMatchup.Month]
   var name: String
 

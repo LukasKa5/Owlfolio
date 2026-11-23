@@ -93,6 +93,8 @@ struct PortfolioActivityView: View {
 /// crowds. Shared by the Lock Screen and the Dynamic Island.
 struct PortfolioActivityDetails: View {
   var state: PortfolioActivityAttributes.ContentState
+  /// Slimmer, for the Dynamic Island, where every point of height counts.
+  var isCompact = false
 
   var body: some View {
     HStack(spacing: 6) {
@@ -116,9 +118,9 @@ struct PortfolioActivityDetails: View {
         .minimumScaleFactor(0.7)
     }
     .padding(.horizontal, 8)
-    .padding(.vertical, 6)
+    .padding(.vertical, isCompact ? 4 : 6)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Glance.tile, in: .rect(cornerRadius: 10, style: .continuous))
+    .background(Glance.tile, in: .rect(cornerRadius: isCompact ? 12 : 10, style: .continuous))
   }
 }
 #endif

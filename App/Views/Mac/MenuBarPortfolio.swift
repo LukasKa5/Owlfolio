@@ -169,7 +169,7 @@ struct MenuBarPortfolio: View {
       case .plans:
         let plans = Array(summary.nearestAlerts.prefix(5))
         if plans.isEmpty { hint("Open a stock and add alerts. Dippy will watch them for you.") }
-        ForEach(plans) { alert in
+        ForEach(plans, id: \.persistentModelID) { alert in
           if let quote = quotes[alert.symbol], let distance = alert.distance(for: quote) {
             row(alert.symbol, alert.kind.title, distance == 0 ? String(localized: "Now") : distance.formatted(.percent.precision(.fractionLength(1))),
                 alert.kind.side.color)

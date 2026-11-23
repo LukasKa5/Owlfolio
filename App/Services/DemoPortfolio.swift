@@ -58,6 +58,13 @@ enum DemoPortfolio {
       alert.journalAction = item.3
       context.insert(alert)
     }
+    // One that fired this morning and is waiting for an answer, so Home asks "What did you do?".
+    let fresh = PriceAlert(rule: AlertRule(kind: .buyZone, lower: 180, upper: 190), priceAtCreation: 205)
+    fresh.holding = bySymbol["AAPL"] ?? bySymbol.values.first
+    fresh.isActive = false
+    fresh.triggeredAt = .now.addingTimeInterval(-2 * 3600)
+    fresh.triggeredPrice = 188.4
+    context.insert(fresh)
     try? context.save()
   }
 }
