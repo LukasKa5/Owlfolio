@@ -22,6 +22,7 @@ struct InvestorProfileView: View {
 
   var body: some View {
     ScrollView {
+      VStack(spacing: 0) {
       if let profile {
         let behavior = InvestorBehavior.make(profile: profile, summary: summary, holdings: holdings, quotes: quotes.quotes,
                                              flock: flock.portfolios, sentiment: flock.sentiment, checkIns: flock.checkInHistory)
@@ -48,6 +49,8 @@ struct InvestorProfileView: View {
                                description: Text("Enter the shares you own and Dippy will build your investor profile."))
           .padding(.top, 60)
       }
+      }
+      .dipwiseNoSideScroll()
     }
     .background(Palette.canvas)
     .navigationTitle("Your Profile")

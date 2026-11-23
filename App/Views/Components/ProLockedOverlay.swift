@@ -39,17 +39,14 @@ struct ProLockedModifier: ViewModifier {
   private var invitation: some View {
     Button { tour = feature } label: {
       VStack(spacing: 10) {
-        Image(systemName: "lock.fill")
-          .font(.callout.weight(.bold))
-          .foregroundStyle(Palette.amberText)
-          .frame(width: 36, height: 36)
-          .background(Palette.amber.opacity(0.18), in: .circle)
         Text(message)
           .font(.subheadline.weight(.semibold))
           .foregroundStyle(.primary)
           .multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
-        HStack(spacing: 5) {
+        HStack(spacing: 6) {
+          Image(systemName: "lock.fill")
+            .font(.caption.weight(.bold))
           Text("Unlock with Pro")
           Image(systemName: "chevron.right")
             .font(.caption.weight(.heavy))
@@ -59,7 +56,7 @@ struct ProLockedModifier: ViewModifier {
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
         .frame(minHeight: 40)
-        .background(.tint, in: .capsule)
+        .background(Palette.buy, in: .capsule)
       }
       .padding(.vertical, 16)
       .padding(.horizontal, 12)

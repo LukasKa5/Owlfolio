@@ -331,17 +331,7 @@ private struct CompactProLock: ViewModifier {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .overlay {
-          Button {
-            showsPaywall = true
-          } label: {
-            Label("Unlock with Pro", systemImage: "lock.fill")
-              .font(.caption.weight(.bold))
-              .foregroundStyle(Brand.owlInk)
-              .padding(.horizontal, 10)
-              .padding(.vertical, 6)
-              .background(Palette.amber, in: .capsule)
-          }
-          .buttonStyle(.plain)
+          ProUnlockButton { showsPaywall = true }
         }
         .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     } else {

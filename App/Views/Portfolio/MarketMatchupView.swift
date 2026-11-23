@@ -63,6 +63,7 @@ struct MarketMatchupView: View {
       .dipwiseReadableColumn()
       .frame(maxWidth: .infinity)
       .proLocked(!subscription.isPro, message: "Compare your portfolio with any ETF, index, or stock with Pro", feature: .compare)
+      .dipwiseNoSideScroll()
     }
     }
     .background(Palette.canvas)

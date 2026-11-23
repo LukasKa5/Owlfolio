@@ -58,6 +58,7 @@ struct FlockView: View {
         .padding(.bottom, 32)
         .dipwiseReadableColumn()
         .frame(maxWidth: .infinity)
+        .dipwiseNoSideScroll()
       }
       .background(Palette.canvas)
       .navigationTitle("Flock")
@@ -338,15 +339,7 @@ struct FlockView: View {
         .foregroundStyle(Palette.buy)
       }
       if !subscription.isPro {
-        Button {
-          showsPaywall = true
-        } label: {
-          Label("See the full live feed with Pro", systemImage: "lock.fill")
-            .font(.subheadline.weight(.semibold))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-        }
-        .buttonStyle(.bordered)
+        ProUnlockButton(title: "See the Full Live Feed with Pro", isWide: true) { showsPaywall = true }
       }
     }
     .padding(18)

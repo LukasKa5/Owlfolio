@@ -95,6 +95,7 @@ struct DailyBriefView: View {
         .padding(20)
         .frame(maxWidth: 600)
         .frame(maxWidth: .infinity)
+        .dipwiseNoSideScroll()
       }
       Button(action: next) {
         Text(step == steps - 1 ? "Done" : "Continue")

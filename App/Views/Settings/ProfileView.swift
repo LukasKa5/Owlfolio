@@ -11,10 +11,9 @@ struct ProfileView: View {
   @State private var showsPaywall = false
   @State private var showsManage = false
   @State private var showsProgress = false
-  @State private var showsRename = false
   @State private var showsSignOut = false
   @State private var showsDelete = false
-  @State private var draftName = ""
+  @AppStorage(DippyName.key) private var nickname = ""
   @State private var showsRedeem = false
   @State private var showsCreate = false
   @State private var isRestoring = false
@@ -43,6 +42,7 @@ struct ProfileView: View {
       .padding(20)
       .frame(maxWidth: 600)
       .frame(maxWidth: .infinity)
+      .dipwiseNoSideScroll()
     }
     .background(Palette.canvas)
     .navigationTitle("Profile")
@@ -56,11 +56,6 @@ struct ProfileView: View {
       Button("OK", role: .cancel) {}
     } message: {
       Text(deleteError ?? "")
-    }
-    .alert("Your Name", isPresented: $showsRename) {
-      TextField("Name", text: $draftName)
-      Button("Save") { AccountStore.shared.rename(to: draftName) }
-      Button("Cancel", role: .cancel) {}
     }
     .confirmationDialog("Sign out of Owlfolio?", isPresented: $showsSignOut, titleVisibility: .visible) {
       Button("Sign Out", role: .destructive) { AccountStore.shared.signOut() }
@@ -101,26 +96,17 @@ struct ProfileView: View {
       ProfileAvatar(size: 96)
       if let account {
         VStack(spacing: 4) {
-          Button {
-            draftName = account.name ?? ""
-            showsRename = true
-          } label: {
-            HStack(spacing: 6) {
-              Text(account.displayName)
-                .font(.title2.bold())
-              Image(systemName: "pencil")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.8))
-            }
+          if let name = DippyName.resolve(nickname) {
+            Text(name)
+              .font(.title2.bold())
           }
-          .buttonStyle(.plain)
-          .accessibilityHint("Changes your name")
           if let email = account.email {
             Text(email)
               .font(.subheadline)
               .foregroundStyle(.white.opacity(0.8))
           }
         }
+        nameField
         HStack(spacing: 8) {
           Label(account.provider == .apple ? "Signed in with Apple" : (account.provider == .google ? "Signed in with Google" : "Owlfolio account"),
                 systemImage: account.provider == .apple ? "apple.logo" : "person.crop.circle.badge.checkmark")
@@ -132,6 +118,7 @@ struct ProfileView: View {
           if subscription.isPro { ProBadge() }
         }
       } else {
+        nameField
         VStack(spacing: 6) {
           Text("Use Owlfolio on all your devices")
             .font(.title2.bold())
@@ -156,6 +143,34 @@ struct ProfileView: View {
     .frame(maxWidth: .infinity)
     .padding(24)
     .heroCardStyle()
+  }
+
+  /// What Dippy calls you, typed right here, with or without an account. Signing in fills it with your first name if
+  /// it's still empty.
+  private var nameField: some View {
+    VStack(spacing: 6) {
+      Text("What should Dippy call you?")
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.white.opacity(0.85))
+      TextField("Your name", text: $nickname)
+        .font(.headline)
+        .multilineTextAlignment(.center)
+        #if os(iOS)
+        .textContentType(.givenName)
+        #endif
+        .submitLabel(.done)
+        .autocorrectionDisabled()
+        .foregroundStyle(.white)
+        .tint(Brand.mint)
+        .padding(.horizontal, 16)
+        .frame(minHeight: 44)
+        .background(.white.opacity(0.12), in: .capsule)
+        .overlay { Capsule().strokeBorder(.white.opacity(0.18)) }
+        .frame(maxWidth: 300)
+        .onAppear {
+          if nickname.isEmpty, let first = DippyName.firstName(account?.name) { nickname = first }
+        }
+    }
   }
 
   // MARK: Stats
@@ -283,26 +298,50 @@ struct ProfileView: View {
   }
 }
 
-/// The person's initials on the icon's navy, or simply Dippy until they've signed in.
+/// Dippy holding up a little sign with the person's name, the way a friend waits at arrivals. Before there's a name
+/// the sign simply says hello.
 struct ProfileAvatar: View {
   var size: CGFloat
+  @AppStorage(DippyName.key) private var nickname = ""
 
   var body: some View {
-    let initials = AccountStore.shared.account?.initials ?? ""
-    Group {
-      if initials.isEmpty {
-        OwlMark()
-          .frame(width: size * 0.82, height: size * 0.94)
-      } else {
-        Text(initials)
-          .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
-          .foregroundStyle(.white)
-          .frame(width: size, height: size)
-          .background(Brand.nightMiddle, in: .circle)
-          .overlay { Circle().strokeBorder(Brand.mint.opacity(0.7), lineWidth: max(1.5, size * 0.025)) }
-      }
+    let name = DippyName.resolve(nickname)
+    ZStack(alignment: .bottom) {
+      OwlMark()
+        .frame(width: size * 0.74, height: size * 0.85)
+        .frame(maxHeight: .infinity, alignment: .top)
+      sign(name ?? String(localized: "Hi!"))
+        .padding(.bottom, size * 0.04)
     }
     .frame(width: size, height: size)
     .accessibilityHidden(true)
+  }
+
+  /// A white card held in both wings, tipped slightly, the name in the app's navy.
+  private func sign(_ text: String) -> some View {
+    Text(text)
+      .font(.system(size: size * 0.17, weight: .heavy, design: .rounded))
+      .foregroundStyle(Brand.owlInk)
+      .lineLimit(1)
+      .minimumScaleFactor(0.5)
+      .padding(.horizontal, size * 0.07)
+      .padding(.vertical, size * 0.035)
+      .frame(minWidth: size * 0.56, maxWidth: size * 0.96)
+      .background(.white, in: .rect(cornerRadius: size * 0.07, style: .continuous))
+      .overlay {
+        RoundedRectangle(cornerRadius: size * 0.07, style: .continuous)
+          .strokeBorder(Brand.mint, lineWidth: max(1, size * 0.025))
+      }
+      // The wing tips over the sign's edges.
+      .overlay(alignment: .leading) { wing.offset(x: -size * 0.03) }
+      .overlay(alignment: .trailing) { wing.offset(x: size * 0.03) }
+      .rotationEffect(.degrees(-4))
+      .shadow(color: .black.opacity(0.2), radius: size * 0.03, y: size * 0.015)
+  }
+
+  private var wing: some View {
+    Ellipse()
+      .fill(Color(red: 0.78, green: 0.83, blue: 0.9))
+      .frame(width: size * 0.11, height: size * 0.15)
   }
 }

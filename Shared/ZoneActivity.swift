@@ -61,14 +61,14 @@ struct PortfolioActivityView: View {
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(Glance.secondary)
               Text(state.value)
-                .font(.title2.bold().monospacedDigit())
+                .font(.title3.bold().monospacedDigit())
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 0) {
               Label(change, systemImage: state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
-                .font(.headline.monospacedDigit())
+                .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(tint)
                 .lineLimit(1)
               Text(state.dayAmount)

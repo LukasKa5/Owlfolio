@@ -167,9 +167,14 @@ struct ProFeatureTour: View {
           moreInPro
         }
         .padding(.horizontal, 24)
+        #if os(macOS)
+        // A Mac sheet's bar is part of its window, so Dippy gets a little air under it.
+        .padding(.top, 18)
+        #endif
         .padding(.bottom, 24)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
+        .dipwiseNoSideScroll()
       }
       .safeAreaInset(edge: .bottom, spacing: 0) {
         if !isTopOfferVisible {

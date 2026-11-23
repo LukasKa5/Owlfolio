@@ -58,7 +58,7 @@ final class Router {
   }
 
   /// Development only: `-openStock NVDA` opens straight onto that stock, for screenshots.
-  private static var startStock: String? {
+  static var startStock: String? {
     #if DEBUG
     let arguments = ProcessInfo.processInfo.arguments
     if let index = arguments.firstIndex(of: "-openStock"), arguments.indices.contains(index + 1) {

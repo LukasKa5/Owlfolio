@@ -48,6 +48,7 @@ struct SiriPhrasesView: View {
       .padding(20)
       .frame(maxWidth: 700)
       .frame(maxWidth: .infinity)
+      .dipwiseNoSideScroll()
     }
     .background(Palette.canvas)
     .navigationTitle("What to Say to Siri")

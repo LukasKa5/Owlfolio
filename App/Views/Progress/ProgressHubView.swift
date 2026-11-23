@@ -23,6 +23,7 @@ struct ProgressHubView: View {
         .padding(20)
         .dipwiseReadableColumn()
         .frame(maxWidth: .infinity)
+        .dipwiseNoSideScroll()
       }
       .background(Palette.canvas)
       .navigationTitle("Your Progress")

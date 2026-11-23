@@ -31,6 +31,7 @@ struct AlertsView: View {
   @State private var journalAlert: PriceAlert?
   @State private var planHolding: Holding?
   @State private var showsPaywall = false
+  @State private var search = ""
 
   private var sort: Sort { Sort(rawValue: sortRaw) ?? .closest }
 
@@ -49,7 +50,10 @@ struct AlertsView: View {
   }
 
   private var groups: [(holding: Holding, alerts: [PriceAlert])] {
-    let result = holdings.compactMap { holding -> (Holding, [PriceAlert])? in
+    let searched = search.isEmpty ? holdings : holdings.filter {
+      $0.symbol.localizedCaseInsensitiveContains(search) || $0.name.localizedCaseInsensitiveContains(search)
+    }
+    let result = searched.compactMap { holding -> (Holding, [PriceAlert])? in
       let alerts = (holding.alerts ?? []).filter(matches).sorted { lhs, rhs in
         filter == .history ? (lhs.triggeredAt ?? lhs.createdAt) > (rhs.triggeredAt ?? rhs.createdAt) : distance(of: lhs) < distance(of: rhs)
       }
@@ -90,7 +94,11 @@ struct AlertsView: View {
             ContentUnavailableView("No Alerts Yet", systemImage: "bell.badge", description: Text("Add a stock, then set a green buy zone or a red sell zone. Dippy watches it day and night."))
               .padding(.top, 40)
           } else if groups.isEmpty {
-            EmptyHint(systemImage: "clock.arrow.circlepath", text: filter == .history ? "Alerts that fire will appear here, ready for your Dip Journal." : "No alerts match this filter.")
+            if search.isEmpty {
+              EmptyHint(systemImage: "clock.arrow.circlepath", text: filter == .history ? "Alerts that fire will appear here, ready for your Dip Journal." : "No alerts match this filter.")
+            } else {
+              ContentUnavailableView.search(text: search)
+            }
           }
 
           LazyVGrid(columns: Self.cardColumns, spacing: 18) {
@@ -120,6 +128,8 @@ struct AlertsView: View {
       .swipeActionsContainerIfAvailable()
       .background(Palette.canvas)
       .navigationTitle("Alerts")
+      // The same search as Watchlist and Flock, in the same place.
+      .searchable(text: $search, prompt: "Search your alerts")
       .toolbar {
         ToolbarItem(placement: .dipwiseLeading) {
           NavigationLink {

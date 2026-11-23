@@ -48,6 +48,7 @@ struct IncomePlannerView: View {
       .padding(.bottom, 32)
       .dipwiseReadableColumn()
       .frame(maxWidth: .infinity)
+      .dipwiseNoSideScroll()
     }
     .background(Palette.canvas)
     .navigationTitle("Passive Income")

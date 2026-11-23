@@ -55,8 +55,9 @@ extension View {
   /// Gives a sheet a size that suits a Mac window. iPhone and iPad sheets size themselves.
   @ViewBuilder func dipwiseMacSheet(width: CGFloat = 520, height: CGFloat = 640) -> some View {
     #if os(macOS)
-    // The Mac's type runs a step larger than iPhone's, so its sheets get the room to match.
-    frame(minWidth: width * 1.1, idealWidth: width * 1.1, minHeight: height * 1.1, idealHeight: height * 1.1)
+    // The Mac's type runs a step larger than iPhone's, so its sheets get the room to match. One fixed size: the sheet
+    // drops in at it and stays there, instead of growing and shrinking while its content loads and animates.
+    frame(width: max(width * 1.1, 560), height: max(height * 1.1, 640))
     #else
     self
     #endif

@@ -51,7 +51,17 @@ extension View {
     #if os(macOS)
     frame(maxWidth: 1280).frame(maxWidth: .infinity).padding(.top, 14)
     #else
-    frame(maxWidth: 700).frame(maxWidth: .infinity)
+    frame(maxWidth: 700).frame(maxWidth: .infinity).dipwiseNoSideScroll()
+    #endif
+  }
+
+  /// Pins a scrolling screen's content to exactly the screen's width, so a page only ever moves up and down: anything a
+  /// little too wide inside it can never make the whole page slide sideways.
+  func dipwiseNoSideScroll() -> some View {
+    #if os(macOS)
+    self
+    #else
+    containerRelativeFrame(.horizontal)
     #endif
   }
 }

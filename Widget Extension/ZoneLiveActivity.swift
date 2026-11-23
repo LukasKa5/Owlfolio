@@ -21,7 +21,7 @@ struct ZoneLiveActivity: Widget {
               Text(context.attributes.symbol).font(.caption.weight(.semibold)).foregroundStyle(Glance.secondary)
             }
             Text(context.state.price)
-              .font(.title3.bold().monospacedDigit())
+              .font(.headline.monospacedDigit())
               .lineLimit(1)
               .minimumScaleFactor(0.6)
           }
@@ -35,7 +35,7 @@ struct ZoneLiveActivity: Widget {
               .font(.caption.weight(.semibold))
               .foregroundStyle(Glance.secondary)
             Text(ZoneActivityView.distanceText(context.state))
-              .font(.title3.bold().monospacedDigit())
+              .font(.subheadline.weight(.semibold).monospacedDigit())
               .foregroundStyle(tint)
               .lineLimit(1)
               .minimumScaleFactor(0.6)
@@ -99,7 +99,7 @@ private struct ZoneActivityView: View {
               .frame(width: 30, height: 34)
             Text(attributes.symbol).font(.headline)
             Spacer()
-            Text(state.price).font(.title3.bold().monospacedDigit())
+            Text(state.price).font(.headline.monospacedDigit())
           }
           ZoneActivityProgress(state: state, zone: attributes.zone, tint: tint)
         }
@@ -158,7 +158,7 @@ struct PortfolioLiveActivity: Widget {
               Text("Portfolio").font(.caption.weight(.semibold)).foregroundStyle(Glance.secondary)
             }
             Text(context.state.value)
-              .font(.title3.bold().monospacedDigit())
+              .font(.headline.monospacedDigit())
               .lineLimit(1)
               .minimumScaleFactor(0.6)
           }
@@ -174,7 +174,8 @@ struct PortfolioLiveActivity: Widget {
               .lineLimit(1)
               .minimumScaleFactor(0.7)
             Label(change, systemImage: context.state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
-              .font(.title3.bold().monospacedDigit())
+              .font(.subheadline.weight(.semibold).monospacedDigit())
+              .labelStyle(.titleOnly)
               .foregroundStyle(tint)
               .lineLimit(1)
               .minimumScaleFactor(0.6)

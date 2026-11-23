@@ -56,6 +56,7 @@ struct PaywallView: View {
       .padding(.bottom, 24)
       .frame(maxWidth: 560)
       .frame(maxWidth: .infinity)
+      .dipwiseNoSideScroll()
     }
     .scrollIndicators(.hidden)
     .onGeometryChange(for: Bool.self) { $0.size.height < 760 } action: { isShort = $0 }

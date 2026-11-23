@@ -46,6 +46,7 @@ final class AccountStore {
   func signIn(_ account: Account) {
     let wasSignedOut = self.account == nil
     self.account = account
+    DippyName.adopt(accountName: account.name)
     if wasSignedOut { Self.didSignIn() }
     guard let data = try? JSONEncoder().encode(account) else { return }
     SecItemDelete(Self.query as CFDictionary)

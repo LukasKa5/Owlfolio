@@ -18,6 +18,7 @@ struct InvestorView: View {
   var body: some View {
     SmoothLoad(placeholder: InvestorSkeleton()) {
     ScrollView {
+      VStack(spacing: 0) {
       if let investor = flock.investor(id) {
         VStack(alignment: .leading, spacing: 20) {
           header(investor)
@@ -37,6 +38,8 @@ struct InvestorView: View {
         ContentUnavailableView("Investor Not Found", systemImage: "person.crop.circle.badge.questionmark",
                                description: Text("This investor stopped sharing their portfolio."))
       }
+      }
+      .dipwiseNoSideScroll()
     }
     }
     .background(Palette.canvas)

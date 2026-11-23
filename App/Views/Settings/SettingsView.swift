@@ -5,6 +5,7 @@ import SwiftUI
 import UserNotifications
 
 struct SettingsView: View {
+  @AppStorage(DippyName.key) private var nickname = ""
   @AppStorage("appearanceMode") private var appearance: AppearanceMode = .system
   @AppStorage(AlertSettings.headsUpEnabledKey) private var headsUpEnabled = false
   @AppStorage(AlertSettings.headsUpThresholdKey) private var headsUpThreshold = 0.03
@@ -370,7 +371,7 @@ struct SettingsView: View {
           ProfileAvatar(size: 56)
           VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
-              Text(AccountStore.shared.account?.displayName ?? String(localized: "Your Profile"))
+              Text(DippyName.resolve(nickname) ?? AccountStore.shared.account?.displayName ?? String(localized: "Your Profile"))
                 .font(.headline)
               if subscription.isPro { ProBadge() }
             }

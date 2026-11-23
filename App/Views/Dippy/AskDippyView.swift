@@ -45,6 +45,7 @@ struct AskDippyView: View {
           .padding(20)
           .frame(maxWidth: 700)
           .frame(maxWidth: .infinity)
+          .dipwiseNoSideScroll()
         }
         .scrollDismissesKeyboard(.interactively)
         .onChange(of: messages.count) {

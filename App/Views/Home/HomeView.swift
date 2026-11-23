@@ -9,6 +9,7 @@ struct HomeView: View {
   @Environment(Router.self) private var router
   @Environment(\.modelContext) private var modelContext
   @Environment(ProgressStore.self) private var progress
+  @AppStorage(DippyName.key) private var nickname = ""
   @State private var showsProgress = Router.startSheet == "progress"
   @AppStorage(AlertSettings.showsBriefKey) private var showsBrief = true
   @AppStorage(AlertSettings.briefHiddenDayKey) private var briefHiddenDay = ""
@@ -233,7 +234,7 @@ struct HomeView: View {
   }
 
   private var greeting: String {
-    DayPeriod(date: .now).greeting(name: AccountStore.shared.account?.name)
+    DayPeriod(date: .now).greeting(name: DippyName.resolve(nickname))
   }
 
   /// The 1D chart before today's open, or if today's prices haven't loaded: a flat line at today's value, not

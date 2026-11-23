@@ -28,6 +28,7 @@ struct PrivacyPolicyView: View {
       .padding(20)
       .frame(maxWidth: 700, alignment: .leading)
       .frame(maxWidth: .infinity)
+      .dipwiseNoSideScroll()
     }
     .background(Palette.canvas)
     .navigationTitle("Privacy Policy")

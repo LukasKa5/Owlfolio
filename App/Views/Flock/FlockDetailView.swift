@@ -74,6 +74,7 @@ struct FlockDetailView: View {
       .padding(.bottom, 32)
       .dipwiseReadableColumn()
       .frame(maxWidth: .infinity)
+      .dipwiseNoSideScroll()
     }
     }
     .background(Palette.canvas)
@@ -364,8 +365,7 @@ struct FlockDetailView: View {
         FeedRow(event: event, showsSymbol: false)
       }
       if !isPro && report.feed.count > events.count {
-        Button("See all activity with Pro", systemImage: "lock.fill") { showsPaywall = true }
-          .font(.subheadline.weight(.semibold))
+        ProUnlockButton(title: "See All Activity with Pro", isWide: true) { showsPaywall = true }
       }
     }
     .padding(18)

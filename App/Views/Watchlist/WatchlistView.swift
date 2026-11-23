@@ -77,6 +77,10 @@ struct WatchlistView: View {
         }
       }
       .navigationDestination(for: String.self) { StockDetailView(symbol: $0) }
+      #if DEBUG
+      // Development only: `-startTab watchlist -openStock NVDA` opens that stock from the Watchlist.
+      .task { if Router.shared.selectedTab == .watchlist, let symbol = Router.startStock, path.isEmpty { path.append(symbol) } }
+      #endif
       .dipwiseHomeScreens()
       .dipwiseSheet(isPresented: $showsAddStock) {
         AddStockView { symbol in path = NavigationPath([symbol]) }
@@ -122,6 +126,7 @@ struct WatchlistView: View {
       .padding(.bottom, 32)
       .frame(maxWidth: 900)
       .frame(maxWidth: .infinity)
+      .dipwiseNoSideScroll()
     }
     .background(Palette.canvas)
     #else
