@@ -71,8 +71,9 @@ struct PlanBuilderForm: View {
   private var newAlertCount: Int {
     rules.filter { item in
       switch item.rule.kind.side {
-      case .buy where item.rule.kind.isZone: holding.buyZone == nil
-      case .sell where item.rule.kind.isZone: holding.sellZone == nil
+      // A range and one price are the same plan, so switching between them adds nothing.
+      case .buy where item.rule.kind.category == .zones: holding.buyZone == nil
+      case .sell where item.rule.kind.category == .zones: holding.sellZone == nil
       default: !holding.activeAlerts.contains { $0.kind == item.rule.kind }
       }
     }.count
@@ -390,8 +391,8 @@ struct PlanBuilderForm: View {
       let hasAlerts = !holding.activeAlerts.isEmpty
       let buyPrice = holding.activeAlerts.first { $0.kind == .priceBelow }
       let sellPrice = holding.activeAlerts.first { $0.kind == .priceAbove }
-      draft.buyExact = holding.buyZone == nil && buyPrice != nil
-      draft.sellExact = holding.sellZone == nil && sellPrice != nil
+      draft.buyExact = holding.buyZone?.kind == .priceBelow
+      draft.sellExact = holding.sellZone?.kind == .priceAbove
       draft.buyZone = hasAlerts ? (holding.buyZone != nil || buyPrice != nil) : true
       draft.sellZone = hasAlerts ? (holding.sellZone != nil || sellPrice != nil) : false
       guard let quote else { return }
@@ -401,7 +402,7 @@ struct PlanBuilderForm: View {
       }
       if let zone = holding.buyZone {
         draft.buyLower = zone.targetPrice
-        draft.buyUpper = max(zone.upperPrice, zone.targetPrice * 1.01)
+        draft.buyUpper = zone.kind.isZone ? max(zone.upperPrice, zone.targetPrice * 1.01) : round(zone.targetPrice * 1.05)
         budget = zone.budget > 0 ? zone.budget : nil
       } else {
         draft.buyLower = round(quote.price * 0.90)
@@ -409,7 +410,7 @@ struct PlanBuilderForm: View {
       }
       if let zone = holding.sellZone {
         draft.sellLower = zone.targetPrice
-        draft.sellUpper = max(zone.upperPrice, zone.targetPrice * 1.01)
+        draft.sellUpper = zone.kind.isZone ? max(zone.upperPrice, zone.targetPrice * 1.01) : round(zone.targetPrice * 1.05)
       } else {
         draft.sellLower = round(quote.price * 1.10)
         draft.sellUpper = round(quote.price * 1.18)
@@ -453,11 +454,7 @@ struct PlanBuilderForm: View {
     guard let quote else { return }
     let reachedKinds = Set(reachedNow().map(\.kind))
     for item in rules {
-      let existing: PriceAlert? = switch item.rule.kind {
-      case .buyZone: holding.buyZone
-      case .sellZone: holding.sellZone
-      default: holding.activeAlerts.first { $0.kind == item.rule.kind }
-      }
+      let existing = holding.activeAlerts.first { $0.kind == item.rule.kind }
       if let existing {
         existing.rule = item.rule
         if item.budget > 0 { existing.budget = item.budget }
@@ -475,8 +472,10 @@ struct PlanBuilderForm: View {
       Task { await flock.share(alert) }
     }
     // Remove what the user switched off, or replaced: a range by one price, or one price by a range.
-    if !draft.buyZone || draft.buyExact, let zone = holding.buyZone { modelContext.delete(zone) }
-    if !draft.sellZone || draft.sellExact, let zone = holding.sellZone { modelContext.delete(zone) }
+    // `holding.buyZone` also means an exact buy price, so match the kinds themselves: otherwise saving one price would
+    // delete the very alert it just made.
+    for alert in holding.activeAlerts where alert.kind == .buyZone && (!draft.buyZone || draft.buyExact) { modelContext.delete(alert) }
+    for alert in holding.activeAlerts where alert.kind == .sellZone && (!draft.sellZone || draft.sellExact) { modelContext.delete(alert) }
     for alert in holding.activeAlerts where alert.kind == .priceBelow && !(draft.buyZone && draft.buyExact) { modelContext.delete(alert) }
     for alert in holding.activeAlerts where alert.kind == .priceAbove && !(draft.sellZone && draft.sellExact) { modelContext.delete(alert) }
     try? modelContext.save()

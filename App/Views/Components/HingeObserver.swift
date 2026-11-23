@@ -26,6 +26,7 @@ private struct HingeObserver: ViewModifier {
         // Partly open by status, or by angle: a tent leans well short of flat and well past closed.
         let degrees = hinge.angle.degrees
         let isTent = hinge.status == .partiallyOpen || (degrees > 15 && degrees < 165)
+        OrientationLock.allowsLandscape = true
         action(HingePose(isFoldable: true, isInDeskPose: isTent))
       }
     } else {
@@ -36,3 +37,23 @@ private struct HingeObserver: ViewModifier {
     #endif
   }
 }
+
+#if os(iOS)
+/// iPhone stays upright everywhere. The one exception is iPhone Duo, whose Desk Mode turns the outer display sideways
+/// when it stands like a tent; iPad turns freely.
+enum OrientationLock {
+  @MainActor static var allowsLandscape = false {
+    didSet {
+      guard allowsLandscape != oldValue else { return }
+      for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+        scene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+      }
+    }
+  }
+
+  @MainActor static var supported: UIInterfaceOrientationMask {
+    if UIDevice.current.userInterfaceIdiom == .pad { return .all }
+    return allowsLandscape ? .allButUpsideDown : .portrait
+  }
+}
+#endif

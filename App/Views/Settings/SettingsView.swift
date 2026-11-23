@@ -5,7 +5,6 @@ import SwiftUI
 import UserNotifications
 
 struct SettingsView: View {
-  @AppStorage(DippyName.key) private var nickname = ""
   @AppStorage("appearanceMode") private var appearance: AppearanceMode = .system
   @AppStorage(AlertSettings.headsUpEnabledKey) private var headsUpEnabled = false
   @AppStorage(AlertSettings.headsUpThresholdKey) private var headsUpThreshold = 0.03
@@ -32,6 +31,8 @@ struct SettingsView: View {
   @State private var showsManageSubscription = false
   @State private var showsRedeemCode = false
   @State private var isRestoring = false
+  /// Development only: `-show profile` opens straight onto the profile, for screenshots.
+  @State private var showsProfile = Router.startSheet == "profile"
 
   private var appVersion: String {
     let info = Bundle.main.infoDictionary
@@ -66,6 +67,7 @@ struct SettingsView: View {
         .dipwiseRows()
       }
       .dipwiseListStyle()
+      .navigationDestination(isPresented: $showsProfile) { ProfileView() }
       // Dippy can point to a section; scroll there once the tab is showing.
       .task(id: router.settingsSection) {
         guard let section = router.settingsSection else { return }
@@ -371,7 +373,7 @@ struct SettingsView: View {
           ProfileAvatar(size: 56)
           VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
-              Text(DippyName.resolve(nickname) ?? AccountStore.shared.account?.displayName ?? String(localized: "Your Profile"))
+              Text("Your Profile")
                 .font(.headline)
               if subscription.isPro { ProBadge() }
             }

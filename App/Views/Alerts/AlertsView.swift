@@ -254,7 +254,8 @@ private struct StockAlertsCard: View {
               .layoutPriority(1)
               if stacks { Spacer(minLength: 0) }
             }
-            if !stacks { Spacer() }
+            // The name takes whatever the price leaves, so a long one wraps between words instead of breaking mid-word.
+            .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 12) {
               if let quote {
                 VStack(alignment: stacks ? .leading : .trailing, spacing: 2) {
@@ -271,6 +272,7 @@ private struct StockAlertsCard: View {
                 .foregroundStyle(Palette.secondaryText)
                 .accessibilityHidden(true)
             }
+            .layoutPriority(2)
           }
           if let quote {
             // Straight on the card, one color throughout.

@@ -18,12 +18,14 @@ struct StatTile: View {
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(tint)
         .frame(height: 22, alignment: .leading)
-      // Never cut off: a long value, like a 52-week range, carries on to a second line rather than shrinking away.
+      // Never cut off. A range, like the 52-week one, carries on to a second line after its dash; a single number
+      // stays whole on one line, shrinking a little if it must, so a currency sign never ends up alone below it.
+      let isRange = value.contains("–")
       Text(value)
         .font(.title3.bold().monospacedDigit())
-        .lineLimit(2)
-        .minimumScaleFactor(0.85)
-        .fixedSize(horizontal: false, vertical: true)
+        .lineLimit(isRange ? 2 : 1)
+        .minimumScaleFactor(isRange ? 0.85 : 0.6)
+        .fixedSize(horizontal: false, vertical: isRange)
         .padding(.top, 2)
       Text(title)
         .font(.caption.weight(.medium))

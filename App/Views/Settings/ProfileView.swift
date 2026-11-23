@@ -122,6 +122,7 @@ struct ProfileView: View {
         VStack(spacing: 6) {
           Text("Use Owlfolio on all your devices")
             .font(.title2.bold())
+            .multilineTextAlignment(.center)
           Text("Sign in to sync your stocks, alerts and progress to every device with your Apple Account. Without an account, everything stays on this device.")
             .font(.subheadline)
             .foregroundStyle(.white.opacity(0.8))
@@ -298,50 +299,92 @@ struct ProfileView: View {
   }
 }
 
-/// Dippy holding up a little sign with the person's name, the way a friend waits at arrivals. Before there's a name
-/// the sign simply says hello.
+/// Dippy holding up a little sign with the person's name, the way a friend waits at arrivals: both wings come down
+/// in front of him and grip the sign's edges. Before there's a name the sign simply says hello.
 struct ProfileAvatar: View {
   var size: CGFloat
   @AppStorage(DippyName.key) private var nickname = ""
 
+  /// Where the sign sits, in fractions of `size`.
+  private static let sign = CGRect(x: 0.11, y: 0.71, width: 0.78, height: 0.25)
+
   var body: some View {
     let name = DippyName.resolve(nickname)
-    ZStack(alignment: .bottom) {
+    let sign = Self.sign
+    ZStack(alignment: .topLeading) {
       OwlMark()
         .frame(width: size * 0.74, height: size * 0.85)
-        .frame(maxHeight: .infinity, alignment: .top)
-      sign(name ?? String(localized: "Hi!"))
-        .padding(.bottom, size * 0.04)
+        .offset(x: size * 0.13)
+      // The wings, folded forward from his shoulders, run down behind the sign…
+      Canvas { context, _ in
+        for side in [CGFloat(-1), 1] { context.drawArm(side: side, size: size) }
+      }
+      signCard(name ?? String(localized: "Hi!"))
+        .frame(width: size * sign.width, height: size * sign.height)
+        .offset(x: size * sign.minX, y: size * sign.minY)
+      // …and their tips wrap over its edges, in front.
+      Canvas { context, _ in
+        for side in [CGFloat(-1), 1] { context.drawHand(side: side, size: size, signMidY: sign.midY) }
+      }
     }
-    .frame(width: size, height: size)
+    .frame(width: size, height: size, alignment: .topLeading)
     .accessibilityHidden(true)
   }
 
-  /// A white card held in both wings, tipped slightly, the name in the app's navy.
-  private func sign(_ text: String) -> some View {
+  /// A white card with a mint edge, the name in the app's navy.
+  private func signCard(_ text: String) -> some View {
     Text(text)
-      .font(.system(size: size * 0.17, weight: .heavy, design: .rounded))
+      .font(.system(size: size * 0.16, weight: .heavy, design: .rounded))
       .foregroundStyle(Brand.owlInk)
       .lineLimit(1)
-      .minimumScaleFactor(0.5)
-      .padding(.horizontal, size * 0.07)
-      .padding(.vertical, size * 0.035)
-      .frame(minWidth: size * 0.56, maxWidth: size * 0.96)
-      .background(.white, in: .rect(cornerRadius: size * 0.07, style: .continuous))
+      .minimumScaleFactor(0.4)
+      .padding(.horizontal, size * 0.1)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .background(.white, in: .rect(cornerRadius: size * 0.06, style: .continuous))
       .overlay {
-        RoundedRectangle(cornerRadius: size * 0.07, style: .continuous)
-          .strokeBorder(Brand.mint, lineWidth: max(1, size * 0.025))
+        RoundedRectangle(cornerRadius: size * 0.06, style: .continuous)
+          .strokeBorder(Brand.mint, lineWidth: max(1, size * 0.022))
       }
-      // The wing tips over the sign's edges.
-      .overlay(alignment: .leading) { wing.offset(x: -size * 0.03) }
-      .overlay(alignment: .trailing) { wing.offset(x: size * 0.03) }
-      .rotationEffect(.degrees(-4))
       .shadow(color: .black.opacity(0.2), radius: size * 0.03, y: size * 0.015)
   }
+}
 
-  private var wing: some View {
-    Ellipse()
-      .fill(Color(red: 0.78, green: 0.83, blue: 0.9))
-      .frame(width: size * 0.11, height: size * 0.15)
+private extension GraphicsContext {
+  /// One wing as an arm: from the side of Dippy's body, bowing out a little, down to the sign's edge. `side` is -1
+  /// for the wing on the viewer's left and 1 for the right.
+  func drawArm(side: CGFloat, size: CGFloat) {
+    let x: (CGFloat) -> CGFloat = { size * (0.5 + side * (0.5 - $0)) }
+    let y: (CGFloat) -> CGFloat = { size * $0 }
+    let arm = Path { path in
+      path.move(to: CGPoint(x: x(0.15), y: y(0.38)))
+      path.addQuadCurve(to: CGPoint(x: x(0.07), y: y(0.78)), control: CGPoint(x: x(0.03), y: y(0.52)))
+      path.addLine(to: CGPoint(x: x(0.2), y: y(0.8)))
+      path.addQuadCurve(to: CGPoint(x: x(0.25), y: y(0.48)), control: CGPoint(x: x(0.19), y: y(0.58)))
+      path.closeSubpath()
+    }
+    fill(arm, with: .color(Brand.owlWing))
+    stroke(arm, with: .color(Brand.owlFeather), style: StrokeStyle(lineWidth: max(1, size * 0.014), lineJoin: .round))
+    // A feather line down the wing, like the folded wings on his body.
+    let feather = Path { path in
+      path.move(to: CGPoint(x: x(0.14), y: y(0.5)))
+      path.addQuadCurve(to: CGPoint(x: x(0.14), y: y(0.7)), control: CGPoint(x: x(0.11), y: y(0.6)))
+    }
+    stroke(feather, with: .color(Brand.owlFeather.opacity(0.8)), style: StrokeStyle(lineWidth: max(1, size * 0.012), lineCap: .round))
+  }
+
+  /// The wing's tip, curled over the front of the sign like a hand, with three feather fingers.
+  func drawHand(side: CGFloat, size: CGFloat, signMidY: CGFloat) {
+    let x: (CGFloat) -> CGFloat = { size * (0.5 + side * (0.5 - $0)) }
+    let center = CGPoint(x: x(0.135), y: size * (signMidY - 0.01))
+    let hand = Path(ellipseIn: CGRect(x: center.x - size * 0.06, y: center.y - size * 0.07, width: size * 0.12, height: size * 0.14))
+    fill(hand, with: .color(Brand.owlWing))
+    stroke(hand, with: .color(Brand.owlFeather), style: StrokeStyle(lineWidth: max(1, size * 0.014)))
+    let fingers = Path { path in
+      for dy in [CGFloat(-0.025), 0.01, 0.045] {
+        path.move(to: CGPoint(x: center.x - side * size * 0.005, y: center.y + size * dy))
+        path.addLine(to: CGPoint(x: center.x - side * size * 0.045, y: center.y + size * dy))
+      }
+    }
+    stroke(fingers, with: .color(Brand.owlFeather.opacity(0.85)), style: StrokeStyle(lineWidth: max(1, size * 0.011), lineCap: .round))
   }
 }
