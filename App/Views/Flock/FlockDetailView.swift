@@ -106,20 +106,29 @@ struct FlockDetailView: View {
     HStack(spacing: 14) {
       TickerBadge(symbol: symbol, size: 50)
       VStack(alignment: .leading, spacing: 2) {
+        // The name wraps instead of being cut short, and the price and its change share one size, never shrunk.
         Text(quote?.name ?? symbol)
           .font(.headline)
-          .lineLimit(1)
+          .lineLimit(2)
+          .fixedSize(horizontal: false, vertical: true)
         if let quote {
-          HStack(spacing: 8) {
-            Text(quote.formatted(quote.price)).monospacedDigit()
-              .lineLimit(1)
-              .dipwiseScale(0.5)
-            ChangeBadge(change: quote.change)
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { priceAndChange(quote) }
+            VStack(alignment: .leading, spacing: 2) { priceAndChange(quote) }
           }
-          .font(.subheadline)
         }
       }
+      .layoutPriority(1)
     }
+  }
+
+  @ViewBuilder
+  private func priceAndChange(_ quote: Quote) -> some View {
+    Text(quote.formatted(quote.price))
+      .font(.subheadline.weight(.semibold).monospacedDigit())
+      .lineLimit(1)
+      .fixedSize()
+    ChangeBadge(change: quote.change)
   }
 
   private var header: some View {
@@ -598,20 +607,21 @@ struct MiniStat: View {
     VStack(spacing: 4) {
       // Values shrink to fit rather than cut off; labels wrap onto a second line instead of ending in "…".
       Text(value)
-        .font(.headline.monospacedDigit())
+        .font(.title3.bold().monospacedDigit())
         .foregroundStyle(color)
         .lineLimit(1)
-        .minimumScaleFactor(0.5)
+        .minimumScaleFactor(0.8)
       Text(title)
-        .font(.caption)
+        .font(.caption.weight(.medium))
         .foregroundStyle(Palette.secondaryText)
         .multilineTextAlignment(.center)
-        .lineLimit(2, reservesSpace: true)
-        .minimumScaleFactor(0.85)
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
     }
     .frame(maxWidth: .infinity)
-    .padding(.vertical, 10)
-    .padding(.horizontal, 6)
+    .padding(.vertical, 12)
+    .padding(.horizontal, 8)
+    .frame(maxHeight: .infinity)
     .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 14))
     .accessibilityElement(children: .combine)
   }

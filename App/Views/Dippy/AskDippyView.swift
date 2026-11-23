@@ -106,20 +106,25 @@ struct AskDippyView: View {
         .foregroundStyle(Palette.secondaryText)
         .transition(.opacity)
     } else {
-      HStack(spacing: 8) {
-        Button("Helpful", systemImage: "hand.thumbsup") { rate(message, helped: true) }
-          .labelStyle(.iconOnly)
-          .frame(minWidth: 36, minHeight: 36)
-        Button("This Didn't Help", systemImage: "hand.thumbsdown") { rate(message, helped: false) }
-          .labelStyle(.titleAndIcon)
-          .padding(.horizontal, 12)
-          .frame(minHeight: 36)
-          .background(Palette.card, in: .capsule)
+      // A matching pair, the way chat apps ask: same size, same weight, neither louder than the other.
+      HStack(spacing: 6) {
+        rating("Helpful", systemImage: "hand.thumbsup") { rate(message, helped: true) }
+        rating("This Didn't Help", systemImage: "hand.thumbsdown") { rate(message, helped: false) }
       }
       .font(.footnote.weight(.semibold))
       .foregroundStyle(Palette.secondaryText)
       .buttonStyle(.plain)
     }
+  }
+
+  private func rating(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+    Button(title, systemImage: systemImage, action: action)
+      .labelStyle(.iconOnly)
+      .font(.subheadline.weight(.semibold))
+      .frame(width: 36, height: 36)
+      .background(Palette.card, in: .circle)
+      .contentShape(.circle)
+      .dipwiseHoverLift()
   }
 
   private func rate(_ message: DippyMessage, helped: Bool) {

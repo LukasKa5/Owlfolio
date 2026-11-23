@@ -28,12 +28,12 @@ struct ZoneStoryChart: View, Animatable {
         size.height * (1 - (value - domain.lowerBound) / (domain.upperBound - domain.lowerBound))
       }
 
-      // The zone: a soft band with crisp edges, and its name inside.
+      // The zone drawn the way the app draws it when you set one: a tinted band with two solid edges, its name inside.
       let band = CGRect(x: 0, y: y(zone.upperBound), width: size.width, height: max(6, y(zone.lowerBound) - y(zone.upperBound)))
-      context.fill(Path(roundedRect: band, cornerRadius: 6), with: .color(Brand.mint.opacity(0.18 + 0.1 * progress)))
+      context.fill(Path(band), with: .color(Brand.mint.opacity(0.22 + 0.1 * progress)))
       for edge in [band.minY, band.maxY] {
         context.stroke(Path { $0.move(to: CGPoint(x: 0, y: edge)); $0.addLine(to: CGPoint(x: size.width, y: edge)) },
-                       with: .color(Brand.mint.opacity(0.55)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                       with: .color(Brand.mint), style: StrokeStyle(lineWidth: 2))
       }
 
       // The past, in white.

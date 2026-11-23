@@ -44,8 +44,7 @@ struct OddsForecastCard: View {
           VStack(alignment: .leading, spacing: 2) {
             Text("Your odds")
               .font(.headline)
-            Text(isSell ? "\(symbol) · sell between \(quote.formatted(rule.lower)) and \(quote.formatted(max(rule.lower, rule.upper)))"
-                        : "\(symbol) · buy between \(quote.formatted(rule.lower)) and \(quote.formatted(max(rule.lower, rule.upper)))")
+            Text(planLine(rule: rule, isSell: isSell))
               .font(.caption.weight(.semibold))
               .foregroundStyle(color)
               .lineLimit(1)
@@ -85,7 +84,7 @@ struct OddsForecastCard: View {
           HStack(spacing: 14) {
             OddsLegend(color: OddsCone.likely, title: "Most likely")
             OddsLegend(color: OddsCone.possible, title: "Possible")
-            OddsLegend(color: color.opacity(0.5), title: isSell ? "Sell zone" : "Buy zone")
+            OddsLegend(color: color.opacity(0.5), title: rule.kind.isZone ? (isSell ? "Sell zone" : "Buy zone") : (isSell ? "Your sell price" : "Your buy price"))
           }
           let chance = horizon == .month ? odds.monthChance : odds.quarterChance
           Text(isSell
@@ -104,16 +103,17 @@ struct OddsForecastCard: View {
               }
               .buttonStyle(.plain)
               .accessibilityAddTraits(horizon == option ? .isSelected : [])
-              .compactProLock(!isPro && option == .quarter)
+              .compactProLock(!isPro && !isSell && option == .quarter)
             }
           }
           .sensoryFeedback(.selection, trigger: horizon)
 
+          // The 90-day ring and these facts are Pro: both blurred alike, with one invitation, here.
           HStack(spacing: 12) {
             OddsFact(title: "Typical wait", value: waitText(rule: rule, sigma: odds.dailyVolatility), systemImage: "hourglass")
             OddsFact(title: "Likely in 30 days", value: rangeText(sigma: odds.dailyVolatility), systemImage: "arrow.up.and.down")
           }
-          .compactProLock(!isPro)
+          .compactProLock(!isPro && !isSell, showsButton: true)
         }
         .proLocked(!isPro && isSell, message: "See your odds of reaching your sell zone with Pro", feature: .odds)
 
@@ -126,6 +126,16 @@ struct OddsForecastCard: View {
       .heroCardStyle(cornerRadius: 26)
       .onAppear { if buyZone == nil { side = .sell } }
     }
+  }
+
+  /// The plan in a line: a zone as its range, one price as "at or below" (or above).
+  private func planLine(rule: AlertRule, isSell: Bool) -> String {
+    if rule.kind.isZone && rule.upper > rule.lower {
+      return isSell ? String(localized: "\(symbol) · sell between \(quote.formatted(rule.lower)) and \(quote.formatted(rule.upper))")
+                    : String(localized: "\(symbol) · buy between \(quote.formatted(rule.lower)) and \(quote.formatted(rule.upper))")
+    }
+    return isSell ? String(localized: "\(symbol) · sell at or above \(quote.formatted(rule.lower))")
+                  : String(localized: "\(symbol) · buy at or below \(quote.formatted(rule.lower))")
   }
 
   /// How long half of all likely paths take to first reach the zone, from a random walk at this volatility.
@@ -222,10 +232,23 @@ private struct OddsCone: View {
     let high = values.max() ?? price
     let pad = (high - low) * 0.06
     Chart {
-      RectangleMark(xStart: .value("Start", 0), xEnd: .value("End", today + days),
-                    yStart: .value("Zone low", rule.lower), yEnd: .value("Zone high", upper))
-        // Named in the legend below, so the price line never runs through a label.
-        .foregroundStyle(color.opacity(0.24))
+      // The zone drawn the way the plan editor draws it, a band with solid edges (for one price, a dashed line), from
+      // today on: it's where the price may go next, so the past line never starts inside it. Named in the legend below.
+      if upper > rule.lower {
+        RectangleMark(xStart: .value("Start", today), xEnd: .value("End", today + days),
+                      yStart: .value("Zone low", rule.lower), yEnd: .value("Zone high", upper))
+          .foregroundStyle(color.opacity(0.25))
+        RuleMark(xStart: .value("Start", today), xEnd: .value("End", today + days), y: .value("Zone low", rule.lower))
+          .foregroundStyle(color)
+          .lineStyle(StrokeStyle(lineWidth: 2))
+        RuleMark(xStart: .value("Start", today), xEnd: .value("End", today + days), y: .value("Zone high", upper))
+          .foregroundStyle(color)
+          .lineStyle(StrokeStyle(lineWidth: 2))
+      } else {
+        RuleMark(xStart: .value("Start", today), xEnd: .value("End", today + days), y: .value("Your price", rule.lower))
+          .foregroundStyle(color)
+          .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
+      }
       ForEach(bands) { band in
         AreaMark(x: .value("Day", band.day), yStart: .value("Low", band.low), yEnd: .value("High", band.high), series: .value("Band", "outer"))
           .foregroundStyle(OddsCone.possible)
@@ -319,19 +342,31 @@ private struct OddsRing: View {
   }
 }
 
-/// A small Pro lock for tiles: the content softly blurred under a Pro tag; tapping opens the paywall.
+/// A small Pro lock for tiles: the content blurred like every Pro preview. One tile in a group carries the
+/// invitation (`showsButton`); the others are just blurred, and tapping any of them opens the paywall.
 private struct CompactProLock: ViewModifier {
   var isLocked: Bool
+  var showsButton: Bool
   @State private var showsPaywall = false
 
   func body(content: Content) -> some View {
     if isLocked {
       content
-        .blur(radius: 6)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        .proBlurred()
         .overlay {
-          ProUnlockButton { showsPaywall = true }
+          if showsButton {
+            ProUnlockButton { showsPaywall = true }
+          } else {
+            Button { showsPaywall = true } label: {
+              Image(systemName: "lock.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Palette.buy)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Unlock with Pro")
+          }
         }
         .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
     } else {
@@ -341,7 +376,7 @@ private struct CompactProLock: ViewModifier {
 }
 
 private extension View {
-  func compactProLock(_ isLocked: Bool) -> some View {
-    modifier(CompactProLock(isLocked: isLocked))
+  func compactProLock(_ isLocked: Bool, showsButton: Bool = false) -> some View {
+    modifier(CompactProLock(isLocked: isLocked, showsButton: showsButton))
   }
 }

@@ -872,6 +872,14 @@ private struct RevealStep: View {
   private var isAlreadyInZone: Bool { price <= zone.upperBound }
   /// Already in the zone: the price stays where it is. Otherwise it comes down to the zone's top edge, the moment the
   /// alert really fires.
+  /// The picture always starts above the zone and comes down into it, the way an alert fires: the real recent prices
+  /// when they all stay above it, otherwise the example walk, lifted clear of the zone.
+  private var storyPrices: [Double] {
+    if let values = quote?.recent(40).values, values.count > 8, values.allSatisfy({ $0 > zone.upperBound }) { return values }
+    let start = isAlreadyInZone ? zone.upperBound * 1.06 : price
+    let floor = zone.upperBound * 1.015
+    return Self.examplePrices(start).map { max($0, floor) }
+  }
   private var shownPrice: Double {
     guard phase >= 1, !isAlreadyInZone else { return price }
     return ZoneStoryChart.entryPrice(zone)
@@ -917,7 +925,7 @@ private struct RevealStep: View {
   /// The stock as the app shows it: logo, name and price, its recent prices with the buy zone drawn below, and the
   /// price carrying on down into the zone.
   private func planCard(chartHeight: CGFloat) -> some View {
-    let inZone = phase >= 1 || isAlreadyInZone
+    let inZone = phase >= 1
     return VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 12) {
         TickerBadge(symbol: symbol, size: 40)
@@ -945,7 +953,7 @@ private struct RevealStep: View {
             .transaction { $0.animation = .easeInOut(duration: 0.25) }
         }
       }
-      ZoneStoryChart(values: quote.map { $0.recent(40).values } ?? Self.examplePrices(price), zone: zone, progress: inZone ? 1 : 0)
+      ZoneStoryChart(values: storyPrices, zone: zone, progress: phase >= 1 ? 1 : 0)
         .frame(height: chartHeight)
         // Back to the start at once when the story begins again, rather than the line rolling back up.
         .transaction { if phase == 0 { $0.animation = nil } }

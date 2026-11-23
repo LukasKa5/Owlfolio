@@ -18,15 +18,19 @@ struct StatTile: View {
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(tint)
         .frame(height: 22, alignment: .leading)
-      // Never cut off. A range, like the 52-week one, carries on to a second line after its dash; a single number
-      // stays whole on one line, shrinking a little if it must, so a currency sign never ends up alone below it.
+      // Never cut off, and every tile's number the same size whenever it fits: one line at full size, otherwise a
+      // range wraps after its dash and a single number shrinks only as much as it must. A number never breaks apart.
+      let shown = Self.keepingCurrencyAttached(value)
       let isRange = value.contains("–")
-      Text(value)
-        .font(.title3.bold().monospacedDigit())
-        .lineLimit(isRange ? 2 : 1)
-        .minimumScaleFactor(isRange ? 0.85 : 0.6)
-        .fixedSize(horizontal: false, vertical: isRange)
-        .padding(.top, 2)
+      ViewThatFits(in: .horizontal) {
+        Text(shown).lineLimit(1).fixedSize()
+        Text(shown)
+          .lineLimit(isRange ? 2 : 1)
+          .minimumScaleFactor(isRange ? 0.85 : 0.75)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .font(.title3.bold().monospacedDigit())
+      .padding(.top, 2)
       Text(title)
         .font(.caption.weight(.medium))
         .foregroundStyle(Palette.secondaryText)
@@ -45,5 +49,13 @@ struct StatTile: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .cardStyle(cornerRadius: 20)
     .accessibilityElement(children: .combine)
+  }
+
+  /// Joins a currency sign or code to the number beside it with a non-breaking space, and digit groups to each other, so
+  /// a number never breaks apart: a range wraps at its dash, and "29 202,75 €" never leaves the € alone on a line.
+  static func keepingCurrencyAttached(_ value: String) -> String {
+    value.replacing(/(\d) (\d)/) { "\($0.1)\u{00A0}\($0.2)" }
+      .replacing(/(\d) (\p{Sc}|[A-Z]{2,3}\$?)/) { "\($0.1)\u{00A0}\($0.2)" }
+      .replacing(/(\p{Sc}|[A-Z]{2,3}\$?) (\d)/) { "\($0.1)\u{00A0}\($0.2)" }
   }
 }

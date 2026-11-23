@@ -312,7 +312,8 @@ struct ProfileAvatar: View {
     let name = DippyName.resolve(nickname)
     let sign = Self.sign
     ZStack(alignment: .topLeading) {
-      OwlMark()
+      // His own folded wings hide: the ones holding the sign are his only pair.
+      OwlMark(showsFoldedWings: false)
         .frame(width: size * 0.74, height: size * 0.85)
         .offset(x: size * 0.13)
       // The wings, folded forward from his shoulders, run down behind the sign…

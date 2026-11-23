@@ -114,7 +114,6 @@ struct ProFeatureTour: View {
   @Environment(SubscriptionManager.self) private var subscription
   @State private var showsPaywall = false
   @State private var phase = 0
-  @State private var isTopOfferVisible = true
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(feature: LockedFeature) {
@@ -135,12 +134,6 @@ struct ProFeatureTour: View {
               .font(.title.bold())
               .multilineTextAlignment(.center)
           }
-          // The offer right at the top, where people decide; once it scrolls away the same button waits at the
-          // bottom, so it's always one tap away and never covers the demo while it's in view.
-          TrialButton { showsPaywall = true }
-            .onScrollVisibilityChange(threshold: 0.2) { visible in
-              withAnimation(.smooth(duration: 0.3)) { isTopOfferVisible = visible }
-            }
           Text(feature.hint)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white.opacity(0.85))
@@ -176,17 +169,15 @@ struct ProFeatureTour: View {
         .frame(maxWidth: .infinity)
         .dipwiseNoSideScroll()
       }
+      // The offer in one place, always at the bottom, one tap away and never covering the demo.
       .safeAreaInset(edge: .bottom, spacing: 0) {
-        if !isTopOfferVisible {
-          TrialButton { showsPaywall = true }
+        TrialButton { showsPaywall = true }
             .frame(maxWidth: 516)
             .padding(.horizontal, 22)
             .padding(.top, 12)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             .background(Brand.nightMiddle.ignoresSafeArea(edges: .bottom))
-            .transition(.move(edge: .bottom).combined(with: .opacity))
-        }
       }
       .foregroundStyle(.white)
       .background(Brand.nightMiddle.ignoresSafeArea())

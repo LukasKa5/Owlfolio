@@ -10,24 +10,21 @@ struct ProLockedModifier: ViewModifier {
   var feature: LockedFeature
   var prompt = true
   @State private var tour: LockedFeature?
-  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+  /// A long locked list keeps the invitation near its top, where it's seen without scrolling.
+  @State private var isTall = false
 
   func body(content: Content) -> some View {
     Group {
       if isLocked {
-        // The invitation at the top of the locked part, so it's seen first, however tall the content behind it.
-        ZStack(alignment: .top) {
+        // The invitation in the middle of what it unlocks, where the eye lands, the same on every card; on a long
+        // list, near its top, so it's seen without scrolling.
+        ZStack(alignment: isTall ? .top : .center) {
           content
-            .blur(radius: reduceTransparency ? 12 : 7)
-            .opacity(prompt ? 0.45 : 0.6)
-            .mask {
-              LinearGradient(colors: [.black, .black.opacity(prompt ? 0.15 : 0.5)], startPoint: .top, endPoint: .bottom)
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-          if prompt { invitation }
+            .proBlurred()
+          if prompt { invitation.padding(.top, isTall ? 24 : 0) }
         }
         .frame(maxWidth: .infinity)
+        .onGeometryChange(for: Bool.self) { $0.size.height > 380 } action: { isTall = $0 }
         .clipShape(.rect(cornerRadius: 14))
       } else {
         content
@@ -72,7 +69,25 @@ struct ProLockedModifier: ViewModifier {
 }
 
 extension View {
+  /// How every Pro preview looks behind its invitation, everywhere in the app: the same blur and the same fade, so
+  /// one locked card never looks more hidden than another.
+  func proBlurred() -> some View {
+    modifier(ProBlur())
+  }
+
   func proLocked(_ isLocked: Bool, message: LocalizedStringKey, feature: LockedFeature, prompt: Bool = true) -> some View {
     modifier(ProLockedModifier(isLocked: isLocked, message: message, feature: feature, prompt: prompt))
+  }
+}
+
+private struct ProBlur: ViewModifier {
+  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+  func body(content: Content) -> some View {
+    content
+      .blur(radius: reduceTransparency ? 12 : 8)
+      .opacity(0.5)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
   }
 }
