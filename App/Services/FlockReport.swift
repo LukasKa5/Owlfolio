@@ -71,9 +71,9 @@ struct FlockReport {
     return bins
   }
 
-  /// The price level where the most alerts cluster.
-  var crowdedLevel: Double? {
-    guard let bin = bins.max(by: { $0.total < $1.total }), bin.total > 0 else { return nil }
+  /// The price below today where the most investors wait to buy.
+  var busiestBuyLevel: Double? {
+    guard let bin = bins.filter({ $0.midOffset < 0 }).max(by: { $0.buyCount < $1.buyCount }), bin.buyCount > 0 else { return nil }
     return currentPrice * (1 + bin.midOffset)
   }
 

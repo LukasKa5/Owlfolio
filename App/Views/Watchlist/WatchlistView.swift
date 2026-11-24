@@ -141,7 +141,10 @@ struct WatchlistView: View {
       Section {
         ForEach(sorted) { holding in
           NavigationLink(value: holding.symbol) {
-            WatchlistRow(holding: holding, quote: quotes[holding.symbol], today: quotes.intraday[holding.symbol]?.values)
+            HStack(spacing: 10) {
+              WatchlistRow(holding: holding, quote: quotes[holding.symbol], today: quotes.intraday[holding.symbol]?.values)
+              DisclosureChevron()
+            }
           }
           .listRowBackground(Palette.card)
         }
@@ -149,6 +152,7 @@ struct WatchlistView: View {
       }
     }
     .dipwiseGroupedList()
+    .navigationLinkIndicatorVisibility(.hidden)
     .scrollContentBackground(.hidden)
     .background(Palette.canvas)
     #endif

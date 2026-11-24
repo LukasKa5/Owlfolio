@@ -305,19 +305,10 @@ struct ProfileAvatar: View {
 
   var body: some View {
     let name = DippyName.resolve(nickname)
-    ZStack {
-      Circle()
-        .fill(LinearGradient(colors: [Color(red: 0.36, green: 0.86, blue: 0.66), Color(red: 0.05, green: 0.55, blue: 0.42)],
-                             startPoint: .top, endPoint: .bottom))
-      OwlMark()
-        .frame(width: size * 0.62, height: size * 0.7)
-        .offset(y: size * 0.06)
-    }
-    .frame(width: size, height: size)
-    .clipShape(.circle)
-    .overlay {
-      Circle().strokeBorder(.white.opacity(0.9), lineWidth: max(1.5, size * 0.03))
-    }
+    // Just Dippy, in the outfit the person earned, with nothing behind him: the name tag is the only color.
+    OwlMark()
+      .frame(width: size * 0.8, height: size * 0.92)
+      .frame(width: size, height: size)
     .overlay(alignment: .bottom) {
       if let name {
         Text(name)
@@ -331,7 +322,7 @@ struct ProfileAvatar: View {
           .overlay { Capsule().strokeBorder(.white, lineWidth: max(1.5, size * 0.025)) }
           .frame(maxWidth: size * 1.3)
           .fixedSize(horizontal: false, vertical: true)
-          .offset(y: size * 0.1)
+          .offset(y: size * 0.08)
           .transition(.scale.combined(with: .opacity))
       }
     }

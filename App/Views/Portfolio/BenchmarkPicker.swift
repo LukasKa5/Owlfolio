@@ -81,6 +81,7 @@ private struct BenchmarkSearch: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       List(results) { match in
         Button {
           choose(match)
@@ -120,6 +121,8 @@ private struct BenchmarkSearch: View {
           Button(role: .close) { dismiss() }
         }
       }
+      }
+      .dipwiseSheetBars()
     }
   }
 }

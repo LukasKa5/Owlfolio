@@ -115,56 +115,104 @@ struct FeedRow: View {
   }
 }
 
-/// Where the flock's alerts sit relative to today's price.
-struct FlockHistogram: View {
+/// Where investors are waiting to act, as a price ladder anyone can read: one row per price step, highest at the top
+/// like a chart, a green bar for how many want to buy there and a red one for how many want to sell, today's price as a
+/// line through the middle, and the person's own levels marked "You".
+struct AlertLadder: View {
   var report: FlockReport
   var userLevels: [Double] = []
+  var format: (Double) -> String
+
+  struct Step: Identifiable {
+    var offset: Double
+    var buy: Int
+    var sell: Int
+    var id: Double { offset }
+  }
+
+  /// 5% steps from 30% under today's price to 30% over, trimmed to the rows that have something at either end.
+  private var steps: [Step] {
+    let bins = report.bins
+    var steps: [Step] = stride(from: 0, to: bins.count, by: 2).map { index in
+      let pair = bins[index..<min(index + 2, bins.count)]
+      return Step(offset: pair.first?.lowerOffset ?? 0, buy: pair.map(\.buyCount).reduce(0, +), sell: pair.map(\.sellCount).reduce(0, +))
+    }
+    while let first = steps.first, first.buy + first.sell == 0, first.offset < -0.06 { steps.removeFirst() }
+    while let last = steps.last, last.buy + last.sell == 0, last.offset > 0.01 { steps.removeLast() }
+    return steps.reversed()
+  }
+
+  private var biggest: Int { max(1, steps.map { max($0.buy, $0.sell) }.max() ?? 1) }
+
+  private func price(_ step: Step) -> Double { report.currentPrice * (1 + step.offset + 0.025) }
+
+  private func holdsUser(_ step: Step) -> Bool {
+    userLevels.contains { level in
+      let offset = level / report.currentPrice - 1
+      return offset >= step.offset && offset < step.offset + 0.05
+    }
+  }
 
   var body: some View {
-    Chart {
-      ForEach(report.bins) { bin in
-        BarMark(x: .value("Distance", bin.midOffset), y: .value("Alerts", bin.buyCount), width: .ratio(0.8))
-          .foregroundStyle(by: .value("Type", "Buy"))
-          .cornerRadius(3)
-        BarMark(x: .value("Distance", bin.midOffset), y: .value("Alerts", bin.sellCount), width: .ratio(0.8))
-          .foregroundStyle(by: .value("Type", "Sell"))
-          .cornerRadius(3)
-      }
-      RuleMark(x: .value("Distance", 0))
-        .foregroundStyle(.primary.opacity(0.6))
-        .annotation(position: .top) {
-          Text("Now").font(.caption2.bold()).foregroundStyle(Palette.secondaryText)
-        }
-      ForEach(userLevels, id: \.self) { level in
-        RuleMark(x: .value("Distance", level / report.currentPrice - 1))
-          .foregroundStyle(Palette.amberText)
-          .lineStyle(StrokeStyle(lineWidth: 2, dash: [3, 3]))
-          .annotation(position: .top) {
-            Image(systemName: "person.fill")
-              .font(.caption2.bold())
-              .foregroundStyle(.white)
-              .padding(4)
-              .background(Palette.amber, in: .circle)
-              .accessibilityLabel("Your level")
-          }
-      }
-    }
-    .chartForegroundStyleScale(["Buy": Palette.buy, "Sell": Palette.sell])
-    .chartXScale(domain: FlockReport.offsetRange)
-    .chartXAxis {
-      AxisMarks(values: [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3]) { value in
-        AxisGridLine()
-        AxisValueLabel {
-          if let offset = value.as(Double.self) {
-            Text(offset, format: .percent.precision(.fractionLength(0)).sign(strategy: offset == 0 ? .never : .always()))
-          }
+    VStack(alignment: .leading, spacing: 6) {
+      ForEach(steps) { step in
+        row(step)
+        if abs(step.offset) < 0.001 {
+          nowLine
         }
       }
     }
-    .chartLegend(position: .bottom, alignment: .leading)
-    .accessibilityElement()
-    .accessibilityLabel("Distribution of crowd alerts around today's price")
-    .accessibilityValue("\(report.buyLevels.count) buy levels and \(report.sellLevels.count) sell levels")
+  }
+
+  private var nowLine: some View {
+    HStack(spacing: 8) {
+      Text("Now \(format(report.currentPrice))")
+        .font(.caption.bold().monospacedDigit())
+        .lineLimit(1)
+        .fixedSize()
+      Rectangle().fill(.primary.opacity(0.6)).frame(height: 1.5)
+    }
+    .padding(.vertical, 4)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func row(_ step: Step) -> some View {
+    HStack(spacing: 10) {
+      Text(format(price(step)))
+        .font(.caption.weight(.semibold).monospacedDigit())
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(width: 84, alignment: .trailing)
+      GeometryReader { geometry in
+        let unit = (geometry.size.width - 4) / CGFloat(biggest)
+        HStack(spacing: 4) {
+          if step.buy > 0 {
+            Capsule().fill(Palette.buy).frame(width: max(6, unit * CGFloat(step.buy)))
+          }
+          if step.sell > 0 {
+            Capsule().fill(Palette.sell).frame(width: max(6, unit * CGFloat(step.sell)))
+          }
+          if step.buy + step.sell == 0 {
+            Capsule().fill(.quaternary).frame(width: 6)
+          }
+        }
+        .frame(maxHeight: .infinity)
+      }
+      .frame(height: 14)
+      Text("\(step.buy + step.sell)")
+        .font(.caption.weight(.semibold).monospacedDigit())
+        .frame(minWidth: 22, alignment: .trailing)
+      Text("You")
+        .font(.caption2.bold())
+        .foregroundStyle(Palette.onTint)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(Palette.amber, in: .capsule)
+        .opacity(holdsUser(step) ? 1 : 0)
+        .accessibilityHidden(!holdsUser(step))
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("Around \(format(price(step))): \(step.buy) buy alerts, \(step.sell) sell alerts")
   }
 }
 

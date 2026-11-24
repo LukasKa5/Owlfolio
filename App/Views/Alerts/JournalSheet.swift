@@ -13,6 +13,7 @@ struct JournalSheet: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       Form {
         Group {
         Section {
@@ -90,6 +91,8 @@ struct JournalSheet: View {
         action = initialAction ?? alert.journalAction
         price = alert.journalPrice > 0 ? alert.journalPrice : alert.triggeredPrice
       }
+      }
+      .dipwiseSheetBars()
     }
   }
 }

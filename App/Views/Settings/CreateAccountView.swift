@@ -29,6 +29,7 @@ struct CreateAccountView: View {
 
   var body: some View {
     NavigationStack {
+      Group {
     VStack(spacing: 0) {
       ScrollView {
         VStack(spacing: 22) {
@@ -106,6 +107,8 @@ struct CreateAccountView: View {
     .toolbar {
       ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
     }
+      }
+      .dipwiseSheetBars()
     }
     .tint(isNavy ? Brand.mint : Palette.buy)
     .dipwiseMacSheet(width: 480, height: 640)

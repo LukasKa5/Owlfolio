@@ -13,53 +13,67 @@ struct ZoneLiveActivity: Widget {
     } dynamicIsland: { context in
       let tint = context.attributes.isBuy ? Glance.buy : Glance.sell
       return DynamicIsland {
-        // Apple's own shape, kept short: what and how much either side of the island, the progress across the bottom.
+        // Apple's own shape: what and where on the left, how far on the right, the way there across the bottom.
         DynamicIslandExpandedRegion(.leading) {
-          VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 5) {
-              OwlMark().frame(width: 14, height: 16)
-              Text(context.attributes.symbol).font(.caption.weight(.semibold)).foregroundStyle(Glance.secondary)
+          HStack(spacing: 8) {
+            OwlMark().frame(width: 24, height: 28)
+            VStack(alignment: .leading, spacing: 0) {
+              Text(context.attributes.symbol)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Glance.secondary)
+              Text(context.state.price)
+                .font(.headline.monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             }
-            Text(context.state.price)
-              .font(.headline.monospacedDigit())
-              .lineLimit(1)
-              .minimumScaleFactor(0.6)
           }
           .foregroundStyle(Glance.text)
-          .padding(.leading, 6)
+          .padding(.leading, 4)
           .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          VStack(alignment: .trailing, spacing: 1) {
-            Text(context.attributes.isBuy ? "Buy zone" : "Sell zone")
+          VStack(alignment: .trailing, spacing: 0) {
+            Text(context.attributes.isBuy ? "To buy zone" : "To sell zone")
               .font(.caption.weight(.semibold))
               .foregroundStyle(Glance.secondary)
             Text(ZoneActivityView.distanceText(context.state))
-              .font(.subheadline.weight(.semibold).monospacedDigit())
+              .font(.headline.monospacedDigit())
               .foregroundStyle(tint)
               .lineLimit(1)
               .minimumScaleFactor(0.6)
           }
-          .padding(.trailing, 6)
+          .padding(.trailing, 4)
           .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          ZoneActivityProgress(state: context.state, zone: context.attributes.zone, tint: tint)
-            .foregroundStyle(Glance.text)
-            .padding(.horizontal, 6)
-            .padding(.top, 4)
+          VStack(alignment: .leading, spacing: 6) {
+            ZoneActivityBar(progress: context.state.progress, tint: tint)
+            Text(context.attributes.zone)
+              .font(.caption.weight(.semibold).monospacedDigit())
+              .foregroundStyle(Glance.secondary)
+              .lineLimit(1)
+              .minimumScaleFactor(0.7)
+          }
+          .padding(.horizontal, 4)
+          .padding(.top, 6)
         }
       } compactLeading: {
-        Text(context.attributes.symbol).font(.caption.weight(.bold))
+        // One thing, split across the island: how far along, as a ring, and how far is left.
+        ZoneActivityRing(progress: context.state.progress, tint: tint)
+          .frame(width: 18, height: 18)
       } compactTrailing: {
-        Text(ZoneActivityView.distanceText(context.state))
-          .font(.caption.weight(.bold).monospacedDigit())
-          .foregroundStyle(tint)
+        if context.state.distance == 0 {
+          Image(systemName: "checkmark")
+            .font(.caption.weight(.bold))
+            .foregroundStyle(tint)
+            .accessibilityLabel("In zone")
+        } else {
+          CompactPercent(value: context.state.distance, signed: false, tint: tint)
+        }
       } minimal: {
-        Text(ZoneActivityView.distanceText(context.state))
-          .font(.caption2.weight(.bold).monospacedDigit())
-          .foregroundStyle(tint)
-          .minimumScaleFactor(0.6)
+        // The smallest place, like the circle on iPhone Duo's side bar: just the ring, never cut-off text.
+        ZoneActivityRing(progress: context.state.progress, tint: tint)
+          .frame(width: 18, height: 18)
       }
       .widgetURL(URL(string: "dipwise://stock/\(context.attributes.symbol)"))
       .keylineTint(tint)
@@ -81,59 +95,85 @@ private struct ZoneActivityView: View {
     let tint = attributes.isBuy ? Glance.buy : Glance.sell
     Group {
       if family == .small {
-        VStack(alignment: .leading, spacing: 4) {
-          HStack {
+        HStack(spacing: 8) {
+          ZoneActivityRing(progress: state.progress, tint: tint)
+            .frame(width: 24, height: 24)
+          VStack(alignment: .leading, spacing: 0) {
             Text(attributes.symbol).font(.headline)
-            Spacer()
-            Text(Self.distanceText(state)).font(.headline.monospacedDigit()).foregroundStyle(tint)
+            Text(Self.distanceText(state)).font(.caption.bold().monospacedDigit()).foregroundStyle(tint)
           }
-          Text(state.price).font(.caption.monospacedDigit())
+          Spacer(minLength: 0)
         }
         .padding(10)
         // StandBy, Apple Watch and CarPlay draw this small one on their own: the widgets' navy, never plain black.
         .background(Glance.navy, in: .rect(cornerRadius: 14))
       } else {
-        VStack(alignment: .leading, spacing: 10) {
-          HStack(spacing: 10) {
-            OwlMark()
-              .frame(width: 30, height: 34)
-            Text(attributes.symbol).font(.headline)
-            Spacer()
-            Text(state.price).font(.headline.monospacedDigit())
+        // The Lock Screen: the stock and its zone on the left, the price and how far on the right, the way there below.
+        VStack(alignment: .leading, spacing: 12) {
+          HStack(alignment: .center, spacing: 10) {
+            OwlMark().frame(width: 30, height: 34)
+            VStack(alignment: .leading, spacing: 1) {
+              Text(attributes.symbol).font(.headline)
+              Text(attributes.isBuy ? "Buy zone \(attributes.zone)" : "Sell zone \(attributes.zone)")
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Glance.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            }
+            .layoutPriority(1)
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 1) {
+              Text(state.price)
+                .font(.title3.bold().monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+              Text(state.distance == 0 ? String(localized: "In zone") : String(localized: "\(state.distance.formatted(.percent.precision(.fractionLength(1)))) away"))
+                .font(.caption.weight(.bold).monospacedDigit())
+                .foregroundStyle(tint)
+                .lineLimit(1)
+            }
           }
-          ZoneActivityProgress(state: state, zone: attributes.zone, tint: tint)
+          ZoneActivityBar(progress: state.progress, tint: tint)
         }
-        .padding(14)
+        .padding(16)
       }
     }
     .foregroundStyle(Glance.text)
-    
   }
 }
 
-private struct ZoneActivityProgress: View {
-  var state: ZoneActivityAttributes.ContentState
-  var zone: String
+/// How far along the way to the zone, as a bar.
+private struct ZoneActivityBar: View {
+  var progress: Double
   var tint: Color
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      GeometryReader { geometry in
-        Capsule().fill(Glance.tile)
-          .overlay(alignment: .leading) {
-            Capsule().fill(tint).frame(width: max(8, geometry.size.width * state.progress))
-          }
-      }
-      .frame(height: 8)
-      HStack {
-        Text(zone).lineLimit(1).minimumScaleFactor(0.7)
-        Spacer()
-        Text(state.distance == 0 ? String(localized: "In zone") : String(localized: "\(state.distance.formatted(.percent.precision(.fractionLength(1)))) away"))
-          .fontWeight(.semibold)
-          .foregroundStyle(tint)
-      }
-      .font(.caption)
+    GeometryReader { geometry in
+      Capsule().fill(Glance.track)
+        .overlay(alignment: .leading) {
+          Capsule().fill(tint).frame(width: max(8, geometry.size.width * min(max(progress, 0), 1)))
+        }
     }
+    .frame(height: 8)
+    .accessibilityHidden(true)
+  }
+}
+
+/// How far along the way to the zone, as a ring, for the island's small spots.
+private struct ZoneActivityRing: View {
+  var progress: Double
+  var tint: Color
+
+  var body: some View {
+    ZStack {
+      Circle().stroke(Glance.track, lineWidth: 3)
+      Circle()
+        .trim(from: 0, to: max(0.04, min(progress, 1)))
+        .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        .rotationEffect(.degrees(-90))
+    }
+    .padding(1.5)
+    .accessibilityHidden(true)
   }
 }
 
@@ -189,13 +229,15 @@ struct PortfolioLiveActivity: Widget {
             .padding(.top, 4)
         }
       } compactLeading: {
-        Image(systemName: context.state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
-          .foregroundStyle(tint)
+        OwlMark().frame(width: 16, height: 18)
       } compactTrailing: {
-        Text(change).font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(tint)
-          .lineLimit(1).minimumScaleFactor(0.6)
+        CompactPercent(value: context.state.dayChange, signed: true, tint: tint)
       } minimal: {
-        Text(change).font(.caption2.weight(.bold).monospacedDigit()).foregroundStyle(tint).minimumScaleFactor(0.5)
+        // The smallest place, like the circle on iPhone Duo's side bar: which way today went, never cut-off text.
+        Image(systemName: context.state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
+          .font(.caption.weight(.bold))
+          .foregroundStyle(tint)
+          .accessibilityLabel(change)
       }
       .widgetURL(URL(string: "dipwise://portfolio"))
       .keylineTint(tint)
@@ -204,3 +246,27 @@ struct PortfolioLiveActivity: Widget {
   }
 }
 
+
+/// A percentage for the island's compact spot that never shrinks out of sight: in full where there's room, without
+/// its decimal where there's less, and on iPhone Duo's narrow side bar, the number above its percent sign.
+private struct CompactPercent: View {
+  var value: Double
+  var signed: Bool
+  var tint: Color
+
+  var body: some View {
+    let style = FloatingPointFormatStyle<Double>.Percent.percent.sign(strategy: signed ? .always() : .automatic)
+    let whole = (value * 100).rounded()
+    ViewThatFits(in: .horizontal) {
+      Text(value.formatted(style.precision(.fractionLength(1))))
+      Text(value.formatted(style.precision(.fractionLength(0))))
+      VStack(spacing: -2) {
+        Text(whole.formatted(.number.precision(.fractionLength(0)).sign(strategy: signed ? .always() : .automatic)))
+        Text(verbatim: "%").font(.caption2.weight(.bold))
+      }
+    }
+    .font(.caption.weight(.bold).monospacedDigit())
+    .foregroundStyle(tint)
+    .lineLimit(1)
+  }
+}

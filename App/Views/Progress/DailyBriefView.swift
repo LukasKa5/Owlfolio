@@ -75,6 +75,7 @@ struct DailyBriefView: View {
 
   var body: some View {
     NavigationStack {
+      Group {
     VStack(spacing: 0) {
       ScrollView {
         Group {
@@ -118,6 +119,8 @@ struct DailyBriefView: View {
       }
     }
     .navigationBarTitleDisplayMode(.inline)
+      }
+      .dipwiseSheetBars()
     }
     .onAppear {
       guard !didPickKind else { return }

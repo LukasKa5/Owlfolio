@@ -54,22 +54,21 @@ struct StockDetailView: View {
   private func followButton(holding: Holding, quote: Quote) -> some View {
     if let alert = holding.buyZone ?? holding.sellZone, ZoneActivityManager.isEnabled {
       let following = isFollowing ?? ZoneActivityManager.isFollowing(symbol)
-      Button {
-        Task {
-          if following {
-            await ZoneActivityManager.stop(symbol: symbol)
-            isFollowing = false
-          } else if (try? ZoneActivityManager.start(symbol: symbol, rule: alert.rule, quote: quote)) != nil {
-            isFollowing = true
+      // The same switch as the portfolio's Follow Live, for this one stock on its way to the zone.
+      let binding = Binding(
+        get: { following },
+        set: { isOn in
+          Task {
+            if !isOn {
+              await ZoneActivityManager.stop(symbol: symbol)
+              isFollowing = false
+            } else if (try? ZoneActivityManager.start(symbol: symbol, rule: alert.rule, quote: quote)) != nil {
+              isFollowing = true
+            }
           }
         }
-      } label: {
-        Label(following ? "Stop Following on Lock Screen" : "Follow on Lock Screen", systemImage: following ? "bell.slash" : "lock.iphone")
-          .font(.subheadline.weight(.semibold))
-          .frame(maxWidth: .infinity, minHeight: 44)
-      }
-      .buttonStyle(.bordered)
-      .tint(Palette.buy)
+      )
+      FollowLiveCard(subtitle: "\(symbol) on its way to your zone, on the Lock Screen and in the Dynamic Island", isOn: binding)
     }
   }
 
@@ -117,9 +116,7 @@ struct StockDetailView: View {
                   .id("odds")
                 followButton(holding: holding, quote: quote)
               }
-              if let zone = holding.buyZone, let replay = ZoneReplay(symbol: symbol, quote: quote, rule: zone.rule) {
-                ZoneReplayCard(replay: replay, quote: quote, isPro: subscription.isPro)
-              }
+              DipBacktestCard(symbol: symbol, quote: quote, isPro: subscription.isPro)
             }
           } trailing: {
             if let quote { keyStats(quote) }

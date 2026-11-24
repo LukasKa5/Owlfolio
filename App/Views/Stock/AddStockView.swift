@@ -46,6 +46,7 @@ struct AddStockView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
+      Group {
       List {
         Group {
         if query.isEmpty {
@@ -93,6 +94,8 @@ struct AddStockView: View {
         }
       }
       .task(id: query) { await search() }
+      }
+      .dipwiseSheetBars()
     }
     .dipwiseMacSheet()
   }
@@ -119,8 +122,12 @@ struct AddStockView: View {
       .buttonStyle(.plain)
       #else
       NavigationLink(value: match) {
-        SymbolRow(match: match, isAdded: false)
+        HStack(spacing: 10) {
+          SymbolRow(match: match, isAdded: false)
+          DisclosureChevron()
+        }
       }
+      .navigationLinkIndicatorVisibility(.hidden)
       #endif
     }
   }

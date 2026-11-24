@@ -122,6 +122,7 @@ struct ProFeatureTour: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       ScrollView {
         VStack(spacing: 20) {
           // Dippy and the title start right under the close button: the Pro badge sits in the bar beside it, so the
@@ -193,6 +194,8 @@ struct ProFeatureTour: View {
       #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
       #endif
+      }
+      .dipwiseSheetBars()
     }
     .dipwiseNavySheet()
     .dipwiseMacSheet(width: 600, height: 720)

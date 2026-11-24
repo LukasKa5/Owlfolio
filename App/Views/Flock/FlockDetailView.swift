@@ -82,9 +82,12 @@ struct FlockDetailView: View {
     .navigationBarTitleDisplayMode(.inline)
     .dipwiseSheet(isPresented: $showsAddStock) {
       NavigationStack {
+        Group {
         StockSetupView(match: SymbolMatch(symbol: symbol, name: quote?.name ?? symbol, exchange: "", type: "")) { _ in
           showsAddStock = false
         }
+        }
+        .dipwiseSheetBars()
       }
     }
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
@@ -131,26 +134,22 @@ struct FlockDetailView: View {
     ChangeBadge(change: quote.change)
   }
 
+  /// The stock itself, at the top. Once it's watched, the whole row opens its page, with the app's chevron to say so;
+  /// before that, one button watches it.
   private var header: some View {
     HStack(spacing: 14) {
       stockIdentity
-        .modifier(OpensStockIfWatched(symbol: symbol, isWatched: holding != nil))
-      Spacer()
+      Spacer(minLength: 8)
       if holding == nil {
         Button("Watch", systemImage: "binoculars.fill") { showsAddStock = true }
           .buttonStyle(.dipwisePrimary)
           .controlSize(.small)
       } else {
-        // These are the stock's normal alerts: they show up in Alerts and in its plan, and switching one here switches it there.
-        let active = crowdKinds.filter { isWatching($0) }.count
-        // Opens the stock's own alerts, where crowd alerts sit next to its zones, so there's one place to set them.
-        Button(active == 0 ? "Alert me" : "Alerts on", systemImage: active == 0 ? "bell.badge.fill" : "bell.fill") {
-          if let holding { suggestion = PlanRequest(holding: holding, suggestion: nil) }
-        }
-        .buttonStyle(.dipwisePrimary)
-        .controlSize(.small)
+        DisclosureChevron()
       }
     }
+    .contentShape(.rect)
+    .modifier(OpensStockIfWatched(symbol: symbol, isWatched: holding != nil))
     .padding(.top, 8)
   }
 
@@ -277,15 +276,26 @@ struct FlockDetailView: View {
     .accessibilityElement(children: .combine)
   }
 
+  /// Where investors are waiting to buy and sell, as a price ladder, with the one takeaway in words.
   private func distribution(_ report: FlockReport) -> some View {
-    ReportSection(title: "Where alerts cluster", systemImage: "chart.bar.fill", isLocked: !isPro, message: "See exactly where investors set their alerts") {
-      VStack(alignment: .leading, spacing: 12) {
-        FlockHistogram(report: report, userLevels: holding?.activeAlerts.compactMap(\.rule.referencePrice) ?? [])
-          .frame(height: 190)
-        if let crowded = report.crowdedLevel {
-          Label("Most crowded level: \(format(crowded))", systemImage: "scope")
+    ReportSection(title: "Where investors buy and sell", systemImage: "chart.bar.xaxis", isLocked: !isPro, message: "See the prices investors are waiting for") {
+      VStack(alignment: .leading, spacing: 14) {
+        Text("How many investors have a buy alert (green) or a sell alert (red) at each price.")
+          .font(.subheadline)
+          .foregroundStyle(Palette.secondaryText)
+          .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 14) {
+          Label("Buy", systemImage: "circle.fill").foregroundStyle(Palette.buy)
+          Label("Sell", systemImage: "circle.fill").foregroundStyle(Palette.sell)
+        }
+        .font(.caption.weight(.semibold))
+        .labelStyle(LegendDotLabelStyle())
+        AlertLadder(report: report, userLevels: holding?.activeAlerts.compactMap(\.rule.referencePrice) ?? [], format: format)
+        if let busiestBuy = report.busiestBuyLevel {
+          Label("Most investors wait to buy around \(format(busiestBuy)), \((1 - busiestBuy / report.currentPrice).formatted(.percent.precision(.fractionLength(0)))) below today.", systemImage: "arrow.down.to.line")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Palette.amberText)
+            .foregroundStyle(Palette.buy)
+            .fixedSize(horizontal: false, vertical: true)
         }
         ForEach(holding?.activeAlerts ?? []) { alert in
           if let level = alert.rule.referencePrice, let patience = report.patience(of: level, side: alert.kind.side) {
@@ -525,40 +535,6 @@ struct FlockDetailView: View {
 
   // MARK: Actions
 
-  /// A buy zone taken from the crowd is the stock's one buy zone, so the separate "crowd's buy zone" alert only appears
-  /// for people who already have it.
-  private var crowdKinds: [AlertKind] {
-    (isWatching(.crowdBuyZone) ? [.crowdBuyZone] : []) + [.crowdBuying, .topInvestorBuys]
-  }
-
-  private func isWatching(_ kind: AlertKind) -> Bool {
-    holding?.activeAlerts.contains { $0.kind == kind } ?? false
-  }
-
-  /// Turns a crowd alert on or off straight from the report, as one of the stock's normal alerts.
-  private func crowdAlert(_ kind: AlertKind) {
-    guard let holding else { return }
-    if let existing = holding.activeAlerts.first(where: { $0.kind == kind }) {
-      Task { await flock.withdraw(existing) }
-      modelContext.delete(existing)
-      ToastCenter.shared.show("Alert removed", systemImage: "bell.slash")
-    } else {
-      guard isPro else {
-        showsPaywall = true
-        return
-      }
-      let price = quote?.price ?? 0
-      let alert = PriceAlert(rule: AlertRule.defaults(for: kind, price: price, cost: holding.averageCost), priceAtCreation: price)
-      alert.holding = holding
-      if let quote { alert.prime(with: quote) }
-      modelContext.insert(alert)
-      Task { await flock.share(alert) }
-      ToastCenter.shared.show("Alert set for \(holding.symbol)", systemImage: "bell.fill")
-    }
-    try? modelContext.save()
-    SnapshotPublisher.publish(context: modelContext)
-  }
-
   private func copyZone(_ zone: ClosedRange<Double>, kind: AlertKind) {
     guard let holding else {
       showsAddStock = true
@@ -634,6 +610,16 @@ private struct OpensStockIfWatched: ViewModifier {
       content.opensStock(symbol)
     } else {
       content
+    }
+  }
+}
+
+/// A small colored dot before a legend word.
+private struct LegendDotLabelStyle: LabelStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(spacing: 5) {
+      configuration.icon.font(.system(size: 8))
+      configuration.title.foregroundStyle(.primary)
     }
   }
 }

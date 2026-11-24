@@ -14,6 +14,7 @@ struct AddPositionSheet: View {
 
   var body: some View {
     NavigationStack(path: $path) {
+      Group {
       List {
         Group {
           Section {
@@ -67,8 +68,10 @@ struct AddPositionSheet: View {
                       .dipwiseScale(0.5)
                       .fixedSize()
                   }
+                  DisclosureChevron()
                 }
               }
+              .navigationLinkIndicatorVisibility(.hidden)
               #endif
             }
           } header: {
@@ -104,6 +107,8 @@ struct AddPositionSheet: View {
       .navigationDestination(for: Holding.self) { holding in
         PositionForm(holding: holding) { dismiss() }
       }
+      }
+      .dipwiseSheetBars()
     }
   }
 }

@@ -14,6 +14,7 @@ struct ProgressHubView: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
           streakCard
@@ -33,6 +34,8 @@ struct ProgressHubView: View {
           Button(role: .close) { dismiss() }
         }
       }
+      }
+      .dipwiseSheetBars()
     }
   }
 

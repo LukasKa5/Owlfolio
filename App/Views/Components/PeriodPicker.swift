@@ -77,6 +77,7 @@ private struct CustomPeriodSheet: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       Form {
         Group {
           Section {
@@ -117,6 +118,8 @@ private struct CustomPeriodSheet: View {
         }
         start = max(start, earliest)
       }
+      }
+      .dipwiseSheetBars()
     }
   }
 

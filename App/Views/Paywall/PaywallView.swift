@@ -26,6 +26,7 @@ struct PaywallView: View {
   var body: some View {
     // In a navigation stack only for its bar: the same X in the same place as every other sheet.
     NavigationStack {
+      Group {
     ScrollView {
       VStack(spacing: 26) {
         header
@@ -49,7 +50,7 @@ struct PaywallView: View {
         .font(.footnote.weight(.semibold))
         .foregroundStyle(.white.opacity(0.8))
         .dipwiseSheet(isPresented: $showsPrivacy) {
-          NavigationStack { PrivacyPolicyView() }
+          NavigationStack { Group { PrivacyPolicyView() }.dipwiseSheetBars() }
         }
       }
       .padding(.horizontal, 22)
@@ -67,6 +68,8 @@ struct PaywallView: View {
     .toolbar {
       ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
     }
+      }
+      .dipwiseSheetBars()
     }
     .dipwiseManageSubscriptions(isPresented: $showsManage)
     .foregroundStyle(.white)

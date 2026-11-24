@@ -11,6 +11,7 @@ struct DeskPoseGuide: View {
 
   var body: some View {
     NavigationStack {
+      Group {
     VStack(spacing: 0) {
       Spacer(minLength: 12)
       DuoTent3D(open: open, turn: turn, width: 300)
@@ -52,6 +53,8 @@ struct DeskPoseGuide: View {
     .toolbar {
       ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
     }
+      }
+      .dipwiseSheetBars()
     }
     // In a dark sheet, so the green is the same mint as every other dark Dipwise sheet.
     .environment(\.colorScheme, .dark)

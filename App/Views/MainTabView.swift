@@ -28,6 +28,8 @@ struct MainTabView: View {
     }
     // A sidebar on the Mac and on a roomy iPad; the tab bar on iPhone.
     .tabViewStyle(.sidebarAdaptable)
+    // One chevron everywhere: lists and Settings draw the app's own DisclosureChevron instead of the system's fainter one.
+    .navigationLinkIndicatorVisibility(.hidden)
     // No blurred band behind the tab bar: content runs cleanly under the floating bar.
     .scrollEdgeEffectHidden(true, for: .bottom)
     .dipwiseSheet(isPresented: $router.showsAskDippy) { AskDippyView() }

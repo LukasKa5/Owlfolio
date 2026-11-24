@@ -6,9 +6,9 @@ struct PositionEditorView: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    NavigationStack {
+    NavigationStack { Group {
       PositionForm(holding: holding, showsCancel: true) { dismiss() }
-    }
+    }.dipwiseSheetBars() }
   }
 }
 

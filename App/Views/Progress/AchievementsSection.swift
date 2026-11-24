@@ -205,6 +205,7 @@ private struct AchievementDetail: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       ScrollView {
         VStack(spacing: 16) {
           hero
@@ -230,6 +231,8 @@ private struct AchievementDetail: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
       }
+      }
+      .dipwiseSheetBars()
     }
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
   }

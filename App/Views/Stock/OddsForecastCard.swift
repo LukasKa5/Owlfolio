@@ -77,7 +77,7 @@ struct OddsForecastCard: View {
 
         VStack(alignment: .leading, spacing: 14) {
           OddsCone(quote: quote, rule: rule, sigma: odds.dailyVolatility, days: horizon.rawValue, color: color)
-            .frame(height: 180)
+            .frame(height: 210)
             .animation(.smooth(duration: 0.6), value: horizon)
 
           // What the shapes mean, in words.
@@ -230,25 +230,20 @@ private struct OddsCone: View {
     let values = history + [bands.last?.low ?? price, bands.last?.high ?? price, rule.lower, upper]
     let low = values.min() ?? price
     let high = values.max() ?? price
-    let pad = (high - low) * 0.06
+    let pad = (high - low) * 0.12
     Chart {
-      // The zone drawn the way the plan editor draws it, a band with solid edges (for one price, a dashed line), from
-      // today on: it's where the price may go next, so the past line never starts inside it. Named in the legend below.
+      // The zone exactly as the plan editor draws it: a band across the whole chart with solid edges (one price as a
+      // dashed line), and its prices in the same green capsules on the right.
       if upper > rule.lower {
-        RectangleMark(xStart: .value("Start", today), xEnd: .value("End", today + days),
-                      yStart: .value("Zone low", rule.lower), yEnd: .value("Zone high", upper))
+        RectangleMark(yStart: .value("Zone low", rule.lower), yEnd: .value("Zone high", upper))
           .foregroundStyle(color.opacity(0.25))
-        RuleMark(xStart: .value("Start", today), xEnd: .value("End", today + days), y: .value("Zone low", rule.lower))
+        RuleMark(y: .value("Zone high", upper))
           .foregroundStyle(color)
           .lineStyle(StrokeStyle(lineWidth: 2))
-        RuleMark(xStart: .value("Start", today), xEnd: .value("End", today + days), y: .value("Zone high", upper))
-          .foregroundStyle(color)
-          .lineStyle(StrokeStyle(lineWidth: 2))
-      } else {
-        RuleMark(xStart: .value("Start", today), xEnd: .value("End", today + days), y: .value("Your price", rule.lower))
-          .foregroundStyle(color)
-          .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
       }
+      RuleMark(y: .value("Zone low", rule.lower))
+        .foregroundStyle(color)
+        .lineStyle(StrokeStyle(lineWidth: 2, dash: upper > rule.lower ? [] : [5, 4]))
       ForEach(bands) { band in
         AreaMark(x: .value("Day", band.day), yStart: .value("Low", band.low), yEnd: .value("High", band.high), series: .value("Band", "outer"))
           .foregroundStyle(OddsCone.possible)
@@ -256,23 +251,6 @@ private struct OddsCone: View {
         AreaMark(x: .value("Day", band.day), yStart: .value("Low", band.innerLow), yEnd: .value("High", band.innerHigh), series: .value("Band", "inner"))
           .foregroundStyle(OddsCone.likely)
           .interpolationMethod(.monotone)
-      }
-      if let end = bands.last {
-        // Where the cone ends: the high and low of eight in ten likely paths.
-        PointMark(x: .value("Day", end.day), y: .value("High", end.high))
-          .symbolSize(0)
-          .annotation(position: .topLeading, spacing: 2) {
-            Text(compactPrice(end.high, currency: quote.currency))
-              .font(.caption2.weight(.bold).monospacedDigit())
-              .foregroundStyle(.white.opacity(0.85))
-          }
-        PointMark(x: .value("Day", end.day), y: .value("Low", end.low))
-          .symbolSize(0)
-          .annotation(position: .bottomLeading, spacing: 2) {
-            Text(compactPrice(end.low, currency: quote.currency))
-              .font(.caption2.weight(.bold).monospacedDigit())
-              .foregroundStyle(.white.opacity(0.85))
-          }
       }
       ForEach(Array(history.enumerated()), id: \.offset) { index, value in
         LineMark(x: .value("Day", index), y: .value("Price", value), series: .value("Line", "price"))
@@ -293,10 +271,51 @@ private struct OddsCone: View {
         .symbolSize(70)
     }
     .chartXAxis(.hidden)
-    .chartYAxis(.hidden)
+    // Prices down the side, like the plan editor.
+    .chartYAxis {
+      AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
+        AxisGridLine().foregroundStyle(.white.opacity(0.1))
+        AxisValueLabel {
+          if let level = value.as(Double.self) {
+            Text(compactPrice(level, currency: quote.currency)).foregroundStyle(.white.opacity(0.75))
+          }
+        }
+      }
+    }
     .chartXScale(domain: 0...(today + days))
     .chartYScale(domain: (low - pad)...(high + pad))
+    .chartOverlay { proxy in
+      GeometryReader { geometry in
+        if let plot = proxy.plotFrame {
+          let frame = geometry[plot]
+          let x = frame.maxX - 58
+          let yLower = (proxy.position(forY: rule.lower) ?? 0) + frame.minY
+          if upper > rule.lower {
+            let yUpper = (proxy.position(forY: upper) ?? 0) + frame.minY
+            let crowded = abs(yLower - yUpper) < 30
+            capsule(quote.formatted(upper)).position(x: x, y: yUpper)
+            capsule(quote.formatted(rule.lower)).position(x: crowded ? x - 112 : x, y: yLower)
+          } else {
+            capsule(quote.formatted(rule.lower)).position(x: x, y: yLower)
+          }
+        }
+      }
+    }
     .accessibilityLabel("Price chart with a cone of likely prices over the next \(days) trading days and your zone")
+  }
+
+  /// The plan editor's handle, without the dragging.
+  private func capsule(_ text: String) -> some View {
+    Text(text)
+      .font(.caption.bold().monospacedDigit())
+      .lineLimit(1)
+      .fixedSize()
+      .foregroundStyle(Palette.onTint)
+      .padding(.horizontal, 9)
+      .padding(.vertical, 5)
+      .background(color, in: .capsule)
+      .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
+      .accessibilityHidden(true)
   }
 }
 

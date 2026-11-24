@@ -39,6 +39,7 @@ struct HelpSheet: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           HStack(alignment: .top, spacing: 14) {
@@ -89,6 +90,8 @@ struct HelpSheet: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
       }
+      }
+      .dipwiseSheetBars()
     }
   }
 

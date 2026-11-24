@@ -10,9 +10,9 @@ struct PlanBuilderView: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    NavigationStack {
+    NavigationStack { Group {
       PlanBuilderForm(holding: holding, isNewStock: false, suggestion: suggestion) { dismiss() }
-    }
+    }.dipwiseSheetBars() }
   }
 }
 

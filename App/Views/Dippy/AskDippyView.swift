@@ -23,6 +23,7 @@ struct AskDippyView: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       ScrollViewReader { reader in
         ScrollView {
           VStack(alignment: .leading, spacing: 14) {
@@ -61,6 +62,8 @@ struct AskDippyView: View {
           Button(role: .close) { dismiss() }
         }
       }
+      }
+      .dipwiseSheetBars()
     }
     .dipwiseMacSheet(width: 560, height: 680)
   }

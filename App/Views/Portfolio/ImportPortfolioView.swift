@@ -30,6 +30,7 @@ struct ImportPortfolioView: View {
   var body: some View {
     NavigationStack {
       Group {
+      Group {
         switch phase {
         case .choose: chooser
         case .checking(let count): checking(count)
@@ -50,6 +51,8 @@ struct ImportPortfolioView: View {
         case .failure(let error): errorMessage = error.localizedDescription
         }
       }
+      }
+      .dipwiseSheetBars()
     }
     // A list has no height of its own: without a window size the Mac sheet shrank until no stock showed.
     .dipwiseMacSheet(width: 600, height: 720)

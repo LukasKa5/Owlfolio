@@ -78,7 +78,12 @@ struct PortfolioView: View {
     // Development only: `-startLive` starts the Live Activity once prices are in, for checking its layouts.
     .task(id: quotes.lastUpdated) {
       guard ProcessInfo.processInfo.arguments.contains("-startLive"), summary.hasPositions, isFollowingLive != true else { return }
-      if (try? PortfolioActivityManager.start(summary, format: quotes.formatBase)) != nil { isFollowingLive = true }
+      do {
+        try PortfolioActivityManager.start(summary, format: quotes.formatBase)
+        isFollowingLive = true
+      } catch {
+        print("LIVEDEBUG", error)
+      }
     }
     #endif
     .navigationTitle("Portfolio")
@@ -313,29 +318,8 @@ struct PortfolioView: View {
           }
         }
       )
-      Toggle(isOn: binding) {
-        HStack(spacing: 12) {
-          Image(systemName: "dot.radiowaves.left.and.right")
-            .font(.headline)
-            .foregroundStyle(Palette.buy)
-            .frame(width: 36, height: 36)
-            .background(Palette.buy.opacity(0.14), in: .circle)
-            .accessibilityHidden(true)
-          VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-              Text("Follow Live").font(.headline)
-              if !subscription.isPro { ProBadge() }
-            }
-            Text("Your portfolio on the Lock Screen and in the Dynamic Island")
-              .font(.subheadline)
-              .foregroundStyle(Palette.secondaryText)
-              .fixedSize(horizontal: false, vertical: true)
-          }
-        }
-      }
-      .tint(Palette.buy)
-      .padding(16)
-      .cardStyle(cornerRadius: 20)
+      FollowLiveCard(subtitle: "Your portfolio on the Lock Screen and in the Dynamic Island", isOn: binding,
+                     showsProBadge: !subscription.isPro)
       .dipwiseSheet(isPresented: $showsLivePaywall) { PaywallView() }
     }
   }
@@ -568,6 +552,7 @@ private struct CashEditorView: View {
 
   var body: some View {
     NavigationStack {
+      Group {
       Form {
         Group {
         Section {
@@ -593,6 +578,8 @@ private struct CashEditorView: View {
         }
       }
       .onAppear { draft = cash > 0 ? cash : nil }
+      }
+      .dipwiseSheetBars()
     }
   }
 }

@@ -195,16 +195,62 @@ extension Image {
 extension EnvironmentValues {
   /// True inside a sheet, where the canvas turns navy in dark mode.
   @Entry var isSheetSurface = false
+  /// True inside a sheet that's always navy, like the paywall and the Pro tours.
+  @Entry var isNavySheet = false
+}
+
+extension View {
+  /// A sheet's title bar in the sheet's own color on the Mac, instead of the system's grey. Applied inside the sheet's
+  /// NavigationStack, the only place the Mac reads it from.
+  @ViewBuilder func dipwiseSheetBars() -> some View {
+    #if os(macOS)
+    modifier(SheetBars())
+    #else
+    self
+    #endif
+  }
+}
+
+#if os(macOS)
+private struct SheetBars: ViewModifier {
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.isNavySheet) private var isNavy
+
+  func body(content: Content) -> some View {
+    let color = isNavy ? Brand.nightMiddle : (colorScheme == .dark ? Color("SheetBackground") : Color("CanvasBackground"))
+    content
+      .toolbarBackground(color, for: .automatic)
+      .toolbarBackgroundVisibility(.visible, for: .automatic)
+  }
+}
+#endif
+
+/// Set by a sheet that's always navy, so the Mac window around it paints the same navy behind its bars.
+struct NavySheetPreference: PreferenceKey {
+  static let defaultValue = false
+  static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
 }
 
 private struct SheetSurface: ViewModifier {
   @Environment(\.colorScheme) private var colorScheme
+  @State private var isNavy = false
+
+  /// The sheet's one color, top to bottom: the navy of an always-navy sheet, otherwise navy in dark mode and the
+  /// canvas in light.
+  private var sheetColor: Color {
+    isNavy ? Brand.nightMiddle : (colorScheme == .dark ? Color("SheetBackground") : Color("CanvasBackground"))
+  }
 
   func body(content: Content) -> some View {
     surface(content)
       #if os(macOS)
-      // A Mac sheet's bar with Cancel and Save shows its window's own background, black or white by default.
-      .background(SheetWindowBackground())
+      // A Mac sheet's title bar and its bar with Close and Save are the sheet's own color, never the system's grey or
+      // a second shade: the sheet's color runs under both bars, which draw no background of their own.
+      .background { sheetColor.ignoresSafeArea() }
+      .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+      .containerBackground(sheetColor, for: .window)
+      .background(SheetWindowBackground(isNavy: isNavy))
+      .onPreferenceChange(NavySheetPreference.self) { isNavy = $0 }
       // Never smaller than a comfortable window, so lists and forms inside a sheet always have room to show. Only a
       // minimum: the sheet opens at its content's own size (`dipwiseMacSheet`), so nothing wider is ever cut off.
       .frame(minWidth: 560, minHeight: 640)
@@ -218,12 +264,6 @@ private struct SheetSurface: ViewModifier {
       content
         .environment(\.isSheetSurface, true)
         .presentationBackground(Color("SheetBackground"))
-        #if os(macOS)
-        // A Mac sheet's title and button bars are part of its window.
-        .containerBackground(Color("SheetBackground"), for: .window)
-        .toolbarBackground(Color("SheetBackground"), for: .windowToolbar)
-        .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
-        #endif
     } else {
       content
         .environment(\.isSheetSurface, true)
@@ -289,11 +329,11 @@ extension View {
     }
     #elseif os(macOS)
     if isNavy {
-    self
-      .preferredColorScheme(.dark)
-      .containerBackground(Brand.nightMiddle, for: .window)
-      .toolbarBackground(Brand.nightMiddle, for: .windowToolbar)
-      .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
+      // Dark inside, navy behind the title bar and the bar with Close too, in light mode as much as in dark.
+      self
+        .environment(\.colorScheme, .dark)
+        .environment(\.isNavySheet, true)
+        .preference(key: NavySheetPreference.self, value: true)
     } else {
       self
     }
@@ -329,24 +369,57 @@ private struct HoverLift: ViewModifier {
 #if os(macOS)
 /// Gives the sheet's window the sheet's own color: navy in dark mode, the app's canvas in light mode.
 private struct SheetWindowBackground: NSViewRepresentable {
+  var isNavy: Bool
+
   func makeNSView(context: Context) -> NSView { WindowPainter() }
-  func updateNSView(_ nsView: NSView, context: Context) { (nsView as? WindowPainter)?.paint() }
+  func updateNSView(_ nsView: NSView, context: Context) {
+    guard let painter = nsView as? WindowPainter else { return }
+    painter.isNavy = isNavy
+    painter.paint()
+  }
 
   private final class WindowPainter: NSView {
+    var isNavy = false
+
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
       paint()
       // SwiftUI sets the sheet's window up after this view arrives, so paint again once it has.
       DispatchQueue.main.async { [weak self] in self?.paint() }
+      // The toolbar arrives a moment later still, with its own title bar background.
+      for delay in [0.25, 0.8] {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.paint() }
+      }
     }
 
     func paint() {
       guard let window else { return }
-      window.backgroundColor = NSColor(name: nil) { appearance in
-        let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        return NSColor(named: isDark ? "SheetBackground" : "CanvasBackground") ?? .windowBackgroundColor
+      if isNavy {
+        // An always-navy sheet: its bars and buttons drawn for dark, on the same navy as inside, in either mode.
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = NSColor(Brand.nightMiddle)
+      } else {
+        window.backgroundColor = NSColor(name: nil) { appearance in
+          let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+          return NSColor(named: isDark ? "SheetBackground" : "CanvasBackground") ?? .windowBackgroundColor
+        }
       }
       window.isOpaque = true
+      // The title bar and the bar with Close and Save draw a grey material of their own; clear, they show the sheet's
+      // color underneath, so the whole sheet is one color from top to bottom.
+      window.titlebarAppearsTransparent = true
+      if let frame = window.contentView?.superview { clearMaterials(in: frame) }
+    }
+
+    private func clearMaterials(in view: NSView) {
+      for subview in view.subviews {
+        if let material = subview as? NSVisualEffectView, !material.isDescendant(of: self) {
+          material.state = .inactive
+          material.material = .windowBackground
+          material.isHidden = true
+        }
+        clearMaterials(in: subview)
+      }
     }
   }
 }

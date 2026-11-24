@@ -68,6 +68,7 @@ struct SettingsView: View {
       }
       .dipwiseListStyle()
       .navigationDestination(isPresented: $showsProfile) { ProfileView() }
+      .navigationLinkIndicatorVisibility(.hidden)
       // Dippy can point to a section; scroll there once the tab is showing.
       .task(id: router.settingsSection) {
         guard let section = router.settingsSection else { return }
@@ -303,7 +304,11 @@ struct SettingsView: View {
       NavigationLink {
         SiriPhrasesView()
       } label: {
-        Label("What to Say to Siri", systemImage: "waveform")
+        HStack {
+          Label("What to Say to Siri", systemImage: "waveform")
+          Spacer()
+          DisclosureChevron()
+        }
       }
       #if os(iOS)
       ShortcutsLink()
@@ -383,6 +388,7 @@ struct SettingsView: View {
               .lineLimit(3)
           }
           Spacer(minLength: 0)
+          DisclosureChevron()
         }
         .padding(.vertical, 4)
         // The whole card opens the profile, not just its text.
@@ -397,7 +403,11 @@ struct SettingsView: View {
       NavigationLink {
         PrivacyPolicyView()
       } label: {
-        Label("Privacy Policy", systemImage: "hand.raised")
+        HStack {
+          Label("Privacy Policy", systemImage: "hand.raised")
+          Spacer()
+          DisclosureChevron()
+        }
       }
       Link(destination: AppLinks.termsOfUse) {
         Label("Terms of Use", systemImage: "doc.text")

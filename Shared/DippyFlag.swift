@@ -49,31 +49,34 @@ struct DippyFlag {
   /// The country as a baseball cap: the flag's colors across the crown, a navy bill, a button on top. Big and on his
   /// head, so the country reads at a glance even on a widget.
   func drawCap(in context: inout GraphicsContext) {
+    // A baseball cap that sits on Dippy's head and covers both ear tufts, its bill pointing at you.
+    // The bill first, so the cap's edge sits over its top.
+    let bill = Path { path in
+      path.move(to: CGPoint(x: 380, y: 326))
+      path.addQuadCurve(to: CGPoint(x: 644, y: 326), control: CGPoint(x: 512, y: 440))
+      path.addQuadCurve(to: CGPoint(x: 380, y: 326), control: CGPoint(x: 512, y: 340))
+      path.closeSubpath()
+    }
+    context.fill(bill, with: .color(Brand.owlInk))
     let crown = Path { path in
-      path.move(to: CGPoint(x: 384, y: 330))
-      path.addCurve(to: CGPoint(x: 512, y: 172), control1: CGPoint(x: 380, y: 226), control2: CGPoint(x: 436, y: 172))
-      path.addCurve(to: CGPoint(x: 640, y: 330), control1: CGPoint(x: 588, y: 172), control2: CGPoint(x: 644, y: 226))
+      path.move(to: CGPoint(x: 326, y: 290))
+      path.addCurve(to: CGPoint(x: 512, y: 150), control1: CGPoint(x: 322, y: 196), control2: CGPoint(x: 410, y: 150))
+      path.addCurve(to: CGPoint(x: 698, y: 290), control1: CGPoint(x: 614, y: 150), control2: CGPoint(x: 702, y: 196))
+      DippyOutfit.addSeat(to: &path, left: 326, right: 698, lift: 4, reversed: true)
       path.closeSubpath()
     }
     var cloth = context
     cloth.clip(to: crown)
-    paint(in: &cloth, rect: CGRect(x: 384, y: 172, width: 256, height: 158))
+    paint(in: &cloth, rect: CGRect(x: 320, y: 150, width: 384, height: 220))
     // The panels' seams and a soft highlight, so it reads as a cap, not a flag.
-    for path in [Path { $0.move(to: CGPoint(x: 512, y: 176)); $0.addLine(to: CGPoint(x: 512, y: 330)) },
-                 Path { $0.move(to: CGPoint(x: 512, y: 178)); $0.addQuadCurve(to: CGPoint(x: 440, y: 330), control: CGPoint(x: 450, y: 220)) },
-                 Path { $0.move(to: CGPoint(x: 512, y: 178)); $0.addQuadCurve(to: CGPoint(x: 584, y: 330), control: CGPoint(x: 574, y: 220)) }] {
+    for path in [Path { $0.move(to: CGPoint(x: 512, y: 154)); $0.addLine(to: CGPoint(x: 512, y: 362)) },
+                 Path { $0.move(to: CGPoint(x: 512, y: 156)); $0.addQuadCurve(to: CGPoint(x: 410, y: 346), control: CGPoint(x: 420, y: 210)) },
+                 Path { $0.move(to: CGPoint(x: 512, y: 156)); $0.addQuadCurve(to: CGPoint(x: 614, y: 346), control: CGPoint(x: 604, y: 210)) }] {
       cloth.stroke(path, with: .color(Brand.owlInk.opacity(0.22)), lineWidth: 4)
     }
-    cloth.fill(Path(ellipseIn: CGRect(x: 430, y: 196, width: 70, height: 46)), with: .color(.white.opacity(0.22)))
+    cloth.fill(Path(ellipseIn: CGRect(x: 410, y: 180, width: 80, height: 50)), with: .color(.white.opacity(0.22)))
     context.stroke(crown, with: .color(Brand.owlInk.opacity(0.35)), style: StrokeStyle(lineWidth: 6, lineJoin: .round))
-    let bill = Path { path in
-      path.move(to: CGPoint(x: 366, y: 326))
-      path.addQuadCurve(to: CGPoint(x: 658, y: 326), control: CGPoint(x: 512, y: 300))
-      path.addQuadCurve(to: CGPoint(x: 366, y: 326), control: CGPoint(x: 512, y: 382))
-      path.closeSubpath()
-    }
-    context.fill(bill, with: .color(Brand.owlInk))
-    context.fill(Path(ellipseIn: CGRect(x: 496, y: 160, width: 32, height: 22)), with: .color(Brand.owlInk))
+    context.fill(Path(ellipseIn: CGRect(x: 494, y: 138, width: 36, height: 24)), with: .color(Brand.owlInk))
   }
 
   // MARK: Patterns
