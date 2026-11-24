@@ -313,12 +313,13 @@ struct ProfileAvatar: View {
       if let name {
         Text(name)
           .font(.system(size: max(9, size * 0.15), weight: .heavy, design: .rounded))
-          .foregroundStyle(Brand.owlInk)
+          // The app's own green, like its buttons: deep green with white in light mode, mint with ink in dark.
+          .foregroundStyle(Palette.onTint)
           .lineLimit(1)
           .minimumScaleFactor(0.5)
           .padding(.horizontal, size * 0.09)
           .padding(.vertical, size * 0.035)
-          .background(Brand.mint, in: .capsule)
+          .background(Palette.buy, in: .capsule)
           .overlay { Capsule().strokeBorder(.white, lineWidth: max(1.5, size * 0.025)) }
           .frame(maxWidth: size * 1.3)
           .fixedSize(horizontal: false, vertical: true)

@@ -134,23 +134,24 @@ struct FlockDetailView: View {
     ChangeBadge(change: quote.change)
   }
 
-  /// The stock itself, at the top. Once it's watched, the whole row opens its page, with the app's chevron to say so;
-  /// before that, one button watches it.
+  /// The stock itself, at the top, with no buttons: the whole row opens the stock's page. A stock that isn't watched
+  /// yet opens the screen that adds it, since its page is built around a plan.
+  @ViewBuilder
   private var header: some View {
-    HStack(spacing: 14) {
+    let row = HStack(spacing: 14) {
       stockIdentity
       Spacer(minLength: 8)
-      if holding == nil {
-        Button("Watch", systemImage: "binoculars.fill") { showsAddStock = true }
-          .buttonStyle(.dipwisePrimary)
-          .controlSize(.small)
-      } else {
-        DisclosureChevron()
-      }
+      DisclosureChevron()
     }
     .contentShape(.rect)
-    .modifier(OpensStockIfWatched(symbol: symbol, isWatched: holding != nil))
     .padding(.top, 8)
+    if holding != nil {
+      row.opensStock(symbol)
+    } else {
+      Button { showsAddStock = true } label: { row }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the stock")
+    }
   }
 
   // MARK: Sections
@@ -597,20 +598,6 @@ struct MiniStat: View {
     .frame(maxHeight: .infinity)
     .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 14))
     .accessibilityElement(children: .combine)
-  }
-}
-
-/// Opens the stock's own page from the crowd report, once the user watches it (the page needs their plan).
-private struct OpensStockIfWatched: ViewModifier {
-  var symbol: String
-  var isWatched: Bool
-
-  func body(content: Content) -> some View {
-    if isWatched {
-      content.opensStock(symbol)
-    } else {
-      content
-    }
   }
 }
 

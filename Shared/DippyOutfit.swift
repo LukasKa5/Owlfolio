@@ -32,7 +32,7 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     case .headphones: String(localized: "Explorer's Hat")
     case .partyHat: String(localized: "Party Hat")
     case .pocketWatch: String(localized: "Pocket Watch")
-    case .flockCap: String(localized: "Flock Scarf")
+    case .flockCap: String(localized: "Flock Headset")
     case .beret: String(localized: "Writer's Beret")
     case .bankerVisor: String(localized: "Gardener's Hat")
     case .crown: String(localized: "Crown")
@@ -67,17 +67,18 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
   /// How far the outfit reaches beyond Dippy himself, in the icon's coordinates, or nil when it stays on him.
   var extent: CGRect? {
     switch self {
-    case .captainCap: CGRect(x: 290, y: 166, width: 444, height: 1)
+    case .captainCap: CGRect(x: 380, y: 196, width: 264, height: 1)
     case .hardHat: CGRect(x: 288, y: 138, width: 448, height: 1)
     case .beanie: CGRect(x: 294, y: 94, width: 436, height: 1)
     case .headphones: CGRect(x: 276, y: 156, width: 472, height: 1)
     case .partyHat: CGRect(x: 316, y: 40, width: 392, height: 1)
+    case .flockCap: CGRect(x: 266, y: 222, width: 492, height: 1)
     case .beret: CGRect(x: 300, y: 158, width: 434, height: 1)
-    case .crown: CGRect(x: 312, y: 158, width: 400, height: 1)
+    case .crown: CGRect(x: 420, y: 212, width: 184, height: 1)
     case .graduationCap: CGRect(x: 296, y: 156, width: 432, height: 1)
     case .topHat: CGRect(x: 306, y: 102, width: 412, height: 1)
     case .bankerVisor: CGRect(x: 260, y: 104, width: 504, height: 1)
-    default: flag == nil ? nil : CGRect(x: 318, y: 136, width: 388, height: 1)
+    default: flag == nil ? nil : CGRect(x: 366, y: 160, width: 292, height: 1)
     }
   }
 
@@ -215,27 +216,21 @@ extension DippyOutfit {
       context.fill(Path(ellipseIn: CGRect(x: 508, y: 42, width: 64, height: 64)), with: .color(Brand.buy))
 
     case .crown:
-      // A gold crown that rests on his whole head, points up, band over both ear tufts.
-      let gold = Color(red: 0.85, green: 0.55, blue: 0.05)
       let crown = Path { path in
-        path.move(to: CGPoint(x: 326, y: 256))
-        for point in [(336, 182), (382, 270), (424, 196), (468, 290), (512, 172), (556, 290), (600, 196), (642, 270), (688, 182), (698, 256)] {
-          path.addLine(to: CGPoint(x: point.0, y: point.1))
-        }
-        DippyOutfit.addSeat(to: &path, left: 326, right: 698, lift: 0, reversed: true)
+        path.move(to: CGPoint(x: 428, y: 344))
+        path.addLine(to: CGPoint(x: 422, y: 236))
+        path.addLine(to: CGPoint(x: 470, y: 290))
+        path.addLine(to: CGPoint(x: 512, y: 214))
+        path.addLine(to: CGPoint(x: 554, y: 290))
+        path.addLine(to: CGPoint(x: 602, y: 236))
+        path.addLine(to: CGPoint(x: 596, y: 344))
         path.closeSubpath()
       }
       context.fill(crown, with: .color(Brand.amber))
-      context.stroke(crown, with: .color(gold), style: StrokeStyle(lineWidth: 8, lineJoin: .round))
-      var banded = context
-      banded.clip(to: crown)
-      Self.band(in: &banded, left: 300, right: 724, lift: 22, width: 40, color: Color(red: 0.95, green: 0.62, blue: 0.08))
-      context.fill(Path(ellipseIn: CGRect(x: 494, y: 324, width: 36, height: 36)), with: .color(Brand.sell))
-      for x in [CGFloat(418), 606] {
-        context.fill(Path(ellipseIn: CGRect(x: x - 13, y: 306, width: 26, height: 26)), with: .color(Brand.buy))
-      }
-      for point in [CGPoint(x: 336, y: 182), CGPoint(x: 512, y: 172), CGPoint(x: 688, y: 182)] {
-        context.fill(Path(ellipseIn: CGRect(x: point.x - 14, y: point.y - 14, width: 28, height: 28)), with: .color(Brand.amber))
+      context.stroke(crown, with: .color(Color(red: 0.85, green: 0.55, blue: 0.05)), style: StrokeStyle(lineWidth: 8, lineJoin: .round))
+      context.fill(Path(ellipseIn: CGRect(x: 498, y: 292, width: 28, height: 28)), with: .color(Brand.sell))
+      for x in [CGFloat(454), 570] {
+        context.fill(Path(ellipseIn: CGRect(x: x - 11, y: 308, width: 22, height: 22)), with: .color(Brand.buy))
       }
 
     case .graduationCap:
@@ -267,28 +262,25 @@ extension DippyOutfit {
 
     case .captainCap:
       // A white captain's cap with a navy band, a black visor, and a gold badge: the plan for the whole voyage.
-      // The visor first, so the cap's band sits over its top edge.
-      let visor = Path { path in
-        path.move(to: CGPoint(x: 400, y: 330))
-        path.addQuadCurve(to: CGPoint(x: 624, y: 330), control: CGPoint(x: 512, y: 430))
-        path.addQuadCurve(to: CGPoint(x: 400, y: 330), control: CGPoint(x: 512, y: 340))
-        path.closeSubpath()
-      }
-      context.fill(visor, with: .color(Color(white: 0.12)))
       let crownShape = Path { path in
-        path.move(to: CGPoint(x: 324, y: 290))
-        path.addCurve(to: CGPoint(x: 512, y: 168), control1: CGPoint(x: 280, y: 196), control2: CGPoint(x: 410, y: 168))
-        path.addCurve(to: CGPoint(x: 700, y: 290), control1: CGPoint(x: 614, y: 168), control2: CGPoint(x: 744, y: 196))
-        Self.addSeat(to: &path, left: 324, right: 700, lift: 0, reversed: true)
+        path.move(to: CGPoint(x: 410, y: 316))
+        path.addCurve(to: CGPoint(x: 386, y: 232), control1: CGPoint(x: 394, y: 290), control2: CGPoint(x: 372, y: 252))
+        path.addCurve(to: CGPoint(x: 638, y: 232), control1: CGPoint(x: 440, y: 196), control2: CGPoint(x: 584, y: 196))
+        path.addCurve(to: CGPoint(x: 614, y: 316), control1: CGPoint(x: 652, y: 252), control2: CGPoint(x: 630, y: 290))
         path.closeSubpath()
       }
       context.fill(crownShape, with: .color(.white))
       context.stroke(crownShape, with: .color(Brand.owlWing), style: StrokeStyle(lineWidth: 6, lineJoin: .round))
-      var banded = context
-      banded.clip(to: crownShape)
-      Self.band(in: &banded, left: 300, right: 724, lift: 22, width: 46, color: ink)
-      context.fill(Path(ellipseIn: CGRect(x: 488, y: 214, width: 48, height: 48)), with: .color(Brand.amber))
-      context.fill(Path(ellipseIn: CGRect(x: 501, y: 227, width: 22, height: 22)), with: .color(Color(red: 0.85, green: 0.55, blue: 0.05)))
+      context.fill(Path(roundedRect: CGRect(x: 408, y: 292, width: 208, height: 40), cornerRadius: 8), with: .color(ink))
+      let visor = Path { path in
+        path.move(to: CGPoint(x: 420, y: 326))
+        path.addQuadCurve(to: CGPoint(x: 604, y: 326), control: CGPoint(x: 512, y: 384))
+        path.addQuadCurve(to: CGPoint(x: 420, y: 326), control: CGPoint(x: 512, y: 350))
+        path.closeSubpath()
+      }
+      context.fill(visor, with: .color(Color(white: 0.12)))
+      context.fill(Path(ellipseIn: CGRect(x: 490, y: 238, width: 44, height: 44)), with: .color(Brand.amber))
+      context.fill(Path(ellipseIn: CGRect(x: 502, y: 250, width: 20, height: 20)), with: .color(Color(red: 0.85, green: 0.55, blue: 0.05)))
 
     case .hardHat:
       // A builder's hard hat: the toolkit is put to work.
@@ -321,44 +313,30 @@ extension DippyOutfit {
       }, with: .color(ink), style: StrokeStyle(lineWidth: 6, lineCap: .round))
 
     case .flockCap:
-      // The flock's knit scarf, mint with white stripes, wrapped once with one end hanging down.
+      // The flock's headset, mint ear cups and a microphone: for the one who gives the flock their voice.
       let mint = Brand.buy
       let deep = Color(red: 0.04, green: 0.5, blue: 0.32)
-      let wrap = Path { path in
-        path.move(to: CGPoint(x: 352, y: 548))
-        path.addQuadCurve(to: CGPoint(x: 672, y: 548), control: CGPoint(x: 512, y: 612))
-        path.addLine(to: CGPoint(x: 668, y: 606))
-        path.addQuadCurve(to: CGPoint(x: 356, y: 606), control: CGPoint(x: 512, y: 674))
-        path.closeSubpath()
+      let band = Path { path in
+        path.move(to: CGPoint(x: 312, y: 452))
+        path.addCurve(to: CGPoint(x: 512, y: 238), control1: CGPoint(x: 296, y: 300), control2: CGPoint(x: 392, y: 238))
+        path.addCurve(to: CGPoint(x: 712, y: 452), control1: CGPoint(x: 632, y: 238), control2: CGPoint(x: 728, y: 300))
       }
-      var clipped = context
-      clipped.clip(to: body)
-      clipped.fill(wrap, with: .color(mint))
-      var stripes = clipped
-      stripes.clip(to: wrap)
-      for x in stride(from: CGFloat(372), through: 660, by: 48) {
-        stripes.fill(Path(CGRect(x: x, y: 520, width: 14, height: 180)), with: .color(.white.opacity(0.85)))
+      context.stroke(band, with: .color(deep), style: StrokeStyle(lineWidth: 30, lineCap: .round))
+      context.stroke(band, with: .color(mint), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+      // The microphone on its boom, from the left cup to just beside the beak.
+      let boom = Path { path in
+        path.move(to: CGPoint(x: 318, y: 520))
+        path.addQuadCurve(to: CGPoint(x: 452, y: 600), control: CGPoint(x: 330, y: 600))
       }
-      clipped.stroke(wrap, with: .color(deep), lineWidth: 5)
-      let tail = Path { path in
-        path.move(to: CGPoint(x: 560, y: 622))
-        path.addLine(to: CGPoint(x: 616, y: 614))
-        path.addLine(to: CGPoint(x: 632, y: 760))
-        path.addLine(to: CGPoint(x: 582, y: 768))
-        path.closeSubpath()
+      context.stroke(boom, with: .color(Brand.owlInk), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+      context.fill(Path(roundedRect: CGRect(x: 446, y: 582, width: 44, height: 34), cornerRadius: 17), with: .color(Brand.owlInk))
+      context.fill(Path(roundedRect: CGRect(x: 454, y: 590, width: 18, height: 18), cornerRadius: 9), with: .color(mint))
+      for x in [CGFloat(312), 712] {
+        let cup = Path(roundedRect: CGRect(x: x - 40, y: 418, width: 80, height: 124), cornerRadius: 36)
+        context.fill(cup, with: .color(deep))
+        context.fill(Path(roundedRect: CGRect(x: x - 30, y: 430, width: 60, height: 100), cornerRadius: 28), with: .color(mint))
+        context.fill(Path(roundedRect: CGRect(x: x - 12, y: 452, width: 24, height: 56), cornerRadius: 12), with: .color(.white.opacity(0.35)))
       }
-      context.fill(tail, with: .color(mint))
-      var tailStripes = context
-      tailStripes.clip(to: tail)
-      for y in stride(from: CGFloat(650), through: 740, by: 40) {
-        tailStripes.fill(Path(CGRect(x: 550, y: y, width: 100, height: 14)), with: .color(.white.opacity(0.85)))
-      }
-      context.stroke(tail, with: .color(deep), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
-      for x in stride(from: CGFloat(586), through: 628, by: 14) {
-        context.stroke(Path { $0.move(to: CGPoint(x: x, y: 768)); $0.addLine(to: CGPoint(x: x + 1, y: 794)) },
-                       with: .color(mint), style: StrokeStyle(lineWidth: 7, lineCap: .round))
-      }
-
 
     case .beret:
       // A writer's beret, tipped to one side, for the journal keeper.
