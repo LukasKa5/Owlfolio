@@ -429,8 +429,7 @@ struct FlockDetailView: View {
             .foregroundStyle(Palette.secondaryText)
         }
         Spacer()
-        Image(systemName: "chevron.forward")
-          .foregroundStyle(Palette.secondaryText)
+        DisclosureChevron()
       }
       .padding(18)
       .cardStyle()
@@ -512,9 +511,7 @@ struct FlockDetailView: View {
                 Text(investor.yearReturn, format: .percent.precision(.fractionLength(0)).sign(strategy: .always()))
                   .font(.subheadline.weight(.bold).monospacedDigit())
                   .foregroundStyle(investor.yearReturn >= 0 ? Palette.gain : Palette.loss)
-                Image(systemName: "chevron.forward")
-                  .font(.footnote.weight(.semibold))
-                  .foregroundStyle(Palette.secondaryText)
+                DisclosureChevron()
               }
               .contentShape(.rect)
             }

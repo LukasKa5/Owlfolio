@@ -77,7 +77,7 @@ struct FlockView: View {
       .task(id: query) { await search() }
       .task { await flock.loadOverview() }
       .task { await flock.loadSentiment() }
-      .refreshable { await flock.loadOverview() }
+      .refreshable { await flock.loadOverview(force: true) }
       .dipwiseHomeScreens()
       // Its own route type: on the Mac every tab's stack stays alive in the sidebar, and a plain String here would
       // answer the Watchlist's and Home's stock links with a crowd report.
@@ -379,9 +379,7 @@ struct FlockView: View {
               Text(match.name).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
             }
             Spacer()
-            Image(systemName: "chevron.forward")
-              .font(.footnote.weight(.semibold))
-              .foregroundStyle(Palette.secondaryText)
+            DisclosureChevron()
           }
           .padding(14)
           .contentShape(.rect)
@@ -432,9 +430,7 @@ private struct TrendingRow: View {
             .frame(width: 64, alignment: .trailing)
         }
       }
-      Image(systemName: "chevron.forward")
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
+      DisclosureChevron()
     }
     .padding(16)
     .contentShape(.rect)

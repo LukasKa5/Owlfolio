@@ -58,7 +58,7 @@ struct RadarCard: View {
             .lineLimit(1)
             .dipwiseScale(0.5)
             .font(.subheadline.monospacedDigit())
-            .foregroundStyle(Palette.secondaryText)
+            .foregroundStyle(.primary)
         }
         Spacer()
         ConvictionGauge(score: item.conviction, diameter: 42)

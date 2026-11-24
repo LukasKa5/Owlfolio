@@ -137,10 +137,7 @@ struct MarketBoard: View {
         .foregroundStyle(row.color)
         .lineLimit(1)
         .dipwiseScale(0.7)
-      Image(systemName: "chevron.forward")
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
-        .accessibilityHidden(true)
+      DisclosureChevron()
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)

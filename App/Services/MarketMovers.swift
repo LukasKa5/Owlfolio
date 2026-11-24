@@ -8,15 +8,22 @@ import Observation
 final class MarketMovers {
   static let shared = MarketMovers()
 
-  private(set) var quotes: [Quote] = []
+  private(set) var quotes: [Quote] = [] {
+    // Ranked once when prices arrive, not on every redraw of Home: each quote's change is worked out once, then sorted.
+    didSet {
+      let ranked = quotes.map { (quote: $0, change: $0.change) }
+      winners = ranked.filter { $0.change > 0 }.sorted { $0.change > $1.change }.prefix(5).map(\.quote)
+      losers = ranked.filter { $0.change < 0 }.sorted { $0.change < $1.change }.prefix(5).map(\.quote)
+    }
+  }
+  private(set) var winners: [Quote] = []
+  private(set) var losers: [Quote] = []
   private var loadedAt: Date?
 
   /// Household names on both sides of the Atlantic, so the board is never empty before the flock is big.
   static let popular = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AVGO", "AMD", "NFLX", "PLTR", "JPM",
                         "V", "COST", "KO", "DIS", "UBER", "INTC", "SAP.DE", "SIE.DE", "ALV.DE", "RHM.DE", "MBG.DE", "DTE.DE"]
 
-  var winners: [Quote] { Array(quotes.filter { $0.change > 0 }.sorted { $0.change > $1.change }.prefix(5)) }
-  var losers: [Quote] { Array(quotes.filter { $0.change < 0 }.sorted { $0.change < $1.change }.prefix(5)) }
 
   /// Loads at most every 15 minutes, the pace the data updates at.
   func load(adding symbols: [String]) async {

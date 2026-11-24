@@ -129,11 +129,8 @@ struct HeroCard: View {
         }
         Spacer()
         if openDetails != nil {
-          Image(systemName: "chevron.forward")
-            .font(.headline)
-            .foregroundStyle(Palette.secondaryText)
+          DisclosureChevron()
             .padding(.top, 4)
-            .accessibilityHidden(true)
         }
       }
       .contentShape(.rect)

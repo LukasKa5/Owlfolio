@@ -8,7 +8,7 @@ struct StreakChip: View {
   var body: some View {
     HStack(spacing: 4) {
       Image(systemName: "flame.fill")
-        .foregroundStyle(isDoneToday ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.secondary))
+        .foregroundStyle(isDoneToday ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(Palette.secondaryText))
         .symbolEffect(.bounce, value: streak)
       // No "0" next to a grey flame before the first brief: the flame alone invites it.
       if streak > 0 {

@@ -90,10 +90,7 @@ struct PortfolioCompareCard: View {
             Text(weight, format: percent)
               .font(.subheadline.weight(.semibold).monospacedDigit())
               .foregroundStyle(tint)
-            Image(systemName: "chevron.forward")
-              .font(.caption.weight(.semibold))
-              .foregroundStyle(Palette.secondaryText)
-              .accessibilityHidden(true)
+            DisclosureChevron()
           }
           .frame(minHeight: 36)
           .contentShape(.rect)

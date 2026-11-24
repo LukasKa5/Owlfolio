@@ -14,7 +14,6 @@ struct ProfileView: View {
   @State private var showsSignOut = false
   @State private var showsDelete = false
   @AppStorage(DippyName.key) private var nickname = ""
-  @AppStorage(AvatarColor.key) private var avatarColor = AvatarColor.mint.rawValue
   @State private var showsRedeem = false
   @State private var showsCreate = false
   @State private var isRestoring = false
@@ -172,33 +171,7 @@ struct ProfileView: View {
         .onAppear {
           if nickname.isEmpty, let first = DippyName.firstName(account?.name) { nickname = first }
         }
-      colorPicker
-        .padding(.top, 6)
     }
-  }
-
-  /// The picture's color, picked right under it.
-  private var colorPicker: some View {
-    HStack(spacing: 12) {
-      ForEach(AvatarColor.allCases) { option in
-        let isOn = avatarColor == option.rawValue
-        Button {
-          withAnimation(.snappy) { avatarColor = option.rawValue }
-        } label: {
-          Circle()
-            .fill(option.gradient)
-            .frame(width: 28, height: 28)
-            .padding(4)
-            .overlay { Circle().strokeBorder(.white, lineWidth: isOn ? 2.5 : 0) }
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(.circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(option.title))
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-      }
-    }
-    .sensoryFeedback(.selection, trigger: avatarColor)
   }
 
   // MARK: Stats
@@ -304,9 +277,7 @@ struct ProfileView: View {
         }
       }
       Spacer(minLength: 8)
-      Image(systemName: "chevron.forward")
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
+      DisclosureChevron()
     }
     .contentShape(.rect)
   }
@@ -326,18 +297,18 @@ struct ProfileView: View {
   }
 }
 
-/// Your picture: Dippy, in the outfit you've earned, on a circle in the color you picked, with your initial on a
-/// small badge, the way a contact's photo carries a monogram. Before there's a name, just Dippy.
+/// Your picture: Dippy in the outfit you've earned, on the app's mint, with the name he calls you in a green bubble
+/// across the bottom, like a name tag. Before there's a name, just Dippy.
 struct ProfileAvatar: View {
   var size: CGFloat
   @AppStorage(DippyName.key) private var nickname = ""
-  @AppStorage(AvatarColor.key) private var colorName = AvatarColor.mint.rawValue
 
   var body: some View {
-    let color = AvatarColor(rawValue: colorName) ?? .mint
+    let name = DippyName.resolve(nickname)
     ZStack {
       Circle()
-        .fill(color.gradient)
+        .fill(LinearGradient(colors: [Color(red: 0.36, green: 0.86, blue: 0.66), Color(red: 0.05, green: 0.55, blue: 0.42)],
+                             startPoint: .top, endPoint: .bottom))
       OwlMark()
         .frame(width: size * 0.62, height: size * 0.7)
         .offset(y: size * 0.06)
@@ -347,52 +318,25 @@ struct ProfileAvatar: View {
     .overlay {
       Circle().strokeBorder(.white.opacity(0.9), lineWidth: max(1.5, size * 0.03))
     }
-    .overlay(alignment: .bottomTrailing) {
-      if let initial = DippyName.resolve(nickname)?.first {
-        Text(String(initial).uppercased())
-          .font(.system(size: size * 0.2, weight: .heavy, design: .rounded))
-          .foregroundStyle(.white)
-          .frame(width: size * 0.34, height: size * 0.34)
-          .background(color.badge, in: .circle)
-          .overlay { Circle().strokeBorder(.white, lineWidth: max(1.5, size * 0.03)) }
-          .offset(x: size * 0.02, y: size * 0.02)
+    .overlay(alignment: .bottom) {
+      if let name {
+        Text(name)
+          .font(.system(size: max(9, size * 0.15), weight: .heavy, design: .rounded))
+          .foregroundStyle(Brand.owlInk)
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
+          .padding(.horizontal, size * 0.09)
+          .padding(.vertical, size * 0.035)
+          .background(Brand.mint, in: .capsule)
+          .overlay { Capsule().strokeBorder(.white, lineWidth: max(1.5, size * 0.025)) }
+          .frame(maxWidth: size * 1.3)
+          .fixedSize(horizontal: false, vertical: true)
+          .offset(y: size * 0.1)
           .transition(.scale.combined(with: .opacity))
       }
     }
-    .animation(.bouncy, value: nickname.isEmpty)
+    .padding(.bottom, name == nil ? 0 : size * 0.1)
+    .animation(.bouncy, value: name)
     .accessibilityHidden(true)
-  }
-}
-
-/// The colors people can give their picture, each a soft gradient with a deeper shade for the initial's badge.
-enum AvatarColor: String, CaseIterable, Identifiable {
-  case mint, sky, sunset, violet, coral, night
-
-  static let key = "profile.avatarColor"
-  var id: Self { self }
-
-  private var colors: (Color, Color) {
-    switch self {
-    case .mint: (Color(red: 0.36, green: 0.86, blue: 0.66), Color(red: 0.05, green: 0.55, blue: 0.42))
-    case .sky: (Color(red: 0.45, green: 0.75, blue: 1.0), Color(red: 0.13, green: 0.42, blue: 0.85))
-    case .sunset: (Color(red: 1.0, green: 0.78, blue: 0.36), Color(red: 0.93, green: 0.5, blue: 0.13))
-    case .violet: (Color(red: 0.72, green: 0.6, blue: 1.0), Color(red: 0.42, green: 0.27, blue: 0.86))
-    case .coral: (Color(red: 1.0, green: 0.6, blue: 0.58), Color(red: 0.88, green: 0.3, blue: 0.35))
-    case .night: (Color(red: 0.25, green: 0.36, blue: 0.55), Color(red: 0.06, green: 0.12, blue: 0.24))
-    }
-  }
-
-  var gradient: LinearGradient { LinearGradient(colors: [colors.0, colors.1], startPoint: .top, endPoint: .bottom) }
-  var badge: Color { colors.1 }
-
-  var title: LocalizedStringKey {
-    switch self {
-    case .mint: "Mint"
-    case .sky: "Sky"
-    case .sunset: "Sunset"
-    case .violet: "Violet"
-    case .coral: "Coral"
-    case .night: "Night"
-    }
   }
 }

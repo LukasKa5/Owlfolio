@@ -108,9 +108,7 @@ struct OwnershipRow: View {
           .font(.caption)
           .foregroundStyle(Palette.secondaryText)
       }
-      Image(systemName: "chevron.forward")
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
+      DisclosureChevron()
     }
     .padding(14)
     .contentShape(.rect)

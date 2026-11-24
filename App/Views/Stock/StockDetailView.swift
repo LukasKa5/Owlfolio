@@ -173,7 +173,7 @@ struct StockDetailView: View {
       VStack(alignment: .leading, spacing: 4) {
         Text(selection.flatMap { series.dates.indices.contains($0) ? (period.isIntraday ? series.dates[$0].formatted(date: .omitted, time: .shortened) : series.dates[$0].formatted(date: .abbreviated, time: .omitted)) : nil } ?? holding.name)
           .font(.subheadline.weight(.semibold))
-          .foregroundStyle(selection == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+          .foregroundStyle(selection == nil ? AnyShapeStyle(Palette.secondaryText) : AnyShapeStyle(.tint))
           .lineLimit(1)
           .dipwiseScale(0.5)
         Text(selection.map { format(series.values[$0]) } ?? quote.map { format($0.price) } ?? "—")
@@ -379,7 +379,7 @@ struct StockDetailView: View {
                 .lineLimit(1)
                 .dipwiseScale(0.5)
                 .monospacedDigit()
-                .foregroundStyle(Palette.secondaryText)
+                .foregroundStyle(.primary)
               ChangeBadge(change: gain)
             }
             .padding(16)
@@ -452,7 +452,7 @@ struct DetailRow: View {
       Spacer(minLength: 12)
       Text(value)
         .monospacedDigit()
-        .foregroundStyle(Palette.secondaryText)
+        .foregroundStyle(.primary)
         .multilineTextAlignment(.trailing)
         .lineLimit(1)
         .dipwiseScale(0.5)
@@ -511,9 +511,7 @@ private struct PlanRow: View {
           .font(.caption2)
           .foregroundStyle(Palette.secondaryText)
       }
-      Image(systemName: "chevron.forward")
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
+      DisclosureChevron()
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)

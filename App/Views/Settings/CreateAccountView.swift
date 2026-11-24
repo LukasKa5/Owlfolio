@@ -43,7 +43,7 @@ struct CreateAccountView: View {
                  ? "Your stocks, plans and alerts on every device. No spam, ever."
                  : "Sign in to bring your stocks and plans to this device.")
               .font(.subheadline)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Palette.secondaryText)
               .multilineTextAlignment(.center)
               .fixedSize(horizontal: false, vertical: true)
           }
@@ -61,7 +61,7 @@ struct CreateAccountView: View {
               Label("At least 8 characters",
                     systemImage: isPasswordLongEnough ? "checkmark.circle.fill" : "circle")
                 .font(.footnote.weight(.medium))
-                .foregroundStyle(isPasswordLongEnough ? AnyShapeStyle(accent) : AnyShapeStyle(.secondary))
+                .foregroundStyle(isPasswordLongEnough ? AnyShapeStyle(accent) : AnyShapeStyle(Palette.secondaryText))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 6)
                 .accessibilityLabel(isPasswordLongEnough ? "Password is long enough" : "Password needs at least 8 characters")
@@ -145,7 +145,7 @@ struct CreateAccountView: View {
   private func field(icon: String, placeholder: LocalizedStringKey, text: Binding<String>, kind: Field) -> some View {
     HStack(spacing: 12) {
       Image(systemName: icon)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .frame(width: 22)
         .accessibilityHidden(true)
       TextField(placeholder, text: text)
@@ -172,7 +172,7 @@ struct CreateAccountView: View {
   private var passwordField: some View {
     HStack(spacing: 12) {
       Image(systemName: "lock.fill")
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.secondaryText)
         .frame(width: 22)
         .accessibilityHidden(true)
       Group {
@@ -194,7 +194,7 @@ struct CreateAccountView: View {
         showsPassword.toggle()
       } label: {
         Image(systemName: showsPassword ? "eye.slash" : "eye")
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.secondaryText)
           .frame(width: 44, height: 44)
           .contentShape(.rect)
       }

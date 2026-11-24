@@ -267,10 +267,7 @@ private struct StockAlertsCard: View {
                 }
               }
               if stacks { Spacer(minLength: 0) }
-              Image(systemName: "chevron.forward")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityHidden(true)
+              DisclosureChevron()
             }
             .layoutPriority(2)
           }

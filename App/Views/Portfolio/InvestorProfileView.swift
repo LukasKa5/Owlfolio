@@ -369,9 +369,7 @@ struct InvestorProfileCard: View {
               .foregroundStyle(Palette.secondaryText)
           }
           Spacer(minLength: 4)
-          Image(systemName: "chevron.forward")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Palette.secondaryText)
+          DisclosureChevron()
         }
         RiskMeter(score: profile.riskScore, track: Color.secondary.opacity(0.18))
       }

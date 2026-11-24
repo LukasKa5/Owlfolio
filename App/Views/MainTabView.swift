@@ -33,6 +33,24 @@ struct MainTabView: View {
     .dipwiseSheet(isPresented: $router.showsAskDippy) { AskDippyView() }
     .dipwiseSheet(isPresented: $router.showsPaywall) { PaywallView() }
     .dipwiseSheet(isPresented: $router.showsProgress) { ProgressHubView() }
+    #if DEBUG
+    .task {
+      // Development only: `-cycleTabs` switches tabs every second and logs how long each switch takes to draw, for
+      // profiling.
+      guard ProcessInfo.processInfo.arguments.contains("-cycleTabs") else { return }
+      let tabs: [AppTab] = [.home, .watchlist, .alerts, .flock, .settings]
+      var index = 0
+      while !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(1))
+        index = (index + 1) % tabs.count
+        let start = ContinuousClock.now
+        router.selectedTab = tabs[index]
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(1))
+        print("TABSWITCH \(tabs[index]) \(ContinuousClock.now - start)")
+      }
+    }
+    #endif
   }
 }
 

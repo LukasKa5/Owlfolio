@@ -59,10 +59,7 @@ struct MatchupSummaryCard: View {
           .font(.subheadline.weight(.semibold))
           .foregroundStyle(gap >= 0 ? Brand.mint : .white.opacity(0.9))
         Spacer(minLength: 8)
-        Image(systemName: "chevron.forward")
-          .font(.footnote.weight(.bold))
-          .foregroundStyle(.white.opacity(0.6))
-          .accessibilityHidden(true)
+        DisclosureChevron()
       }
     }
     .padding(20)

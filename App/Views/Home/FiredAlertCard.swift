@@ -17,7 +17,7 @@ struct FiredAlertsCard: View {
     VStack(alignment: .leading, spacing: 0) {
       Label(alerts.count == 1 ? "Your alert fired" : "Your alerts fired", systemImage: "bell.badge.fill")
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
+        .foregroundStyle(.primary)
         .symbolEffect(.bounce, options: .nonRepeating)
         .padding(.horizontal, 16)
         .padding(.top, 14)
@@ -62,7 +62,7 @@ struct FiredAlertsCard: View {
         } label: {
           Image(systemName: "ellipsis")
             .font(.body.weight(.semibold))
-            .foregroundStyle(Palette.secondaryText)
+            .foregroundStyle(Palette.buy)
             .frame(width: 36, height: 36)
             .contentShape(.rect)
         }

@@ -195,7 +195,7 @@ struct DailyBriefView: View {
                     .lineLimit(1)
                     .dipwiseScale(0.5)
                     .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Palette.secondaryText)
+                    .foregroundStyle(.primary)
                 }
                 Spacer()
                 ChangeBadge(change: mover.change, caption: String(localized: "this week"))
@@ -304,7 +304,7 @@ struct DailyBriefView: View {
                   .lineLimit(1)
                   .dipwiseScale(0.5)
                   .font(.subheadline.monospacedDigit())
-                  .foregroundStyle(Palette.secondaryText)
+                  .foregroundStyle(.primary)
               }
               Spacer()
               ChangeBadge(change: quote.change)

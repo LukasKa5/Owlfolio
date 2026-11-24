@@ -22,7 +22,12 @@ struct SmoothLoad<Content: View, Placeholder: View>: View {
     self.isDataReady = isDataReady
     self.content = content
     self.placeholder = { placeholder }
+    #if os(macOS)
+    // A Mac shows a screen at once, the way Finder and Mail do: no outline first, and no fade.
+    _isReady = State(initialValue: true)
+    #else
     _isReady = State(initialValue: SmoothLoadMemory.opened.contains(String(describing: Placeholder.self)))
+    #endif
   }
 
   var body: some View {

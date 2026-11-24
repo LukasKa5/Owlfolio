@@ -86,14 +86,14 @@ struct FoldedAlertList<Row: View>: View {
         if let nearest {
           Text(nearest == 0 ? "Active now" : "Closest \(nearest.formatted(.percent.precision(.fractionLength(1))))")
             .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(nearest == 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            .foregroundStyle(nearest == 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(Palette.secondaryText))
             .lineLimit(1)
             .dipwiseScale(0.5)
             .fixedSize()
         }
         Image(systemName: "chevron.down")
           .font(.caption.weight(.bold))
-          .foregroundStyle(Palette.secondaryText)
+          .foregroundStyle(.tertiary)
           .rotationEffect(.degrees(isOpen ? 0 : -90))
       }
       .padding(.horizontal, 16)

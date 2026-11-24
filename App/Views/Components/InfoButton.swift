@@ -13,9 +13,9 @@ struct InfoButton: View {
     Button {
       isPresented = true
     } label: {
-      Image(systemName: "questionmark.circle.fill")
+      Image(systemName: "questionmark.circle")
         .font(.subheadline)
-        .foregroundStyle(Palette.secondaryText)
+        .foregroundStyle(Palette.buy)
         .frame(minWidth: 28, minHeight: 28)
         .contentShape(.rect)
     }

@@ -85,7 +85,7 @@ struct AchievementsSection: View {
                 .fill(item.isUnlocked ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.quaternary))
               Image(systemName: item.systemImage)
                 .font(.title2)
-                .foregroundStyle(item.isUnlocked ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                .foregroundStyle(item.isUnlocked ? AnyShapeStyle(.white) : AnyShapeStyle(Palette.secondaryText))
             }
             .frame(width: 56, height: 56)
             .frame(height: 64)

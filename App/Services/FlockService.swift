@@ -14,6 +14,10 @@ final class FlockService {
   private(set) var sentiment: FlockSentiment?
   private(set) var radar: [RadarItem] = []
   private(set) var isLoadingOverview = false
+  /// When the overview last loaded. Coming back to Home or the Flock within a couple of minutes shows it as it is,
+  /// instead of rebuilding it on every switch, which made changing screens on the Mac stutter.
+  @ObservationIgnored private var overviewLoadedAt: Date?
+  @ObservationIgnored private var sentimentLoadedAt: Date?
   private var loading: Set<String> = []
 
   /// Every sharing member's portfolio mix, and a year of their moves.
@@ -79,6 +83,9 @@ final class FlockService {
 
   func loadSentiment(including mine: FlockCheckIn? = nil) async {
     guard let backend else { return }
+    // A fresh check-in always reloads; otherwise, like the overview, at most every couple of minutes.
+    if mine == nil, sentiment != nil, let sentimentLoadedAt, Date.now.timeIntervalSince(sentimentLoadedAt) < 120 { return }
+    sentimentLoadedAt = .now
     var checkIns = (try? await backend.checkIns(days: 30)) ?? []
     // The user's own answer always counts. The sample flock never stores it, and CloudKit can take a moment to
     // return a new record, which left the card empty right after answering.
@@ -87,8 +94,10 @@ final class FlockService {
     sentiment = FlockSentiment.make(from: checkIns)
   }
 
-  func loadOverview() async {
+  func loadOverview(force: Bool = false) async {
     guard let backend, !isLoadingOverview else { return }
+    if !force, let overviewLoadedAt, Date.now.timeIntervalSince(overviewLoadedAt) < 120 { return }
+    overviewLoadedAt = .now
     isLoadingOverview = true
     defer { isLoadingOverview = false }
     guard let recent = try? await backend.recentEntries(days: 14) else { return }

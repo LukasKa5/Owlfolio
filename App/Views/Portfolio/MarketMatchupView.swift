@@ -190,7 +190,7 @@ struct MarketMatchupView: View {
       HStack(spacing: 6) {
         Text(title)
           .font(.subheadline.weight(.semibold))
-          .foregroundStyle(Palette.secondaryText)
+          .foregroundStyle(.primary)
           .lineLimit(1)
         if isWinner {
           Image(systemName: "trophy.fill")
@@ -258,7 +258,7 @@ struct MarketMatchupView: View {
     VStack(alignment: .leading, spacing: 8) {
       Label(title, systemImage: systemImage)
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Palette.secondaryText)
+        .foregroundStyle(.primary)
       Text(value, format: .percent.precision(.fractionLength(0)))
         .font(.title.bold().monospacedDigit())
         .foregroundStyle(isGood ? Palette.gain : Palette.amberText)
@@ -340,10 +340,7 @@ struct MarketMatchupView: View {
                 Text("\((item.points * 100).formatted(.number.precision(.fractionLength(1)).sign(strategy: .always()))) pts")
                   .font(.headline.monospacedDigit())
                   .foregroundStyle(item.points >= 0 ? Palette.gain : Palette.loss)
-                Image(systemName: "chevron.forward")
-                  .font(.footnote.weight(.semibold))
-                  .foregroundStyle(Palette.secondaryText)
-                  .accessibilityHidden(true)
+                DisclosureChevron()
               }
               .padding(.horizontal, 16)
               .padding(.vertical, 12)

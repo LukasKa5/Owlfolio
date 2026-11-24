@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// When the US stock market is open, so Dippy can sleep while it's closed.
 enum MarketClock {
@@ -46,7 +47,20 @@ extension MarketClock {
     if QuoteService.marketingDate != nil { return false }
     #endif
     guard let lastSession else { return false }
-    return calendar.startOfDay(for: lastSession) < calendar.startOfDay(for: now)
+    // A session started before today exactly when it's earlier than today's midnight, so only "now" needs the
+    // calendar, and that answer is kept for the rest of the day. This runs for every quote on every redraw.
+    return lastSession < startOfDay(now)
+  }
+
+  private static let dayCache = OSAllocatedUnfairLock<(start: Date, end: Date)?>(initialState: nil)
+
+  /// Midnight in New York for `now`, worked out once a day.
+  static func startOfDay(_ now: Date) -> Date {
+    if let cached = dayCache.withLock({ $0 }), now >= cached.start, now < cached.end { return cached.start }
+    let start = calendar.startOfDay(for: now)
+    let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+    dayCache.withLock { $0 = (start, end) }
+    return start
   }
 }
 

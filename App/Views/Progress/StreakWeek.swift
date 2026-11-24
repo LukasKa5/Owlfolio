@@ -24,7 +24,7 @@ struct StreakWeek: View {
                 .symbolEffect(.bounce, value: isToday ? celebrate : 0)
             } else {
               Image(systemName: "circle")
-                .foregroundStyle(isToday ? AnyShapeStyle(.secondary) : AnyShapeStyle(.quaternary))
+                .foregroundStyle(isToday ? AnyShapeStyle(Palette.secondaryText) : AnyShapeStyle(.quaternary))
             }
           }
           .font(.title3)

@@ -244,13 +244,11 @@ struct IncomeGoalCard: View {
             .font(.headline)
           Text("\(currentPerMonth.formatted(.currency(code: currency).precision(.fractionLength(0)))) of \(goal.formatted(.currency(code: currency).precision(.fractionLength(0)))) a month")
             .font(.subheadline.monospacedDigit())
-            .foregroundStyle(Palette.secondaryText)
+            .foregroundStyle(.primary)
             .fitsNumber()
         }
         Spacer(minLength: 4)
-        Image(systemName: "chevron.forward")
-          .font(.footnote.weight(.semibold))
-          .foregroundStyle(Palette.secondaryText)
+        DisclosureChevron()
       }
       .padding(16)
       .cardStyle()

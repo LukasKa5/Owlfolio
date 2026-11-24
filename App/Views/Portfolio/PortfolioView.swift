@@ -195,7 +195,7 @@ struct PortfolioView: View {
                 Spacer(minLength: 4)
                 Text(slice.share, format: .percent.precision(.fractionLength(0)))
                   .font(.subheadline.monospacedDigit())
-                  .foregroundStyle(Palette.secondaryText)
+                  .foregroundStyle(.primary)
               }
             }
           }
