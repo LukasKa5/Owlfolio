@@ -58,12 +58,12 @@ def sun_altitude(t):
 # Dippy never sleeps: one blink, and his eyes on whatever is moving in the sky.
 FACES = [
     ("sleep", 1.2, 1.36, 0.05),        # a blink
-    ("look-right", 8.5, 11.3, 0.4),    # the sun going down in the west, on the right
-    ("look-left", 12.5, 15.5, 0.4),    # the full moon rising in the east, on the left
-    ("look-up", 16.6, 19.0, 0.4),      # the moon high over the forest
+    ("look-right", 8.5, 11.3, 0.18),    # the sun going down in the west, on the right
+    ("look-left", 12.5, 15.5, 0.18),    # the full moon rising in the east, on the left
+    ("look-up", 16.6, 19.0, 0.18),      # the moon high over the forest
     ("wink", 20.0, 20.5, 0.1),         # a wink at you
-    ("look-right", 22.8, 25.0, 0.4),   # the moon setting in the west, on the right
-    ("look-left", 26.2, 29.2, 0.4),    # the sun coming up in the east, on the left
+    ("look-right", 22.8, 25.0, 0.18),   # the moon setting in the west, on the right
+    ("look-left", 26.2, 29.2, 0.18),    # the sun coming up in the east, on the left
 ]
 
 
@@ -111,12 +111,7 @@ class Stage:
         }
         alpha = np.asarray(night.getchannel("A"))
         self.land_alpha = night.getchannel("A")
-        # The sun sets into the open distant hills, well clear of the tall firs at the edges and of Dippy, so it goes
-        # down at the horizon like a real sunset; the horizon there is where the hills start.
-        self.span = 0.2
-        sides = [round(W * (0.5 + k * self.span)) for k in (-1, 1)]
-        hills = [int(np.median([np.argmax(alpha[:, x] > 128) for x in range(s - 120, s + 120, 6)])) for s in sides]
-        self.treeline = int(np.mean(hills))
+        self.treeline = int(np.argmax((alpha > 128).mean(axis=1) > 0.2))
         self.land_rgb = {k: np.asarray(v.convert("RGB"), dtype=np.float32) for k, v in self.land.items()}
         top = int(np.argmax((alpha > 128).mean(axis=1) > 0.01))
         rows = np.arange(H, dtype=np.float32)
@@ -159,14 +154,13 @@ class Stage:
         self.sun = self.body(H * 0.075, moon=False)
 
     def across(self, a):
-        """Where a body on the day's arc is across the sky at angle `a` (0 at its highest): rising in the east on the
-        left, setting in the west on the right, and drifting on a little past the trees once it's down."""
+        """Where a body on the day's arc is across the sky at angle `a` (0 at its highest). It moves sideways at one
+        steady pace the whole time, like the real sun, so near the horizon it sinks at a slant and keeps drifting the
+        same way as it sets, instead of stopping and dropping straight down. It rises out of the hills on the left and
+        sets into them on the right, just inside the tall firs at the edges."""
         W = SIZE[0]
         a = (a + math.pi) % (2 * math.pi) - math.pi
-        if abs(a) <= math.pi / 2:
-            return W / 2 + W * self.span * math.sin(a)
-        side = 1 if a > 0 else -1
-        return W / 2 + side * W * self.span * (1 + 0.15 * (abs(a) - math.pi / 2) / (math.pi / 2))
+        return W / 2 + W * 0.3 * a / (math.pi / 2)
 
     def height(self, altitude):
         """The y for an altitude: on the treeline at 0, high over the forest at the peak, below UI at the top."""

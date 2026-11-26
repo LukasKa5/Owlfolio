@@ -134,11 +134,11 @@ private struct IntroSky: View, Animatable {
     size.height - forestHeight(in: size) * 0.8
   }
 
-  /// A body's place on the low winter arc, as in the header video: up out of the distant hills left of the middle,
-  /// across, and down into them right of the middle, in the open sky clear of the tall firs at the edges, so it sets
-  /// at the horizon like a real sunset.
+  /// A body's place on the low winter arc, as in the header video: up from the trees on the left, across, down into
+  /// them on the right. It moves sideways at one steady pace, like the real sun, so it sinks at a slant as it sets
+  /// instead of stopping and dropping straight down.
   private static func position(at p: Double, in size: CGSize) -> CGPoint {
-    let x = size.width * (0.5 - 0.3 * cos(.pi * p))
+    let x = size.width * (0.08 + 0.84 * p)
     let y = treeline(in: size) - Self.peak * sin(.pi * max(0, min(1, p))) * size.height * 0.175
     return CGPoint(x: x, y: y)
   }
@@ -184,11 +184,8 @@ private struct IntroSky: View, Animatable {
     let halo = isSun ? Self.rgb([255, 240 - 84 * w, 170 - 104 * w]) : Color(red: 1, green: 0.96, blue: 0.84)
     return ZStack {
       if isSun {
-        // Added as light, like the video's sun: it only brightens the sky, never leaves a dark ring.
-        Circle().fill(halo.opacity(0.3)).frame(width: r * 10, height: r * 10).blur(radius: r * 2.2)
-          .blendMode(.screen)
-        Circle().fill(halo.opacity(0.8)).frame(width: r * 3.4, height: r * 3.4).blur(radius: r * 0.7)
-          .blendMode(.screen)
+        Circle().fill(halo.opacity(0.28)).frame(width: r * 10, height: r * 10).blur(radius: r * 2.2)
+        Circle().fill(halo.opacity(0.75)).frame(width: r * 3.8, height: r * 3.8).blur(radius: r * 0.75)
       } else {
         Circle().fill(halo.opacity(0.25)).frame(width: r * 4, height: r * 4).blur(radius: r)
       }
