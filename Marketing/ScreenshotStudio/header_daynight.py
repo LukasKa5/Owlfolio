@@ -111,7 +111,11 @@ class Stage:
         }
         alpha = np.asarray(night.getchannel("A"))
         self.land_alpha = night.getchannel("A")
-        self.treeline = int(np.argmax((alpha > 128).mean(axis=1) > 0.2))
+        # The horizon is where the distant hills really are at the spot the sun goes down (just left of the tall firs
+        # on the right), so it sinks all the way into them instead of vanishing above them.
+        self.span = 0.26
+        tops = [int(np.argmax(alpha[:, x] > 128)) for x in range(round(W * 0.72), round(W * 0.8), 4)]
+        self.treeline = int(np.median(tops))
         self.land_rgb = {k: np.asarray(v.convert("RGB"), dtype=np.float32) for k, v in self.land.items()}
         top = int(np.argmax((alpha > 128).mean(axis=1) > 0.01))
         rows = np.arange(H, dtype=np.float32)
@@ -160,7 +164,7 @@ class Stage:
         sets into them on the right, just inside the tall firs at the edges."""
         W = SIZE[0]
         a = (a + math.pi) % (2 * math.pi) - math.pi
-        return W / 2 + W * 0.3 * a / (math.pi / 2)
+        return W / 2 + W * self.span * a / (math.pi / 2)
 
     def height(self, altitude):
         """The y for an altitude: on the treeline at 0, high over the forest at the peak, below UI at the top."""
@@ -254,7 +258,7 @@ class Stage:
 
         # Both bodies are drawn whenever they're near or above the trees; the forest in front hides them as they set.
         r = self.sun["r"]
-        if self.height(altitude) < self.treeline + r * 2:
+        if self.height(altitude) < self.treeline + r * 3:
             c.sun_disc(canvas, sun_x, self.height(altitude), r, altitude)
         moon_altitude = -altitude
         if self.height(moon_altitude) < self.treeline + self.slot[2] * 3:

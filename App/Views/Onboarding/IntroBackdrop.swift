@@ -139,7 +139,8 @@ private struct IntroSky: View, Animatable {
   /// instead of stopping and dropping straight down.
   private static func position(at p: Double, in size: CGSize) -> CGPoint {
     let x = size.width * (0.08 + 0.84 * p)
-    let y = treeline(in: size) - Self.peak * sin(.pi * max(0, min(1, p))) * size.height * 0.175
+    // Past rising and setting it keeps going, below the trees, so it sinks out of sight instead of vanishing.
+    let y = treeline(in: size) - Self.peak * sin(.pi * min(1.5, max(-0.5, p))) * size.height * 0.175
     return CGPoint(x: x, y: y)
   }
 
@@ -169,7 +170,7 @@ private struct IntroSky: View, Animatable {
   @ViewBuilder private func light(in size: CGSize) -> some View {
     let moon = (progress - 0.74) / 0.42
     ZStack {
-      if sunArc <= 1.04 { celestial(at: sunArc, in: size, isSun: true) }
+      if sunArc <= 1.2 { celestial(at: sunArc, in: size, isSun: true) }
       if moon >= 0 { celestial(at: moon, in: size, isSun: false) }
     }
   }
