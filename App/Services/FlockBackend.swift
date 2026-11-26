@@ -31,7 +31,7 @@ protocol FlockBackend: Sendable {
 
 enum FlockConfiguration {
   /// The iCloud container for flock data. Set this (and the matching iCloud entitlement) once the app has a permanent bundle ID.
-  static let containerID: String? = "iCloud.app.bitrig.lukaskaniansky.dipwise"
+  static let containerID: String? = "iCloud.app.kaniansky.owlfolio"
 
   static func makeBackend() -> FlockBackend? {
     #if DEBUG

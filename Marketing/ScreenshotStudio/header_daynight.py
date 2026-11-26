@@ -1,19 +1,18 @@
-"""The day-and-night header video, in every language the app supports: one day and night in Dippy's forest, as a 20-second loop at App Store
-Connect's header video spec (21:9, 3840 x 1646, 30 fps, .mov, no sound).
+"""The day-and-night header video: one day and night in Dippy's forest, as a 30-second loop at App Store Connect's
+header video spec (21:9, 3840 x 1646, 30 fps, .mov, no sound). It has no words, so one file serves every language.
 
 It follows the sky the way it really works, so every moment leads to the next and nothing ever jumps or stalls:
   - Looking south, as from Europe or North America: the sun rises behind the firs on the left (east) and sets behind
-    those on the right (west), on one arc at
-    an even pace. The sky follows it: day in the icon's teal, a long dusk from the sun nearing the trees until the
-    moon is well up, the icon's navy night, and a long dawn around sunrise.
+    those on the right (west). Its height follows one smooth curve, like the real day, slowing as it nears the trees.
+  - The sky comes from the sun alone (sky.py): teal by day, a warm glow around the sun as it gets low, orange and rose
+    as it touches the trees, lingering on that side after it sets, then the icon's navy night.
   - The stars come out with the dark and fade with the dawn.
-  - The full moon rises as the sun sets, from behind the trees on the right, crosses the sky at an even pace, and
-    sets behind the trees on the left, well before the sun comes up. There are no words: just the forest, the sky
-    and Dippy.
+  - The full moon is always opposite the sun: it rises on the left as the sun sets on the right.
   - Dippy follows the sun and the moon with his eyes, blinks, and winks at you. He never sleeps.
 Every bit of motion is continuous, and Dippy's faces blend into each other.
 
 Run:  python3 Marketing/ScreenshotStudio/header_daynight.py Marketing/ScreenshotStudio/Raw Marketing/AppStore/HeaderVideo
+(one video for every language: it has no words)
 """
 
 import math
@@ -34,28 +33,37 @@ import sky as S
 SIZE = (3840, 1646)
 FPS = 30
 SUBFRAMES = 2                     # each frame blends two moments, a touch of motion blur, so 30 fps glides
-SECONDS = 20
+SECONDS = 30
 FRAMES = FPS * SECONDS
 HERE = Path(__file__).resolve().parent
 
-SUNRISE, DAYLIGHT = 17.0, 8.0     # the sun comes up at 17 s and is up for 8 s, across the loop's seam
-MOONRISE, MOONSET = 5.2, 15.0     # a full moon rises as the sun sets, and sets well before sunrise
-TRANSIT = (MOONRISE + MOONSET) / 2  # its highest point, in the "o"
+NOON = 3.5                        # the loop starts mid-morning; noon at 3.5 s, sunset at 11 s, midnight at 18.5 s, sunrise at 26 s
+PEAK = 0.8                        # how high the sun stands at noon, in sky.py's altitude (0 on the treeline)
 
-TWILIGHT = 3.4                    # seconds from the sun touching the trees to full night (and from full night to dawn)
+# The sky comes from the sun alone (sky.py, shared with every App Store image and the app's intro). The sun's height
+# follows one smooth curve through the whole day, a cosine like the real one, so it eases toward the trees and the
+# light turns golden, orange and blue gradually: about four seconds from day to sunset, four more to night.
+# The full moon is always exactly opposite the sun: it rises in the east as the sun sets in the west.
 
-# The sky comes from the sun alone (sky.py, shared with every App Store image and the app's intro): its colors follow
-# how high the sun is over the treeline, and the orange of sunset and sunrise glows around where the sun is.
+
+def angle(t):
+    """The day's angle: 0 at noon, ±pi at midnight."""
+    return 2 * math.pi * (t - NOON) / SECONDS
+
+
+def sun_altitude(t):
+    return PEAK * math.cos(angle(t))
+
 
 # Dippy never sleeps: one blink, and his eyes on whatever is moving in the sky.
 FACES = [
-    ("sleep", 1.0, 1.16, 0.05),        # a blink
-    ("look-right", 2.6, 5.0, 0.3),     # the sun going down in the west, on the right
-    ("look-left", 5.6, 8.6, 0.3),      # the full moon rising in the east, on the left
-    ("look-up", 8.6, 9.8, 0.3),        # the moon reaching the "o"
-    ("wink", 10.4, 10.9, 0.1),         # a wink at you, the moon in its letter
-    ("look-right", 12.4, 14.8, 0.3),   # the moon setting in the west, on the right
-    ("look-left", 16.6, 19.0, 0.3),    # the sun coming up in the east, on the left
+    ("sleep", 1.2, 1.36, 0.05),        # a blink
+    ("look-right", 8.5, 11.3, 0.4),    # the sun going down in the west, on the right
+    ("look-left", 12.5, 15.5, 0.4),    # the full moon rising in the east, on the left
+    ("look-up", 16.6, 19.0, 0.4),      # the moon high over the forest
+    ("wink", 20.0, 20.5, 0.1),         # a wink at you
+    ("look-right", 22.8, 25.0, 0.4),   # the moon setting in the west, on the right
+    ("look-left", 26.2, 29.2, 0.4),    # the sun coming up in the east, on the left
 ]
 
 
@@ -75,34 +83,6 @@ def faces_at(t):
         if w > 0.001:
             weights.append((pose, w))
     return weights
-
-
-def sun_progress(t):
-    """How far across its arc the sun is (0 rising, 1 setting), or None while it is down, and its height: positive
-    above the horizon, negative below it, deepest at midnight."""
-    since = (t - SUNRISE) % SECONDS
-    if since < DAYLIGHT:
-        p = since / DAYLIGHT
-        return p, math.sin(math.pi * p)
-    q = (since - DAYLIGHT) / (SECONDS - DAYLIGHT)
-    return None, -math.sin(math.pi * q)
-
-
-def moon_progress(t):
-    """How far along its arc the moon is (0 rising, 1 setting): an even pace that slows to rest in the "o" at its
-    highest point, then picks up again, symmetric, so it rises and sets at the same speed."""
-    if not MOONRISE <= t <= MOONSET:
-        return None
-
-    def speed(x):
-        # An even pace all the way across, like the real moon.
-        return 1.0
-
-    def travelled(x, steps=400):
-        h = (x - MOONRISE) / steps
-        return sum(speed(MOONRISE + (i + 0.5) * h) for i in range(steps)) * h
-
-    return travelled(t) / travelled(MOONSET)
 
 
 def recolor(layer, scale, offset):
@@ -131,13 +111,16 @@ class Stage:
         }
         alpha = np.asarray(night.getchannel("A"))
         self.land_alpha = night.getchannel("A")
-        self.treeline = int(np.argmax((alpha > 128).mean(axis=1) > 0.2))
-        self.summit = H * 1.15 - H * 0.9
+        # The sun sets into the open distant hills, well clear of the tall firs at the edges and of Dippy, so it goes
+        # down at the horizon like a real sunset; the horizon there is where the hills start.
+        self.span = 0.2
+        sides = [round(W * (0.5 + k * self.span)) for k in (-1, 1)]
+        hills = [int(np.median([np.argmax(alpha[:, x] > 128) for x in range(s - 120, s + 120, 6)])) for s in sides]
+        self.treeline = int(np.mean(hills))
         self.land_rgb = {k: np.asarray(v.convert("RGB"), dtype=np.float32) for k, v in self.land.items()}
         top = int(np.argmax((alpha > 128).mean(axis=1) > 0.01))
         rows = np.arange(H, dtype=np.float32)
         self.land_fade = np.where(rows >= top, np.exp(-(rows - top) / (H * 0.18)), 0)[:, None]
-        self.rise, self.set = self.treeline_times()
         shade = Image.new("L", (64, 36), 0)
         ImageDraw.Draw(shade).ellipse((-14, -10, 78, 46), fill=255)
         self.shade = shade.filter(ImageFilter.GaussianBlur(7)).resize(SIZE, Image.BICUBIC).point(lambda v: 255 - v)
@@ -175,32 +158,20 @@ class Stage:
         self.moon = self.body(mr * 1.2, moon=True)
         self.sun = self.body(H * 0.075, moon=False)
 
-    def treeline_times(self):
-        """When the sun's disc center crosses the treeline on the way up and on the way down."""
-        crossings = []
-        steps = 4000
-        for k in range(steps):
-            p0, p1 = k / steps, (k + 1) / steps
-            y0, y1 = self.sun_at(p0)[1], self.sun_at(p1)[1]
-            if (y0 - self.treeline) * (y1 - self.treeline) <= 0:
-                crossings.append(SUNRISE + p0 * DAYLIGHT)
-        return crossings[0] % SECONDS, crossings[-1] % SECONDS
+    def across(self, a):
+        """Where a body on the day's arc is across the sky at angle `a` (0 at its highest): rising in the east on the
+        left, setting in the west on the right, and drifting on a little past the trees once it's down."""
+        W = SIZE[0]
+        a = (a + math.pi) % (2 * math.pi) - math.pi
+        if abs(a) <= math.pi / 2:
+            return W / 2 + W * self.span * math.sin(a)
+        side = 1 if a > 0 else -1
+        return W / 2 + side * W * self.span * (1 + 0.15 * (abs(a) - math.pi / 2) / (math.pi / 2))
 
-    def sun_state(self, t):
-        """The sun's altitude over the treeline (1 at its highest, 0 on the trees, -0.45 full night) and the x the
-        sky's glow centers on: the sun itself while it's up, then where it went down or will come up."""
-        sun, _ = sun_progress(t)
-        if sun is not None:
-            x, y = self.sun_at(sun)
-            if y <= self.treeline:
-                return (self.treeline - y) / (self.treeline - self.summit), x
-        after_set = (t - self.set) % SECONDS
-        before_rise = (self.rise - t) % SECONDS
-        if after_set < before_rise:
-            p = ((self.set - SUNRISE) % SECONDS) / DAYLIGHT
-            return S.FULL_NIGHT * after_set / TWILIGHT, self.sun_at(p)[0]
-        p = ((self.rise - SUNRISE) % SECONDS) / DAYLIGHT
-        return S.FULL_NIGHT * before_rise / TWILIGHT, self.sun_at(p)[0]
+    def height(self, altitude):
+        """The y for an altitude: on the treeline at 0, high over the forest at the peak, below UI at the top."""
+        H = SIZE[1]
+        return self.treeline - altitude * (self.treeline - H * 0.2) / PEAK
 
     def sparkle(self, r, glint):
         size = round(r * (9 if glint else 4))
@@ -241,20 +212,6 @@ class Stage:
             canvas.alpha_composite(halo, at)
         canvas.alpha_composite(disc.resize(size, Image.LANCZOS), at)
 
-    def sun_at(self, p):
-        """The sun's arc: up from behind the trees on the right, high over the line, down behind the trees on the left."""
-        W, H = SIZE
-        angle = math.pi * p
-        # High enough to pass over the line, low enough to stay below iPhone's and iPad's controls at the top.
-        return W / 2 - H * 0.95 * math.cos(angle), H * 1.15 - H * 0.9 * math.sin(angle)
-
-    def moon_at(self, p):
-        """The moon's arc: up from behind the trees on the right, high over the forest, down behind the trees on the
-        left, the same arc as the sun's."""
-        W, H = SIZE
-        angle = math.pi * p
-        return W / 2 - H * 1.25 * math.cos(angle), H * 1.15 - H * 0.88 * math.sin(angle)
-
     def land_at(self, dark, altitude, glow_x):
         """The forest in its day, dusk and night tints, its treetops catching the glow on the sun's side."""
         L = self.land_rgb
@@ -283,11 +240,11 @@ class Stage:
         return image
 
     def moment(self, t):
-        sun, height = sun_progress(t)
-        altitude, glow_x = self.sun_state(t)
-        dark = S.darkness(altitude)
         W, H = SIZE
-        canvas = Image.fromarray(S.paint(W, H, altitude, glow_x, self.treeline, reach=W * 0.7).clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        altitude = sun_altitude(t)
+        sun_x = self.across(angle(t))
+        dark = S.darkness(altitude)
+        canvas = Image.fromarray(S.paint(W, H, altitude, sun_x, self.treeline, reach=W * 0.7).clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
         canvas.alpha_composite(self.lines)
 
         stars = smooth((dark - 0.6) / 0.35)
@@ -301,22 +258,16 @@ class Stage:
                 faded.putalpha(sprite.getchannel("A").point(lambda a: round(a * level)))
                 canvas.alpha_composite(faded, (round(x - sprite.width / 2), round(y - sprite.height / 2)))
 
-        if sun is not None:
-            sx, sy = self.sun_at(sun)
-            c.sun_disc(canvas, sx, sy, self.sun["r"], altitude)
-
-        moon = moon_progress(t)
-        coverage = 0.0
-        if moon is not None:
-            mx, my = self.moon_at(moon)
-            # A soft glow in the "o" as it settles there.
-            glow = 1.0
-            self.place(canvas, self.moon, mx, my, self.slot[2], glow=glow)
-            distance = math.hypot(mx - self.slot[0], my - self.slot[1])
-            coverage = 1 - smooth(distance / (self.slot[2] * 2.2))
+        # Both bodies are drawn whenever they're near or above the trees; the forest in front hides them as they set.
+        r = self.sun["r"]
+        if self.height(altitude) < self.treeline + r * 2:
+            c.sun_disc(canvas, sun_x, self.height(altitude), r, altitude)
+        moon_altitude = -altitude
+        if self.height(moon_altitude) < self.treeline + self.slot[2] * 3:
+            self.place(canvas, self.moon, self.across(angle(t) + math.pi), self.height(moon_altitude), self.slot[2])
 
         # The land, in front of the sun and the moon, so they rise and set behind the trees.
-        canvas.alpha_composite(self.land_at(dark, altitude, glow_x))
+        canvas.alpha_composite(self.land_at(dark, altitude, sun_x))
         vignette = Image.new("RGBA", SIZE, (4, 10, 20, 0))
         vignette.putalpha(self.shade.point(lambda v: round(v * (0.25 + 0.25 * dark))))
         canvas.alpha_composite(vignette)
@@ -325,18 +276,6 @@ class Stage:
         for pose, weight in faces_at(t):
             owl = Image.blend(owl, self.owls[pose], weight)
         c.paste_clipped(canvas, owl, *self.owl_at)
-
-        # The line, in front of the moon as it glides behind the words; its "o" gives way as the moon covers it.
-        if False and coverage < 0.999:
-            shown = self.letter.copy()
-            shown.putalpha(self.letter.getchannel("A").point(lambda a: round(a * (1 - coverage))))
-            canvas.alpha_composite(shown)
-        if False and coverage > 0.001:
-            # (No line any more: the moon simply crosses the sky.)
-            front = Image.new("RGBA", SIZE, (0, 0, 0, 0))
-            self.place(front, self.moon, *self.moon_at(moon), self.slot[2], glow=0)
-            front.putalpha(front.getchannel("A").point(lambda a: round(a * coverage)))
-            canvas.alpha_composite(front)
         return canvas.convert("RGB")
 
 
@@ -354,30 +293,24 @@ def _render(job):
     return index
 
 
-def render(raw_dir, lang, out_dir, encoder):
-    frames = Path(tempfile.mkdtemp(prefix=f"dipwise-daynight-{lang}-"))
-    with Pool(initializer=_init, initargs=(raw_dir, lang)) as pool:
+def render(raw_dir, out_dir, encoder):
+    """The one header video: it has no words, so every language uses the same file."""
+    frames = Path(tempfile.mkdtemp(prefix="dipwise-daynight-"))
+    with Pool(initializer=_init, initargs=(raw_dir, "en")) as pool:
         for _ in pool.imap_unordered(_render, [(i, frames) for i in range(FRAMES)], chunksize=8):
             pass
-    target = out_dir / lang / "header-day-night-3840x1646.mov"
+    target = out_dir / "header-day-night-3840x1646.mov"
     target.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([str(encoder), str(frames), str(target), str(FPS)], check=True)
     shutil.copy(frames / "0000.png", target.with_name("poster-day-night-3840x1646.png"))
     shutil.rmtree(frames)
 
 
-def main(raw_dir, out_dir, langs):
+def main(raw_dir, out_dir):
     encoder = Path(tempfile.gettempdir()) / "dipwise-encode-frames"
     subprocess.run(["swiftc", "-O", str(HERE / "encode_frames.swift"), "-o", str(encoder)], check=True)
-    # The video has no words now, so one render serves every language.
-    render(raw_dir, "en", out_dir, encoder)
-    for lang in langs:
-        if lang == "en":
-            continue
-        (out_dir / lang).mkdir(parents=True, exist_ok=True)
-        for name in ("header-day-night-3840x1646.mov", "poster-day-night-3840x1646.png"):
-            shutil.copy(out_dir / "en" / name, out_dir / lang / name)
+    render(raw_dir, out_dir, encoder)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or c.LANGUAGES)
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

@@ -174,6 +174,7 @@ struct IncomePlannerView: View {
         LabeledContent("Goal per month") {
           TextField("Goal", value: $goal, format: .currency(code: quotes.baseCurrency).precision(.fractionLength(0)))
             .keyboardType(.numberPad)
+            .keyboardDoneButton()
             .multilineTextAlignment(.trailing)
             .monospacedDigit()
         }

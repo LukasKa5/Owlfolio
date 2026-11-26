@@ -74,7 +74,7 @@ struct OnboardingView: View {
     ZStack {
       // The day moves on with every step, as on the App Store page: sunrise at the welcome, the moon at the end.
       IntroBackdrop(progress: Double(steps.firstIndex(of: page) ?? steps.count - 1) / Double(max(steps.count - 1, 1)))
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.9), value: page)
+        .animation(reduceMotion ? nil : .smooth(duration: 1.6), value: page)
       VStack(spacing: 0) {
         topBar
           .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
@@ -474,6 +474,7 @@ private struct StyleStep: View {
       if model.styles.contains(.other) {
         TextField("What should Dippy help you with?", text: $model.otherGoal, axis: .vertical)
           .lineLimit(1...3)
+          .keyboardDoneButton()
           .padding(16)
           .background(.white.opacity(0.1), in: .rect(cornerRadius: 16))
           .transition(.move(edge: .top).combined(with: .opacity))

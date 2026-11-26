@@ -22,7 +22,7 @@ NIGHT = [(0, (10, 26, 44)), (0.45, (20, 58, 82)), (0.72, (30, 80, 104)), (1, (10
 
 GLOW_CORE = np.array((255, 150, 72), dtype=np.float32)    # the amber of Dippy's eyes, at the sun
 GLOW_EDGE = np.array((238, 118, 112), dtype=np.float32)   # coral further out
-FULL_DAY, FULL_NIGHT = 0.45, -0.45
+FULL_DAY, FULL_NIGHT = 0.6, -0.5
 
 
 def _smooth(x):
@@ -39,8 +39,9 @@ def darkness(altitude):
 
 
 def glow(altitude):
-    """How strong the sun's orange is: full as it touches the trees, gone at full day and full night."""
-    return math.exp(-((altitude + 0.03) / 0.2) ** 2)
+    """How strong the sun's orange is: full as it touches the trees, easing in through golden hour and out through
+    dusk, gone at full day and full night. Wide on purpose, so the color never snaps in."""
+    return math.exp(-((altitude + 0.04) / 0.28) ** 2)
 
 
 def warmth(altitude):

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What a locked feature does. Each has a small demo that really responds to touch, on example numbers.
 enum LockedFeature: String, Identifiable, CaseIterable {
-  case signals, profile, income, compare, dividends, risk, crowd, investors, odds, exposure
+  case signals, profile, income, compare, dividends, risk, crowd, investors, odds, backtest, exposure
 
   var id: Self { self }
 
@@ -18,6 +18,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "See where the crowd is buying"
     case .investors: "See what top investors hold"
     case .odds: "See your odds before you wait"
+    case .backtest: "See what buying every dip earned"
     case .exposure: "See what you really own"
     }
   }
@@ -33,6 +34,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "Crowd report"
     case .investors: "Top investors"
     case .odds: "Your odds"
+    case .backtest: "Every dip, replayed"
     case .exposure: "What you really own"
     }
   }
@@ -48,6 +50,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "person.3.fill"
     case .investors: "trophy.fill"
     case .odds: "dice.fill"
+    case .backtest: "arrow.down.to.line"
     case .exposure: "square.stack.3d.down.right.fill"
     }
   }
@@ -85,6 +88,9 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .odds: [("dice.fill", "30 and 90 days", "The chance each buy and sell zone is reached."),
                  ("hourglass", "Typical wait", "How long reaching it usually takes."),
                  ("chart.line.uptrend.xyaxis", "Likely range", "Where the price could be in a month.")]
+    case .backtest: [("arrow.down.to.line", "Your dip size", "5, 10, 15% or any size you choose."),
+                     ("clock.arrow.circlepath", "The past year, replayed", "Every time the stock fell that far, the same amount is bought."),
+                     ("scalemass.fill", "The verdict", "What every dip buy is worth today, against buying monthly or all at once.")]
     case .exposure: [("square.stack.3d.down.right.fill", "Inside your ETFs", "The companies your ETFs really hold, added to the stocks you own."),
                      ("globe.europe.africa.fill", "Countries", "Where your money is invested, country by country."),
                      ("exclamationmark.triangle.fill", "Hidden overlap", "When one company is a big part of your money through several funds.")]
@@ -102,6 +108,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .crowd: "Tap a stock."
     case .investors: "Tap an investor."
     case .odds: "Drag to move your buy price."
+    case .backtest: "Drag to change how big a dip has to be."
     case .exposure: "Tap a company to see where it comes from."
     }
   }
@@ -125,26 +132,37 @@ struct ProFeatureTour: View {
       Group {
       ScrollView {
         VStack(spacing: 20) {
-          // Dippy and the title start right under the close button: the Pro badge sits in the bar beside it, so the
-          // sheet opens on the feature, not on empty space.
+          // The feature's own scene opens the sheet, right under the close button: what it does, shown working,
+          // with Dippy in it, then the title and one sentence that says it plainly.
+          ProFeatureHero(feature: feature)
+            .id(feature)
+            .transition(.opacity.combined(with: .scale(scale: 0.97)))
           VStack(spacing: 8) {
-            LivelyOwl(mood: .calm)
-              .frame(width: 52, height: 60)
-              .accessibilityHidden(true)
             Text(feature.title)
               .font(.title.bold())
               .multilineTextAlignment(.center)
+            Text(feature.sceneDescription)
+              .font(.body)
+              .foregroundStyle(.white.opacity(0.8))
+              .multilineTextAlignment(.center)
+              .fixedSize(horizontal: false, vertical: true)
           }
-          Text(feature.hint)
+          VStack(alignment: .leading, spacing: 12) {
+            Label {
+              Text(feature.hint)
+            } icon: {
+              Image(systemName: "hand.tap.fill")
+                .foregroundStyle(feature.accent)
+            }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.85))
-            .multilineTextAlignment(.center)
-            .padding(.top, 6)
-          demo
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white.opacity(0.08), in: .rect(cornerRadius: 24, style: .continuous))
-          .id(feature)
+            .foregroundStyle(.white.opacity(0.9))
+            demo
+              .tint(feature.accent)
+          }
+          .padding(18)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .background(.white.opacity(0.08), in: .rect(cornerRadius: 24, style: .continuous))
+          .id("demo-\(feature.rawValue)")
           Label("Example numbers. Pro uses yours.", systemImage: "info.circle")
             .font(.footnote)
             .foregroundStyle(.white.opacity(0.8))
@@ -217,7 +235,7 @@ struct ProFeatureTour: View {
             HStack(spacing: 10) {
               Image(systemName: other.symbol)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Palette.buy)
+                .foregroundStyle(other.accent)
                 .frame(width: 22)
               Text(other.shortTitle)
                 .font(.subheadline.weight(.semibold))
@@ -249,6 +267,7 @@ struct ProFeatureTour: View {
     case .crowd: CrowdDemo()
     case .investors: InvestorsDemo()
     case .odds: OddsDemo()
+    case .backtest: BacktestDemo()
     case .exposure: ExposureDemo()
     }
   }
@@ -298,6 +317,62 @@ private struct RiskDemo: View {
       Slider(value: $drop, in: 5...50) { Text("Market fall") }
         .tint(Palette.buy)
       Text("This $50,000 example moves about 1.3× as much as the S&P 500.")
+        .font(.footnote)
+        .foregroundStyle(.white.opacity(0.8))
+    }
+  }
+}
+
+private struct BacktestDemo: View {
+  @State private var dip = 0.10
+  /// A year of example closes: a climb with a few real pullbacks along the way.
+  private static let closes: [Double] = (0..<252).map { day in
+    let d = Double(day)
+    return 100 + d * 0.12 + 7 * sin(d / 13) + 4 * sin(d / 4.3) - 9 * exp(-pow((d - 150) / 14, 2))
+  }
+
+  private var buys: [Int] {
+    var high = Self.closes[0], result: [Int] = []
+    for (index, close) in Self.closes.enumerated().dropLast() {
+      high = max(high, close)
+      if close <= high * (1 - dip) { result.append(index); high = close }
+    }
+    return result
+  }
+
+  private var dipReturn: Double? {
+    guard !buys.isEmpty, let today = Self.closes.last else { return nil }
+    let shares = buys.map { 1 / Self.closes[$0] }.reduce(0, +)
+    return shares * today / Double(buys.count) - 1
+  }
+
+  var body: some View {
+    let signed = FloatingPointFormatStyle<Double>.Percent.percent.precision(.fractionLength(1)).sign(strategy: .always())
+    VStack(alignment: .leading, spacing: 12) {
+      Text(buys.isEmpty ? "No \(dip.formatted(.percent.precision(.fractionLength(0)))) dip this year: nothing to buy."
+                        : "Buying every \(dip.formatted(.percent.precision(.fractionLength(0)))) dip: \(buys.count) buys")
+        .font(.headline)
+        .contentTransition(.numericText())
+      Chart {
+        ForEach(Array(Self.closes.enumerated()), id: \.offset) { index, close in
+          LineMark(x: .value("Day", index), y: .value("Price", close))
+            .foregroundStyle(.white.opacity(0.75))
+        }
+        ForEach(buys, id: \.self) { index in
+          PointMark(x: .value("Day", index), y: .value("Price", Self.closes[index]))
+            .foregroundStyle(Palette.buy)
+            .symbolSize(60)
+        }
+      }
+      .chartXAxis(.hidden)
+      .chartYAxis(.hidden)
+      .frame(height: 120)
+      .accessibilityLabel("A year of example prices with a dot at every dip bought")
+      bigNumber(dipReturn.map { $0.formatted(signed) } ?? "–")
+        .animation(.snappy, value: buys)
+      Slider(value: $dip, in: 0.03...0.25, step: 0.01) { Text("Dip size") }
+        .tint(Palette.buy)
+      Text("Against +14.0% buying the same amount every month.")
         .font(.footnote)
         .foregroundStyle(.white.opacity(0.8))
     }

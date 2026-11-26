@@ -2,11 +2,11 @@
 
 Everything here needs your accounts, your money or your decision. In this order.
 
-## 1. Decide the App Store record (start here)
+## 1. App Store record (done)
 
-App Store Connect already has a record named Dipwise with the bundle ID `app.dipwise`, connected to a different Bitrig project. This project builds as `app.bitrig.lukaskaniansky.dipwise`, and its `appStoreConnect/app.json` still names an old placeholder.
+This project is connected to the App Store Connect record "Owlfolio: Portfolio Tracker" (`app.kaniansky.owlfolio`, Apple ID 6835488664). The app, its extensions, the App Group (`group.app.kaniansky.owlfolio`) and the iCloud container (`iCloud.app.kaniansky.owlfolio`) all use that bundle ID. The older `app.dipwise` record belongs to another Bitrig project and isn't used here.
 
-Pick one record, then tell Claude which so it can connect this project and line up the bundle IDs, iCloud container and App Group. Changing the bundle ID later means a new app with no reviews, so settle this first.
+The new iCloud container still needs the Flock's schema: run a debug build on a device signed in to iCloud once (or import `CloudKitSchema.ckdb` in the CloudKit Console), then deploy it to Production.
 
 ## 2. Things that must exist before review
 

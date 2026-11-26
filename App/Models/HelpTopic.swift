@@ -17,6 +17,7 @@ enum HelpTopic: Identifiable, Hashable {
   case allocation
   case risk
   case radar
+  case dipBacktest
   case flock
   case category(AlertCategory)
   case alert(AlertKind)
@@ -46,6 +47,7 @@ enum HelpTopic: Identifiable, Hashable {
     case .allocation: String(localized: "Allocation")
     case .risk: String(localized: "Portfolio risk")
     case .radar: String(localized: "Dip Radar")
+    case .dipBacktest: String(localized: "If you'd bought every dip")
     case .flock: String(localized: "The flock")
     case .category(let category): category.title
     case .alert(let kind): kind.title
@@ -56,6 +58,7 @@ enum HelpTopic: Identifiable, Hashable {
     switch self {
     case .zones: "arrow.up.and.down"
     case .crowdZone, .conviction, .radar, .flock: "person.3.fill"
+    case .dipBacktest: "arrow.down.to.line"
     case .medianAverage: "equal.circle"
     case .odds: "dice.fill"
     case .planHealth: "heart.text.square.fill"
@@ -74,6 +77,8 @@ enum HelpTopic: Identifiable, Hashable {
 
   var body: String {
     switch self {
+    case .dipBacktest:
+      String(localized: "Dippy replays the past year with one habit: each time the stock closes your dip size below its high, buy the same amount. The dots are those buys, the dashed line their average price. Then the same money is compared with buying every month and with buying it all a year ago. It's the past, not a promise.")
     case .zones:
       String(localized: "A buy zone (green) is the price range where you'd happily buy more. A sell zone (red) is where you'd take profit. Zones work better than single prices because nobody catches the exact bottom or top. Each stock has one buy zone and one sell zone, and you can add smart alerts on top.")
     case .crowdZone:
@@ -130,6 +135,7 @@ enum HelpTopic: Identifiable, Hashable {
   var example: String? {
     switch self {
     case .zones: String(localized: "NVDA is $182. Buy zone $165–175, sell zone $210–225.")
+    case .dipBacktest: String(localized: "A 10% dip size, after a high of $100: buy at $90. If it slides to $81, buy again. If it first climbs to $110, the next buy waits for $99.")
     case .medianAverage: String(localized: "Targets $90, $95, $96, $98, $150: median $96, average $106.")
     case .risk: String(localized: "A beta of 1.4 means that on a day the S&P 500 falls 2%, your portfolio has tended to fall about 2.8%.")
     case .odds: String(localized: "A stock that often moves 3% a day is far more likely to drop 10% within a month than one that moves 1%.")

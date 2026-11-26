@@ -1147,18 +1147,30 @@ def story_sky(size, count, forest_height, moments, unit, top=0.25):
 
 def sun_disc(canvas, x, y, r, altitude):
     """The sun as sky.py colors it for its altitude: a white-gold disc high up, deep amber on the treeline, with a
-    bright tight corona and a wide soft bloom, so it never reads as the moon."""
+    bright corona and a wide soft bloom. The bloom is added as light (screen blending), the way real glare works, so it
+    only ever brightens the sky around the sun and can never leave a dark ring on it."""
+    import numpy as np
     import sky as S
     disc, halo = S.sun_colors(altitude)
-    pad = round(r * 8)
-    layer = Image.new("RGBA", (pad * 2, pad * 2), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    d.ellipse((pad - r * 5, pad - r * 5, pad + r * 5, pad + r * 5), fill=halo[:3] + (round(halo[3] * 0.35),))
-    bloom = layer.filter(ImageFilter.GaussianBlur(r * 2.2))
-    core = Image.new("RGBA", layer.size, (0, 0, 0, 0))
-    ImageDraw.Draw(core).ellipse((pad - r * 1.9, pad - r * 1.9, pad + r * 1.9, pad + r * 1.9), fill=halo)
-    bloom.alpha_composite(core.filter(ImageFilter.GaussianBlur(r * 0.75)))
-    canvas.alpha_composite(bloom, (round(x - pad), round(y - pad)))
+    pad = round(r * 11)
+    x0, y0 = round(x - pad), round(y - pad)
+    # The part of the canvas the light reaches.
+    box = (max(0, x0), max(0, y0), min(canvas.width, x0 + pad * 2), min(canvas.height, y0 + pad * 2))
+    if box[2] > box[0] and box[3] > box[1]:
+        light = Image.new("L", (pad * 2, pad * 2), 0)
+        ImageDraw.Draw(light).ellipse((pad - r * 5, pad - r * 5, pad + r * 5, pad + r * 5), fill=round(halo[3] * 0.3))
+        wide = np.asarray(light.filter(ImageFilter.GaussianBlur(r * 2.2)), np.float32) / 255
+        core = Image.new("L", (pad * 2, pad * 2), 0)
+        ImageDraw.Draw(core).ellipse((pad - r * 1.7, pad - r * 1.7, pad + r * 1.7, pad + r * 1.7), fill=round(halo[3] * 0.85))
+        near = np.asarray(core.filter(ImageFilter.GaussianBlur(r * 0.7)), np.float32) / 255
+        glow = np.clip(wide + near, 0, 1)[..., None] * np.array(halo[:3], np.float32) / 255
+        glow = glow[box[1] - y0:box[3] - y0, box[0] - x0:box[2] - x0]
+        region = canvas.crop(box)
+        rgb = np.asarray(region.convert("RGB"), np.float32) / 255
+        lit = 1 - (1 - rgb) * (1 - glow)
+        out = Image.fromarray((lit * 255).clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        out.putalpha(region.getchannel("A"))
+        canvas.paste(out, box[:2])
     aa_shapes(canvas, lambda dr, k: dr.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=255), disc)
 
 

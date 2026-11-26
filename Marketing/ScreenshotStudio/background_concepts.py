@@ -1,6 +1,7 @@
-"""Background concepts for the App Store set: the same images 1 to 6 (same headlines, phones, cards, Dippy and pills)
-drawn over eleven different worlds, each built from the icon (white feathers, amber eyes, navy ink, orange beak) and
-the header video (Dippy's forest, the sun-driven sky). Every sun in them obeys sky.py: orange only around a low sun.
+"""Background concepts for the App Store set, none of them the forest: twelve worlds built from the icon (Dippy's
+white feathers and their little chevrons, his amber eyes, navy ink, orange beak) and from the header video's
+sun-driven sky. The same images 1 to 6 (headlines, phones, cards, Dippy, pills) are drawn over each, so only the world
+changes. Every sun obeys sky.py: orange only around a low sun.
 
 Run:  python3 Marketing/ScreenshotStudio/background_concepts.py Marketing/ScreenshotStudio/Raw Marketing [names...]
 Writes Marketing/Concepts/Backgrounds/<name>/01-06.png, a strip per concept, and overview.png.
@@ -15,16 +16,16 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import compose as C
+
+Image.MAX_IMAGE_PIXELS = None
 import sky as S
 import store_final as F
 
 W, H, N = F.W, F.H, 9
 TW = W * N
 NAVY = (10, 27, 46)
-AMBER = (250, 178, 40)
-BEAK = (250, 150, 40)
-FEATHER = (228, 236, 244)
-FEATHER_SHADE = (190, 206, 222)
+AMBER = (255, 178, 36)
+AMBER_DEEP = (240, 130, 20)
 MINT = (47, 230, 160)
 GREEN = (6, 125, 85)
 
@@ -37,332 +38,390 @@ def gradient(stops, width=TW, height=H):
     return np.repeat(S.column(height, stops)[:, None, :], width, axis=1)
 
 
-def trees(height, dark, light, seed_shift=0):
-    """Dippy's forest along the whole set, recolored from `dark` (nearest firs) to `light` (furthest)."""
-    land = C.forest((TW + seed_shift, height), -10 ** 9, moon=False, drop=0.1, sky=False).crop((seed_shift, 0, TW + seed_shift, height))
-    rgb = np.asarray(land.convert("RGB"), dtype=np.float32)
-    lum = rgb.mean(axis=2)
-    alpha = np.asarray(land.getchannel("A"))
-    lo, hi = np.percentile(lum[alpha > 128], 2), np.percentile(lum[alpha > 128], 98)
-    t = np.clip((lum - lo) / max(1, hi - lo), 0, 1)[..., None]
-    out = np.array(dark, dtype=np.float32) * (1 - t) + np.array(light, dtype=np.float32) * t
-    image = to_image(out)
-    image.putalpha(land.getchannel("A"))
-    return image
+def grid(width=TW, height=H):
+    ys, xs = np.mgrid[0:height, 0:width].astype(np.float32)
+    return xs, ys
 
 
-def stars(canvas, count, top=0.0, bottom=0.55, seed=7, level=1.0):
+def stars(canvas, count, top=0.0, bottom=0.55, seed=7, level=1.0, width=None):
+    width = width or canvas.width
     rng = random.Random(seed)
     d = ImageDraw.Draw(canvas)
     for _ in range(count):
-        x, y = rng.uniform(0, TW), rng.uniform(H * top, H * bottom)
+        x, y = rng.uniform(0, width), rng.uniform(H * top, H * bottom)
         r = rng.choice([2.2, 3.0, 4.2])
         d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, round(rng.randint(70, 190) * level)))
 
 
-def disc(canvas, x, y, r, color, glow=None, glow_reach=3.0, glow_alpha=110):
-    if glow:
-        layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-        ImageDraw.Draw(layer).ellipse((x - r * glow_reach, y - r * glow_reach, x + r * glow_reach, y + r * glow_reach), fill=glow + (glow_alpha,))
-        canvas.alpha_composite(layer.filter(ImageFilter.GaussianBlur(r * 1.1)))
-    C.aa_shapes(canvas, lambda dr, k: dr.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=255), color)
+def blur_layer(canvas, draw, radius):
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    draw(ImageDraw.Draw(layer))
+    canvas.alpha_composite(layer.filter(ImageFilter.GaussianBlur(radius)))
 
 
-def settle(canvas, height, color, strength=235):
-    """The lowest forest fades into shadow so phones and pills stand out."""
-    ramp = np.linspace(0, 1, height) ** 1.6 * strength
-    shade = Image.new("RGBA", (TW, height), color + (0,))
-    shade.putalpha(Image.fromarray(np.repeat(ramp[:, None], TW, axis=1).astype(np.uint8), "L"))
-    canvas.alpha_composite(shade, (0, H - height))
+def eye(canvas, cx, cy, r, look=(0.0, 0.0), lid=0.0):
+    """One of Dippy's eyes as the icon draws it: a navy ring, the amber iris, the navy pupil, a white glint, with a
+    soft amber glow around it. `lid` closes it from the top (0 open, 1 shut)."""
+    size = round(r * 4)
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    m = size / 2
+    g = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    ImageDraw.Draw(g).ellipse((m - r * 1.5, m - r * 1.5, m + r * 1.5, m + r * 1.5), fill=AMBER + (80,))
+    layer.alpha_composite(g.filter(ImageFilter.GaussianBlur(r * 0.4)))
+    body = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(body)
+    d.ellipse((m - r, m - r, m + r, m + r), fill=(18, 30, 48, 255))
+    ir = r * 0.8
+    px, py = m + look[0] * r * 0.12, m + look[1] * r * 0.12
+    d.ellipse((px - ir, py - ir, px + ir, py + ir), fill=AMBER + (255,))
+    pr = ir * 0.52
+    d.ellipse((px - pr, py - pr, px + pr, py + pr), fill=(10, 20, 34, 255))
+    gr = pr * 0.38
+    d.ellipse((px - pr * 0.45 - gr, py - pr * 0.5 - gr, px - pr * 0.45 + gr, py - pr * 0.5 + gr), fill=(255, 255, 255, 255))
+    if lid > 0:
+        cut = Image.new("L", layer.size, 255)
+        ImageDraw.Draw(cut).rectangle((0, 0, size, m - r + lid * 2 * r), fill=0)
+        body.putalpha(Image.fromarray(np.minimum(np.asarray(body.getchannel("A")), np.asarray(cut))))
+    layer.alpha_composite(body)
+    canvas.alpha_composite(layer, (round(cx - m), round(cy - m)))
 
 
-# --- 1 · One Long Sunset --------------------------------------------------------------------------------------
+# --- 1 · Iris -------------------------------------------------------------------------------------------------
 
-def one_long_sunset():
-    """The whole set is a single panorama of one sunset: the sun sits on the treeline between images 3 and 4, its
-    amber glow (Dippy's eye color) spreading across every image and cooling to rose and navy at the ends."""
-    treeline = H - 820
-    rgb = S.paint(TW, H, 0.03, W * 3 - 33, treeline, reach=W * 6.5)
-    canvas = to_image(rgb)
-    stars(canvas, 120, 0, 0.3, level=0.35)
-    C.sun_disc(canvas, W * 3 - 33, treeline - 40, 120, 0.03)
-    canvas.alpha_composite(trees(1500, (22, 16, 34), (92, 56, 82)), (0, H - 1500))
-    settle(canvas, 900, (14, 10, 24))
+def iris():
+    """Dippy's eye, up close: each image sits on a huge amber iris rising from the bottom, with fine radial fibres and
+    a navy pupil that looks toward the next image, so swiping feels like his gaze moving with you. Navy ink above,
+    for the headlines."""
+    xs, ys = grid(W, H)
+    canvas = Image.new("RGBA", (TW, H))
+    for i in range(N):
+        rgb = gradient([(0, (8, 22, 40)), (1, (12, 30, 52))], width=W)
+        cx, cy, R = W / 2, H + 260, 1500
+        dx, dy = xs - cx, ys - cy
+        r = np.sqrt(dx ** 2 + dy ** 2) / R
+        a = np.arctan2(dy, dx)
+        fibres = 0.5 + 0.5 * np.sin(a * 90 + np.sin(a * 13) * 2)
+        k = np.clip(r, 0, 1)[..., None]
+        amber = (np.array(AMBER, np.float32) * (1 - 0.35 * k) + np.array(AMBER_DEEP, np.float32) * 0.35 * k) * (0.94 + 0.06 * fibres[..., None])
+        inside = np.clip((1 - r) * 40, 0, 1)[..., None]
+        rim = np.exp(-((r - 1) / 0.025) ** 2)[..., None]
+        look = (i - 4) / 4 * 0.22
+        pupil_c = (cx + look * R, cy - 0.05 * R)
+        pr = np.sqrt((xs - pupil_c[0]) ** 2 + (ys - pupil_c[1]) ** 2) / (R * 0.42)
+        pupil = np.clip((1 - pr) * 60, 0, 1)[..., None]
+        rgb = rgb * (1 - inside) + amber * inside
+        rgb = rgb * (1 - rim * 0.85) + np.array((6, 14, 26), np.float32) * rim * 0.85
+        rgb = rgb * (1 - pupil) + np.array((8, 16, 30), np.float32) * pupil
+        tile = to_image(rgb)
+        gx, gy = pupil_c[0] - R * 0.2, pupil_c[1] - R * 0.24
+        blur_layer(tile, lambda d: d.ellipse((gx - 110, gy - 110, gx + 110, gy + 110), fill=(255, 255, 255, 235)), 5)
+        stars(tile, 16, 0, 0.3, seed=4 + i, level=0.5)
+        canvas.paste(tile, (W * i, 0))
     return canvas
 
 
-# --- 2 · Aurora -----------------------------------------------------------------------------------------------
+# --- 2 · Feather Light (light) --------------------------------------------------------------------------------
 
-def aurora():
-    """A clear winter night over the forest, with northern lights in the app's mint rippling across the whole set."""
-    rgb = gradient([(0, (6, 16, 32)), (0.5, (12, 36, 60)), (0.75, (16, 52, 72)), (1, (8, 20, 34))])
+def feather_light():
+    """Light and quiet, like Apple's own pages: Dippy's white plumage as soft embossed chevrons (the little v's on his
+    chest in the icon), large and calm, fading up into a clean white top for navy headlines, with one warm amber
+    light, his eye color, glowing low behind the devices."""
+    rgb = gradient([(0, (252, 253, 254)), (0.5, (243, 247, 251)), (1, (226, 234, 243))])
+    xs, ys = grid()
+    warm = np.exp(-(((xs - W * 4.5) / (W * 3.2)) ** 2 + ((ys - H * 0.95) / (H * 0.45)) ** 2))[..., None]
+    rgb = rgb * (1 - warm * 0.18) + np.array((255, 214, 150), np.float32) * warm * 0.18
+    canvas = to_image(rgb)
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    shade = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    d, sd = ImageDraw.Draw(layer), ImageDraw.Draw(shade)
+    size, step = 150, 290
+    for row in range(8):
+        y = H - 1450 + row * 220
+        fade = min(1, (row + 1) / 3)
+        for x in range(-step, TW + step, step):
+            x += (row % 2) * step / 2
+            pts = [(x - size, y - size * 0.55), (x, y), (x + size, y - size * 0.55)]
+            sd.line([(p[0] + 6, p[1] + 16) for p in pts], fill=(120, 145, 175, round(150 * fade)), width=38, joint="curve")
+            d.line(pts, fill=(255, 255, 255, round(255 * fade)), width=38, joint="curve")
+            d.line([(p[0], p[1] - 6) for p in pts], fill=(228, 236, 245, round(255 * fade)), width=8, joint="curve")
+    canvas.alpha_composite(shade.filter(ImageFilter.GaussianBlur(10)))
+    canvas.alpha_composite(layer.filter(ImageFilter.GaussianBlur(1)))
+    return canvas
+
+
+# --- 3 · A Day in a Swipe -------------------------------------------------------------------------------------
+
+def day_in_a_swipe():
+    """No land at all, only sky, like Apple's Weather. The sky.py day runs image by image from sunrise to deep night,
+    each image's colors set by where its sun is: dawn's amber, a clear teal noon, golden hour, sunset's orange, rose
+    dusk with the full moon rising, then night and stars. A thin navy horizon grounds every image."""
+    horizon = H - 380
+    days = [(0.04, 0.12), (0.45, 0.25), (0.8, 0.5), (0.5, 0.8), (0.2, 0.9), (0.02, 0.92), (-0.25, None), (-0.55, None), (-0.7, None)]
+    canvas = Image.new("RGBA", (TW, H))
+    for i, (alt, sx) in enumerate(days):
+        sun_x = W * (sx if sx is not None else 1.4)
+        tile = to_image(S.paint(W, H, alt, sun_x, horizon, reach=max(W, H * 0.6)))
+        dark = S.darkness(alt)
+        if dark > 0.55:
+            stars(tile, 90, 0, 0.8, seed=30 + i, level=min(1, (dark - 0.55) / 0.35))
+        if sx is not None:
+            y = horizon - alt * (horizon - H * 0.25) / 0.8
+            C.sun_disc(tile, sun_x, y, 85, alt)
+        if i >= 5:
+            mx = W * (0.12 if i == 5 else 0.3 + 0.2 * (i - 6))
+            my = horizon - (0.08 + 0.3 * (i - 5)) * (horizon - H * 0.25)
+            C._light(tile, mx, my, 68, "moon")
+        ground = to_image(gradient([(0, (14, 26, 44)), (1, (6, 14, 26))], width=W, height=H - horizon))
+        mask = Image.new("L", (W, H - horizon), 0)
+        ImageDraw.Draw(mask).polygon([(0, 30)] + [(x, 20 + 14 * math.sin((x + W * i) / 420)) for x in range(0, W + 40, 40)] + [(W, H), (0, H)], fill=255)
+        ground.putalpha(mask)
+        tile.alpha_composite(ground, (0, horizon))
+        canvas.paste(tile, (W * i, 0))
+    return canvas
+
+
+# --- 4 · Night Watch ------------------------------------------------------------------------------------------
+
+def night_watch():
+    """Deep navy night and, low in every image, Dippy's two big amber eyes glowing out of the dark, the way an owl
+    watches at night. They look around from image to image and blink once: the app's promise as a picture, someone
+    watching your stocks while you sleep."""
+    canvas = to_image(gradient([(0, (6, 14, 28)), (0.6, (12, 28, 50)), (1, (4, 10, 20))]))
+    stars(canvas, 500, 0, 0.7, seed=12)
+    looks = [(-1, -0.6), (0, -1), (1, -0.4), (0.6, -1), (-0.8, -1), (0, -0.2), (1, -1), (-1, -0.8), (0, -1)]
+    for i, look in enumerate(looks):
+        cx, cy, r = W * i + W / 2, H - 170, 250
+        lid = 0.55 if i == 4 else 0.0
+        eye(canvas, cx - 300, cy, r, look=look, lid=lid)
+        eye(canvas, cx + 300, cy, r, look=look, lid=lid)
+        C.aa_shapes(canvas, lambda d, k, cx=cx, cy=cy: d.polygon([((cx - 46) * k, (cy + 70) * k), ((cx + 46) * k, (cy + 70) * k), (cx * k, (cy + 150) * k)], fill=255), (250, 150, 40))
+    return canvas
+
+
+# --- 5 · Orbit ------------------------------------------------------------------------------------------------
+
+def orbit():
+    """A calm navy sky drawn like a watch face: fine concentric arcs sweep across the whole set, and the sun and the
+    full moon travel along them, the sun warm and low in the first images, the moon high in the last, with a few mint
+    points (your alerts) waiting on the rings."""
+    rgb = gradient([(0, (8, 20, 38)), (1, (14, 34, 58))])
+    xs, ys = grid()
+    R0, gap = 6500, 140
+    cx, cy = TW / 2, H * 0.55 + R0
+    dist = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2)
+    rings = np.zeros_like(dist)
+    for k in range(16):
+        rad = R0 + k * gap
+        rings = np.maximum(rings, np.exp(-((dist - rad) / 2.6) ** 2) * (0.38 if k % 4 == 0 else 0.16))
+    canvas = to_image(rgb + rings[..., None] * 255)
+    stars(canvas, 260, 0, 0.5, seed=5, level=0.7)
+
+    def on_ring(k, x):
+        rad = R0 + k * gap
+        return x, cy - math.sqrt(max(0, rad ** 2 - (x - cx) ** 2))
+
+    C.sun_disc(canvas, *on_ring(12, W * 1.2), 120, 0.08)
+    C._light(canvas, *on_ring(10, W * 7.8), 90, "moon")
+    rng = random.Random(3)
+    d = ImageDraw.Draw(canvas)
+    for _ in range(16):
+        k = rng.choice([0, 2, 4, 6, 8, 12, 14])
+        x, y = on_ring(k, rng.uniform(0, TW))
+        if not 0 < y < H:
+            continue
+        d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=MINT + (255,))
+        d.ellipse((x - 34, y - 34, x + 34, y + 34), outline=MINT + (90,), width=4)
+    return canvas
+
+
+# --- 6 · The Dip ----------------------------------------------------------------------------------------------
+
+def the_dip():
+    """The app's whole idea as one landscape across the set: the horizon is a price line, high on the first images,
+    falling into one deep dip in the middle where a mint buy zone glows, and climbing out again. The sun sets right
+    into the dip (sky.py's sunset), and the ground below is the chart's own filled area, fading to navy."""
+    base = H - 900
+    dip_x = W * 4.5
+    xs = np.arange(TW, dtype=np.float32)
+    line = base - 520 + 600 * np.exp(-((xs - dip_x) / (W * 1.35)) ** 2) - 36 * np.sin(xs / 230) * np.cos(xs / 870)
+    rgb = S.paint(TW, H, 0.02, dip_x, float(line.max()), reach=W * 5)
+    ys = np.arange(H, dtype=np.float32)[:, None]
+    below = (ys > line[None, :])[..., None]
+    depth = np.clip((ys - line[None, :]) / 900, 0, 1)[..., None]
+    fill = np.array((16, 60, 64), np.float32) * (1 - depth) + np.array((6, 14, 26), np.float32) * depth
+    canvas = to_image(np.where(below, fill, rgb))
+    zone_top, zone_bottom = float(line.max()) - 230, float(line.max()) + 20
+    blur_layer(canvas, lambda d: d.rectangle((0, zone_top, TW, zone_bottom), fill=MINT + (40,)), 2)
+    d = ImageDraw.Draw(canvas)
+    for y in (zone_top, zone_bottom):
+        for x in range(0, TW, 60):
+            d.line([(x, y), (x + 34, y)], fill=MINT + (150,), width=5)
+    pts = [(float(x), float(line[x])) for x in range(0, TW, 12)]
+    blur_layer(canvas, lambda d: d.line(pts, fill=MINT + (160,), width=40, joint="curve"), 18)
+    ImageDraw.Draw(canvas).line(pts, fill=MINT + (255,), width=9, joint="curve")
+    return canvas
+
+
+# --- 7 · Liquid Light -----------------------------------------------------------------------------------------
+
+def liquid_light():
+    """The icon's colors melted into light, in the spirit of iOS's Liquid Glass: deep navy with slow, blurred pools of
+    amber (his eyes), orange (his beak), mint (the app's green) and feather blue drifting across the set, a fine grain
+    on top so it reads as a material, not a gradient."""
+    canvas = to_image(gradient([(0, (8, 18, 34)), (1, (12, 26, 46))]))
+    rng = random.Random(9)
+    small = Image.new("RGBA", (TW // 8, H // 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(small)
+    palette = [AMBER, (250, 130, 50), MINT, (120, 170, 230), (255, 200, 120)]
+    for k in range(40):
+        x, y = rng.uniform(0, TW) / 8, rng.uniform(H * 0.42, H * 1.1) / 8
+        r = rng.uniform(380, 820) / 8
+        d.ellipse((x - r, y - r * 0.8, x + r, y + r * 0.8), fill=palette[k % len(palette)] + (rng.randint(95, 150),))
+    canvas.alpha_composite(small.filter(ImageFilter.GaussianBlur(30)).resize((TW, H), Image.BICUBIC))
+    xs, ys = grid()
+    sheen = (0.06 * np.clip(1 - ys / H, 0, 1) ** 3)[..., None]
+    noise = np.random.default_rng(1).normal(0, 3.2, (H, TW, 1)).astype(np.float32)
+    rgb = np.asarray(canvas.convert("RGB"), np.float32) * (1 - sheen) + 255 * sheen + noise
+    return to_image(rgb)
+
+
+# --- 8 · The Flock --------------------------------------------------------------------------------------------
+
+def the_flock():
+    """Tone on tone, like an Apple wallpaper: the whole set is a calm pattern of tiny owl faces, the icon reduced to two
+    rings and a beak, drawn in a navy only a little lighter than the ground. Here and there one has its amber eyes
+    open: the anonymous flock, watching with you."""
+    canvas = to_image(gradient([(0, (8, 20, 38)), (1, (12, 28, 50))]))
+    d = ImageDraw.Draw(canvas)
+    rng = random.Random(14)
+    step = 150
+    for row, y in enumerate(range(80, H + step, step)):
+        for x in range(60 + (row % 2) * step // 2, TW + step, step):
+            lit = rng.random() < 0.045 and y > H * 0.3
+            r = 22
+            for ex in (x - 26, x + 26):
+                if lit:
+                    d.ellipse((ex - r - 6, y - r - 6, ex + r + 6, y + r + 6), fill=(255, 190, 60, 40))
+                    d.ellipse((ex - r, y - r, ex + r, y + r), fill=AMBER + (255,))
+                    d.ellipse((ex - 9, y - 9, ex + 9, y + 9), fill=(8, 16, 30, 255))
+                else:
+                    d.ellipse((ex - r, y - r, ex + r, y + r), outline=(44, 76, 112, 255), width=5)
+            d.polygon([(x - 9, y + 20), (x + 9, y + 20), (x, y + 36)], fill=((250, 150, 40, 255) if lit else (44, 76, 112, 255)))
+    fade = Image.new("RGBA", (TW, 900), (8, 20, 38, 0))
+    fade.putalpha(Image.fromarray(np.repeat(np.linspace(235, 0, 900)[:, None], TW, axis=1).astype(np.uint8), "L"))
+    canvas.alpha_composite(fade)
+    return canvas
+
+
+# --- 9 · Ribbons ----------------------------------------------------------------------------------------------
+
+def ribbons():
+    """Silky bands of the app's mint and the icon's feather blue and amber, flowing across all nine images like a
+    macOS wallpaper, one continuous movement from the first swipe to the last, with a price line's rhythm in their
+    curves."""
+    rgb = gradient([(0, (6, 16, 32)), (1, (10, 24, 44))])
     xs = np.arange(TW, dtype=np.float32)
     ys = np.arange(H, dtype=np.float32)[:, None]
-    for k, (amp, base, phase, color, alpha) in enumerate([
-            (220, 0.40, 0.0, (47, 230, 160), 0.6), (180, 0.33, 1.7, (80, 210, 220), 0.35), (160, 0.47, 3.1, (150, 120, 230), 0.2)]):
-        center = H * base + amp * np.sin(xs / 900 + phase) + 120 * np.sin(xs / 310 + phase * 2)
-        # A curtain: bright at its lower edge, fading upward, with fine vertical rays.
-        below = (ys - center[None, :]) / 60
-        above = (center[None, :] - ys) / 700
-        band = np.where(ys > center[None, :], np.exp(-below ** 2), np.exp(-above ** 2 * 2.2))
-        rays = 0.8 + 0.2 * np.sin(xs / 23 + np.sin(xs / 140) * 3)[None, :]
-        a = np.clip(band * rays * alpha, 0, 1)[..., None]
-        rgb = rgb * (1 - a) + np.array(color, dtype=np.float32) * a
+    for base, amp, phase, color, alpha, thick in [(0.58, 230, 0.0, MINT, 0.85, 170), (0.66, 260, 1.4, (90, 160, 220), 0.6, 210),
+                                                   (0.74, 200, 2.6, AMBER, 0.55, 150), (0.84, 240, 3.7, (40, 120, 140), 0.7, 260)]:
+        center = H * base + amp * np.sin(xs / 1400 + phase) + 0.3 * amp * np.sin(xs / 380 + phase * 2)
+        dist = (ys - center[None, :]) / thick
+        body = np.exp(-dist ** 2 * 1.6)
+        edge = np.exp(-((ys - (center[None, :] - thick * 0.75)) / 10) ** 2) * 0.6
+        a = np.clip(body * alpha + edge * alpha * 0.5, 0, 1)[..., None]
+        shade = 0.75 + 0.25 * np.clip(-dist, -1, 1)[..., None]
+        rgb = rgb * (1 - a) + np.array(color, np.float32) * shade * a
     canvas = to_image(rgb)
-    stars(canvas, 420, 0, 0.6, seed=3)
-    canvas.alpha_composite(trees(1500, (4, 12, 22), (22, 52, 62)), (0, H - 1500))
-    settle(canvas, 900, (4, 10, 20))
+    stars(canvas, 120, 0, 0.4, seed=2, level=0.5)
     return canvas
 
 
-# --- 3 · First Snow (light) -----------------------------------------------------------------------------------
+# --- 10 · Golden Hour -----------------------------------------------------------------------------------------
 
-def first_snow():
-    """A bright winter morning in the icon's own feather colors: pale blue-white sky, snowy firs in its grey-blues,
-    a low white-gold sun with only a faint warmth (it's well up), navy headlines. The only light set in a dark store."""
-    rgb = gradient([(0, (214, 228, 242)), (0.5, (232, 240, 248)), (0.8, (244, 247, 251)), (1, (236, 242, 248))])
-    canvas = to_image(rgb)
-    disc(canvas, W * 0.18, 1180, 90, (255, 252, 240), glow=(255, 226, 170), glow_reach=4, glow_alpha=120)
-    back = trees(1500, (150, 172, 198), (214, 226, 238), seed_shift=400)
-    canvas.alpha_composite(back, (0, H - 1600))
-    front = trees(1500, (120, 144, 172), (196, 212, 230))
-    canvas.alpha_composite(front, (0, H - 1400))
-    # Snow on the ground.
-    snow = gradient([(0, (236, 242, 248)), (1, (250, 252, 254))], height=420)
-    snow_layer = to_image(snow)
-    mask = Image.new("L", (TW, 420), 0)
-    md = ImageDraw.Draw(mask)
-    md.polygon([(0, 140)] + [(x, 120 + 40 * math.sin(x / 700)) for x in range(0, TW + 200, 200)] + [(TW, 420), (0, 420)], fill=255)
-    snow_layer.putalpha(mask.filter(ImageFilter.GaussianBlur(6)))
-    canvas.alpha_composite(snow_layer, (0, H - 420))
-    rng = random.Random(4)
+def golden_hour():
+    """The header video's most beautiful moment, held: one enormous low sun spanning images 4 to 6, its amber the
+    color of Dippy's eyes, the sky fading from navy at the top (for the headlines) through rose to gold, with long
+    soft light streaks. Warm and optimistic; nothing else in the store looks like it."""
+    sun_x, horizon = W * 5, H - 300
+    rgb = S.paint(TW, H, 0.03, sun_x, horizon, reach=W * 7)
+    xs, ys = grid()
+    streak = (0.07 * (0.5 + 0.5 * np.sin(ys / 38 + np.sin(xs / 900))) * np.clip((ys - H * 0.45) / (H * 0.5), 0, 1))[..., None]
+    canvas = to_image(rgb * (1 - streak) + np.array((255, 200, 140), np.float32) * streak)
+    # The huge sun, drawn small and scaled up so its bloom stays soft and cheap.
+    disc, halo = S.sun_colors(0.0)
+    k = 8
+    small = Image.new("RGBA", (TW // k, H // k), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(small)
+    sx, sy, r = sun_x / k, (horizon + 260) / k, 900 / k
+    sd.ellipse((sx - r * 1.8, sy - r * 1.8, sx + r * 1.8, sy + r * 1.8), fill=halo[:3] + (90,))
+    small = small.filter(ImageFilter.GaussianBlur(r * 0.5))
+    canvas.alpha_composite(small.resize((TW, H), Image.BICUBIC))
+    C.aa_shapes(canvas, lambda d, kk: d.ellipse(((sun_x - 900) * kk, (horizon + 260 - 900) * kk, (sun_x + 900) * kk, (horizon + 260 + 900) * kk), fill=255), disc)
+    canvas.alpha_composite(to_image(gradient([(0, (40, 22, 40)), (1, (14, 10, 22))], height=300)), (0, horizon))
+    return canvas
+
+
+# --- 11 · Blueprint -------------------------------------------------------------------------------------------
+
+def blueprint():
+    """Precise and trustworthy: the icon's navy as drafting paper, a fine grid, a hand-drafted price line across the
+    set with its dips circled in amber like an analyst's notes. Says 'serious tool' while Dippy keeps it friendly."""
+    rgb = gradient([(0, (12, 32, 58)), (1, (8, 24, 44))])
+    xs, ys = grid()
+    minor = ((xs % 60 < 2) | (ys % 60 < 2)).astype(np.float32) * 0.07
+    major = ((xs % 300 < 3) | (ys % 300 < 3)).astype(np.float32) * 0.14
+    canvas = to_image(rgb + (minor + major)[..., None] * np.array((140, 200, 255), np.float32))
     d = ImageDraw.Draw(canvas)
-    for _ in range(700):
-        x, y, r = rng.uniform(0, TW), rng.uniform(0, H), rng.choice([3, 4, 5, 7])
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, rng.randint(140, 230)))
+    pts = [(x, H * 0.66 - 320 * math.sin(x / 1300) - 120 * math.sin(x / 330) - 50 * math.sin(x / 97)) for x in range(0, TW, 30)]
+    d.line(pts, fill=(200, 230, 255, 230), width=11, joint="curve")
+    font = C.font(C.ROUNDED, 34, "Semibold")
+    for k in range(1, len(pts) - 1):
+        (_, y0), (x1, y1), (_, y2) = pts[k - 1], pts[k], pts[k + 1]
+        if y1 > y0 and y1 > y2 and y1 > H * 0.7:
+            d.ellipse((x1 - 70, y1 - 70, x1 + 70, y1 + 70), outline=AMBER + (240,), width=8)
+            d.line([(x1 + 50, y1 + 50), (x1 + 120, y1 + 140)], fill=AMBER + (200,), width=4)
+            d.text((x1 + 126, y1 + 130), "dip", font=font, fill=AMBER + (230,))
     return canvas
 
 
-# --- 4 · Owl's Eyes -------------------------------------------------------------------------------------------
+# --- 12 · First Light (light) ---------------------------------------------------------------------------------
 
-def owls_eyes():
-    """Bold and graphic: the icon's navy ink, and Dippy's amber eyes as huge rings that span the store's gaps two
-    images at a time, so a swipe reveals a pair of eyes watching. The sun of this world is his eye."""
-    rgb = gradient([(0, (12, 30, 52)), (1, (8, 20, 36))])
-    canvas = to_image(rgb)
-    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    # A pair of eyes across each store gap: one at the right edge of an image, its twin at the left of the next.
-    for pair, cy in ((0, 2150), (2, 2050), (4, 2200), (6, 2100), (8, 2150)):
-        for cx in (W * pair + W - 150, W * pair + W + 216):
-            if cx > TW + 1200:
-                continue
-            for r, color in ((640, (255, 255, 255, 40)), (590, AMBER + (210,)), (470, (238, 150, 30, 230)), (330, NAVY + (255,)),
-                             (110, (255, 255, 255, 230))):
-                d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=color)
-    canvas.alpha_composite(layer)
-    stars(canvas, 160, 0, 0.45, seed=9, level=0.6)
-    return canvas
-
-
-# --- 5 · Buy-the-Dip Horizon ----------------------------------------------------------------------------------
-
-def dip_horizon():
-    """The hills behind the forest are a price line running through the whole set: it falls into a valley, a mint
-    buy zone glows there, and the sun rises right out of the dip. The app's whole idea, as a landscape."""
-    treeline = H - 900
-    rgb = S.paint(TW, H, 0.06, W * 4.5, treeline, reach=W * 5)
-    canvas = to_image(rgb)
-    xs = np.arange(0, TW + 40, 40)
-    # Highest at both ends of the set, falling into one deep dip in the middle, with small daily wiggles.
-    line = [(x, treeline - 560 + 480 * math.exp(-((x - W * 4.5) / (W * 1.4)) ** 2) - 50 * math.sin(x / 260) * math.cos(x / 910)) for x in xs]
-    zone = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    zd = ImageDraw.Draw(zone)
-    zone_top = max(y for _, y in line) - 170
-    zd.rectangle((0, zone_top - 40, TW, zone_top + 220), fill=MINT + (34,))
-    zd.line([(0, zone_top - 40), (TW, zone_top - 40)], fill=MINT + (120,), width=4)
-    zd.line([(0, zone_top + 220), (TW, zone_top + 220)], fill=MINT + (120,), width=4)
-    canvas.alpha_composite(zone)
-    C.sun_disc(canvas, W * 4.5, zone_top + 60, 110, 0.06)
-    hills = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    hd = ImageDraw.Draw(hills)
-    hd.polygon(line + [(TW, H), (0, H)], fill=(40, 34, 70, 255))
-    hd.line(line, fill=(255, 210, 160, 200), width=8)
-    canvas.alpha_composite(hills)
-    canvas.alpha_composite(trees(1300, (14, 14, 30), (60, 46, 84)), (0, H - 1300))
-    settle(canvas, 900, (10, 10, 22))
-    return canvas
-
-
-# --- 6 · Feathers (light) -------------------------------------------------------------------------------------
-
-def feathers():
-    """Minimal and soft, from the icon itself: white at the top, rows of Dippy's breast feathers (the icon's little
-    chevrons) and his scalloped plumage in its pale grey-blues along the bottom, amber only in the headlines' pills."""
-    rgb = gradient([(0, (248, 250, 252)), (0.6, (238, 243, 248)), (1, (222, 231, 240))])
-    canvas = to_image(rgb)
-    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    for row in range(7):
-        y = H - 1250 + row * 190
-        r = 150
-        shade = tuple(round(a + (b - a) * row / 6) for a, b in zip(FEATHER, FEATHER_SHADE))
-        off = (row % 2) * r
-        for x in range(-r, TW + r, r * 2):
-            d.ellipse((x + off - r, y - r, x + off + r, y + r), fill=shade + (255,))
-            d.arc((x + off - r, y - r, x + off + r, y + r), 20, 160, fill=(255, 255, 255, 160), width=6)
-    canvas.alpha_composite(layer)
-    d = ImageDraw.Draw(canvas)
-    rng = random.Random(2)
-    for _ in range(80):
-        x, y = rng.uniform(0, TW), rng.uniform(H - 1150, H - 100)
-        s = 26
-        d.line([(x - s, y - s * 0.6), (x, y), (x + s, y - s * 0.6)], fill=(150, 172, 198, 200), width=9, joint="curve")
-    return canvas
-
-
-# --- 7 · Moon Phases ------------------------------------------------------------------------------------------
-
-def moon_phases():
-    """Night all the way, deep navy over a low forest; the moon waxes image by image, from a thin crescent to full on
-    the last, so swiping through the set feels like time passing while Dippy keeps watch."""
-    rgb = gradient([(0, (8, 18, 36)), (0.55, (16, 40, 66)), (0.8, (22, 56, 82)), (1, (8, 20, 34))])
-    canvas = to_image(rgb)
-    stars(canvas, 500, 0, 0.62, seed=12)
-    spots = [(250, 1260), (1080, 1200), (230, 1240), (1100, 1180), (230, 1240), (1100, 1300), (230, 1180), (1100, 1180), (660, 1180)]
-    for i, (x, y) in enumerate(spots):
-        cx, r = W * i + x, 84
-        phase = (i + 1) / N
-        disc(canvas, cx, y, r, (255, 244, 214), glow=(255, 236, 190), glow_reach=2.6, glow_alpha=round(40 + 90 * phase))
-        if phase < 1:
-            # The shadowed part, the sky's color, sliding off as the moon waxes.
-            shift = r * 2 * phase
-            sky_px = tuple(int(v) for v in rgb[y, cx])
-            C.aa_shapes(canvas, lambda dr, k, cx=cx, y=y, shift=shift: dr.ellipse(((cx - r - shift) * k, (y - r) * k, (cx + r - shift) * k, (y + r) * k), fill=255), sky_px)
-    canvas.alpha_composite(trees(1300, (4, 12, 22), (24, 48, 70)), (0, H - 1300))
-    settle(canvas, 800, (4, 10, 20))
-    return canvas
-
-
-# --- 8 · Paper Forest -----------------------------------------------------------------------------------------
-
-def paper_forest():
-    """Dawn as a paper-cut diorama: five layers of hills and firs with soft shadows between them, from peach near the
-    rising sun to deep teal in front, so the phones seem to stand inside a little handmade world."""
-    treeline = H - 1150
-    rgb = S.paint(TW, H, 0.12, W * 0.4, treeline, reach=W * 4)
-    canvas = to_image(rgb)
-    C.sun_disc(canvas, W * 0.4, treeline - 150, 120, 0.12)
-    colors = [(238, 168, 150), (186, 132, 150), (110, 104, 140), (44, 78, 110), (14, 40, 60)]
-    for k, color in enumerate(colors):
-        base = H - 1300 + k * 210
-        rng = random.Random(k + 30)
-        layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(layer)
-        pts = [(x, base + 70 * math.sin(x / (600 + k * 90) + k) + 40 * math.sin(x / 230 + k * 2)) for x in range(0, TW + 60, 60)]
-        d.polygon(pts + [(TW, H), (0, H)], fill=color + (255,))
-        for _ in range(int(TW / 260) if k >= 2 else 0):
-            x = rng.uniform(0, TW)
-            h = rng.uniform(160, 340) * (0.7 + k * 0.12)
-            y0 = base + 70 * math.sin(x / (600 + k * 90) + k) + 20
-            w = h * 0.36
-            d.polygon([(x, y0 - h), (x - w, y0), (x + w, y0)], fill=color + (255,))
-        shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-        shadow.putalpha(layer.getchannel("A").point(lambda a: round(a * 0.35)))
-        canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(26)), (0, -14))
-        canvas.alpha_composite(layer)
-    return canvas
-
-
-# --- 9 · Amber & Ink ------------------------------------------------------------------------------------------
-
-def amber_ink():
-    """A poster set: flat navy ink, one huge amber sun half-set on a flat ink horizon in every image (alternating
-    sides, so each pair frames the store's gap), with fine rays. No forest, no gradients; just the icon's two colors."""
-    canvas = Image.new("RGBA", (TW, H), (14, 32, 56, 255))
-    horizon = H - 720
-    for i in range(N):
-        cx = W * i + (W * 0.15 if i % 2 == 0 else W * 0.85)
-        layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(layer)
-        for r, a in ((1050, 26), (880, 40), (700, 255)):
-            d.ellipse((cx - r, horizon - r, cx + r, horizon + r), fill=AMBER + (a,))
-        for k in range(18):
-            ang = math.pi + math.pi * k / 17
-            d.line([(cx + 760 * math.cos(ang), horizon + 760 * math.sin(ang)), (cx + 1300 * math.cos(ang), horizon + 1300 * math.sin(ang))],
-                   fill=AMBER + (60,), width=10)
-        canvas.alpha_composite(layer)
-    ImageDraw.Draw(canvas).rectangle((0, horizon, TW, H), fill=(8, 20, 36, 255))
-    return canvas
-
-
-# --- 10 · Constellations --------------------------------------------------------------------------------------
-
-def constellations():
-    """A deep, starry sky where the brightest stars are joined into a price line that crosses the whole set, dipping
-    into a buy zone of tiny mint stars, and Dippy's own face drawn as a constellation over image 9's place."""
-    rgb = gradient([(0, (6, 12, 28)), (0.6, (14, 30, 56)), (1, (10, 22, 40))])
-    canvas = to_image(rgb)
-    stars(canvas, 900, 0, 0.75, seed=21, level=0.8)
-    pts = []
-    rng = random.Random(8)
-    for k in range(0, 46):
-        x = k * TW / 45
-        y = 1250 + 260 * math.sin(x / 1900) + 200 * math.exp(-((x - W * 3.5) / 900) ** 2) + rng.uniform(-90, 90)
-        pts.append((x, y))
-    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    d.line(pts, fill=(200, 230, 255, 160), width=6)
-    for x, y in pts:
-        d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=(255, 255, 255, 255))
-        d.ellipse((x - 22, y - 22, x + 22, y + 22), fill=(255, 255, 255, 30))
-    for _ in range(140):
-        x, y = rng.uniform(W * 2.8, W * 4.2), rng.uniform(1500, 1720)
-        d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=MINT + (220,))
-    canvas.alpha_composite(layer)
-    canvas.alpha_composite(trees(1000, (2, 8, 18), (16, 30, 48)), (0, H - 1000))
-    settle(canvas, 700, (2, 6, 14))
-    return canvas
-
-
-# --- 11 · Morning Mist ----------------------------------------------------------------------------------------
-
-def morning_mist():
-    """The header's day forest seen through fog: four rows of firs fading into a pale mint-teal haze, the sun a soft
-    white disc, high enough that there's no orange. Calm, airy, and still unmistakably Dippy's forest."""
-    rgb = gradient([(0, (18, 72, 96)), (0.3, (40, 112, 130)), (0.6, (120, 190, 190)), (0.8, (190, 226, 216)), (1, (170, 214, 204))])
-    canvas = to_image(rgb)
-    disc(canvas, W * 1.12, 1000, 110, (255, 253, 240), glow=(255, 250, 225), glow_reach=4, glow_alpha=150)
-    for k, (fh, dark, light, haze) in enumerate([
-            (1700, (110, 170, 172), (150, 198, 196), 0.0), (1550, (70, 138, 146), (110, 170, 172), 0.0),
-            (1400, (34, 98, 110), (70, 140, 148), 0.0), (1250, (10, 54, 66), (30, 90, 100), 0.0)]):
-        canvas.alpha_composite(trees(fh, dark, light, seed_shift=500 * k), (0, H - fh + 60 * k))
-        fog = Image.new("RGBA", (TW, 500), (210, 236, 228, 0))
-        fog.putalpha(Image.fromarray(np.repeat((np.sin(np.linspace(0, np.pi, 500)) * 90)[:, None], TW, axis=1).astype(np.uint8), "L"))
-        canvas.alpha_composite(fog, (0, H - fh + 60 * k + 300))
-    settle(canvas, 700, (6, 36, 46), strength=220)
+def first_light():
+    """Dawn, light and fresh, the one light sky: pale feather-white at the top for navy headlines, warming to peach at
+    the horizon where a soft white-gold sun has just cleared it. Calm and hopeful: the start of a good investing day."""
+    xs, ys = grid()
+    rgb = gradient([(0, (246, 249, 252)), (0.55, (234, 241, 248)), (0.82, (252, 226, 206)), (1, (255, 214, 180))])
+    sun_x, horizon = W * 1.3, H - 260
+    glow = np.exp(-(((xs - sun_x) / (W * 2.2)) ** 2 + ((ys - horizon) / (H * 0.35)) ** 2))[..., None]
+    canvas = to_image(rgb * (1 - glow * 0.45) + np.array((255, 196, 140), np.float32) * glow * 0.45)
+    C.sun_disc(canvas, sun_x, horizon - 120, 110, 0.12)
+    ground = to_image(gradient([(0, (214, 224, 236)), (1, (196, 210, 226))], height=260))
+    mask = Image.new("L", (TW, 260), 0)
+    ImageDraw.Draw(mask).polygon([(0, 30)] + [(x, 24 + 16 * math.sin(x / 500)) for x in range(0, TW + 40, 40)] + [(TW, 260), (0, 260)], fill=255)
+    ground.putalpha(mask)
+    canvas.alpha_composite(ground, (0, horizon))
     return canvas
 
 
 CONCEPTS = [
-    ("01-one-long-sunset", "One Long Sunset", one_long_sunset, False),
-    ("02-aurora", "Aurora", aurora, False),
-    ("03-first-snow", "First Snow", first_snow, True),
-    ("04-owls-eyes", "Owl's Eyes", owls_eyes, False),
-    ("05-dip-horizon", "Buy-the-Dip Horizon", dip_horizon, False),
-    ("06-feathers", "Feathers", feathers, True),
-    ("07-moon-phases", "Moon Phases", moon_phases, False),
-    ("08-paper-forest", "Paper Forest", paper_forest, False),
-    ("09-amber-ink", "Amber & Ink", amber_ink, False),
-    ("10-constellations", "Constellations", constellations, False),
-    ("11-morning-mist", "Morning Mist", morning_mist, False),
+    ("01-iris", "Iris", iris, False),
+    ("02-feather-light", "Feather Light", feather_light, True),
+    ("03-day-in-a-swipe", "A Day in a Swipe", day_in_a_swipe, False),
+    ("04-night-watch", "Night Watch", night_watch, False),
+    ("05-orbit", "Orbit", orbit, False),
+    ("06-the-dip", "The Dip", the_dip, False),
+    ("07-liquid-light", "Liquid Light", liquid_light, False),
+    ("08-the-flock", "The Flock", the_flock, False),
+    ("09-ribbons", "Ribbons", ribbons, False),
+    ("10-golden-hour", "Golden Hour", golden_hour, False),
+    ("11-blueprint", "Blueprint", blueprint, False),
+    ("12-first-light", "First Light", first_light, True),
 ]
 
 
 def render(raw, marketing, names=None):
     out = marketing / "Concepts" / "Backgrounds"
     out.mkdir(parents=True, exist_ok=True)
-    rows = []
     for key, title, make, light in CONCEPTS:
         if names and key not in names:
             continue
@@ -379,11 +438,10 @@ def render(raw, marketing, names=None):
         folder.mkdir(exist_ok=True)
         for n, shot in enumerate(shots, 1):
             shot.save(folder / f"{n:02d}.png")
-        rows.append((title, shots))
         strip(shots, title).save(out / f"{key}.png")
         print("rendered", key, flush=True)
-    if not names:
-        overview(rows, out / "overview.png")
+    rows = [(t, [Image.open(out / k / f"{n:02d}.png").convert("RGB") for n in range(1, 7)]) for k, t, _, _ in CONCEPTS if (out / k).exists()]
+    overview(rows, out / "overview.png")
 
 
 def strip(shots, title, h=900, gap=24):
@@ -401,7 +459,8 @@ def strip(shots, title, h=900, gap=24):
 
 def overview(rows, path, h=520, gap=14):
     w = round(W * h / H)
-    sheet = Image.new("RGB", (2 * (6 * (w + gap) + 60), 6 * (h + 80) + 20), (242, 242, 247))
+    count = math.ceil(len(rows) / 2)
+    sheet = Image.new("RGB", (2 * (6 * (w + gap) + 60), count * (h + 80) + 20), (242, 242, 247))
     d = ImageDraw.Draw(sheet)
     for r, (title, shots) in enumerate(rows):
         col, row = r % 2, r // 2

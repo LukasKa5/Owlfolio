@@ -55,6 +55,7 @@ struct PositionForm: View {
           LabeledContent("Shares") {
             TextField("0", text: $sharesText)
               .keyboardType(.decimalPad)
+              .keyboardDoneButton()
               .multilineTextAlignment(.trailing)
           }
           LabeledContent("Average cost") {

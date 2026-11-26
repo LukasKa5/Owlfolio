@@ -558,6 +558,7 @@ private struct CashEditorView: View {
         Section {
           TextField("Cash available", value: $draft, format: .currency(code: currency))
             .keyboardType(.decimalPad)
+            .keyboardDoneButton()
             .font(.title2.bold())
         } footer: {
           Text("The cash you keep ready at your broker for buying dips.")

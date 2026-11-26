@@ -12,16 +12,14 @@ struct DipBacktest {
     var id: Int { index }
   }
 
-  /// How far below its recent high the stock has to close before a buy.
-  enum Dip: Double, CaseIterable, Identifiable {
-    case five = 0.05
-    case ten = 0.10
-    case fifteen = 0.15
-    var id: Self { self }
-  }
+  /// The quick choices; any whole percentage in `range` works too.
+  static let presets: [Double] = [0.05, 0.10, 0.15]
+  /// The dip sizes people can choose: shallower is noise, deeper hardly ever happens in a year.
+  static let range: ClosedRange<Double> = 0.02...0.40
 
   var symbol: String
-  var dip: Dip
+  /// How far below its recent high the stock has to close before a buy, 0.10 for 10%.
+  var dip: Double
   var closes: [Double]
   var buys: [Buy]
   /// The average price paid across every dip buy.
@@ -34,12 +32,12 @@ struct DipBacktest {
   var lumpReturn: Double
 
   /// Nil without a year's worth of closes to play back.
-  init?(symbol: String, quote: Quote, dip: Dip, sessions: Int = 252) {
+  init?(symbol: String, quote: Quote, dip: Double, sessions: Int = 252) {
     let closes = Array(quote.closes.suffix(sessions))
     guard closes.count >= 60, let first = closes.first, let current = closes.last, first > 0, current > 0 else { return nil }
     let dates = quote.dates.count >= closes.count ? Array(quote.dates.suffix(closes.count)) : []
     self.symbol = symbol
-    self.dip = dip
+    self.dip = min(Self.range.upperBound, max(Self.range.lowerBound, dip))
     self.closes = closes
     lumpReturn = current / first - 1
 
@@ -48,7 +46,7 @@ struct DipBacktest {
     // Today's close is where the result is measured, not a day to buy.
     for (index, close) in closes.enumerated().dropLast() {
       high = max(high, close)
-      if close <= high * (1 - dip.rawValue) {
+      if close <= high * (1 - self.dip) {
         buys.append(Buy(index: index, date: dates.indices.contains(index) ? dates[index] : .now, price: close))
         // The next buy waits for another fall of the same size from here or from a new high.
         high = close

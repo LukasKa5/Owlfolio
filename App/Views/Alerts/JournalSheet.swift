@@ -63,6 +63,7 @@ struct JournalSheet: View {
           Section {
             TextField("Price", value: $price, format: .number.precision(.fractionLength(2)))
               .keyboardType(.decimalPad)
+              .keyboardDoneButton()
           } header: {
             Text("At what price?")
           } footer: {

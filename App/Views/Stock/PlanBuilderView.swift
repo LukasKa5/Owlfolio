@@ -249,6 +249,7 @@ struct PlanBuilderForm: View {
             LabeledContent("Budget") {
               TextField("Optional", value: $budget, format: .currency(code: quote.currency))
                 .keyboardType(.decimalPad)
+                .keyboardDoneButton()
                 .multilineTextAlignment(.trailing)
             }
           }

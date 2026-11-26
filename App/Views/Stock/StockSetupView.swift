@@ -52,6 +52,7 @@ struct StockSetupView: View {
             LabeledContent("Shares") {
               TextField("0", value: $shares, format: .number)
                 .keyboardType(.decimalPad)
+                .keyboardDoneButton()
                 .multilineTextAlignment(.trailing)
             }
             LabeledContent("Average cost") {

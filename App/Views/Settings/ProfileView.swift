@@ -13,7 +13,6 @@ struct ProfileView: View {
   @State private var showsProgress = false
   @State private var showsSignOut = false
   @State private var showsDelete = false
-  @AppStorage(DippyName.key) private var nickname = ""
   @State private var showsRedeem = false
   @State private var showsCreate = false
   @State private var isRestoring = false
@@ -94,19 +93,13 @@ struct ProfileView: View {
   private var hero: some View {
     VStack(spacing: 14) {
       ProfileAvatar(size: 96)
+      NameGreeting()
       if let account {
-        VStack(spacing: 4) {
-          if let name = DippyName.resolve(nickname) {
-            Text(name)
-              .font(.title2.bold())
-          }
-          if let email = account.email {
-            Text(email)
-              .font(.subheadline)
-              .foregroundStyle(.white.opacity(0.8))
-          }
+        if let email = account.email {
+          Text(email)
+            .font(.subheadline)
+            .foregroundStyle(.white.opacity(0.8))
         }
-        nameField
         HStack(spacing: 8) {
           Label(account.provider == .apple ? "Signed in with Apple" : (account.provider == .google ? "Signed in with Google" : "Owlfolio account"),
                 systemImage: account.provider == .apple ? "apple.logo" : "person.crop.circle.badge.checkmark")
@@ -118,7 +111,6 @@ struct ProfileView: View {
           if subscription.isPro { ProBadge() }
         }
       } else {
-        nameField
         VStack(spacing: 6) {
           Text("Use Owlfolio on all your devices")
             .font(.title2.bold())
@@ -144,34 +136,6 @@ struct ProfileView: View {
     .frame(maxWidth: .infinity)
     .padding(24)
     .heroCardStyle()
-  }
-
-  /// What Dippy calls you, typed right here, with or without an account. Signing in fills it with your first name if
-  /// it's still empty.
-  private var nameField: some View {
-    VStack(spacing: 6) {
-      Text("What should Dippy call you?")
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.white.opacity(0.85))
-      TextField("Your name", text: $nickname)
-        .font(.headline)
-        .multilineTextAlignment(.center)
-        #if os(iOS)
-        .textContentType(.givenName)
-        #endif
-        .submitLabel(.done)
-        .autocorrectionDisabled()
-        .foregroundStyle(.white)
-        .tint(Brand.mint)
-        .padding(.horizontal, 16)
-        .frame(minHeight: 44)
-        .background(.white.opacity(0.12), in: .capsule)
-        .overlay { Capsule().strokeBorder(.white.opacity(0.18)) }
-        .frame(maxWidth: 300)
-        .onAppear {
-          if nickname.isEmpty, let first = DippyName.firstName(account?.name) { nickname = first }
-        }
-    }
   }
 
   // MARK: Stats
@@ -301,34 +265,89 @@ struct ProfileView: View {
 /// across the bottom, like a name tag. Before there's a name, just Dippy.
 struct ProfileAvatar: View {
   var size: CGFloat
-  @AppStorage(DippyName.key) private var nickname = ""
 
   var body: some View {
-    let name = DippyName.resolve(nickname)
-    // Just Dippy, in the outfit the person earned, with nothing behind him: the name tag is the only color.
+    // Just Dippy, in the outfit the person earned. Their name is the headline beside or under him, not a tag on him.
     OwlMark()
       .frame(width: size * 0.8, height: size * 0.92)
       .frame(width: size, height: size)
-    .overlay(alignment: .bottom) {
-      if let name {
-        Text(name)
-          .font(.system(size: max(9, size * 0.15), weight: .heavy, design: .rounded))
-          // The app's own green, like its buttons: deep green with white in light mode, mint with ink in dark.
-          .foregroundStyle(Palette.onTint)
-          .lineLimit(1)
-          .minimumScaleFactor(0.5)
-          .padding(.horizontal, size * 0.09)
-          .padding(.vertical, size * 0.035)
-          .background(Palette.buy, in: .capsule)
-          .overlay { Capsule().strokeBorder(.white, lineWidth: max(1.5, size * 0.025)) }
-          .frame(maxWidth: size * 1.3)
-          .fixedSize(horizontal: false, vertical: true)
-          .offset(y: size * 0.08)
-          .transition(.scale.combined(with: .opacity))
+      .accessibilityHidden(true)
+  }
+}
+
+/// The person's name as the profile's headline, the way the intro says "Hi, I'm Dippy.": "Hi, Lukas" with the name in
+/// mint. Tapping it edits it right there, in the same type, with nothing boxed around it; with no name yet, it asks.
+struct NameGreeting: View {
+  @AppStorage(DippyName.key) private var nickname = ""
+  @State private var isEditing = false
+  @FocusState private var isFocused: Bool
+
+  private var name: String? { DippyName.resolve(nickname) }
+
+  var body: some View {
+    Group {
+      if isEditing {
+        VStack(spacing: 6) {
+          TextField("Your name", text: $nickname)
+            .font(.title.bold())
+            .multilineTextAlignment(.center)
+            #if os(iOS)
+            .textContentType(.givenName)
+            .textInputAutocapitalization(.words)
+            #endif
+            .autocorrectionDisabled()
+            .submitLabel(.done)
+            .foregroundStyle(Brand.mint)
+            .tint(Brand.mint)
+            .focused($isFocused)
+            .onSubmit { finish() }
+          // A thin mint line instead of a box, like writing on the card itself.
+          Capsule()
+            .fill(Brand.mint.opacity(0.7))
+            .frame(width: 180, height: 2)
+          Text("Dippy uses it to greet you. It stays on your devices.")
+            .font(.caption)
+            .foregroundStyle(.white.opacity(0.7))
+        }
+        .frame(maxWidth: 320)
+        .onAppear { isFocused = true }
+        .onChange(of: isFocused) { _, focused in if !focused { finish() } }
+      } else if let name {
+        Button { isEditing = true } label: {
+          HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text("Hi, \(Text(name).foregroundStyle(Brand.mint))")
+              .font(.title.bold())
+              .lineLimit(1)
+              .minimumScaleFactor(0.6)
+            Image(systemName: "pencil")
+              .font(.headline)
+              .foregroundStyle(.white.opacity(0.55))
+          }
+          .frame(minHeight: 44)
+          .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Hi, \(name)")
+        .accessibilityHint("Changes what Dippy calls you")
+      } else {
+        Button { isEditing = true } label: {
+          Label("What should Dippy call you?", systemImage: "character.cursor.ibeam")
+            .font(.headline)
+            .foregroundStyle(Brand.mint)
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
       }
     }
-    .padding(.bottom, name == nil ? 0 : size * 0.1)
-    .animation(.bouncy, value: name)
-    .accessibilityHidden(true)
+    .animation(.smooth, value: isEditing)
+    .onAppear {
+      if nickname.isEmpty, let first = DippyName.firstName(AccountStore.shared.account?.name) { nickname = first }
+    }
+  }
+
+  private func finish() {
+    nickname = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+    isEditing = false
   }
 }

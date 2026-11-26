@@ -21,7 +21,7 @@ binding = "CACHE"
 id = "REPLACE_WITH_CACHE_NAMESPACE_ID"
 
 [vars]
-BUNDLE_ID = "app.bitrig.lukaskaniansky.dipwise"
+BUNDLE_ID = "app.kaniansky.owlfolio"
 # Marketstack requests a day before the worker serves cached answers only. 3,000 × 31 days stays under the
 # Professional plan's 100,000 a month.
 DAILY_BUDGET = "3000"

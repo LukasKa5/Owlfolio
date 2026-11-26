@@ -32,15 +32,15 @@ private struct IntroSky: View, Animatable {
   /// The sun's place on its arc, 0 rising on the left to 1 setting on the right; it sets a little after step 5.
   private var sunArc: Double { progress / 0.69 }
 
-  /// How high the sun stands: 1 at its highest, 0 on the treeline, then down to full night (-0.45) over the steps after
-  /// sunset.
+  /// How high the sun stands, on the header video's curve: 0.8 at noon, 0 on the treeline, then on down through dusk
+  /// to full night (-0.5) over the steps after sunset, without a jump anywhere.
   private var altitude: Double {
     let p = sunArc
-    if p <= 1 { return sin(.pi * max(0, p)) }
-    return Self.fullNight * (progress - 0.69) / 0.24
+    if p <= 1 { return Self.peak * sin(.pi * max(0, p)) }
+    return -Self.peak * sin(.pi * min(0.5, (p - 1) * 0.55))
   }
 
-  private static let fullDay = 0.45, fullNight = -0.45
+  private static let peak = 0.8, fullDay = 0.6, fullNight = -0.5
 
   private static func smooth(_ x: Double) -> Double {
     let x = min(1, max(0, x))
@@ -53,8 +53,8 @@ private struct IntroSky: View, Animatable {
     return 0.5 + 0.5 * smooth(a / fullNight)
   }
 
-  /// How strong the sun's orange is: full as it touches the trees, gone at full day and full night.
-  private static func glow(_ a: Double) -> Double { exp(-pow((a + 0.03) / 0.2, 2)) }
+  /// How strong the sun's orange is: full as it touches the trees, easing in through golden hour and out through dusk.
+  private static func glow(_ a: Double) -> Double { exp(-pow((a + 0.04) / 0.28, 2)) }
 
   /// How amber the sun's disc is: 0 high up, 1 on the treeline.
   private static func warmth(_ a: Double) -> Double { 1 - smooth(a / fullDay) }
@@ -134,10 +134,12 @@ private struct IntroSky: View, Animatable {
     size.height - forestHeight(in: size) * 0.8
   }
 
-  /// A body's place on the low winter arc: up from the trees on the left, across, down into them on the right.
+  /// A body's place on the low winter arc, as in the header video: up out of the distant hills left of the middle,
+  /// across, and down into them right of the middle, in the open sky clear of the tall firs at the edges, so it sets
+  /// at the horizon like a real sunset.
   private static func position(at p: Double, in size: CGSize) -> CGPoint {
-    let x = size.width * (0.5 - 0.44 * cos(.pi * p))
-    let y = treeline(in: size) - sin(.pi * max(0, min(1, p))) * size.height * 0.14
+    let x = size.width * (0.5 - 0.3 * cos(.pi * p))
+    let y = treeline(in: size) - Self.peak * sin(.pi * max(0, min(1, p))) * size.height * 0.175
     return CGPoint(x: x, y: y)
   }
 
@@ -182,8 +184,11 @@ private struct IntroSky: View, Animatable {
     let halo = isSun ? Self.rgb([255, 240 - 84 * w, 170 - 104 * w]) : Color(red: 1, green: 0.96, blue: 0.84)
     return ZStack {
       if isSun {
-        Circle().fill(halo.opacity(0.28)).frame(width: r * 10, height: r * 10).blur(radius: r * 2.2)
-        Circle().fill(halo.opacity(0.75)).frame(width: r * 3.8, height: r * 3.8).blur(radius: r * 0.75)
+        // Added as light, like the video's sun: it only brightens the sky, never leaves a dark ring.
+        Circle().fill(halo.opacity(0.3)).frame(width: r * 10, height: r * 10).blur(radius: r * 2.2)
+          .blendMode(.screen)
+        Circle().fill(halo.opacity(0.8)).frame(width: r * 3.4, height: r * 3.4).blur(radius: r * 0.7)
+          .blendMode(.screen)
       } else {
         Circle().fill(halo.opacity(0.25)).frame(width: r * 4, height: r * 4).blur(radius: r)
       }

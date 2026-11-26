@@ -95,6 +95,7 @@
 		5971DF6C30B1B9C700011566 /* StoryTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595B11E630B1B9C600D310EA /* StoryTimeline.swift */; };
 		5977157B30B4973E00CD5D01 /* ScrubGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5966FE4B30B4973E008C4870 /* ScrubGuard.swift */; };
 		599939DC30B50D8E00D86AB1 /* DisclosureChevron.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5985F02830B50D8E0048D2FE /* DisclosureChevron.swift */; };
+		599A419330B8E09000A7B113 /* ProFeatureHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5962CE6030B8E08D00AFE923 /* ProFeatureHero.swift */; };
 		599AA18B30B1B9C80006ECD3 /* TrialButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5986FCA530B1B9C700D5F3F0 /* TrialButton.swift */; };
 		599FC50930B5F2F300DAA1A7 /* DipBacktest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5989093D30B5F2F200FE5187 /* DipBacktest.swift */; };
 		59A0BF8130B1A7AF00AF0F01 /* WeekRecap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 599FD33830B1A7AE009EB378 /* WeekRecap.swift */; };
@@ -102,6 +103,7 @@
 		59C1E4DC30B5F343004BCBF3 /* FollowLiveCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59ADD8A630B5F3430099F0E5 /* FollowLiveCard.swift */; };
 		59CBE7C230B5F2F300EED81E /* DipBacktestCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59B5C01530B5F2F30028DD31 /* DipBacktestCard.swift */; };
 		59F42029A42563608DEC8BAD /* AlertGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AADED9E729B7C23083308FB /* AlertGuide.swift */; };
+		59F582CE30B8E098005008F3 /* KeyboardDoneButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C674A030B8E0940029C65B /* KeyboardDoneButton.swift */; };
 		5A80CAABF3EC460CDF467E70 /* ZoneActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952BE164DBFE596DF0D38579 /* ZoneActivity.swift */; };
 		5AB8662CE9933075CB18B0BE /* OddsForecastCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7CAE0AE1AE9A891A7BBCFCA /* OddsForecastCard.swift */; };
 		5C0C3DEF46ED77E163DFE008 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8A440066FE0FDB2DB14C5B8 /* Brand.swift */; };
@@ -478,6 +480,7 @@
 		5959A76030B1A8B6002D55BE /* MacTypography.swift */ = {isa = PBXFileReference; name = MacTypography.swift; path = App/Theme/MacTypography.swift; sourceTree = "<group>"; };
 		595B11E630B1B9C600D310EA /* StoryTimeline.swift */ = {isa = PBXFileReference; name = StoryTimeline.swift; path = App/Views/Components/StoryTimeline.swift; sourceTree = "<group>"; };
 		595D2FAA30B4977600E586CC /* MonthByMonthChart.swift */ = {isa = PBXFileReference; name = MonthByMonthChart.swift; path = App/Views/Portfolio/MonthByMonthChart.swift; sourceTree = "<group>"; };
+		5962CE6030B8E08D00AFE923 /* ProFeatureHero.swift */ = {isa = PBXFileReference; name = ProFeatureHero.swift; path = App/Views/Components/ProFeatureHero.swift; sourceTree = "<group>"; };
 		5966FE4B30B4973E008C4870 /* ScrubGuard.swift */ = {isa = PBXFileReference; name = ScrubGuard.swift; path = App/Views/Components/ScrubGuard.swift; sourceTree = "<group>"; };
 		5985F02830B50D8E0048D2FE /* DisclosureChevron.swift */ = {isa = PBXFileReference; name = DisclosureChevron.swift; path = App/Views/Components/DisclosureChevron.swift; sourceTree = "<group>"; };
 		5986FCA530B1B9C700D5F3F0 /* TrialButton.swift */ = {isa = PBXFileReference; name = TrialButton.swift; path = App/Views/Components/TrialButton.swift; sourceTree = "<group>"; };
@@ -486,6 +489,7 @@
 		59AAB94130B5097D00636343 /* AllSetChart.swift */ = {isa = PBXFileReference; name = AllSetChart.swift; path = App/Views/Onboarding/AllSetChart.swift; sourceTree = "<group>"; };
 		59ADD8A630B5F3430099F0E5 /* FollowLiveCard.swift */ = {isa = PBXFileReference; name = FollowLiveCard.swift; path = App/Views/Components/FollowLiveCard.swift; sourceTree = "<group>"; };
 		59B5C01530B5F2F30028DD31 /* DipBacktestCard.swift */ = {isa = PBXFileReference; name = DipBacktestCard.swift; path = App/Views/Stock/DipBacktestCard.swift; sourceTree = "<group>"; };
+		59C674A030B8E0940029C65B /* KeyboardDoneButton.swift */ = {isa = PBXFileReference; name = KeyboardDoneButton.swift; path = App/Views/Components/KeyboardDoneButton.swift; sourceTree = "<group>"; };
 		59FE708D30B4A1D6003ECD1B /* DippyName.swift */ = {isa = PBXFileReference; name = DippyName.swift; path = App/Services/DippyName.swift; sourceTree = "<group>"; };
 		5A23FE9033D40D51F8D6E6CC /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		5A27971DCABC80B19C2F5B59 /* FlockDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlockDetailView.swift; sourceTree = "<group>"; };
@@ -669,6 +673,8 @@
 				59181ABA30B4A1AE009B727F /* ProUnlockButton.swift */,
 				5985F02830B50D8E0048D2FE /* DisclosureChevron.swift */,
 				59ADD8A630B5F3430099F0E5 /* FollowLiveCard.swift */,
+				5962CE6030B8E08D00AFE923 /* ProFeatureHero.swift */,
+				59C674A030B8E0940029C65B /* KeyboardDoneButton.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -1466,6 +1472,7 @@
 				0D38FF08A9A1B8FF3A70F187 /* DeskModeView.swift in Sources */,
 				679B4E756DF678CF7D03B840 /* DeskPoseGuide.swift in Sources */,
 				29BB62D320EDE7433631C70A /* DippyAction.swift in Sources */,
+				59F582CE30B8E098005008F3 /* KeyboardDoneButton.swift in Sources */,
 				E0140D2CDD1D399379D0BB19 /* DippyFAQ.swift in Sources */,
 				EBBA9B9A7A9DA3FB17A7FD0B /* DippyFlag.swift in Sources */,
 				35773C5292740794F1E38519 /* DippyOutfit.swift in Sources */,
@@ -1515,6 +1522,7 @@
 				BBEB4EDB2A87EF5E219E40D8 /* InvestorProfile.swift in Sources */,
 				72876C1F91ECA6620FCC034D /* InvestorProfileView.swift in Sources */,
 				F00231C97CE76F8F20501F67 /* InvestorView.swift in Sources */,
+				599A419330B8E09000A7B113 /* ProFeatureHero.swift in Sources */,
 				BBFDF2FC87F39BCA65FAD92A /* JournalAction.swift in Sources */,
 				E1A6F03902647E836739D616 /* JournalSheet.swift in Sources */,
 				37F0EC79D871E310161DA94C /* LogoFile.swift in Sources */,

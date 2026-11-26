@@ -5,7 +5,7 @@ import WidgetKit
 /// A Control Center and Lock Screen button that opens straight on the user's plans.
 struct OpenPlansControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
-    StaticControlConfiguration(kind: "app.bitrig.lukaskaniansky.dipwise.open-plans") {
+    StaticControlConfiguration(kind: "app.kaniansky.owlfolio.open-plans") {
       ControlWidgetButton(action: OpenPlansIntent()) {
         Label("Your Plans", systemImage: "binoculars.fill")
       }
