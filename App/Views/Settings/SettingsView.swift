@@ -10,7 +10,6 @@ struct SettingsView: View {
   @AppStorage(AlertSettings.headsUpThresholdKey) private var headsUpThreshold = 0.03
   @AppStorage(AlertSettings.bigDaysKey) private var bigDays = true
   @AppStorage(AlertSettings.shareWithFlockKey) private var shareWithFlock = false
-  @AppStorage(DippyName.key) private var nickname = ""
   @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
   @AppStorage(AlertSettings.baseCurrencyKey) private var baseCurrency = AlertSettings.defaultBaseCurrency
   @AppStorage(AlertSettings.cashBalanceKey) private var cash = 0.0
@@ -380,10 +379,8 @@ struct SettingsView: View {
           ProfileAvatar(size: 56)
           VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
-              // The person's name leads, the way Apple Account leads Settings; without one, what the row opens.
-              Text(DippyName.resolve(nickname) ?? String(localized: "Your Profile"))
+              Text("Your Profile")
                 .font(.headline)
-                .lineLimit(1)
               if subscription.isPro { ProBadge() }
             }
             Text(AccountStore.shared.account?.email ?? String(localized: "Sign in, your progress, and your plan"))

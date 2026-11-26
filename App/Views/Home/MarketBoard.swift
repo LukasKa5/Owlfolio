@@ -50,7 +50,7 @@ struct MarketBoard: View {
     switch shown {
     case .winners, .losers:
       return (shown == .winners ? movers.winners : movers.losers).map { quote in
-        Row(symbol: quote.symbol, detail: quote.name, value: quote.change.formatted(signed),
+        Row(symbol: quote.symbol, detail: quote.name.companyShortName, value: quote.change.formatted(signed),
             color: quote.change >= 0 ? Palette.gain : Palette.loss)
       }
     case .added:

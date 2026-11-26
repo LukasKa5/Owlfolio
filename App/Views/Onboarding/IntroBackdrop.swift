@@ -19,6 +19,8 @@ struct IntroBackdrop: View {
 private struct IntroSky: View, Animatable {
   var progress: Double
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// When the sky appeared, so the moon can keep drifting on its own while someone reads the last steps.
+  @State private var appeared = Date.now
 
   var animatableData: Double {
     get { progress }
@@ -171,7 +173,13 @@ private struct IntroSky: View, Animatable {
     let moon = (progress - 0.74) / 0.42
     ZStack {
       if sunArc <= 1.2 { celestial(at: sunArc, in: size, isSun: true) }
-      if moon >= 0 { celestial(at: moon, in: size, isSun: false) }
+      if moon >= 0 {
+        // Like the header video, the moon never stands still: it keeps climbing slowly along its arc.
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
+          let drift = reduceMotion ? 0 : min(0.3, timeline.date.timeIntervalSince(appeared) * 0.005)
+          celestial(at: moon + drift, in: size, isSun: false)
+        }
+      }
     }
   }
 

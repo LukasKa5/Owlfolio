@@ -239,28 +239,7 @@ struct PortfolioView: View {
         }
 
         VStack(alignment: .leading, spacing: 18) {
-          Chart(summary.monthlyDividends, id: \.month) { item in
-            BarMark(x: .value("Month", item.month, unit: .month), y: .value("Income", item.amount))
-              .foregroundStyle(Palette.amberText)
-              .cornerRadius(4)
-          }
-          .chartXAxis {
-            AxisMarks(values: .stride(by: .month)) { _ in
-              AxisValueLabel(format: .dateTime.month(.narrow))
-            }
-          }
-          .chartYAxis {
-            AxisMarks(position: .leading) { value in
-              AxisGridLine()
-              AxisValueLabel {
-                if let amount = value.as(Double.self) {
-                  Text(amount, format: .currency(code: quotes.baseCurrency).precision(.fractionLength(0)))
-                }
-              }
-            }
-          }
-          .frame(height: 150)
-          .accessibilityLabel("Expected dividend income for the next twelve months")
+          DividendMonthsChart(months: summary.monthlyDividends, currency: quotes.baseCurrency)
 
           let upcoming = summary.upcomingPayments.prefix(5)
           if upcoming.isEmpty {

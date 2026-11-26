@@ -188,7 +188,7 @@ struct OnboardingView: View {
       .disabled(page == 0 || page >= 9)
       .accessibilityHidden(page == 0 || page >= 9)
       Spacer()
-      Button("Skip") { showsPaywall = true }
+      Button("Skip") { finishOrOfferPro() }
         .font(.subheadline.weight(.semibold))
         .buttonStyle(.glass)
         .controlSize(Self.barControlSize)
@@ -227,13 +227,28 @@ struct OnboardingView: View {
       progress.record(.onboarding)
       SnapshotPublisher.publish(context: modelContext)
       // Straight to Pro, with no account first: the plan is ready, and that's the moment people decide.
-      // Signing in comes later, after buying or from Settings.
-      showsPaywall = true
+      // Signing in comes later, after buying or from Settings. Someone who already has Pro is never sold it again.
+      finishOrOfferPro()
       return
     default: break
     }
     if page == 2 { model.prepareZone() }
     withAnimation(.easeInOut(duration: 0.35)) { move(by: 1) }
+  }
+
+  /// The end of the intro: the Pro offer for people without it; people who already have Pro go on to the last step
+  /// (sign-in, if they aren't signed in) or straight into the app.
+  private func finishOrOfferPro() {
+    guard subscription.isPro else {
+      showsPaywall = true
+      return
+    }
+    SnapshotPublisher.publish(context: modelContext)
+    if AccountStore.shared.account != nil {
+      onFinish()
+    } else {
+      withAnimation(.smooth) { showsAccount = true }
+    }
   }
 }
 

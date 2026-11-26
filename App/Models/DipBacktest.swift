@@ -12,8 +12,6 @@ struct DipBacktest {
     var id: Int { index }
   }
 
-  /// The quick choices; any whole percentage in `range` works too.
-  static let presets: [Double] = [0.05, 0.10, 0.15]
   /// The dip sizes people can choose: shallower is noise, deeper hardly ever happens in a year.
   static let range: ClosedRange<Double> = 0.02...0.40
 

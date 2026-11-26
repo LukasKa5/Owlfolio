@@ -223,7 +223,7 @@ private struct WatchlistRow: View {
             Text(holding.symbol)
               .font(.headline)
               .lineLimit(1)
-            Text(holding.isOwned ? "\(holding.shares.formatted()) shares" : holding.name)
+            Text(holding.isOwned ? "\(holding.shares.formatted()) shares" : holding.name.companyShortName)
               .font(.subheadline)
               .foregroundStyle(Palette.secondaryText)
               .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)

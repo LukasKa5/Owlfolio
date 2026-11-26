@@ -170,7 +170,7 @@ struct StockDetailView: View {
       VStack(alignment: .leading, spacing: 4) {
         Text(selection.flatMap { series.dates.indices.contains($0) ? (period.isIntraday ? series.dates[$0].formatted(date: .omitted, time: .shortened) : series.dates[$0].formatted(date: .abbreviated, time: .omitted)) : nil } ?? holding.name)
           .font(.subheadline.weight(.semibold))
-          .foregroundStyle(selection == nil ? AnyShapeStyle(Palette.secondaryText) : AnyShapeStyle(.tint))
+          .foregroundStyle(selection == nil ? AnyShapeStyle(Palette.secondaryText) : AnyShapeStyle(.primary))
           .lineLimit(1)
           .dipwiseScale(0.5)
         Text(selection.map { format(series.values[$0]) } ?? quote.map { format($0.price) } ?? "—")

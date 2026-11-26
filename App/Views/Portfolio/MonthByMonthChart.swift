@@ -61,7 +61,7 @@ struct MonthByMonthChart: View {
     return VStack(alignment: .leading, spacing: 6) {
       Text(month.start, format: .dateTime.month(.wide).year())
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(isLatest ? AnyShapeStyle(Palette.secondaryText) : AnyShapeStyle(.tint))
+        .foregroundStyle(isLatest ? AnyShapeStyle(Palette.secondaryText) : AnyShapeStyle(.primary))
         .contentTransition(.opacity)
       HStack(alignment: .firstTextBaseline, spacing: 0) {
         figure(Text("You"), Text(month.you, format: percent))

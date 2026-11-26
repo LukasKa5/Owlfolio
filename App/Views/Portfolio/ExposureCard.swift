@@ -31,7 +31,7 @@ struct ExposureCard: View {
         ForEach(companies) { company in
           VStack(alignment: .leading, spacing: 5) {
             HStack {
-              Text(company.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+              Text(company.name.companyShortName).font(.subheadline.weight(.semibold)).lineLimit(1)
               Spacer(minLength: 8)
               Text(company.total.formatted(percent)).font(.subheadline.weight(.bold).monospacedDigit())
             }

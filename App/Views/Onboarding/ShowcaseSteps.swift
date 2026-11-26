@@ -56,7 +56,7 @@ enum PhoneSize {
 }
 
 /// The real iPhone 18 Pro Max, Apple's product frame around a live screen, the same device the App Store shows.
-/// Only the top of the phone shows; the rest fades into the page, so the screen stays large enough to read.
+/// Only the top of the phone shows, at full opacity, so the screen stays large enough to read.
 struct PhoneMockup<Screen: View>: View {
   /// How much of the screen shows, in points.
   var visibleHeight: CGFloat
@@ -86,14 +86,7 @@ struct PhoneMockup<Screen: View>: View {
     }
     .frame(width: Size.device.width, height: height, alignment: .top)
     .clipped()
-    // Only the top of the phone shows; it fades softly into the page.
-    .mask {
-      LinearGradient(stops: [
-        .init(color: .black, location: 0),
-        .init(color: .black, location: 0.8),
-        .init(color: .clear, location: 1),
-      ], startPoint: .top, endPoint: .bottom)
-    }
+    // Fully opaque all the way down: the phone is never faded.
     .shadow(color: DeviceFinish.shadow, radius: 24, y: 14)
     .scaleEffect(scale, anchor: .top)
     .frame(width: Size.device.width * scale, height: height * scale, alignment: .top)

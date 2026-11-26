@@ -948,9 +948,21 @@
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ähnlich · %lld Aktien, die du nicht hast"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ ähnlich · %lld Aktie, die du nicht hast"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ ähnlich · %lld Aktien, die du nicht hast"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -987,6 +999,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ parecida · %lld ações que você não tem"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ alike · %lld stock you don't own"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ alike · %lld stocks you don't own"
+                }
+              }
+            }
           }
         }
       }
@@ -4345,9 +4375,21 @@
     "%@–%@ · %lld investors" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@–%@ · %lld Anleger"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@–%@ · %lld Anleger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@–%@ · %lld Anleger"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -4384,6 +4426,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@–%@ · %lld investidores"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@–%@ · %lld investor"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@–%@ · %lld investors"
+                }
+              }
+            }
           }
         }
       }
@@ -4440,9 +4500,21 @@
     "%@, %lld alerts" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, %lld Alarme"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld Alarm"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld Alarme"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -4479,6 +4551,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %lld alertas"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld alert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld alerts"
+                }
+              }
+            }
           }
         }
       }
@@ -4890,9 +4980,21 @@
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Alarme"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Alarm"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Alarme"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -4930,15 +5032,45 @@
             "state" : "translated",
             "value" : "%lld alertas"
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alerts"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld alerts this week" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Alarme diese Woche"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Alarm diese Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Alarme diese Woche"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -4975,6 +5107,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld alertas esta semana"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alert this week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alerts this week"
+                }
+              }
+            }
           }
         }
       }
@@ -5121,9 +5271,21 @@
     "%lld days" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Tage"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -5161,15 +5323,45 @@
             "state" : "translated",
             "value" : "%lld dias"
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld decisions logged" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Entscheidungen festgehalten"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Entscheidung festgehalten"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Entscheidungen festgehalten"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -5207,15 +5399,45 @@
             "state" : "translated",
             "value" : "%lld decisões registradas"
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld decision logged"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld decisions logged"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld investors" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Anleger"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Anleger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Anleger"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -5252,6 +5474,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld investidores"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld investor"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld investors"
+                }
+              }
+            }
           }
         }
       }
@@ -5818,9 +6058,21 @@
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Pläne im Blick"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Plan im Blick"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Pläne im Blick"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -5857,6 +6109,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld planos de olho"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plan on watch"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plans on watch"
+                }
+              }
+            }
           }
         }
       }
@@ -6146,9 +6416,21 @@
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Jahre"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Jahr"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Jahre"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -6185,6 +6467,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld anos"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
+                }
+              }
+            }
           }
         }
       }
@@ -9288,9 +9588,21 @@
     "About %lld days" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etwa %lld Tage"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Etwa %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Etwa %lld Tage"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -9327,6 +9639,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerca de %lld dias"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -12614,9 +12944,21 @@
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle %lld Alarme für diese Aktie, wenn du nichts verpassen willst."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Alarm für diese Aktie, wenn du nichts verpassen willst."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Alarme für diese Aktie, wenn du nichts verpassen willst."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -12654,6 +12996,24 @@
             "state" : "translated",
             "value" : "Todos os %lld alertas desta ação, para não perder nada."
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld alert for this stock, if you want to miss nothing."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld alerts for this stock, if you want to miss nothing."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -12661,9 +13021,21 @@
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle %lld Alarme für diese Aktie, mit einem Tipp."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Alarm für diese Aktie, mit einem Tipp."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Alarme für diese Aktie, mit einem Tipp."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -12701,15 +13073,45 @@
             "state" : "translated",
             "value" : "Todos os %lld alertas desta ação, com um toque."
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld alert for this stock, in one tap."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld alerts for this stock, in one tap."
+                }
+              }
+            }
+          }
         }
       }
     },
     "All %lld alerts for this stock, so you miss nothing." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle %lld Alarme für diese Aktie, damit dir nichts entgeht."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Alarm für diese Aktie, damit dir nichts entgeht."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Alarme für diese Aktie, damit dir nichts entgeht."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -12746,6 +13148,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos os %lld alertas desta ação, para não perder nada."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld alert for this stock, so you miss nothing."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld alerts for this stock, so you miss nothing."
+                }
+              }
+            }
           }
         }
       }
@@ -15905,9 +16325,21 @@
     "Beats the S&P 500 by %@ over %lld days" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt den S&P 500 um %@ über %lld Tage"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schlägt den S&P 500 um %@ über %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schlägt den S&P 500 um %@ über %lld Tage"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -15944,6 +16376,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supera o S&P 500 em %@ em %lld dias"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Beats the S&P 500 by %@ over %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Beats the S&P 500 by %@ over %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -27909,9 +28359,21 @@
     "Down %lld days in a row" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Tage in Folge gefallen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag in Folge gefallen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage in Folge gefallen"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -27948,6 +28410,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em queda há %lld dias seguidos"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Down %lld day in a row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Down %lld days in a row"
+                }
+              }
+            }
           }
         }
       }
@@ -31114,9 +31594,21 @@
     "Falls %@ in %lld days" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fällt %@ in %lld Tagen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Fällt %@ in %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Fällt %@ in %lld Tagen"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -31153,6 +31645,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cai %@ em %lld dias"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Falls %@ in %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Falls %@ in %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -39579,9 +40089,21 @@
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %lld Tagen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld Tagen"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -39618,6 +40140,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em %lld dias"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -44826,9 +45366,21 @@
     "Longest: %lld days" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Längste: %lld Tage"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Längste: %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Längste: %lld Tage"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -44865,6 +45417,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mais longa: %lld dias"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Longest: %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Longest: %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -50325,6 +50895,24 @@
             "state" : "translated",
             "value" : "Nenhuma das últimas %lld reações alcançou sua zona de compra."
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "None of the last %lld reaction was big enough to reach your buy zone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "None of the last %lld reactions was big enough to reach your buy zone."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -50371,6 +50959,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma das últimas %lld reações alcançou sua zona de venda."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "None of the last %lld reaction was big enough to reach your sell zone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "None of the last %lld reactions was big enough to reach your sell zone."
+                }
+              }
+            }
           }
         }
       }
@@ -83115,9 +83721,21 @@
     "Trails the S&P 500 by %@ over %lld days" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bleibt %@ hinter dem S&P 500 über %lld Tage"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bleibt %@ hinter dem S&P 500 über %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bleibt %@ hinter dem S&P 500 über %lld Tage"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -83154,6 +83772,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fica %@ atrás do S&P 500 em %lld dias"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trails the S&P 500 by %@ over %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trails the S&P 500 by %@ over %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -87051,9 +87687,21 @@
     "Watch %lld stocks" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Aktien beobachten"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aktie beobachten"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aktien beobachten"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -87090,6 +87738,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acompanhar %lld ações"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Watch %lld stock"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Watch %lld stocks"
+                }
+              }
+            }
           }
         }
       }
@@ -87236,9 +87902,21 @@
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Behält %lld Pläne im Blick"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Behält %lld Plan im Blick"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Behält %lld Pläne im Blick"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -87275,6 +87953,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De olho em %lld planos"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Watching %lld plan"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Watching %lld plans"
+                }
+              }
+            }
           }
         }
       }
@@ -93871,9 +94567,21 @@
     "Your %lld positions behave like %@ equal ones." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine %lld Positionen verhalten sich wie %@ gleich große."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine %lld Position verhalten sich wie %@ gleich große."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine %lld Positionen verhalten sich wie %@ gleich große."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -93910,6 +94618,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suas %lld posições se comportam como %@ iguais."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your %lld position behaves like %@ equal ones."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your %lld positions behave like %@ equal ones."
+                }
+              }
+            }
           }
         }
       }
@@ -101692,6 +102418,24 @@
             "state" : "translated",
             "value" : "No último ano, %@ desceu até sua zona de compra %lld vezes."
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In the past year %@ came down into your buy zone %lld time."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In the past year %@ came down into your buy zone %lld times."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -102250,9 +102994,21 @@
     "%lld positions" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Positionen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Position"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Positionen"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -102289,6 +103045,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld posições"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld position"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld positions"
+                }
+              }
+            }
           }
         }
       }
@@ -103722,9 +104496,21 @@
     "%lld buys, average %@" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Käufe, Durchschnitt %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kauf, Durchschnitt %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Käufe, Durchschnitt %@"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -103761,6 +104547,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld compras, média %@"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld buy, average %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld buys, average %@"
+                }
+              }
+            }
           }
         }
       }
@@ -104083,6 +104887,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O mesmo valor sempre que %1$@ fechou %2$@ abaixo da máxima: %3$lld vezes no último ano."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Buying the same amount each time %@ closed %@ below its high: %lld time in the past year."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Buying the same amount each time %@ closed %@ below its high: %lld times in the past year."
+                }
+              }
+            }
           }
         }
       }

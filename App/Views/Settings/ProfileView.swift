@@ -313,22 +313,24 @@ struct NameGreeting: View {
         .onAppear { isFocused = true }
         .onChange(of: isFocused) { _, focused in if !focused { finish() } }
       } else if let name {
-        Button { isEditing = true } label: {
-          HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("Hi, \(Text(name).foregroundStyle(Brand.mint))")
-              .font(.title.bold())
-              .lineLimit(1)
-              .minimumScaleFactor(0.6)
-            Image(systemName: "pencil")
-              .font(.headline)
-              .foregroundStyle(.white.opacity(0.55))
+        VStack(spacing: 8) {
+          Text("Hi, \(Text(name).foregroundStyle(Brand.mint))")
+            .font(.title.bold())
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+          // A plain, labeled button instead of a small pencil, so it's obvious the name can be changed.
+          Button { isEditing = true } label: {
+            Text("Change Name")
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(Brand.mint)
+              .padding(.horizontal, 14)
+              .frame(minHeight: 34)
+              .background(.white.opacity(0.1), in: .capsule)
+              .contentShape(.capsule)
           }
-          .frame(minHeight: 44)
-          .contentShape(.rect)
+          .buttonStyle(.plain)
+          .accessibilityHint("Changes what Dippy calls you")
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Hi, \(name)")
-        .accessibilityHint("Changes what Dippy calls you")
       } else {
         Button { isEditing = true } label: {
           Label("What should Dippy call you?", systemImage: "character.cursor.ibeam")

@@ -245,7 +245,7 @@ private struct StockAlertsCard: View {
               VStack(alignment: .leading, spacing: 2) {
                 Text(holding.symbol)
                   .font(.title3.bold())
-                Text(holding.name)
+                Text(holding.name.companyShortName)
                   .font(.subheadline)
                   .foregroundStyle(Palette.secondaryText)
                   .lineLimit(stacks ? nil : 2)

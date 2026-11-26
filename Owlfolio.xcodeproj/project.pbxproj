@@ -87,21 +87,25 @@
 		57FDE27489E1FDB28392B03B /* WidgetComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A444F6CA6A427A07ED1EAC3E /* WidgetComponents.swift */; };
 		580CB4FB57B4C781A29204F1 /* MarketData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887D738B7BC431D4EEEFCFAE /* MarketData.swift */; };
 		58D899BD7C6DB4222DF125E0 /* AlertGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AADED9E729B7C23083308FB /* AlertGuide.swift */; };
+		590C232D30B8F8FF00E15B77 /* CompanyName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A25DCA30B8F8FE005957D5 /* CompanyName.swift */; };
 		5914568130B4A1D7008FCBAE /* DippyName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59FE708D30B4A1D6003ECD1B /* DippyName.swift */; };
+		592962AC30B8F7D900B0347C /* DividendMonthsChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F1A10E30B8F7D900191B44 /* DividendMonthsChart.swift */; };
 		592D94E830B4A1AF007F48D6 /* ProUnlockButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59181ABA30B4A1AE009B727F /* ProUnlockButton.swift */; };
 		592E363530B369D100F9AB1E /* StreakWeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592C1F2F30B369D100AB48A3 /* StreakWeek.swift */; };
+		5931FE4330B8F8FF001ED0FE /* CompanyName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A25DCA30B8F8FE005957D5 /* CompanyName.swift */; };
 		596CA32730B1A8B7005AE988 /* MacTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5959A76030B1A8B6002D55BE /* MacTypography.swift */; };
 		596E4C4030B4977700395E84 /* MonthByMonthChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595D2FAA30B4977600E586CC /* MonthByMonthChart.swift */; };
 		5971DF6C30B1B9C700011566 /* StoryTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595B11E630B1B9C600D310EA /* StoryTimeline.swift */; };
 		5977157B30B4973E00CD5D01 /* ScrubGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5966FE4B30B4973E008C4870 /* ScrubGuard.swift */; };
 		599939DC30B50D8E00D86AB1 /* DisclosureChevron.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5985F02830B50D8E0048D2FE /* DisclosureChevron.swift */; };
-		599A419330B8E09000A7B113 /* ProFeatureHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5962CE6030B8E08D00AFE923 /* ProFeatureHero.swift */; };
 		599AA18B30B1B9C80006ECD3 /* TrialButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5986FCA530B1B9C700D5F3F0 /* TrialButton.swift */; };
 		599FC50930B5F2F300DAA1A7 /* DipBacktest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5989093D30B5F2F200FE5187 /* DipBacktest.swift */; };
 		59A0BF8130B1A7AF00AF0F01 /* WeekRecap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 599FD33830B1A7AE009EB378 /* WeekRecap.swift */; };
 		59AC6AF330B5097D00A5719B /* AllSetChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59AAB94130B5097D00636343 /* AllSetChart.swift */; };
 		59C1E4DC30B5F343004BCBF3 /* FollowLiveCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59ADD8A630B5F3430099F0E5 /* FollowLiveCard.swift */; };
 		59CBE7C230B5F2F300EED81E /* DipBacktestCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59B5C01530B5F2F30028DD31 /* DipBacktestCard.swift */; };
+		59DBD42E30B8F8FE008EBE55 /* CompanyName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A25DCA30B8F8FE005957D5 /* CompanyName.swift */; };
+		59EFE6DF30B8F8FE000B7019 /* CompanyName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A25DCA30B8F8FE005957D5 /* CompanyName.swift */; };
 		59F42029A42563608DEC8BAD /* AlertGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AADED9E729B7C23083308FB /* AlertGuide.swift */; };
 		59F582CE30B8E098005008F3 /* KeyboardDoneButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C674A030B8E0940029C65B /* KeyboardDoneButton.swift */; };
 		5A80CAABF3EC460CDF467E70 /* ZoneActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952BE164DBFE596DF0D38579 /* ZoneActivity.swift */; };
@@ -480,16 +484,17 @@
 		5959A76030B1A8B6002D55BE /* MacTypography.swift */ = {isa = PBXFileReference; name = MacTypography.swift; path = App/Theme/MacTypography.swift; sourceTree = "<group>"; };
 		595B11E630B1B9C600D310EA /* StoryTimeline.swift */ = {isa = PBXFileReference; name = StoryTimeline.swift; path = App/Views/Components/StoryTimeline.swift; sourceTree = "<group>"; };
 		595D2FAA30B4977600E586CC /* MonthByMonthChart.swift */ = {isa = PBXFileReference; name = MonthByMonthChart.swift; path = App/Views/Portfolio/MonthByMonthChart.swift; sourceTree = "<group>"; };
-		5962CE6030B8E08D00AFE923 /* ProFeatureHero.swift */ = {isa = PBXFileReference; name = ProFeatureHero.swift; path = App/Views/Components/ProFeatureHero.swift; sourceTree = "<group>"; };
 		5966FE4B30B4973E008C4870 /* ScrubGuard.swift */ = {isa = PBXFileReference; name = ScrubGuard.swift; path = App/Views/Components/ScrubGuard.swift; sourceTree = "<group>"; };
 		5985F02830B50D8E0048D2FE /* DisclosureChevron.swift */ = {isa = PBXFileReference; name = DisclosureChevron.swift; path = App/Views/Components/DisclosureChevron.swift; sourceTree = "<group>"; };
 		5986FCA530B1B9C700D5F3F0 /* TrialButton.swift */ = {isa = PBXFileReference; name = TrialButton.swift; path = App/Views/Components/TrialButton.swift; sourceTree = "<group>"; };
 		5989093D30B5F2F200FE5187 /* DipBacktest.swift */ = {isa = PBXFileReference; name = DipBacktest.swift; path = App/Models/DipBacktest.swift; sourceTree = "<group>"; };
 		599FD33830B1A7AE009EB378 /* WeekRecap.swift */ = {isa = PBXFileReference; name = WeekRecap.swift; path = App/Models/WeekRecap.swift; sourceTree = "<group>"; };
+		59A25DCA30B8F8FE005957D5 /* CompanyName.swift */ = {isa = PBXFileReference; name = CompanyName.swift; path = Shared/CompanyName.swift; sourceTree = "<group>"; };
 		59AAB94130B5097D00636343 /* AllSetChart.swift */ = {isa = PBXFileReference; name = AllSetChart.swift; path = App/Views/Onboarding/AllSetChart.swift; sourceTree = "<group>"; };
 		59ADD8A630B5F3430099F0E5 /* FollowLiveCard.swift */ = {isa = PBXFileReference; name = FollowLiveCard.swift; path = App/Views/Components/FollowLiveCard.swift; sourceTree = "<group>"; };
 		59B5C01530B5F2F30028DD31 /* DipBacktestCard.swift */ = {isa = PBXFileReference; name = DipBacktestCard.swift; path = App/Views/Stock/DipBacktestCard.swift; sourceTree = "<group>"; };
 		59C674A030B8E0940029C65B /* KeyboardDoneButton.swift */ = {isa = PBXFileReference; name = KeyboardDoneButton.swift; path = App/Views/Components/KeyboardDoneButton.swift; sourceTree = "<group>"; };
+		59F1A10E30B8F7D900191B44 /* DividendMonthsChart.swift */ = {isa = PBXFileReference; name = DividendMonthsChart.swift; path = App/Views/Portfolio/DividendMonthsChart.swift; sourceTree = "<group>"; };
 		59FE708D30B4A1D6003ECD1B /* DippyName.swift */ = {isa = PBXFileReference; name = DippyName.swift; path = App/Services/DippyName.swift; sourceTree = "<group>"; };
 		5A23FE9033D40D51F8D6E6CC /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		5A27971DCABC80B19C2F5B59 /* FlockDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlockDetailView.swift; sourceTree = "<group>"; };
@@ -673,7 +678,6 @@
 				59181ABA30B4A1AE009B727F /* ProUnlockButton.swift */,
 				5985F02830B50D8E0048D2FE /* DisclosureChevron.swift */,
 				59ADD8A630B5F3430099F0E5 /* FollowLiveCard.swift */,
-				5962CE6030B8E08D00AFE923 /* ProFeatureHero.swift */,
 				59C674A030B8E0940029C65B /* KeyboardDoneButton.swift */,
 			);
 			path = Components;
@@ -931,6 +935,7 @@
 				6414BB9576074EB984A9A00F /* PortfolioCompareCard.swift */,
 				FCA295B43708062E9F964328 /* PortfolioView.swift */,
 				595D2FAA30B4977600E586CC /* MonthByMonthChart.swift */,
+				59F1A10E30B8F7D900191B44 /* DividendMonthsChart.swift */,
 			);
 			path = Portfolio;
 			sourceTree = "<group>";
@@ -1015,6 +1020,7 @@
 				C6516AA0CC1770E6062EFE65 /* WatchedTarget.swift */,
 				4DED50D962FE2AF21D8C5E03 /* WatchPortfolio.swift */,
 				952BE164DBFE596DF0D38579 /* ZoneActivity.swift */,
+				59A25DCA30B8F8FE005957D5 /* CompanyName.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -1342,6 +1348,7 @@
 				2A26560820AC0E09A61B2449 /* Quote.swift in Sources */,
 				9E60EAF04E079EDAF8403B96 /* QuoteService.swift in Sources */,
 				69226D004A1951B398687E09 /* WatchComponents.swift in Sources */,
+				5931FE4330B8F8FF001ED0FE /* CompanyName.swift in Sources */,
 				D0D0A606BA1A2D99629A3C39 /* WatchPortfolio.swift in Sources */,
 				4EF1E938CD48CB3615D13BF4 /* WatchedTarget.swift in Sources */,
 				5A80CAABF3EC460CDF467E70 /* ZoneActivity.swift in Sources */,
@@ -1374,6 +1381,7 @@
 				7D2931EC0F1C621290391DCA /* OwlMark.swift in Sources */,
 				6190989E441619655D425A9F /* PlansWidget.swift in Sources */,
 				D1FDF36FA853517209416AD4 /* PortfolioWidget.swift in Sources */,
+				59EFE6DF30B8F8FE000B7019 /* CompanyName.swift in Sources */,
 				5E496F0CAA99286FD6900C03 /* ProgressSnapshot.swift in Sources */,
 				83817284F13165211C747D55 /* Quote.swift in Sources */,
 				4280B2E9C73A88619A0986FC /* QuoteService.swift in Sources */,
@@ -1405,6 +1413,7 @@
 				B42D467F19D84A50E8FF3EBF /* ETFHoldings.swift in Sources */,
 				1A5AD06BFE084563E62A68AA /* FitsNumber.swift in Sources */,
 				5E0C8A485848FE76C9189314 /* FlockSnapshot.swift in Sources */,
+				590C232D30B8F8FF00E15B77 /* CompanyName.swift in Sources */,
 				432FF738DBA959DB8C6F84F3 /* GlanceComponents.swift in Sources */,
 				A5DD4D34BD5545D709BC5784 /* LogoFile.swift in Sources */,
 				C6C96D79292BA4A26F767C81 /* MarketClock.swift in Sources */,
@@ -1522,7 +1531,6 @@
 				BBEB4EDB2A87EF5E219E40D8 /* InvestorProfile.swift in Sources */,
 				72876C1F91ECA6620FCC034D /* InvestorProfileView.swift in Sources */,
 				F00231C97CE76F8F20501F67 /* InvestorView.swift in Sources */,
-				599A419330B8E09000A7B113 /* ProFeatureHero.swift in Sources */,
 				BBFDF2FC87F39BCA65FAD92A /* JournalAction.swift in Sources */,
 				E1A6F03902647E836739D616 /* JournalSheet.swift in Sources */,
 				37F0EC79D871E310161DA94C /* LogoFile.swift in Sources */,
@@ -1550,6 +1558,7 @@
 				54DC6A31CAA2627EA01BD134 /* OwlReaction.swift in Sources */,
 				33F197F5B8493465DBE5FF3A /* OwlTip.swift in Sources */,
 				0850325C2E5C5049DA0AEA80 /* OwlWake.swift in Sources */,
+				59DBD42E30B8F8FE008EBE55 /* CompanyName.swift in Sources */,
 				A1F912B5244347782C91B97B /* Palette.swift in Sources */,
 				D2A78FE470DB544920BDA0BA /* PaywallView.swift in Sources */,
 				999205D1691BF934E25859AE /* PeriodPicker.swift in Sources */,
@@ -1567,6 +1576,7 @@
 				989D0FA5366FAEA140BF494A /* PortfolioView.swift in Sources */,
 				CB32BAB189DE0AC77BE0001A /* PortfolioWidget.swift in Sources */,
 				2E530E865241EB6A585E64E5 /* PositionEditorView.swift in Sources */,
+				592962AC30B8F7D900B0347C /* DividendMonthsChart.swift in Sources */,
 				D8167336D72CC0A613867DDC /* PriceAlert.swift in Sources */,
 				A8F70543D4E5C08BB4A33938 /* PriceAudioGraph.swift in Sources */,
 				5CA3D93CC0B75115BD81BC09 /* PriceFreshness.swift in Sources */,

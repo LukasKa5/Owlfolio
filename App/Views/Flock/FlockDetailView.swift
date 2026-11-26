@@ -13,6 +13,7 @@ struct FlockDetailView: View {
   @Environment(ProgressStore.self) private var progress
   @State private var quote: Quote?
   @State private var showsAddStock = false
+  @State private var showsStock = false
   @State private var showsPaywall = false
   @State private var suggestion: PlanRequest?
 
@@ -80,11 +81,14 @@ struct FlockDetailView: View {
     .background(Palette.canvas)
     .navigationTitle("Crowd Report")
     .navigationBarTitleDisplayMode(.inline)
+    // Pushed by this screen itself, so it works in every tab, sheet and on the Mac, not only where a stock route exists.
+    .navigationDestination(isPresented: $showsStock) { StockDetailView(symbol: symbol) }
     .dipwiseSheet(isPresented: $showsAddStock) {
       NavigationStack {
         Group {
         StockSetupView(match: SymbolMatch(symbol: symbol, name: quote?.name ?? symbol, exchange: "", type: "")) { _ in
           showsAddStock = false
+          showsStock = true
         }
         }
         .dipwiseSheetBars()
@@ -134,24 +138,35 @@ struct FlockDetailView: View {
     ChangeBadge(change: quote.change)
   }
 
-  /// The stock itself, at the top, with no buttons: the whole row opens the stock's page. A stock that isn't watched
-  /// yet opens the screen that adds it, since its page is built around a plan.
-  @ViewBuilder
+  /// The stock itself, at the top, with no buttons: the whole row always opens the stock's page, from wherever the
+  /// report was opened. A stock that isn't watched yet is added to the watchlist first, since its page is built
+  /// around it.
   private var header: some View {
-    let row = HStack(spacing: 14) {
-      stockIdentity
-      Spacer(minLength: 8)
-      DisclosureChevron()
+    Button(action: openStock) {
+      HStack(spacing: 14) {
+        stockIdentity
+        Spacer(minLength: 8)
+        DisclosureChevron()
+      }
+      .contentShape(.rect)
+      .padding(.top, 8)
     }
-    .contentShape(.rect)
-    .padding(.top, 8)
-    if holding != nil {
-      row.opensStock(symbol)
-    } else {
-      Button { showsAddStock = true } label: { row }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens the stock")
+    .buttonStyle(.plain)
+    .accessibilityHint(holding == nil ? "Adds the stock to your watchlist and opens it" : "Opens the stock")
+  }
+
+  private func openStock() {
+    if holding == nil {
+      guard let quote = quote ?? quotes[symbol] else {
+        // Without a price yet, the add screen fetches one first.
+        showsAddStock = true
+        return
+      }
+      modelContext.insert(Holding(symbol: symbol, name: quote.name.isEmpty ? symbol : quote.name))
+      try? modelContext.save()
+      SnapshotPublisher.publish(context: modelContext)
     }
+    showsStock = true
   }
 
   // MARK: Sections
@@ -579,12 +594,19 @@ struct MiniStat: View {
 
   var body: some View {
     VStack(spacing: 4) {
-      // Values shrink to fit rather than cut off; labels wrap onto a second line instead of ending in "…".
-      Text(value)
-        .font(.title3.bold().monospacedDigit())
-        .foregroundStyle(color)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
+      // Never cut off: one line at full size when it fits, otherwise it wraps between words ("AAPL" / "100 %") and only
+      // then shrinks; a number always stays in one piece with its currency.
+      let shown = StatTile.keepingCurrencyAttached(value)
+      ViewThatFits(in: .horizontal) {
+        Text(shown).lineLimit(1).fixedSize()
+        Text(shown)
+          .multilineTextAlignment(.center)
+          .lineLimit(2)
+          .minimumScaleFactor(0.55)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .font(.title3.bold().monospacedDigit())
+      .foregroundStyle(color)
       Text(title)
         .font(.caption.weight(.medium))
         .foregroundStyle(Palette.secondaryText)

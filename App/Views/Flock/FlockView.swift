@@ -376,7 +376,7 @@ struct FlockView: View {
             TickerBadge(symbol: match.symbol, size: 38)
             VStack(alignment: .leading, spacing: 2) {
               Text(match.symbol).font(.headline)
-              Text(match.name).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
+              Text(match.name.companyShortName).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
             }
             Spacer()
             DisclosureChevron()

@@ -72,9 +72,9 @@ struct OutfitTests {
     for outfit in DippyOutfit.allCases { #expect(!outfit.title.isEmpty, "\(outfit) has no title") }
   }
 
-  @Test("Flags come with Pro, and there are 15")
+  @Test("Flags come with Pro, and there are 16")
   func flags() {
-    #expect(DippyOutfit.flags.count == 15)
+    #expect(DippyOutfit.flags.count == 16)
     for flag in DippyOutfit.flags {
       #expect(flag.requiresPro)
       #expect(flag.achievementID == nil)

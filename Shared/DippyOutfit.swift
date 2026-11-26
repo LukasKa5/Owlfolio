@@ -18,7 +18,8 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
   case crown
   case graduationCap
   case topHat
-  case flagUS, flagCA, flagBR, flagGB, flagDE, flagFR, flagIT, flagES, flagNL, flagCH, flagPL, flagCZ, flagSK, flagJP, flagKR
+  // The US and the German-speaking countries first, the markets Owlfolio is made for; then the rest.
+  case flagUS, flagDE, flagAT, flagCH, flagCA, flagBR, flagGB, flagFR, flagIT, flagES, flagNL, flagPL, flagCZ, flagSK, flagJP, flagKR
 
   var id: Self { self }
 

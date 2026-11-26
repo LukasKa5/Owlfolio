@@ -155,6 +155,9 @@ struct DippyFlag {
       context.stroke(cross, with: .color(red), lineWidth: 26)
     case "DE":
       horizontal([Color(white: 0.08), Color(red: 0.87, green: 0.0, blue: 0.0), Color(red: 1.0, green: 0.8, blue: 0.0)])
+    case "AT":
+      let austrianRed = Color(red: 0.78, green: 0.06, blue: 0.18)
+      horizontal([austrianRed, white, austrianRed])
     case "FR":
       vertical([Color(red: 0.0, green: 0.14, blue: 0.58), white, Color(red: 0.93, green: 0.16, blue: 0.22)])
     case "IT":

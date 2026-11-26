@@ -88,7 +88,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .odds: [("dice.fill", "30 and 90 days", "The chance each buy and sell zone is reached."),
                  ("hourglass", "Typical wait", "How long reaching it usually takes."),
                  ("chart.line.uptrend.xyaxis", "Likely range", "Where the price could be in a month.")]
-    case .backtest: [("arrow.down.to.line", "Your dip size", "5, 10, 15% or any size you choose."),
+    case .backtest: [("arrow.down.to.line", "Your dip size", "Any size you choose, from a 2% wobble to a 40% crash."),
                      ("clock.arrow.circlepath", "The past year, replayed", "Every time the stock fell that far, the same amount is bought."),
                      ("scalemass.fill", "The verdict", "What every dip buy is worth today, against buying monthly or all at once.")]
     case .exposure: [("square.stack.3d.down.right.fill", "Inside your ETFs", "The companies your ETFs really hold, added to the stocks you own."),
@@ -132,37 +132,26 @@ struct ProFeatureTour: View {
       Group {
       ScrollView {
         VStack(spacing: 20) {
-          // The feature's own scene opens the sheet, right under the close button: what it does, shown working,
-          // with Dippy in it, then the title and one sentence that says it plainly.
-          ProFeatureHero(feature: feature)
-            .id(feature)
-            .transition(.opacity.combined(with: .scale(scale: 0.97)))
+          // Dippy and the title start right under the close button: the Pro badge sits in the bar beside it, so the
+          // sheet opens on the feature, not on empty space.
           VStack(spacing: 8) {
+            LivelyOwl(mood: .calm)
+              .frame(width: 52, height: 60)
+              .accessibilityHidden(true)
             Text(feature.title)
               .font(.title.bold())
               .multilineTextAlignment(.center)
-            Text(feature.sceneDescription)
-              .font(.body)
-              .foregroundStyle(.white.opacity(0.8))
-              .multilineTextAlignment(.center)
-              .fixedSize(horizontal: false, vertical: true)
           }
-          VStack(alignment: .leading, spacing: 12) {
-            Label {
-              Text(feature.hint)
-            } icon: {
-              Image(systemName: "hand.tap.fill")
-                .foregroundStyle(feature.accent)
-            }
+          Text(feature.hint)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.9))
-            demo
-              .tint(feature.accent)
-          }
-          .padding(18)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .background(.white.opacity(0.08), in: .rect(cornerRadius: 24, style: .continuous))
-          .id("demo-\(feature.rawValue)")
+            .foregroundStyle(.white.opacity(0.85))
+            .multilineTextAlignment(.center)
+            .padding(.top, 6)
+          demo
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.white.opacity(0.08), in: .rect(cornerRadius: 24, style: .continuous))
+          .id(feature)
           Label("Example numbers. Pro uses yours.", systemImage: "info.circle")
             .font(.footnote)
             .foregroundStyle(.white.opacity(0.8))
@@ -235,7 +224,7 @@ struct ProFeatureTour: View {
             HStack(spacing: 10) {
               Image(systemName: other.symbol)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(other.accent)
+                .foregroundStyle(Palette.buy)
                 .frame(width: 22)
               Text(other.shortTitle)
                 .font(.subheadline.weight(.semibold))
@@ -366,6 +355,7 @@ private struct BacktestDemo: View {
       }
       .chartXAxis(.hidden)
       .chartYAxis(.hidden)
+      .chartYScale(domain: (Self.closes.min() ?? 0) - 4...(Self.closes.max() ?? 1) + 4)
       .frame(height: 120)
       .accessibilityLabel("A year of example prices with a dot at every dip bought")
       bigNumber(dipReturn.map { $0.formatted(signed) } ?? "–")

@@ -2,33 +2,16 @@ import Charts
 import SwiftUI
 
 /// "If you'd bought every dip": the past year with one habit, buying the same amount every time the stock fell a
-/// chosen 5, 10 or 15 percent (or any size people pick) below its high, set against buying every month and buying it all a year ago. How many
+/// percentage people choose below its high, set against buying every month and buying it all a year ago. How many
 /// dips and the picture are free; what each way would be worth today is Pro.
 struct DipBacktestCard: View {
   var symbol: String
   var quote: Quote
   var isPro: Bool
 
-  @AppStorage("dipBacktest.dip") private var dipSize = 0.10
-  /// The size people set themselves, kept for when they come back to Custom.
-  @AppStorage("dipBacktest.customDip") private var customDip = 0.08
-  @AppStorage("dipBacktest.isCustom") private var isCustom = false
+  /// The dip size people choose, any whole percentage from 2 to 40.
+  @AppStorage("dipBacktest.dip") private var dip = 0.10
 
-  private var dip: Double { isCustom ? customDip : dipSize }
-
-  /// The segmented choice: one of the presets, or Custom (-1).
-  private var choice: Binding<Double> {
-    Binding {
-      isCustom ? -1 : dipSize
-    } set: { value in
-      if value < 0 {
-        isCustom = true
-      } else {
-        isCustom = false
-        dipSize = value
-      }
-    }
-  }
   private var whole: FloatingPointFormatStyle<Double>.Percent { .percent.precision(.fractionLength(0)) }
   private var signed: FloatingPointFormatStyle<Double>.Percent { .percent.precision(.fractionLength(1)).sign(strategy: .always()) }
 
@@ -55,37 +38,27 @@ struct DipBacktestCard: View {
           }
         }
 
-        VStack(alignment: .leading, spacing: 10) {
-          Picker("Dip size", selection: choice) {
-            ForEach(DipBacktest.presets, id: \.self) { size in
-              Text(size.formatted(whole)).tag(size)
-            }
-            Text("Custom").tag(-1.0)
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(alignment: .firstTextBaseline) {
+            Text("Dip size")
+              .font(.subheadline.weight(.semibold))
+            Spacer()
+            Text("Buy every \(dip.formatted(whole)) fall")
+              .font(.subheadline.weight(.semibold).monospacedDigit())
+              .foregroundStyle(Palette.buy)
+              .contentTransition(.numericText())
           }
-          .pickerStyle(.segmented)
-          .labelsHidden()
-          if isCustom {
-            Slider(value: $customDip, in: DipBacktest.range, step: 0.01) {
-              Text("Dip size")
-            } minimumValueLabel: {
-              Text(DipBacktest.range.lowerBound.formatted(whole))
-            } maximumValueLabel: {
-              Text(DipBacktest.range.upperBound.formatted(whole))
-            }
-            .font(.caption)
-            .foregroundStyle(Palette.secondaryText)
-            .accessibilityValue(Text(customDip.formatted(whole)))
-            .overlay(alignment: .top) {
-              Text("Buy every \(customDip.formatted(whole)) fall")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(Palette.buy)
-                .contentTransition(.numericText())
-                .offset(y: -22)
-                .accessibilityHidden(true)
-            }
-            .padding(.top, 22)
-            .transition(.opacity.combined(with: .move(edge: .top)))
+          .accessibilityHidden(true)
+          Slider(value: $dip, in: DipBacktest.range, step: 0.01) {
+            Text("Dip size")
+          } minimumValueLabel: {
+            Text(DipBacktest.range.lowerBound.formatted(whole))
+          } maximumValueLabel: {
+            Text(DipBacktest.range.upperBound.formatted(whole))
           }
+          .font(.caption)
+          .foregroundStyle(Palette.secondaryText)
+          .accessibilityValue(Text(dip.formatted(whole)))
         }
 
         chart(test)
@@ -109,7 +82,6 @@ struct DipBacktestCard: View {
       .cardStyle()
       .sensoryFeedback(.selection, trigger: dip)
       .animation(.smooth, value: dip)
-      .animation(.smooth, value: isCustom)
     }
   }
 
