@@ -28,6 +28,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 import compose as c
+import numpy as np
+import sky as S
 
 SIZE = (3840, 1646)
 FPS = 30
@@ -40,18 +42,10 @@ SUNRISE, DAYLIGHT = 17.0, 8.0     # the sun comes up at 17 s and is up for 8 s, 
 MOONRISE, MOONSET = 5.2, 15.0     # a full moon rises as the sun sets, and sets well before sunrise
 TRANSIT = (MOONRISE + MOONSET) / 2  # its highest point, in the "o"
 
-SKIES = {
-    # Day in the icon's own palette: its deep teal, lit up, with a mint glow along the horizon.
-    "day": [(0, (18, 78, 112)), (0.45, (32, 114, 144)), (0.78, (70, 168, 168)), (1, (96, 192, 176))],
-    "dusk": [(0, (26, 38, 78)), (0.4, (96, 74, 120)), (0.7, (222, 130, 108)), (1, (246, 176, 120))],
-    "night": [(0, (10, 26, 44)), (0.45, (20, 58, 82)), (0.72, (30, 80, 104)), (1, (10, 28, 44))],
-}
+TWILIGHT = 3.4                    # seconds from the sun touching the trees to full night (and from full night to dawn)
 
-# How dark the sky is (0 day, 0.5 dusk, 1 night) through the loop. The twilights are long: dusk lingers from the
-# sun nearing the trees until the moon is well up, and dawn the same way around sunrise. Joined by a smooth curve
-# that never stops in the middle of a change.
-SKY = [(0.0, 0.0), (2.8, 0.0), (4.3, 0.36), (5.0, 0.48), (7.0, 0.6), (8.8, 1.0),
-       (14.6, 1.0), (16.0, 0.62), (17.0, 0.5), (17.8, 0.38), (19.4, 0.0), (20.0, 0.0)]
+# The sky comes from the sun alone (sky.py, shared with every App Store image and the app's intro): its colors follow
+# how high the sun is over the treeline, and the orange of sunset and sunrise glows around where the sun is.
 
 # Dippy never sleeps: one blink, and his eyes on whatever is moving in the sky.
 FACES = [
@@ -94,22 +88,6 @@ def sun_progress(t):
     return None, -math.sin(math.pi * q)
 
 
-def darkness(t):
-    """How far the sky is from day (0) to night (1) at time `t`, along `SKY`: a monotone cubic through the keys, so
-    the change is smooth everywhere and only rests where the sky itself rests, at full day and full night."""
-    t %= SECONDS
-    times, values = zip(*SKY)
-    slopes = [(values[i + 1] - values[i]) / (times[i + 1] - times[i]) for i in range(len(SKY) - 1)]
-    tangents = [slopes[0]] + [0.0 if a * b <= 0 else 2 / (1 / a + 1 / b) for a, b in zip(slopes, slopes[1:])] + [slopes[-1]]
-    for i in range(len(SKY) - 1):
-        if times[i] <= t <= times[i + 1]:
-            h = times[i + 1] - times[i]
-            x = (t - times[i]) / h
-            return (values[i] * (2 * x ** 3 - 3 * x ** 2 + 1) + tangents[i] * h * (x ** 3 - 2 * x ** 2 + x)
-                    + values[i + 1] * (-2 * x ** 3 + 3 * x ** 2) + tangents[i + 1] * h * (x ** 3 - x ** 2))
-    return 0.0
-
-
 def moon_progress(t):
     """How far along its arc the moon is (0 rising, 1 setting): an even pace that slows to rest in the "o" at its
     highest point, then picks up again, symmetric, so it rises and sets at the same speed."""
@@ -143,11 +121,7 @@ class Stage:
         ld = ImageDraw.Draw(lines)
         for i in range(1, 6):
             ld.line([(0, H * 0.12 * i), (W, H * 0.12 * i)], fill=(160, 210, 230, 16), width=max(1, round(2 * u)))
-        self.skies = {}
-        for name, stops in SKIES.items():
-            sky = c.vertical_gradient(SIZE, stops)
-            sky.alpha_composite(lines)
-            self.skies[name] = sky
+        self.lines = lines
 
         night = c.forest(SIZE, cx, moon=False, drop=0.1, front_gap=0.8, sky=False)
         self.land = {
@@ -155,6 +129,15 @@ class Stage:
             "dusk": recolor(night, (1.25, 1.0, 1.05), (22, 6, 16)),
             "day": recolor(night, (1.3, 1.6, 1.3), (8, 26, 22)),
         }
+        alpha = np.asarray(night.getchannel("A"))
+        self.land_alpha = night.getchannel("A")
+        self.treeline = int(np.argmax((alpha > 128).mean(axis=1) > 0.2))
+        self.summit = H * 1.15 - H * 0.9
+        self.land_rgb = {k: np.asarray(v.convert("RGB"), dtype=np.float32) for k, v in self.land.items()}
+        top = int(np.argmax((alpha > 128).mean(axis=1) > 0.01))
+        rows = np.arange(H, dtype=np.float32)
+        self.land_fade = np.where(rows >= top, np.exp(-(rows - top) / (H * 0.18)), 0)[:, None]
+        self.rise, self.set = self.treeline_times()
         shade = Image.new("L", (64, 36), 0)
         ImageDraw.Draw(shade).ellipse((-14, -10, 78, 46), fill=255)
         self.shade = shade.filter(ImageFilter.GaussianBlur(7)).resize(SIZE, Image.BICUBIC).point(lambda v: 255 - v)
@@ -191,6 +174,33 @@ class Stage:
         mx, my, mr = self.slot
         self.moon = self.body(mr * 1.2, moon=True)
         self.sun = self.body(H * 0.075, moon=False)
+
+    def treeline_times(self):
+        """When the sun's disc center crosses the treeline on the way up and on the way down."""
+        crossings = []
+        steps = 4000
+        for k in range(steps):
+            p0, p1 = k / steps, (k + 1) / steps
+            y0, y1 = self.sun_at(p0)[1], self.sun_at(p1)[1]
+            if (y0 - self.treeline) * (y1 - self.treeline) <= 0:
+                crossings.append(SUNRISE + p0 * DAYLIGHT)
+        return crossings[0] % SECONDS, crossings[-1] % SECONDS
+
+    def sun_state(self, t):
+        """The sun's altitude over the treeline (1 at its highest, 0 on the trees, -0.45 full night) and the x the
+        sky's glow centers on: the sun itself while it's up, then where it went down or will come up."""
+        sun, _ = sun_progress(t)
+        if sun is not None:
+            x, y = self.sun_at(sun)
+            if y <= self.treeline:
+                return (self.treeline - y) / (self.treeline - self.summit), x
+        after_set = (t - self.set) % SECONDS
+        before_rise = (self.rise - t) % SECONDS
+        if after_set < before_rise:
+            p = ((self.set - SUNRISE) % SECONDS) / DAYLIGHT
+            return S.FULL_NIGHT * after_set / TWILIGHT, self.sun_at(p)[0]
+        p = ((self.rise - SUNRISE) % SECONDS) / DAYLIGHT
+        return S.FULL_NIGHT * before_rise / TWILIGHT, self.sun_at(p)[0]
 
     def sparkle(self, r, glint):
         size = round(r * (9 if glint else 4))
@@ -245,6 +255,21 @@ class Stage:
         angle = math.pi * p
         return W / 2 - H * 1.25 * math.cos(angle), H * 1.15 - H * 0.88 * math.sin(angle)
 
+    def land_at(self, dark, altitude, glow_x):
+        """The forest in its day, dusk and night tints, its treetops catching the glow on the sun's side."""
+        L = self.land_rgb
+        if dark <= 0.5:
+            rgb = L["day"] * (1 - dark * 2) + L["dusk"] * dark * 2
+        else:
+            rgb = L["dusk"] * (2 - dark * 2) + L["night"] * (dark * 2 - 1)
+        W = SIZE[0]
+        warm = S.land_warmth(altitude) * np.exp(-((np.arange(W) - glow_x) / (W * 0.45)) ** 2)
+        k = (self.land_fade * warm[None, :])[..., None]
+        rgb = rgb * (1 - k) + S.GLOW_CORE * 0.75 * k
+        image = Image.fromarray(rgb.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        image.putalpha(self.land_alpha)
+        return image
+
     def mix(self, images, dark):
         if dark <= 0.5:
             return Image.blend(images["day"], images["dusk"], dark * 2)
@@ -259,8 +284,11 @@ class Stage:
 
     def moment(self, t):
         sun, height = sun_progress(t)
-        dark = darkness(t)
-        canvas = self.mix(self.skies, dark)
+        altitude, glow_x = self.sun_state(t)
+        dark = S.darkness(altitude)
+        W, H = SIZE
+        canvas = Image.fromarray(S.paint(W, H, altitude, glow_x, self.treeline, reach=W * 0.7).clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        canvas.alpha_composite(self.lines)
 
         stars = smooth((dark - 0.6) / 0.35)
         if stars > 0.001:
@@ -275,7 +303,7 @@ class Stage:
 
         if sun is not None:
             sx, sy = self.sun_at(sun)
-            self.place(canvas, self.sun, sx, sy, self.sun["r"], warmth=1 - smooth(height / 0.45))
+            c.sun_disc(canvas, sx, sy, self.sun["r"], altitude)
 
         moon = moon_progress(t)
         coverage = 0.0
@@ -288,7 +316,7 @@ class Stage:
             coverage = 1 - smooth(distance / (self.slot[2] * 2.2))
 
         # The land, in front of the sun and the moon, so they rise and set behind the trees.
-        canvas.alpha_composite(self.mix(self.land, dark))
+        canvas.alpha_composite(self.land_at(dark, altitude, glow_x))
         vignette = Image.new("RGBA", SIZE, (4, 10, 20, 0))
         vignette.putalpha(self.shade.point(lambda v: round(v * (0.25 + 0.25 * dark))))
         canvas.alpha_composite(vignette)

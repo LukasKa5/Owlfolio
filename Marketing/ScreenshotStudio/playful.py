@@ -353,8 +353,8 @@ def playful(raw_dir):
     # The sun steps evenly across the day, the same distance from image to image, on a low winter arc; then the full
     # moon does the same through the night. Each sits in the open sky between the headline and the phone.
     story = C.ForestStory((W, H), COUNT, FOREST, moments=[
-        (0.38, "sun", 130, 1580), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
-        (0.3, "sun", 1190, 1400), (0.55, "moon", 140, 1440, "sun", 1235, 1720), (0.82, "moon", 460, 960), (1.0, "moon", 860, 900),
+        (0.38, "sun", 130, 1830), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
+        (0.3, "sun", 1190, 1700), (0.55, "moon", 140, 1440, "sun", 1235, 1880), (0.82, "moon", 460, 960), (1.0, "moon", 860, 900),
         (1.0, "moon", 1190, 1240)])
     canvas = story.canvas
     gx = lambda i, local: W * i + local

@@ -107,7 +107,7 @@ class Set:
 def ipad(raw_dir):
     raw = C.Raw(raw_dir)
     s = Set(raw_dir, (2064, 2752), 6, 1400, sky_top=0.4, moments=[
-            (0.38, "sun", 0.12), (0.06, "sun", 0.37), (0.0, "sun", 0.63), (0.24, "sun", 0.88), (0.6, "moon", 0.12), (1.0, "moon", 0.5)])
+            (0.38, "sun", 0.015), (0.06, "sun", 0.37), (0.0, "sun", 0.63), (0.24, "sun", 0.94), (0.6, "moon", 0.12), (1.0, "moon", 0.5)])
     W, H, u = s.W, s.H, s.u
     tablet = lambda name, height: C.Bezel("ipad-pro-13").device(C.fix_ipad_status(raw(name)), round(height))[0]
 
@@ -196,7 +196,7 @@ def mac(raw_dir):
     raw = Path(raw_dir)
     # Placed in the Mac's own pixels; the sky story measures in a 1320-wide image's points.
     k = 1320 / 2880
-    sky = [(0.38, "sun", 330, 1070), (0.08, "sun", 420, 640), (0.0, "sun", 2470, 600), (0.26, "sun", 2580, 1050),
+    sky = [(0.38, "sun", 330, 1250), (0.08, "sun", 420, 640), (0.0, "sun", 2470, 600), (0.26, "sun", 2580, 1050),
            (0.58, "moon", 320, 1060, "sun", 2740, 1320), (0.85, "moon", 330, 420), (1.0, "moon", 2480, 700)]
     sky = [tuple(v * k if isinstance(v, (int, float)) and n > 0 else v for n, v in enumerate(m)) for m in sky]
     s = Set(raw_dir, (2880, 1800), 7, 760, sky_top=0.4, moments=sky)
@@ -271,7 +271,7 @@ def mac(raw_dir):
 def duo(raw_dir):
     raw = C.Raw(raw_dir)
     s = Set(raw_dir, (2007, 2853), 7, 1500, sky_top=0.4, moments=[
-            (0.38, "sun", 0.12), (0.05, "sun", 0.37), (0.0, "sun", 0.63), (0.24, "sun", 0.88), (0.58, "moon", 0.15), (0.85, "moon", 0.5), (1.0, "moon", 0.85)])
+            (0.38, "sun", 0.015), (0.05, "sun", 0.37), (0.0, "sun", 0.63), (0.24, "sun", 0.94), (0.58, "moon", 0.15), (0.85, "moon", 0.5), (1.0, "moon", 0.85)])
     W, H = s.W, s.H
     inner = lambda name, height: C.Bezel("iphone-duo-inner-portrait").device(raw(name), round(height))[0]
     outer = lambda name, height: C.Bezel("iphone-duo-outer-portrait").device(raw(name), round(height))[0]

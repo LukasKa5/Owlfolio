@@ -1054,10 +1054,12 @@ STORE_GAP = 66
 
 def story_sky(size, count, forest_height, moments, unit, top=0.25):
     """One real day across the set, image by image, each image its own clean sky with no light spilling over the seam:
-    `moments` gives each image how dark it is (0 day, 0.5 sunset or sunrise, 1 night) and the one body in its sky,
-    the sun or the full moon, with how far along its arc it is (0 rising in the east, on the left, 1 setting in the
-    west, on the right), as seen looking south from Europe or North America."""
+    `moments` gives each image the body in its sky, the sun or the full moon, either by how far along its arc it is
+    (0 rising in the east, on the left, 1 setting in the west, on the right) or placed by hand, as seen looking south
+    from Europe or North America. The sky itself comes from where the sun is (sky.py), exactly as in the header video
+    and the intro: an image's first number, how dark it is, only matters when the sun is down and only the moon shows."""
     import numpy as np
+    import sky as S
     w1, H = size
     W = w1 * count
     # The App Store leaves a gap of about 66 points (at 1320 wide) between screenshots. The forest is drawn as one,
@@ -1067,44 +1069,44 @@ def story_sky(size, count, forest_height, moments, unit, top=0.25):
     land = forest((stride * count - gap, forest_height), -10 ** 9, moon=False, drop=0.1, sky=False)
     rgb_all = np.asarray(land.convert("RGB"), dtype=np.float32)
     alpha_all = np.asarray(land.getchannel("A"))
-    grads = {name: np.asarray(vertical_gradient((1, H), stops).convert("RGB"), dtype=np.float32)[:, 0, :] for name, stops in HEADER_SKIES.items()}
-    # A moment's body is either (body, progress) along the arc, or placed by hand as (body, x, y) in the image's open
-    # sky; hand placements still follow the arc's order: left to right, up to midday or midnight, then down.
-    arc = [m for m in moments if len(m) == 3]
-    lights = []
-    horizon = H - forest_height * 0.38
-    climb = horizon - H * top
-    def place(body, x, y):
-        x, y = x * unit, y * unit
-        altitude = max(0.0, (horizon - y) / climb)
-        warmth = 1 - min(1.0, altitude / 0.45) if body == "sun" else 0.0
-        return (0, body, x, y, 0.019 * (w1 + H) * (1.0 if body == "sun" else 0.8), warmth)
-    for m in moments:
-        if len(m) == 3:
-            # Keep it in the open sky beside the device: the arc's height, at the side of the sky it's on.
-            light = list(sky_story(size, forest_height, [[(m[1], m[2])]], top)[0])
-            light[2] = w1 * (0.09 if m[2] < 0.5 else 0.91)
-            lights.append([tuple(light)])
-        else:
-            # (darkness, body, x, y) and optionally a second body (body, x, y), as at sunset with the full moon up.
-            group = [place(*m[1:4])]
-            if len(m) >= 7:
-                group.append(place(*m[4:7]))
-            lights.append(group)
+    # Where the sun goes behind the trees: the first row the forest mostly covers.
+    cover = (alpha_all > 128).mean(axis=1)
+    treeline = H - forest_height + int(np.argmax(cover > 0.06))
+    summit = H * top
+    radius = lambda body: 0.019 * (w1 + H) * (1.0 if body == "sun" else 0.8)
+
+    def on_arc(body, p):
+        # In the open sky at the side it's on, as high over the treeline as the arc puts it.
+        x = w1 * (0.09 if p < 0.5 else 0.91)
+        y = treeline - math.sin(math.pi * p) * (treeline - summit)
+        return body, x, y
+
     canvas = Image.new("RGBA", (W, H))
-    for i, moment in enumerate(moments):
-        d = moment[0]
-        if d <= 0.5:
-            column = grads["day"] * (1 - d * 2) + grads["dusk"] * d * 2
+    for i, m in enumerate(moments):
+        dark_given = m[0]
+        if len(m) == 3:
+            bodies = [on_arc(m[1], m[2])]
         else:
-            column = grads["dusk"] * (2 - d * 2) + grads["night"] * (d * 2 - 1)
-        tile = Image.fromarray(np.repeat(column[:, None, :], w1, axis=1).clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+            bodies = [(m[1], m[2] * unit, m[3] * unit)]
+            if len(m) >= 7:
+                bodies.append((m[4], m[5] * unit, m[6] * unit))
+        sun = next((b for b in bodies if b[0] == "sun"), None)
+        if sun:
+            altitude = (treeline - sun[2]) / (treeline - summit)
+            sun_x = sun[1]
+        else:
+            # Only the moon, after sunset in every set: the sun is down in the west, out of view on the right.
+            altitude = S.altitude_for(dark_given)
+            sun_x = w1 * 1.35
+        dark = S.darkness(altitude)
+        rgb = S.paint(w1, H, altitude, sun_x, treeline, reach=max(w1, H * 0.6))
+        tile = Image.fromarray(rgb.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
         lines = Image.new("RGBA", (w1, H), (0, 0, 0, 0))
         ld = ImageDraw.Draw(lines)
         for k in range(1, 6):
             ld.line([(0, H * 0.12 * k), (w1, H * 0.12 * k)], fill=(160, 210, 230, 16), width=max(1, round(2 * unit)))
         tile.alpha_composite(lines)
-        level = float(_smooth01((d - 0.5) / 0.4))
+        level = float(_smooth01((dark - 0.5) / 0.4))
         if level > 0.01:
             rng = random.Random(40 + i)
             stars = Image.new("RGBA", (w1, H), (0, 0, 0, 0))
@@ -1118,21 +1120,46 @@ def story_sky(size, count, forest_height, moments, unit, top=0.25):
                 sd.ellipse((x - r * 1.8, y - r * 1.8, x + r * 1.8, y + r * 1.8), fill=(255, 255, 255, round(40 * level)))
                 sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, round(255 * level)))
             tile.alpha_composite(stars)
-        for _, kind, x, y, r, warmth in lights[i]:
-            _light(tile, x, y, r, kind, warmth=warmth)
-        if d <= 0.5:
-            a = d * 2
+        for body, x, y in bodies:
+            if body == "sun":
+                sun_disc(tile, x, y, radius(body), altitude)
+            else:
+                _light(tile, x, y, radius(body), "moon")
+        if dark <= 0.5:
+            a = dark * 2
             s1, o1 = HEADER_LAND["day"]; s2, o2 = HEADER_LAND["dusk"]
         else:
-            a = d * 2 - 1
+            a = dark * 2 - 1
             s1, o1 = HEADER_LAND["dusk"]; s2, o2 = HEADER_LAND["night"]
         part = rgb_all[:, stride * i:stride * i + w1]
         tinted = np.clip(part * np.array(s1) + np.array(o1), 0, 255) * (1 - a) + np.clip(part * np.array(s2) + np.array(o2), 0, 255) * a
+        # The glow catches the treetops on the sun's side.
+        warm = S.land_warmth(altitude) * np.exp(-((np.arange(w1) - sun_x) / (w1 * 0.8)) ** 2)
+        fade = np.exp(-np.arange(forest_height) / (forest_height * 0.35))
+        k = (fade[:, None] * warm[None, :])[..., None]
+        tinted = tinted * (1 - k) + S.GLOW_CORE * 0.75 * k
         piece = Image.fromarray(tinted.astype(np.uint8), "RGB").convert("RGBA")
         piece.putalpha(Image.fromarray(np.ascontiguousarray(alpha_all[:, stride * i:stride * i + w1]), "L"))
         tile.alpha_composite(piece, (0, H - forest_height))
         canvas.paste(tile, (w1 * i, 0))
     return canvas
+
+
+def sun_disc(canvas, x, y, r, altitude):
+    """The sun as sky.py colors it for its altitude: a white-gold disc high up, deep amber on the treeline, with a
+    bright tight corona and a wide soft bloom, so it never reads as the moon."""
+    import sky as S
+    disc, halo = S.sun_colors(altitude)
+    pad = round(r * 8)
+    layer = Image.new("RGBA", (pad * 2, pad * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.ellipse((pad - r * 5, pad - r * 5, pad + r * 5, pad + r * 5), fill=halo[:3] + (round(halo[3] * 0.35),))
+    bloom = layer.filter(ImageFilter.GaussianBlur(r * 2.2))
+    core = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    ImageDraw.Draw(core).ellipse((pad - r * 1.9, pad - r * 1.9, pad + r * 1.9, pad + r * 1.9), fill=halo)
+    bloom.alpha_composite(core.filter(ImageFilter.GaussianBlur(r * 0.75)))
+    canvas.alpha_composite(bloom, (round(x - pad), round(y - pad)))
+    aa_shapes(canvas, lambda dr, k: dr.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=255), disc)
 
 
 class ForestStory:

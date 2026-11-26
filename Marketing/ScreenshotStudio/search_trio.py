@@ -28,7 +28,7 @@ MINT, WHITE, INK = P.MINT, P.WHITE, P.INK
 LOSS = (255, 99, 92)
 
 # The first three moments of the set's day: sunrise, morning, the low midday sun.
-MOMENTS = [(0.38, "sun", 140, 1350), (0.08, "sun", 470, 1080), (0.0, "sun", 1150, 1040)]
+MOMENTS = [(0.38, "sun", 140, 1830), (0.08, "sun", 470, 1080), (0.0, "sun", 1150, 1040)]
 
 
 def backdrop():

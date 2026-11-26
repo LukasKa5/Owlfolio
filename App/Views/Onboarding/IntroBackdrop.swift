@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The header video's world behind the intro, living through the same day as the App Store images: sunrise on the
 /// first step, the low sun crossing the sky as the steps go on, sunset, then the full moon rising for the last steps,
-/// as seen looking south (east on the left). `progress` runs from 0 on the first step to 1 on the last.
+/// as seen looking south (east on the left). The sky's colors and its orange glow come from where the sun is, the
+/// same model as the video and the store images. `progress` runs from 0 on the first step to 1 on the last.
 struct IntroBackdrop: View {
   var progress: Double = 1
 
@@ -24,28 +25,59 @@ private struct IntroSky: View, Animatable {
     set { progress = newValue }
   }
 
-  /// How dark the sky is at each step, the same moments as the App Store images: sunrise (image 1), morning, midday,
-  /// the afternoon alert, sunset with the full moon rising (the Flock), dusk, and night for "Sleep well".
-  private var darkness: Double {
-    let keys: [(Double, Double)] = [(0, 0.38), (1 / 6, 0.08), (2 / 6, 0.02), (3 / 6, 0.06), (4 / 6, 0.55), (5 / 6, 0.82), (1, 1)]
-    for (a, b) in zip(keys, keys.dropFirst()) where progress <= b.0 {
-      let t = (progress - a.0) / (b.0 - a.0)
-      return a.1 + (b.1 - a.1) * t * t * (3 - 2 * t)
-    }
-    return 1
+  // The sky comes from the sun alone, exactly as Marketing/ScreenshotStudio/sky.py draws the header video and the
+  // App Store images: its colors follow how high the sun stands over the treeline, and the orange of sunrise and
+  // sunset glows around where the sun is, lingering on that side after it sets.
+
+  /// The sun's place on its arc, 0 rising on the left to 1 setting on the right; it sets a little after step 5.
+  private var sunArc: Double { progress / 0.69 }
+
+  /// How high the sun stands: 1 at its highest, 0 on the treeline, then down to full night (-0.45) over the steps after
+  /// sunset.
+  private var altitude: Double {
+    let p = sunArc
+    if p <= 1 { return sin(.pi * max(0, p)) }
+    return Self.fullNight * (progress - 0.69) / 0.24
   }
 
-  // The header video's three skies, exactly as the App Store images draw them: (position, color) stops.
+  private static let fullDay = 0.45, fullNight = -0.45
+
+  private static func smooth(_ x: Double) -> Double {
+    let x = min(1, max(0, x))
+    return x * x * x * (x * (x * 6 - 15) + 10)
+  }
+
+  /// 0 day, 0.5 the sun on the treeline, 1 night.
+  private static func darkness(_ a: Double) -> Double {
+    if a >= 0 { return 0.5 * pow(1 - min(1, a / fullDay), 2) }
+    return 0.5 + 0.5 * smooth(a / fullNight)
+  }
+
+  /// How strong the sun's orange is: full as it touches the trees, gone at full day and full night.
+  private static func glow(_ a: Double) -> Double { exp(-pow((a + 0.03) / 0.2, 2)) }
+
+  /// How amber the sun's disc is: 0 high up, 1 on the treeline.
+  private static func warmth(_ a: Double) -> Double { 1 - smooth(a / fullDay) }
+
+  private var darkness: Double { Self.darkness(altitude) }
+
+  // The three skies, the same stops as sky.py: (position, color).
   private typealias Stops = [(Double, SIMD3<Double>)]
   private static let day: Stops = [(0, [18, 78, 112]), (0.45, [32, 114, 144]), (0.78, [70, 168, 168]), (1, [96, 192, 176])]
-  private static let dusk: Stops = [(0, [26, 38, 78]), (0.4, [96, 74, 120]), (0.7, [222, 130, 108]), (1, [246, 176, 120])]
+  private static let dusk: Stops = [(0, [26, 38, 78]), (0.4, [78, 66, 116]), (0.7, [150, 98, 132]), (1, [186, 122, 134])]
   private static let night: Stops = [(0, [10, 26, 44]), (0.45, [20, 58, 82]), (0.72, [30, 80, 104]), (1, [10, 28, 44])]
+  private static let glowCore: SIMD3<Double> = [255, 150, 72]   // the amber of Dippy's eyes
+  private static let glowEdge: SIMD3<Double> = [238, 118, 112]  // coral further out
 
   private static func color(_ stops: Stops, at t: Double) -> SIMD3<Double> {
     for (a, b) in zip(stops, stops.dropFirst()) where t <= b.0 {
       return a.1 + (b.1 - a.1) * ((t - a.0) / (b.0 - a.0))
     }
     return stops[stops.count - 1].1
+  }
+
+  private static func rgb(_ c: SIMD3<Double>, _ opacity: Double = 1) -> Color {
+    Color(red: c.x / 255, green: c.y / 255, blue: c.z / 255).opacity(opacity)
   }
 
   private static let samples: [Double] = (0...12).map { Double($0) / 12 }
@@ -55,7 +87,7 @@ private struct IntroSky: View, Animatable {
     return Self.samples.map { t in
       let day = Self.color(Self.day, at: t), dusk = Self.color(Self.dusk, at: t), night = Self.color(Self.night, at: t)
       let c = d <= 0.5 ? day + (dusk - day) * (d * 2) : dusk + (night - dusk) * (d * 2 - 1)
-      return .init(color: Color(red: c.x / 255, green: c.y / 255, blue: c.z / 255), location: t)
+      return .init(color: Self.rgb(c), location: t)
     }
   }
 
@@ -65,6 +97,7 @@ private struct IntroSky: View, Animatable {
       let d = darkness
       ZStack(alignment: .bottom) {
         LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+        sunGlow(in: size)
         Canvas { context, size in
           var y: CGFloat = size.height * 0.12
           while y < size.height {
@@ -91,34 +124,76 @@ private struct IntroSky: View, Animatable {
     }
   }
 
+  /// The forest's height, never more than a quarter of the screen, so a wide Mac window keeps its sky.
+  private static func forestHeight(in size: CGSize) -> CGFloat {
+    min(size.width * 679 / 2400, size.height * 0.26)
+  }
+
+  /// Where the sun goes behind the trees: just under the tallest firs' tips, so a low sun shows above the buttons.
+  private static func treeline(in size: CGSize) -> CGFloat {
+    size.height - forestHeight(in: size) * 0.8
+  }
+
+  /// A body's place on the low winter arc: up from the trees on the left, across, down into them on the right.
+  private static func position(at p: Double, in size: CGSize) -> CGPoint {
+    let x = size.width * (0.5 - 0.44 * cos(.pi * p))
+    let y = treeline(in: size) - sin(.pi * max(0, min(1, p))) * size.height * 0.14
+    return CGPoint(x: x, y: y)
+  }
+
+  /// The orange of sunrise and sunset, around the place on the treeline where the sun is (or just went down).
+  private func sunGlow(in size: CGSize) -> some View {
+    let strength = Self.glow(altitude)
+    let center = CGPoint(x: Self.position(at: min(sunArc, 1), in: size).x, y: Self.treeline(in: size))
+    let rx = max(size.width, size.height * 0.6) * 0.62, ry = center.y * 0.78
+    // The same falloff as sky.py, sampled into a radial gradient that's stretched into an ellipse.
+    let stops: [Gradient.Stop] = (0...24).map { i in
+      let d = 3 * Double(i) / 24, d2 = d * d
+      let near = exp(-d2 * 2.2), wide = exp(-d2 * 0.55)
+      let alpha = min(0.95, (0.92 * near + 0.38 * wide) * strength)
+      let c = Self.glowEdge + (Self.glowCore - Self.glowEdge) * min(1, near)
+      return .init(color: Self.rgb(c, alpha), location: Double(i) / 24)
+    }
+    return Canvas { context, _ in
+      guard strength > 0.004 else { return }
+      context.translateBy(x: center.x, y: center.y)
+      context.scaleBy(x: rx, y: ry)
+      context.fill(Path(ellipseIn: CGRect(x: -3, y: -3, width: 6, height: 6)),
+                   with: .radialGradient(Gradient(stops: stops), center: .zero, startRadius: 0, endRadius: 3))
+    }
+  }
+
   /// The sun until it sets, then the full moon rising opposite it: one of them in the sky, on a low winter arc.
   @ViewBuilder private func light(in size: CGSize) -> some View {
-    let sun = progress / 0.69
     let moon = (progress - 0.74) / 0.42
     ZStack {
-      if sun <= 1.04 { celestial(at: sun, in: size, isSun: true) }
+      if sunArc <= 1.04 { celestial(at: sunArc, in: size, isSun: true) }
       if moon >= 0 { celestial(at: moon, in: size, isSun: false) }
     }
   }
 
   private func celestial(at p: Double, in size: CGSize, isSun: Bool) -> some View {
-    // A low winter arc just above the treeline, below the steps' cards, so it never shines through them.
+    // Below the steps' cards, so it never shines through them.
     let r = min(size.width, size.height) * (isSun ? 0.06 : 0.05)
-    let x = size.width * (0.5 - 0.44 * cos(.pi * p))
-    // The App Store images' low winter arc: up from the trees on the left, across, down into them on the right.
-    let y = size.height * 0.87 - sin(.pi * p) * size.height * 0.12
-    let low = 1 - min(1, sin(.pi * max(0, min(1, p))) / 0.45)
-    let disc = isSun ? Color(red: 1, green: (248 - 50 * low) / 255, blue: (226 - 110 * low) / 255)
-                     : Color(red: 1, green: 0.96, blue: 0.84)
+    let point = Self.position(at: p, in: size)
+    // sky.py's sun: a bright warm white high up, deep amber on the treeline; the moon stays cream.
+    let w = Self.warmth(altitude)
+    let disc = isSun ? Self.rgb([255, 253 - 77 * w, 238 - 154 * w]) : Color(red: 1, green: 0.96, blue: 0.84)
+    let halo = isSun ? Self.rgb([255, 240 - 84 * w, 170 - 104 * w]) : Color(red: 1, green: 0.96, blue: 0.84)
     return ZStack {
-      Circle().fill(disc.opacity(isSun ? 0.35 : 0.25)).frame(width: r * 4, height: r * 4).blur(radius: r)
+      if isSun {
+        Circle().fill(halo.opacity(0.28)).frame(width: r * 10, height: r * 10).blur(radius: r * 2.2)
+        Circle().fill(halo.opacity(0.75)).frame(width: r * 3.8, height: r * 3.8).blur(radius: r * 0.75)
+      } else {
+        Circle().fill(halo.opacity(0.25)).frame(width: r * 4, height: r * 4).blur(radius: r)
+      }
       Circle().fill(disc).frame(width: r * 2, height: r * 2)
       if !isSun {
         Circle().fill(Color(red: 0.9, green: 0.84, blue: 0.68)).frame(width: r * 0.5).offset(x: -r * 0.3, y: -r * 0.2)
         Circle().fill(Color(red: 0.9, green: 0.84, blue: 0.68)).frame(width: r * 0.32).offset(x: r * 0.35, y: r * 0.3)
       }
     }
-    .position(x: x, y: y)
+    .position(point)
   }
 
   /// The forest in the header's day, dusk and night tints, blended the way the sky is.
@@ -133,7 +208,7 @@ private struct IntroSky: View, Animatable {
   /// The forest along the bottom, never more than a quarter of the screen, so a wide Mac window keeps its sky.
   private func tree(_ name: String) -> some View {
     GeometryReader { geometry in
-      let height = min(geometry.size.width * 679 / 2400, geometry.size.height * 0.26)
+      let height = Self.forestHeight(in: geometry.size)
       Image(name)
         .resizable()
         .scaledToFill()

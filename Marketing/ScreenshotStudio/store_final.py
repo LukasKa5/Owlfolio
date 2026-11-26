@@ -27,8 +27,8 @@ MARGIN = 60
 BOTTOM = H - 70
 DIPPY = 280
 PILL = 68
-MOMENTS = [(0.38, "sun", 130, 1580), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
-           (0.3, "sun", 1190, 1400), (0.55, "moon", 140, 1440, "sun", 1235, 1720), (0.82, "moon", 460, 960),
+MOMENTS = [(0.38, "sun", 130, 1830), (0.08, "sun", 395, 960), (0.0, "sun", 660, 870), (0.06, "sun", 925, 960),
+           (0.3, "sun", 1190, 1700), (0.55, "moon", 140, 1440, "sun", 1235, 1880), (0.82, "moon", 460, 960),
            (1.0, "moon", 860, 900), (1.0, "moon", 1190, 1240)]
 
 
@@ -278,12 +278,15 @@ def forest_eyes(canvas, i, avoid, region=(H - 1150, H - 140), count=3, seed=3, k
     forest_eyes.spots = spots
 
 
-def final_set(raw, marketing):
+def final_set(raw, marketing, canvas=None, out=None):
+    """The App Store set (images 1 to 6 drawn here, 7 to 9 from playful.py). With `canvas`, draws images 1 to 6 on
+    that background instead, into `out`, and leaves the App Store folders alone (background concepts)."""
     import playful as P
     kit = Kit(raw)
     raw = Path(raw)
     C.UNIFORM_TITLE = (160, 200)
-    c = C.ForestStory((W, H), 9, 1500, moments=MOMENTS).canvas
+    concept = canvas is not None
+    c = canvas if concept else C.ForestStory((W, H), 9, 1500, moments=MOMENTS).canvas
     forest_eyes(c, 5, [(150, 0, 1180, 2380)])
 
     def headline(m, text, size=160):
@@ -319,6 +322,8 @@ def final_set(raw, marketing):
 
     today = marketing / "AppStore" / "iPhone-6.9"
     shots = [c.crop((W * i, 0, W * (i + 1), H)).convert("RGB") for i in range(6)]
+    if concept:
+        return shots
     shots += [Image.open(today / f"0{n}.png").convert("RGB") for n in (7, 8, 9)]
     out = marketing / "Concepts" / "StoreFinal" / "D-final"
     out.mkdir(parents=True, exist_ok=True)
