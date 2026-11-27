@@ -115,7 +115,8 @@ struct InteractiveChart: View {
       ForEach(levels) { level in
         RuleMark(y: .value("Level", level.price))
           .foregroundStyle(level.side.color.opacity(0.9))
-          .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
+          // A pattern per side as well as a color: buy levels in long dashes, sell levels in dots.
+          .lineStyle(StrokeStyle(lineWidth: level.side == .buy ? 1.5 : 2, lineCap: .round, dash: level.side == .buy ? [7, 5] : [0.5, 5]))
           .annotation(position: .top, alignment: .trailing, spacing: 2) {
             Text(level.label)
               .font(.caption2.bold())
@@ -194,7 +195,10 @@ struct InteractiveChart: View {
     .accessibilityElement()
     .accessibilityLabel("Price chart")
     .accessibilityValue(summary)
-    .accessibilityChartDescriptor(PriceAudioGraph(title: String(localized: "Price chart"), values: values, dates: dates) {
+    .accessibilityChartDescriptor(PriceAudioGraph(
+      title: String(localized: "Price chart"), values: values, dates: dates,
+      zones: zones.filter { !$0.isCrowd }.map { PriceAudioGraph.Zone(name: $0.side == .sell ? String(localized: "your sell zone") : String(localized: "your buy zone"), range: $0.range) }
+    ) {
       $0.formatted(.number.precision(.fractionLength(2)))
     })
     .accessibilityAdjustableAction { direction in

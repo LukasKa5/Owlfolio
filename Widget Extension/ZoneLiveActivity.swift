@@ -29,7 +29,6 @@ struct ZoneLiveActivity: Widget {
           }
           .foregroundStyle(Glance.text)
           .padding(.leading, 4)
-          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.trailing) {
           VStack(alignment: .trailing, spacing: 0) {
@@ -43,7 +42,6 @@ struct ZoneLiveActivity: Widget {
               .minimumScaleFactor(0.6)
           }
           .padding(.trailing, 4)
-          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.bottom) {
           VStack(alignment: .leading, spacing: 6) {
@@ -109,28 +107,35 @@ private struct ZoneActivityView: View {
         .background(Glance.navy, in: .rect(cornerRadius: 14))
       } else {
         // The Lock Screen: the stock and its zone on the left, the price and how far on the right, the way there below.
+        // One grid, so each left line and its right partner share a baseline.
         VStack(alignment: .leading, spacing: 12) {
           HStack(alignment: .center, spacing: 10) {
             OwlMark().frame(width: 30, height: 34)
-            VStack(alignment: .leading, spacing: 1) {
-              Text(attributes.symbol).font(.headline)
-              Text(attributes.isBuy ? "Buy zone \(attributes.zone)" : "Sell zone \(attributes.zone)")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(Glance.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            }
-            .layoutPriority(1)
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 1) {
-              Text(state.price)
-                .font(.title3.bold().monospacedDigit())
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-              Text(state.distance == 0 ? String(localized: "In zone") : String(localized: "\(state.distance.formatted(.percent.precision(.fractionLength(1)))) away"))
-                .font(.caption.weight(.bold).monospacedDigit())
-                .foregroundStyle(tint)
-                .lineLimit(1)
+            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 2) {
+              GridRow(alignment: .firstTextBaseline) {
+                Text(attributes.symbol)
+                  .font(.title3.bold())
+                  .lineLimit(1)
+                Spacer(minLength: 8).gridCellUnsizedAxes(.vertical)
+                Text(state.price)
+                  .font(.title3.bold().monospacedDigit())
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.6)
+                  .gridColumnAlignment(.trailing)
+              }
+              GridRow(alignment: .firstTextBaseline) {
+                Text(attributes.isBuy ? "Buy zone \(attributes.zone)" : "Sell zone \(attributes.zone)")
+                  .font(.caption.weight(.semibold).monospacedDigit())
+                  .foregroundStyle(Glance.secondary)
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.7)
+                Spacer(minLength: 8).gridCellUnsizedAxes(.vertical)
+                Label(state.distance == 0 ? String(localized: "In zone") : String(localized: "\(state.distance.formatted(.percent.precision(.fractionLength(1)))) away"),
+                      systemImage: state.distance == 0 ? "checkmark.circle.fill" : (attributes.isBuy ? "arrow.down.right" : "arrow.up.right"))
+                  .font(.caption.weight(.bold).monospacedDigit())
+                  .foregroundStyle(tint)
+                  .lineLimit(1)
+              }
             }
           }
           ZoneActivityBar(progress: state.progress, tint: tint)
@@ -204,24 +209,28 @@ struct PortfolioLiveActivity: Widget {
           }
           .foregroundStyle(Glance.text)
           .padding(.leading, 6)
-          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.trailing) {
           VStack(alignment: .trailing, spacing: 1) {
+            // The same two lines and sizes as the left side, so both numbers sit on one line.
             Text(context.state.dayAmount)
               .font(.caption.weight(.semibold).monospacedDigit())
               .foregroundStyle(Glance.secondary)
               .lineLimit(1)
               .minimumScaleFactor(0.7)
-            Label(change, systemImage: context.state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
-              .font(.subheadline.weight(.semibold).monospacedDigit())
-              .labelStyle(.titleOnly)
-              .foregroundStyle(tint)
-              .lineLimit(1)
-              .minimumScaleFactor(0.6)
+            HStack(spacing: 3) {
+              // The arrow says which way, so the color is never the only cue.
+              Image(systemName: context.state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
+                .font(.caption.weight(.bold))
+              Text(change)
+            }
+            .font(.headline.monospacedDigit())
+            .foregroundStyle(tint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .accessibilityElement(children: .combine)
           }
           .padding(.trailing, 6)
-          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.bottom) {
           PortfolioActivityDetails(state: context.state, isCompact: true)

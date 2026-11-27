@@ -22,6 +22,8 @@ struct PaywallView: View {
 
   /// Short screens, like iPhone Duo's outer display, leave Dippy out of the header so the features show.
   @State private var isShort = false
+  /// The comparison opens on its six most wanted rows; the rest is one tap away, so the sheet stays short.
+  @State private var showsAllFeatures = false
 
   var body: some View {
     // In a navigation stack only for its bar: the same X in the same place as every other sheet.
@@ -33,10 +35,12 @@ struct PaywallView: View {
           .padding(.top, 4)
         // With plans to choose, they sit in the bar fixed at the bottom; only the other states show here.
         if subscription.activeProductID != nil || (products.isEmpty && !isTestMode) { plans }
-        comparison
+        // The order people decide in: the three biggest reasons, then that trying is free and safe, then the details.
+        highlights
         if let offer = selected?.subscription?.introductoryOffer, offer.paymentMode == .freeTrial {
           trialTimeline(offer)
         }
+        comparison
         HStack(spacing: 18) {
           Button("Restore Purchases") {
             Task {
@@ -180,7 +184,11 @@ struct PaywallView: View {
       .accessibilityElement(children: .combine)
       .accessibilityLabel("Owlfolio Pro")
       .accessibilityAddTraits(.isHeader)
-      Text("Let Dippy watch everything, so you buy the dips with a plan.")
+      Text("Buy every dip with a plan.")
+        .font(.title2.bold())
+        .multilineTextAlignment(.center)
+        .padding(.top, 4)
+      Text("Dippy watches every stock you own, all day, and tells you the moment your price arrives.")
         .font(.subheadline.weight(.medium))
         .foregroundStyle(.white.opacity(0.85))
         .multilineTextAlignment(.center)
@@ -188,10 +196,42 @@ struct PaywallView: View {
     }
   }
 
+  /// The three reasons most people go Pro, big and scannable, before any table.
+  private var highlights: some View {
+    let items: [(String, LocalizedStringKey, LocalizedStringKey)] = [
+      ("bell.badge.fill", "Unlimited alerts", "As many as you like, on every stock you own. Free keeps 10 at a time."),
+      ("dice.fill", "Your odds, before you wait", "The chance each buy and sell zone is reached, and how long it usually takes."),
+      ("person.text.rectangle.fill", "See how you really invest", "Your investor DNA, blind spots, risk and a dividend calendar."),
+    ]
+    return VStack(alignment: .leading, spacing: 16) {
+      ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+        HStack(alignment: .top, spacing: 14) {
+          Image(systemName: item.0)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Brand.owlInk)
+            .frame(width: 44, height: 44)
+            .background(Palette.buy, in: .rect(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(item.1).font(.headline)
+            Text(item.2)
+              .font(.subheadline)
+              .foregroundStyle(.white.opacity(0.8))
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
   /// Only what changes with Pro, with the Pro column highlighted.
   private var comparison: some View {
     // Only sell what works today: crowd features appear once the Flock is live.
-    let rows = ProFeature.all.filter { (flock.isAvailable || !$0.needsFlock) && (MarketData.offersRealTime || !$0.needsRealTime) }
+    let available = ProFeature.all.filter { (flock.isAvailable || !$0.needsFlock) && (MarketData.offersRealTime || !$0.needsRealTime) }
+    let rows = showsAllFeatures ? available : Array(available.prefix(6))
     return VStack(spacing: 0) {
       HStack(spacing: 0) {
         Text("Everything in Pro")
@@ -249,6 +289,25 @@ struct PaywallView: View {
     .padding(.top, 6)
     .padding(.bottom, 12)
     .background(.white.opacity(0.06), in: .rect(cornerRadius: 22))
+    .overlay(alignment: .bottom) {
+      if !showsAllFeatures && available.count > rows.count {
+        Button {
+          withAnimation(.smooth) { showsAllFeatures = true }
+        } label: {
+          Label("Show All \(available.count) Features", systemImage: "chevron.down")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Palette.buy)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .background(Brand.nightMiddle, in: .capsule)
+            .overlay(Capsule().strokeBorder(.white.opacity(0.12)))
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .offset(y: 22)
+      }
+    }
+    .padding(.bottom, !showsAllFeatures && available.count > rows.count ? 22 : 0)
   }
 
   private func trialTimeline(_ offer: Product.SubscriptionOffer) -> some View {

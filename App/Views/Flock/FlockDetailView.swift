@@ -13,7 +13,6 @@ struct FlockDetailView: View {
   @Environment(ProgressStore.self) private var progress
   @State private var quote: Quote?
   @State private var showsAddStock = false
-  @State private var showsStock = false
   @State private var showsPaywall = false
   @State private var suggestion: PlanRequest?
 
@@ -81,14 +80,11 @@ struct FlockDetailView: View {
     .background(Palette.canvas)
     .navigationTitle("Crowd Report")
     .navigationBarTitleDisplayMode(.inline)
-    // Pushed by this screen itself, so it works in every tab, sheet and on the Mac, not only where a stock route exists.
-    .navigationDestination(isPresented: $showsStock) { StockDetailView(symbol: symbol) }
     .dipwiseSheet(isPresented: $showsAddStock) {
       NavigationStack {
         Group {
         StockSetupView(match: SymbolMatch(symbol: symbol, name: quote?.name ?? symbol, exchange: "", type: "")) { _ in
           showsAddStock = false
-          showsStock = true
         }
         }
         .dipwiseSheetBars()
@@ -142,7 +138,9 @@ struct FlockDetailView: View {
   /// report was opened. A stock that isn't watched yet is added to the watchlist first, since its page is built
   /// around it.
   private var header: some View {
-    Button(action: openStock) {
+    // A value link into the stack's own stock route, like every other stock row in the app, so it never fights the
+    // stack's path (pushing by a flag there froze the screen). The stock is added first if it isn't watched yet.
+    NavigationLink(value: StockRoute(symbol: symbol)) {
       HStack(spacing: 14) {
         stockIdentity
         Spacer(minLength: 8)
@@ -152,21 +150,19 @@ struct FlockDetailView: View {
       .padding(.top, 8)
     }
     .buttonStyle(.plain)
+    .simultaneousGesture(TapGesture().onEnded(prepareStock))
     .accessibilityHint(holding == nil ? "Adds the stock to your watchlist and opens it" : "Opens the stock")
+    .accessibilityAction { prepareStock() }
   }
 
-  private func openStock() {
-    if holding == nil {
-      guard let quote = quote ?? quotes[symbol] else {
-        // Without a price yet, the add screen fetches one first.
-        showsAddStock = true
-        return
-      }
-      modelContext.insert(Holding(symbol: symbol, name: quote.name.isEmpty ? symbol : quote.name))
-      try? modelContext.save()
-      SnapshotPublisher.publish(context: modelContext)
-    }
-    showsStock = true
+  /// Makes sure the stock's page has what it needs before it opens: the stock on the watchlist and its price.
+  private func prepareStock() {
+    if let quote = quote ?? quotes[symbol] { quotes.store(quote) }
+    guard holding == nil else { return }
+    let name = (quote ?? quotes[symbol]).map { $0.name.isEmpty ? symbol : $0.name } ?? symbol
+    modelContext.insert(Holding(symbol: symbol, name: name))
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
   }
 
   // MARK: Sections
@@ -627,7 +623,7 @@ struct MiniStat: View {
 private struct LegendDotLabelStyle: LabelStyle {
   func makeBody(configuration: Configuration) -> some View {
     HStack(spacing: 5) {
-      configuration.icon.font(.system(size: 8))
+      configuration.icon.font(.caption2).imageScale(.small)
       configuration.title.foregroundStyle(.primary)
     }
   }

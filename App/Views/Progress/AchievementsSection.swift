@@ -107,7 +107,7 @@ struct AchievementsSection: View {
           HStack(spacing: 2) {
             ForEach(0..<item.levels, id: \.self) { index in
               Image(systemName: index < item.level ? "star.fill" : "star")
-                .font(.system(size: 10, weight: .bold))
+                .font(.caption2.weight(.bold))
                 .foregroundStyle(index < item.level ? AnyShapeStyle(Palette.amber) : AnyShapeStyle(.tertiary))
             }
           }

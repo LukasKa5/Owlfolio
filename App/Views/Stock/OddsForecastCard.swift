@@ -282,19 +282,23 @@ private struct OddsCone: View {
         }
       }
     }
-    .chartXScale(domain: 0...(today + days))
+    // A gutter past the cone's end, the width of a price capsule, so the zone's prices never sit on the prediction.
+    .chartXScale(domain: 0...Int(Double(today + days) * 1.55))
     .chartYScale(domain: (low - pad)...(high + pad))
     .chartOverlay { proxy in
       GeometryReader { geometry in
         if let plot = proxy.plotFrame {
           let frame = geometry[plot]
-          let x = frame.maxX - 58
+          // In the gutter right of the cone, centered in it.
+          let coneEnd = (proxy.position(forX: today + days) ?? frame.width * 0.71) + frame.minX
+          let x = (coneEnd + frame.maxX) / 2
           let yLower = (proxy.position(forY: rule.lower) ?? 0) + frame.minY
           if upper > rule.lower {
             let yUpper = (proxy.position(forY: upper) ?? 0) + frame.minY
-            let crowded = abs(yLower - yUpper) < 30
-            capsule(quote.formatted(upper)).position(x: x, y: yUpper)
-            capsule(quote.formatted(rule.lower)).position(x: crowded ? x - 112 : x, y: yLower)
+            // Two prices close together stack apart vertically, staying in the gutter.
+            let gap = max(0, 28 - abs(yLower - yUpper)) / 2
+            capsule(quote.formatted(upper)).position(x: x, y: yUpper - gap)
+            capsule(quote.formatted(rule.lower)).position(x: x, y: yLower + gap)
           } else {
             capsule(quote.formatted(rule.lower)).position(x: x, y: yLower)
           }
@@ -302,14 +306,20 @@ private struct OddsCone: View {
       }
     }
     .accessibilityLabel("Price chart with a cone of likely prices over the next \(days) trading days and your zone")
+    // Heard as an Audio Graph: the recent prices, and when they were inside the zone.
+    .accessibilityChartDescriptor(PriceAudioGraph(
+      title: String(localized: "Recent prices"), values: Array(quote.closes.suffix(44)), dates: Array(quote.dates.suffix(44)),
+      zones: [PriceAudioGraph.Zone(name: rule.kind.side == .sell ? String(localized: "your sell zone") : String(localized: "your buy zone"),
+                                   range: min(rule.lower, max(rule.lower, rule.upper))...max(rule.lower, rule.upper))]
+    ) { quote.formatted($0) })
   }
 
   /// The plan editor's handle, without the dragging.
   private func capsule(_ text: String) -> some View {
     Text(text)
-      .font(.caption.bold().monospacedDigit())
+      .font(.caption2.bold().monospacedDigit())
       .lineLimit(1)
-      .fixedSize()
+      .minimumScaleFactor(0.7)
       .foregroundStyle(Palette.onTint)
       .padding(.horizontal, 9)
       .padding(.vertical, 5)

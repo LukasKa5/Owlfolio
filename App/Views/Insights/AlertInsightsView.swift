@@ -66,7 +66,8 @@ struct AlertInsightsView: View {
           .stroke(Palette.buy, style: StrokeStyle(lineWidth: 10, lineCap: .round))
           .rotationEffect(.degrees(-90))
         Text("\(insights.planHealth)")
-          .font(.system(size: 30, weight: .heavy, design: .rounded))
+          .font(.system(.title, design: .rounded, weight: .heavy))
+          .minimumScaleFactor(0.6)
       }
       .frame(width: 92, height: 92)
       VStack(alignment: .leading, spacing: 6) {

@@ -48,7 +48,8 @@ struct PortfolioActivityView: View {
       if family == .small {
         VStack(alignment: .leading, spacing: 2) {
           Text(state.value).font(.headline.monospacedDigit()).minimumScaleFactor(0.6).lineLimit(1)
-          Text(change).font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(tint)
+          Label(change, systemImage: state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
+            .font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(tint)
         }
         .padding(8)
       } else {
@@ -56,28 +57,35 @@ struct PortfolioActivityView: View {
           // The total and today, with Dippy, the way the Home hero card shows them.
           HStack(alignment: .center, spacing: 10) {
             OwlMark().frame(width: 34, height: 39)
-            VStack(alignment: .leading, spacing: 0) {
-              Text("Portfolio · \(state.updatedAt, format: .dateTime.hour().minute())")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(Glance.secondary)
-              Text(state.value)
-                .font(.title3.bold().monospacedDigit())
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            // One grid: the small lines side by side on top, the total and today's change side by side under them,
+            // so both big numbers sit on exactly the same line.
+            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 0) {
+              GridRow(alignment: .firstTextBaseline) {
+                Text("Portfolio · \(state.updatedAt, format: .dateTime.hour().minute())")
+                  .font(.caption2.weight(.semibold))
+                  .foregroundStyle(Glance.secondary)
+                  .lineLimit(1)
+                Spacer(minLength: 8).gridCellUnsizedAxes(.vertical)
+                Text(state.dayAmount)
+                  .font(.caption2.weight(.semibold).monospacedDigit())
+                  .foregroundStyle(Glance.secondary)
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.7)
+                  .gridColumnAlignment(.trailing)
+              }
+              GridRow(alignment: .firstTextBaseline) {
+                Text(state.value)
+                  .font(.title3.bold().monospacedDigit())
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.6)
+                Spacer(minLength: 8).gridCellUnsizedAxes(.vertical)
+                Label(change, systemImage: state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
+                  .font(.title3.bold().monospacedDigit())
+                  .foregroundStyle(tint)
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.6)
+              }
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 0) {
-              Label(change, systemImage: state.dayChange >= 0 ? "arrow.up.right" : "arrow.down.right")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(tint)
-                .lineLimit(1)
-              Text(state.dayAmount)
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(Glance.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            }
-            .layoutPriority(1)
           }
           // Three tiles of the same size, one line each, so nothing ever wraps or crowds on any iPhone.
           PortfolioActivityDetails(state: state)

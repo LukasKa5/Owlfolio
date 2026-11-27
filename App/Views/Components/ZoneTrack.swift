@@ -58,7 +58,7 @@ struct ZoneTrack: View {
 
           VStack(spacing: 2) {
             Image(systemName: "arrowtriangle.down.fill")
-              .font(.system(size: 10))
+              .font(.caption2)
             Capsule().frame(width: 3, height: 22)
           }
           .foregroundStyle(.primary)

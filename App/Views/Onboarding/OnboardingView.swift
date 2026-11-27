@@ -120,8 +120,8 @@ struct OnboardingView: View {
               .frame(maxWidth: .infinity)
               // The same height as the ready button: its 8 points plus the style's own 10, on each side.
               .padding(.vertical, 18)
-              // The stock tiles' own dark glass, so the waiting button belongs to the page it's waiting on.
-              .background(Brand.nightMiddle.opacity(0.62), in: .capsule)
+              // Solid navy like every card in the intro, so nothing on a page is see-through.
+              .background(Brand.nightMiddle, in: .capsule)
               .overlay(Capsule().strokeBorder(.white.opacity(0.12), lineWidth: 1))
               .accessibilityAddTraits(.isButton)
               .accessibilityHint("Not available yet")
@@ -476,7 +476,7 @@ private struct StyleStep: View {
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
             .foregroundStyle(isSelected ? Brand.owlInk : .white)
-            .background(isSelected ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(.white.opacity(0.08)), in: .rect(cornerRadius: 18))
+            .background(isSelected ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Brand.nightMiddle), in: .rect(cornerRadius: 18))
             .overlay {
               RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(isSelected ? 0 : 0.12))
             }
@@ -491,7 +491,7 @@ private struct StyleStep: View {
           .lineLimit(1...3)
           .keyboardDoneButton()
           .padding(16)
-          .background(.white.opacity(0.1), in: .rect(cornerRadius: 16))
+          .background(Brand.nightMiddle, in: .rect(cornerRadius: 16))
           .transition(.move(edge: .top).combined(with: .opacity))
       }
     }
@@ -551,7 +551,7 @@ private struct PickStep: View {
             .padding(12)
             .frame(minHeight: tileHeight)
             // Dark tiles, so names and moves read on the brightest daytime sky.
-            .background(Brand.nightMiddle.opacity(isSelected ? 0.82 : 0.62), in: .rect(cornerRadius: 16))
+            .background(Brand.nightMiddle, in: .rect(cornerRadius: 16))
             .overlay {
               RoundedRectangle(cornerRadius: 16).strokeBorder(isSelected ? Brand.mint : .white.opacity(0.12), lineWidth: isSelected ? 2 : 1)
             }
@@ -897,7 +897,10 @@ private struct RevealStep: View {
     VStack(spacing: space.isCompactIntro ? 10 : 18) {
       StepTitle(title: "You're *all set.*", message: "Dippy is watching \(symbol) for you. Here's what happens when it dips.")
         .padding(.top, space.isCompactIntro ? 4 : 24)
-        // On a short screen, like iPhone Duo's outer display, the alert lands over the title so the chart stays seen.
+        // On a short screen, like iPhone Duo's outer display, the alert takes the title's place so the chart stays
+        // seen: the title fades out as the solid alert lands, so no text ever shows under or around it.
+        .opacity(showsAlert && space.isCompactIntro ? 0 : 1)
+        .animation(.smooth, value: showsAlert)
         .overlay(alignment: .top) {
           if showsAlert && space.isCompactIntro { landingAlert }
         }

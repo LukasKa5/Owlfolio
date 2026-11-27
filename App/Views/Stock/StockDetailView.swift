@@ -99,6 +99,11 @@ struct StockDetailView: View {
     .task(id: quote?.price) {
       if let quote { await flock.load(symbol: symbol, currentPrice: quote.price) }
     }
+    // Opened from anywhere (a crowd report, a search, a notification), the page loads its own price if it isn't in
+    // yet, so it never waits on a placeholder.
+    .task(id: symbol) {
+      if quotes[symbol] == nil { await quotes.refresh(symbols: [symbol]) }
+    }
   }
 
   private func content(for holding: Holding) -> some View {

@@ -24,7 +24,7 @@ struct TargetTrack: View {
             .offset(x: width * progress + 3)
         }
         Image(systemName: isReached ? "checkmark.circle.fill" : "scope")
-          .font(.system(size: 16, weight: .bold))
+          .font(.callout.weight(.bold))
           .foregroundStyle(tint)
           .frame(width: 22, height: 22)
           .offset(x: width)

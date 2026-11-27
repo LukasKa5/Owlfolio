@@ -16,11 +16,21 @@ struct IntroBackdrop: View {
 
 /// Everything is worked out from one animatable number, so moving between steps glides the sky, the light and the
 /// sun or moon together.
+/// When the moon first rose in this intro; shared by every sky the intro draws.
+@MainActor
+enum IntroMoonClock {
+  private static var risen: Date?
+  static var start: Date {
+    if let risen { return risen }
+    let now = Date.now
+    risen = now
+    return now
+  }
+}
+
 private struct IntroSky: View, Animatable {
   var progress: Double
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  /// When the sky appeared, so the moon can keep drifting on its own while someone reads the last steps.
-  @State private var appeared = Date.now
 
   var animatableData: Double {
     get { progress }
@@ -176,7 +186,9 @@ private struct IntroSky: View, Animatable {
       if moon >= 0 {
         // Like the header video, the moon never stands still: it keeps climbing slowly along its arc.
         TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
-          let drift = reduceMotion ? 0 : min(0.3, timeline.date.timeIntervalSince(appeared) * 0.005)
+          // One clock for every intro sky, so the moon carries on exactly where the screen before left it, including
+          // on the last page, which draws its own sky.
+          let drift = reduceMotion ? 0 : min(0.3, timeline.date.timeIntervalSince(IntroMoonClock.start) * 0.005)
           celestial(at: moon + drift, in: size, isSun: false)
         }
       }
