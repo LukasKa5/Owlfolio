@@ -1,4 +1,4 @@
-# Dipwise
+# Owlfolio
 
 Stock alerts for people who buy dips with a plan. You mark the price range where you'd buy and where you'd sell, and an owl called Dippy tells you when a stock gets there. No account needed, no ads, and it never connects to your broker.
 
