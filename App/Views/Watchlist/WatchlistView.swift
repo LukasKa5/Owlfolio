@@ -49,13 +49,13 @@ struct WatchlistView: View {
     NavigationStack(path: $path) {
       content
       .navigationTitle("Watchlist")
-      .task(id: holdings.count) { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
+      .task(id: holdings.map(\.symbol)) { await quotes.keepIntradayFresh(symbols: holdings.map(\.symbol)) }
       .searchable(text: $search, prompt: "Search your stocks")
       .refreshable { await quotes.refresh(symbols: holdings.map(\.symbol)) }
       .toolbar {
         ToolbarItem(placement: .dipwiseLeading) {
           Menu("Sort", systemImage: "arrow.up.arrow.down") {
-            Picker("Sort by", selection: $sortRaw) {
+            Picker("Sort by", selection: $sortRaw.animation(.smooth)) {
               ForEach(Sort.allCases) { Text($0.rawValue).tag($0.rawValue) }
             }
           }
@@ -76,7 +76,6 @@ struct WatchlistView: View {
           }
         }
       }
-      .navigationDestination(for: String.self) { StockDetailView(symbol: $0) }
       #if DEBUG
       // Development only: `-startTab watchlist -openStock NVDA` opens that stock from the Watchlist.
       .task { if Router.shared.selectedTab == .watchlist, let symbol = Router.startStock, path.isEmpty { path.append(symbol) } }
@@ -244,14 +243,14 @@ private struct WatchlistRow: View {
               .font(.headline.monospacedDigit())
               .lineLimit(1)
               .dipwiseScale(0.5)
+              .contentTransition(.numericText(value: quote.price))
+            // As everywhere else in the app: the move in its color, no pill.
             Text(quote.change, format: .percent.precision(.fractionLength(2)).sign(strategy: .always()))
-              .font(.caption.weight(.bold).monospacedDigit())
+              .contentTransition(.numericText(value: quote.change))
+              .font(.subheadline.weight(.semibold).monospacedDigit())
               .lineLimit(1)
               .dipwiseScale(0.5)
-              .foregroundStyle(Palette.onTint)
-              .padding(.horizontal, 8)
-              .padding(.vertical, 3)
-              .background(quote.change >= 0 ? Palette.gain : Palette.loss, in: .capsule)
+              .foregroundStyle(quote.change >= 0 ? Palette.gain : Palette.loss)
           }
           .fixedSize()
           .layoutPriority(2)

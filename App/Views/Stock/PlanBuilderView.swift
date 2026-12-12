@@ -46,6 +46,8 @@ struct PlanBuilderForm: View {
   }
   @State private var budget: Double?
   @State private var showsPaywall = false
+  /// The locked feature whose explainer is showing.
+  @State private var tour: LockedFeature?
   /// For a plan the price has already reached: alert right away, instead of the next time it gets there.
   @State private var alertNow = false
   /// Early warnings are off until the user tries them, here, where they make sense.
@@ -191,7 +193,7 @@ struct PlanBuilderForm: View {
                   .font(.footnote)
                   .foregroundStyle(Palette.secondaryText)
                   .fixedSize(horizontal: false, vertical: true)
-                Button("Unlimited Alerts with Pro") { showsPaywall = true }
+                Button("Unlimited Alerts with Pro") { tour = .alerts }
                   .font(.subheadline.weight(.semibold))
                   .buttonStyle(.borderless)
                   .padding(.top, 2)
@@ -246,11 +248,28 @@ struct PlanBuilderForm: View {
             LabeledContent(draft.buyExact ? "Buy at or below" : "Zone",
                            value: draft.buyExact ? format(draft.buyLower) : "\(format(draft.buyLower)) – \(format(draft.buyUpper))")
               .foregroundStyle(Palette.buy)
-            LabeledContent("Budget") {
-              TextField("Optional", value: $budget, format: .currency(code: quote.currency))
-                .keyboardType(.decimalPad)
-                .keyboardDoneButton()
-                .multilineTextAlignment(.trailing)
+            VStack(alignment: .leading, spacing: 6) {
+              LabeledContent {
+                TextField("Optional", value: Binding { budget } set: { budget = $0.flatMap { $0.isFinite && $0 > 0 ? min($0, 100_000_000) : nil } },
+                          format: .currency(code: quote.currency))
+                  .keyboardType(.decimalPad)
+                  .keyboardDoneButton()
+                  .multilineTextAlignment(.trailing)
+              } label: {
+                Text("Budget")
+              }
+              // Says plainly what the number means, and turns it into shares at the zone's price as it's typed.
+              Group {
+                let price = draft.buyExact ? draft.buyLower : (draft.buyLower + draft.buyUpper) / 2
+                if let budget, budget > 0, price > 0 {
+                  Text("About \((budget / price).formatted(.number.precision(.fractionLength(0...2)))) shares at \(format(price)). Dippy reminds you of this amount when the zone is reached.")
+                } else {
+                  Text("How much money, in \(quote.currency), you'd invest when the price reaches this zone. Dippy shows how many shares that buys. It's only a plan: nothing is ever bought for you.")
+                }
+              }
+              .font(.footnote)
+              .foregroundStyle(Palette.secondaryText)
+              .fixedSize(horizontal: false, vertical: true)
             }
           }
         } header: {
@@ -289,10 +308,11 @@ struct PlanBuilderForm: View {
         } footer: {
           Text(draft.sellExact ? "Drag the red handle to the price you'd sell at." : "Drag the red handles to where you'd take profit.")
         }
+        .id("sellSection")
 
         Section {
           Toggle(isOn: Binding(get: { headsUpEnabled }, set: { on in
-            if on && !subscription.isPro { showsPaywall = true } else { headsUpEnabled = on }
+            if on && !subscription.isPro { tour = .headsUp } else { headsUpEnabled = on }
           })) {
             VStack(alignment: .leading, spacing: 2) {
               HStack(spacing: 6) {
@@ -341,6 +361,22 @@ struct PlanBuilderForm: View {
           }
           .id(category)
         }
+
+        // Honest about timing, so nobody expects an RSI alert to the minute.
+        Section {
+          if PushAlerts.isEnabled {
+            Label("Buy and sell zones are checked on Owlfolio's server every 15 minutes while markets are open, then sent as a notification.",
+                  systemImage: "bolt.badge.clock.fill")
+          }
+          Label(PushAlerts.isEnabled
+                ? "Smart alerts are checked on this device when iOS lets Owlfolio refresh in the background. That's usually within an hour, sometimes later. Opening Owlfolio checks them right away."
+                : "Alerts are checked on this device when iOS lets Owlfolio refresh in the background. That's usually within an hour, sometimes later. Opening Owlfolio checks them right away.",
+                systemImage: "clock.arrow.circlepath")
+        } header: {
+          Text("How Alerts Reach You").dipwiseSectionTitle()
+        }
+        .font(.footnote)
+        .foregroundStyle(Palette.secondaryText)
       }
       .dipwiseRows()
     }
@@ -349,38 +385,39 @@ struct PlanBuilderForm: View {
     .task {
       // Development only: `-scrollToSmart` opens on the smart alerts, for screenshots.
       let arguments = ProcessInfo.processInfo.arguments
-      try? await Task.sleep(for: .seconds(0.8))
+      // After the sheet has finished sliding up, or the scroll is lost.
+      try? await Task.sleep(for: .seconds(2.5))
       if arguments.contains("-scrollToSmart") {
         reader.scrollTo(AlertCategory.allCases.first { $0 != .zones }, anchor: .top)
       } else if arguments.contains("-scrollToZones") {
         // `-scrollToZones` opens on the buy and sell zones, whole, for screenshots.
-        reader.scrollTo(AlertCategory.zones, anchor: .top)
+        reader.scrollTo("sellSection", anchor: .bottom)
       }
     }
     #endif
     }
     .navigationTitle(isNewStock ? "Set Alerts" : "Alerts for \(holding.symbol)")
     .navigationBarTitleDisplayMode(.inline)
+    #if os(macOS)
+    // On the Mac the round X closes, and for a stock just added it skips the alerts like Skip does.
+    .dipwiseSheetClose { isNewStock ? skip() : onFinish() }
+    #else
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
         if isNewStock {
-          Button("Skip") {
-            ToastCenter.shared.show("Added \(holding.symbol)", systemImage: "checkmark.circle.fill")
-            onFinish()
-          }
+          Button("Skip", action: skip)
         } else {
           Button(role: .close, action: onFinish)
         }
       }
-      ToolbarItem(placement: .confirmationAction) {
-        Button(needsPro ? "Unlock" : "Save") {
-          if needsPro { showsPaywall = true } else { save(waitForNextTime: !alertNow) }
-        }
-        .disabled(rules.isEmpty || quote == nil)
-      }
+    }
+    #endif
+    .dipwiseSheetConfirm(needsPro ? "Unlock" : "Save", isDisabled: rules.isEmpty || quote == nil) {
+      if needsPro { tour = .alerts } else { save(waitForNextTime: !alertNow) }
     }
     .navigationBarBackButtonHidden(isNewStock)
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(item: $tour) { ProFeatureTour(feature: $0) }
     .onAppear {
       guard !didLoad else { return }
       didLoad = true
@@ -451,6 +488,12 @@ struct PlanBuilderForm: View {
 
   /// `waitForNextTime`: reached alerts count as already met, so they fire the next time the price leaves and comes
   /// back, not right now.
+  /// Keeps the stock just added without setting alerts yet.
+  private func skip() {
+    ToastCenter.shared.show("Added \(holding.symbol)", systemImage: "checkmark.circle.fill")
+    onFinish()
+  }
+
   private func save(waitForNextTime: Bool = false) {
     guard let quote else { return }
     let reachedKinds = Set(reachedNow().map(\.kind))

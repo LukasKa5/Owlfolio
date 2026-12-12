@@ -4,6 +4,13 @@ import SwiftUI
 /// The Owlfolio Pro offer: what Pro adds at a glance, on any screen size without scrolling, the plans always in view at
 /// the bottom, and the full comparison further down for those who want it.
 struct PaywallView: View {
+  /// From the intro: one personal line under the title, with the person's name and what they came for.
+  var introNote: String?
+
+  init(introNote: String? = nil) {
+    self.introNote = introNote
+  }
+
   @Environment(\.dismiss) private var dismiss
   @Environment(SubscriptionManager.self) private var subscription
   @Environment(FlockService.self) private var flock
@@ -35,12 +42,11 @@ struct PaywallView: View {
           .padding(.top, 4)
         // With plans to choose, they sit in the bar fixed at the bottom; only the other states show here.
         if subscription.activeProductID != nil || (products.isEmpty && !isTestMode) { plans }
-        // The order people decide in: the three biggest reasons, then that trying is free and safe, then the details.
-        highlights
+        // What Pro adds, then that trying is free and safe.
+        comparison
         if let offer = selected?.subscription?.introductoryOffer, offer.paymentMode == .freeTrial {
           trialTimeline(offer)
         }
-        comparison
         HStack(spacing: 18) {
           Button("Restore Purchases") {
             Task {
@@ -69,9 +75,7 @@ struct PaywallView: View {
       if subscription.activeProductID == nil && (!products.isEmpty || isTestMode) { purchaseBar }
     }
     .background(Brand.nightMiddle.ignoresSafeArea())
-    .toolbar {
-      ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-    }
+    .dipwiseSheetClose { dismiss() }
       }
       .dipwiseSheetBars()
     }
@@ -102,7 +106,7 @@ struct PaywallView: View {
         if isTestMode {
           #if DEBUG
           PlanTile(name: "Yearly", price: "€49.99", period: "per year", isSelected: selectedID == SubscriptionManager.yearlyID,
-                   badge: "Save 40%", perMonth: "7-day free · €4.17/mo") { withAnimation(.snappy) { selectedID = SubscriptionManager.yearlyID } }
+                   badge: Self.savingBadge(yearly: 49.99, monthly: 6.99), perMonth: "7-day free · €4.17/mo") { withAnimation(.snappy) { selectedID = SubscriptionManager.yearlyID } }
           PlanTile(name: "Monthly", price: "€6.99", period: "per month", isSelected: selectedID == SubscriptionManager.monthlyID,
                    badge: nil, perMonth: String(localized: "Cancel anytime")) { withAnimation(.snappy) { selectedID = SubscriptionManager.monthlyID } }
           #endif
@@ -184,47 +188,16 @@ struct PaywallView: View {
       .accessibilityElement(children: .combine)
       .accessibilityLabel("Owlfolio Pro")
       .accessibilityAddTraits(.isHeader)
-      Text("Buy every dip with a plan.")
-        .font(.title2.bold())
-        .multilineTextAlignment(.center)
-        .padding(.top, 4)
-      Text("Dippy watches every stock you own, all day, and tells you the moment your price arrives.")
-        .font(.subheadline.weight(.medium))
-        .foregroundStyle(.white.opacity(0.85))
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-  }
-
-  /// The three reasons most people go Pro, big and scannable, before any table.
-  private var highlights: some View {
-    let items: [(String, LocalizedStringKey, LocalizedStringKey)] = [
-      ("bell.badge.fill", "Unlimited alerts", "As many as you like, on every stock you own. Free keeps 10 at a time."),
-      ("dice.fill", "Your odds, before you wait", "The chance each buy and sell zone is reached, and how long it usually takes."),
-      ("person.text.rectangle.fill", "See how you really invest", "Your investor DNA, blind spots, risk and a dividend calendar."),
-    ]
-    return VStack(alignment: .leading, spacing: 16) {
-      ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-        HStack(alignment: .top, spacing: 14) {
-          Image(systemName: item.0)
-            .font(.title3.weight(.semibold))
-            .foregroundStyle(Brand.owlInk)
-            .frame(width: 44, height: 44)
-            .background(Palette.buy, in: .rect(cornerRadius: 12, style: .continuous))
-            .accessibilityHidden(true)
-          VStack(alignment: .leading, spacing: 2) {
-            Text(item.1).font(.headline)
-            Text(item.2)
-              .font(.subheadline)
-              .foregroundStyle(.white.opacity(0.8))
-              .fixedSize(horizontal: false, vertical: true)
-          }
-          Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
+      if let introNote {
+        Text(introNote)
+          .font(.headline)
+          .foregroundStyle(.white.opacity(0.92))
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.horizontal, 8)
+          .padding(.top, 2)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   /// Only what changes with Pro, with the Pro column highlighted.
@@ -294,7 +267,7 @@ struct PaywallView: View {
         Button {
           withAnimation(.smooth) { showsAllFeatures = true }
         } label: {
-          Label("Show All \(available.count) Features", systemImage: "chevron.down")
+          Label("Show All Features", systemImage: "chevron.down")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.buy)
             .padding(.horizontal, 16)
@@ -441,9 +414,16 @@ struct PaywallView: View {
   private func badge(for product: Product) -> String? {
     guard product.id == SubscriptionManager.yearlyID,
           let monthly = products.first(where: { $0.id == SubscriptionManager.monthlyID }) else { return nil }
-    let yearlyAsMonthly = product.price / 12
-    let saving = 1 - NSDecimalNumber(decimal: yearlyAsMonthly / monthly.price).doubleValue
-    return saving > 0.05 ? "Save \(saving.formatted(.percent.precision(.fractionLength(0))))" : "Best value"
+    return Self.savingBadge(yearly: product.price, monthly: monthly.price)
+  }
+
+  /// What a year costs against twelve months, from the App Store's own prices in the person's country, so it's
+  /// always true where they are. Rounded down to a whole percent, never up.
+  static func savingBadge(yearly: Decimal, monthly: Decimal) -> String {
+    guard monthly > 0 else { return String(localized: "Best value") }
+    let saving = 1 - NSDecimalNumber(decimal: yearly / (monthly * 12)).doubleValue
+    let percent = Int((saving * 100).rounded(.down))
+    return percent >= 5 ? String(localized: "Save \(percent)%") : String(localized: "Best value")
   }
 
   private func detail(for product: Product) -> String {
@@ -543,10 +523,12 @@ struct PaywallView: View {
         let options: Set<Product.PurchaseOption> = AccountStore.shared.account.map { [.appAccountToken($0.purchaseToken)] } ?? []
         switch try await selected.purchase(options: options) {
         case .success(let verification):
-          if case .verified(let transaction) = verification {
-            await transaction.finish()
+          guard case .verified(let transaction) = verification else {
+            errorMessage = String(localized: "The App Store couldn't confirm this purchase. Try Restore Purchases.")
+            return
           }
-          await subscription.refreshEntitlements()
+          await transaction.finish()
+          subscription.grant(transaction)
           if let offer = selected.subscription?.introductoryOffer, offer.paymentMode == .freeTrial {
             await NotificationManager.scheduleTrialReminder(daysUntilEnd: offer.period.unit == .week ? offer.period.value * 7 : offer.period.value)
           }
@@ -720,11 +702,11 @@ private struct ProFeature {
     ProFeature(title: "Top investors' portfolios and moves", systemImage: "trophy.fill", free: .text("Preview"), pro: .included, needsFlock: true),
     ProFeature(title: "Follow investors and get their moves", systemImage: "bell.and.waves.left.and.right.fill", free: .missing, pro: .included, needsFlock: true),
     ProFeature(title: "What the flock is buying and selling", systemImage: "arrow.left.arrow.right", free: .text("1"), pro: .text("All"), needsFlock: true),
-    ProFeature(title: "Full crowd report and Dip Radar", systemImage: "person.3.fill", free: .text("Preview"), pro: .included, needsFlock: true),
+    ProFeature(title: "Full crowd report and Crowd Picks", systemImage: "person.3.fill", free: .text("Preview"), pro: .included, needsFlock: true),
     ProFeature(title: "Your portfolio vs any ETF or index", systemImage: "flag.checkered", free: .missing, pro: .included),
     ProFeature(title: "Heads-up before a stock reaches your zone", systemImage: "bell.badge.fill", free: .missing, pro: .included),
     ProFeature(title: "Dividend calendar", systemImage: "leaf.fill", free: .missing, pro: .included),
-    ProFeature(title: "Dippy's top hat and monocle", systemImage: "crown.fill", free: .missing, pro: .included),
+    ProFeature(title: "Dippy's top hat, monocle and Christmas hat", systemImage: "crown.fill", free: .missing, pro: .included),
   ]
 
   @ViewBuilder

@@ -1,16 +1,14 @@
 import SwiftData
 import SwiftUI
 
-/// Streak calendar, achievements with their outfits, and the Dip Journal's track record.
+/// Your streak, the way Duolingo shows one (the flame, the week, the next milestone), and achievements with their outfits.
 struct ProgressHubView: View {
   @Query(sort: \Holding.addedAt) private var holdings: [Holding]
-  @Query(sort: \PriceAlert.journalDate, order: .reverse) private var alerts: [PriceAlert]
   @Environment(ProgressStore.self) private var progress
   @Environment(QuoteStore.self) private var quotes
+  @Environment(SubscriptionManager.self) private var subscription
   @Environment(Router.self) private var router
   @Environment(\.dismiss) private var dismiss
-
-  private var journal: [PriceAlert] { alerts.filter { $0.journalAction != nil && $0.holding != nil } }
 
   var body: some View {
     NavigationStack {
@@ -18,8 +16,7 @@ struct ProgressHubView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
           streakCard
-          AchievementsSection(achievements: Achievement.all(progress: progress, holdings: holdings, quotes: quotes.quotes))
-          journalSection
+          AchievementsSection(achievements: Achievement.all(progress: progress, holdings: holdings, quotes: quotes.quotes, isPro: subscription.isPro))
         }
         .padding(20)
         .dipwiseReadableColumn()
@@ -29,11 +26,7 @@ struct ProgressHubView: View {
       .background(Palette.canvas)
       .navigationTitle("Your Progress")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
-        }
-      }
+      .dipwiseSheetClose { dismiss() }
       }
       .dipwiseSheetBars()
     }
@@ -73,50 +66,4 @@ struct ProgressHubView: View {
     .cardStyle()
   }
 
-  private var journalSection: some View {
-    let buys = journal.filter { $0.journalAction == .bought && $0.journalPrice > 0 }
-    let returns = buys.compactMap { alert in quotes[alert.symbol].map { $0.price / alert.journalPrice - 1 } }
-    return VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "Dip Journal", subtitle: "What you did when your alerts fired") { InfoButton(topic: .dipJournal) }
-      if journal.isEmpty {
-        EmptyHint(systemImage: "book.closed", text: "When an alert fires, log whether you bought, sold, held, or skipped. Your own track record appears here.")
-      } else {
-        if !returns.isEmpty {
-          HStack(spacing: 12) {
-            MiniStat(title: "Your dip buys", value: (returns.reduce(0, +) / Double(returns.count)).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())),
-                     color: returns.reduce(0, +) >= 0 ? Palette.gain : Palette.loss)
-            MiniStat(title: "In profit", value: (Double(returns.filter { $0 > 0 }.count) / Double(returns.count)).formatted(.percent.precision(.fractionLength(0))))
-            MiniStat(title: "Decisions", value: "\(journal.count)")
-          }
-        }
-        VStack(spacing: 0) {
-          ForEach(journal.prefix(10)) { alert in
-            HStack(spacing: 12) {
-              TickerBadge(symbol: alert.symbol, size: 36)
-              VStack(alignment: .leading, spacing: 2) {
-                Text("\(alert.journalAction?.title ?? "") \(alert.symbol)")
-                  .font(.headline)
-                Text(alert.summary(for: quotes[alert.symbol]))
-                  .font(.caption)
-                  .foregroundStyle(Palette.secondaryText)
-              }
-              Spacer()
-              if alert.journalPrice > 0, let quote = quotes[alert.symbol] {
-                VStack(alignment: .trailing, spacing: 2) {
-                  Text("at \(quote.formatted(alert.journalPrice))")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(Palette.secondaryText)
-                  ChangeBadge(change: quote.price / alert.journalPrice - 1)
-                    .font(.caption)
-                }
-              }
-            }
-            .padding(14)
-            .accessibilityElement(children: .combine)
-          }
-        }
-        .cardStyle()
-      }
-    }
-  }
 }

@@ -36,7 +36,7 @@ struct InvestorProfileView: View {
           brokerView(profile)
           numbers(profile)
           if flock.isAvailable { following }
-          Text("Brokers build a profile like this from every trade you make. Owlfolio works it out on your iPhone, so you can see it too. In the flock you're only ever an owl and a number. It's information, not advice.")
+          Text("Brokers build a profile like this from every trade you make. Owlfolio works it out on your device, so you can see it too. In the flock you're only ever an owl and a number. It's information, not advice.")
             .font(.caption)
             .foregroundStyle(Palette.secondaryText)
         }
@@ -65,9 +65,7 @@ struct InvestorProfileView: View {
     return VStack(alignment: .leading, spacing: 18) {
       HStack(spacing: 14) {
         OwlMark()
-          .frame(width: 34)
-          .frame(width: 56, height: 56)
-          .background(Color(hue: FlockInvestor.hue(for: installID), saturation: 0.45, brightness: 0.55).gradient, in: .circle)
+          .frame(width: 48, height: 56)
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 3) {
           Text(FlockInvestor.nickname(for: installID))
@@ -170,9 +168,7 @@ struct InvestorProfileView: View {
         ScrollView(.horizontal) {
           HStack(spacing: 12) {
             ForEach(Array(followed.enumerated()), id: \.element.id) { _, investor in
-              NavigationLink {
-                InvestorView(id: investor.id)
-              } label: {
+              NavigationLink(value: HomeScreen.investor(investor.id)) {
                 InvestorCard(investor: investor, rank: (flock.leaders.firstIndex { $0.id == investor.id } ?? 0) + 1)
               }
               .buttonStyle(.plain)
@@ -231,23 +227,31 @@ struct InvestorProfileView: View {
     }
   }
 
+  /// How you compare with other Owlfolio investors who anonymously share their mix: first the answer in one sentence,
+  /// then the three bars it comes from, each saying in words what it means.
   private func versusFlock(_ profile: InvestorProfile, behavior: InvestorBehavior) -> some View {
-    VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "You vs the flock", subtitle: "Anonymous members who share their mix")
-      VStack(spacing: 18) {
+    let whole = FloatingPointFormatStyle<Double>.Percent.percent.precision(.fractionLength(0))
+    return VStack(alignment: .leading, spacing: 14) {
+      SectionHeader(title: "How You Compare", subtitle: "With other Owlfolio investors, all anonymous")
+      VStack(alignment: .leading, spacing: 18) {
+        if let summary = compareSummary(profile) {
+          Text(summary)
+            .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
+        }
         if let percentile = profile.flockReturnPercentile {
-          PercentileBar(title: "12-month result", detail: "Better than \(percentile.formatted(.percent.precision(.fractionLength(0)))) of members",
+          PercentileBar(title: "Your result over 12 months", detail: "Better than \(percentile.formatted(whole)) of investors",
                         value: percentile, color: Palette.gain)
         }
         if let percentile = profile.flockRiskPercentile {
-          PercentileBar(title: "Risk", detail: "Riskier than \(percentile.formatted(.percent.precision(.fractionLength(0)))) of members",
+          PercentileBar(title: "How much your mix swings", detail: "More than \(percentile.formatted(whole)) of investors",
                         value: percentile, color: Palette.amber)
         }
         if behavior.comparedDays > 0 {
-          PercentileBar(title: "Against the crowd",
+          PercentileBar(title: "Going against the crowd",
                         detail: "\(behavior.contrarianDays) of your \(behavior.comparedDays) check-ins",
                         value: Double(behavior.contrarianDays) / Double(behavior.comparedDays), color: Palette.green)
-          Text("Days you were greedy while the flock was fearful, or the other way round. Buying when others are afraid is how dips pay off.")
+          Text("Days you felt greedy while the flock was fearful, or the other way round. Buying when others are afraid is how dips pay off.")
             .font(.caption)
             .foregroundStyle(Palette.secondaryText)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -255,7 +259,20 @@ struct InvestorProfileView: View {
       }
       .padding(18)
       .cardStyle()
-      .proLocked(!isPro, message: "Compare yourself with the flock with Pro", feature: .profile, prompt: false)
+      .proLocked(!isPro, message: "See how you compare with other investors with Pro", feature: .profile, prompt: false)
+    }
+  }
+
+  /// "You beat 72% of investors with less risk than most." The one thing to take away.
+  private func compareSummary(_ profile: InvestorProfile) -> String? {
+    guard let result = profile.flockReturnPercentile else { return nil }
+    let share = result.formatted(.percent.precision(.fractionLength(0)))
+    guard let risk = profile.flockRiskPercentile else { return String(localized: "Over 12 months you did better than \(share) of investors.") }
+    switch (result >= 0.5, risk >= 0.5) {
+    case (true, false): return String(localized: "You did better than \(share) of investors, with less risk than most. That's the sweet spot.")
+    case (true, true): return String(localized: "You did better than \(share) of investors, but your mix swings more than most.")
+    case (false, false): return String(localized: "A calmer mix than most, and better than \(share) of investors over 12 months.")
+    case (false, true): return String(localized: "Your mix swings more than most, yet did better than only \(share) of investors. Worth a look.")
     }
   }
 }
@@ -351,9 +368,7 @@ struct InvestorProfileCard: View {
   var profile: InvestorProfile
 
   var body: some View {
-    NavigationLink {
-      InvestorProfileView()
-    } label: {
+    NavigationLink(value: HomeScreen.profile) {
       VStack(alignment: .leading, spacing: 12) {
         HStack(spacing: 12) {
           Image(systemName: "gauge.with.dots.needle.67percent")

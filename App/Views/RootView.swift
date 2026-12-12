@@ -11,7 +11,6 @@ struct RootView: View {
   @Environment(Router.self) private var router
   @Environment(FlockService.self) private var flock
   @Environment(SubscriptionManager.self) private var subscription
-  @State private var showsSplash = true
   @State private var showsProInvitation = false
 
   var body: some View {
@@ -37,15 +36,6 @@ struct RootView: View {
       }
     }
     .overlay { ToastOverlay(center: ToastCenter.shared) }
-    .overlay {
-      // Shown once per launch, over the app so it can load underneath.
-      if showsSplash {
-        SplashView {
-          withAnimation(.easeOut(duration: 0.3)) { showsSplash = false }
-        }
-        .transition(.opacity)
-      }
-    }
     .tint(Palette.green)
     .fontDesign(.rounded)
     .preferredColorScheme(appearance.colorScheme)
@@ -69,6 +59,8 @@ struct RootView: View {
     .task(id: scenePhase) {
       // Keep prices fresh while the app is open.
       guard scenePhase == .active else { return }
+      // Alerts Owlfolio's server sent while the app was closed show on Home like any other.
+      await AlertActions.recordDelivered(context: modelContext)
       while !Task.isCancelled {
         await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock)
         // Prices don't move while the market is shut, so there's no reason to keep the app busy.

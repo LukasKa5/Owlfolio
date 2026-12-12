@@ -25,6 +25,9 @@ struct MarketMatchupView: View {
 
   /// Worked out once per price update or benchmark change, not on every redraw.
   @State private var matchup: MarketMatchup?
+  @State private var showsBenchmarkSearch = false
+  /// The day under the finger on the chart: the tiles above show that day, and its date replaces the benchmark menu.
+  @State private var scrubbed: MarketMatchup.Point?
   /// Five years of history, loaded only when 5Y or a custom range before last year is picked.
   @State private var longMatchup: MarketMatchup?
   @State private var isLoadingLong = false
@@ -68,6 +71,15 @@ struct MarketMatchupView: View {
     }
     .background(Palette.canvas)
     .navigationTitle("You vs the Market")
+    .dipwiseSheet(isPresented: $showsBenchmarkSearch) { BenchmarkSearchSheet() }
+    #if DEBUG
+    // Development only: `-show benchmark` opens the search once the screen has slid in.
+    .task {
+      guard Router.startSheet == "benchmark" else { return }
+      try? await Task.sleep(for: .seconds(1))
+      showsBenchmarkSearch = true
+    }
+    #endif
     .navigationBarTitleDisplayMode(.inline)
     .task(id: benchmark) {
       await quotes.refresh(symbols: [benchmark])
@@ -111,19 +123,31 @@ struct MarketMatchupView: View {
 
   private func verdict(_ matchup: MarketMatchup?) -> some View {
     let window = matchup.map { $0.window(period) }
-    let result = zip2(matchup, window).map { $0.returns(in: $1) } ?? (you: 0, market: 0)
+    let total = zip2(matchup, window).map { $0.returns(in: $1) } ?? (you: 0, market: 0)
+    // While scrubbing, everything above the chart shows the day under the finger.
+    let result = scrubbed.map { (you: $0.you, market: $0.market) } ?? total
     let gap = result.you - result.market
     let isAhead = gap >= 0
     return VStack(alignment: .leading, spacing: 16) {
       HStack {
-        BenchmarkMenu().tint(Brand.mint)
+        if let scrubbed {
+          // The date in white, as on Home's card, in the menu's place.
+          Text(scrubbed.date.formatted(date: .abbreviated, time: .omitted))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(minHeight: 34)
+        } else {
+          BenchmarkMenu(showsSearch: $showsBenchmarkSearch).tint(Brand.mint)
+        }
         Spacer()
       }
       if let matchup, let window {
         VStack(alignment: .leading, spacing: 4) {
           Text(isAhead ? "Ahead of \(shortName)" : "Behind \(shortName)")
             .font(.title.bold())
-          Text("by \(abs(gap * 100).formatted(.number.precision(.fractionLength(1)))) points over \(periodText)")
+          let points = abs(gap * 100).formatted(.number.precision(.fractionLength(1)))
+          let line: LocalizedStringKey = scrubbed == nil ? "by \(points) points over \(periodText)" : "by \(points) points so far"
+          Text(line)
             .font(.headline)
             .foregroundStyle(isAhead ? Palette.buy : Palette.sell)
         }
@@ -131,7 +155,7 @@ struct MarketMatchupView: View {
           legendTile(title: String(localized: "You"), value: result.you, color: Brand.mint)
           legendTile(title: shortName, value: result.market, color: .white.opacity(0.82))
         }
-        MatchupChart(points: matchup.points(in: window), marketName: shortName)
+        MatchupChart(points: matchup.points(in: window), marketName: shortName, scrubbed: $scrubbed)
           .frame(height: 210)
       } else {
         // Five years are on their way.
@@ -179,7 +203,7 @@ struct MarketMatchupView: View {
     return VStack(alignment: .leading, spacing: 14) {
       SectionHeader(title: "If You'd Put In \(quotes.formatBase(amount))", subtitle: "Over \(periodText), in your mix or in \(shortName)")
       HStack(spacing: 12) {
-        growthTile(title: "Your mix", value: result.you, isWinner: result.you >= result.market)
+        growthTile(title: String(localized: "Your mix"), value: result.you, isWinner: result.you >= result.market)
         growthTile(title: shortName, value: result.market, isWinner: result.market > result.you)
       }
     }
@@ -288,7 +312,7 @@ struct MarketMatchupView: View {
         Divider().padding(.leading, 16)
         riskRow("Worst day", mine.worstDay.formatted(percent), theirs.worstDay.formatted(percent), isBetter: mine.worstDay >= theirs.worstDay)
         Divider().padding(.leading, 16)
-        riskRow("Best day", mine.bestDay.formatted(signed), theirs.bestDay.formatted(signed), isBetter: mine.bestDay >= theirs.bestDay)
+        riskRow("Best day", mine.bestDay.formatted(signed), theirs.bestDay.formatted(signed), isBetter: false)
       }
       .cardStyle()
     }
@@ -299,12 +323,12 @@ struct MarketMatchupView: View {
       Text(title).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
       VStack(alignment: .trailing, spacing: 2) {
         Text(mine).font(.subheadline.weight(.bold).monospacedDigit()).foregroundStyle(isBetter ? Palette.gain : .primary)
-        Text("You").font(.caption2).foregroundStyle(Palette.secondaryText)
+        Text("You").font(.caption).foregroundStyle(Palette.secondaryText)
       }
       .frame(width: 80, alignment: .trailing)
       VStack(alignment: .trailing, spacing: 2) {
         Text(theirs).font(.subheadline.monospacedDigit())
-        Text(shortName).font(.caption2).foregroundStyle(Palette.secondaryText).lineLimit(1)
+        Text(shortName).font(.caption).foregroundStyle(Palette.secondaryText).lineLimit(1)
       }
       .frame(width: 80, alignment: .trailing)
     }
@@ -325,9 +349,7 @@ struct MarketMatchupView: View {
         SectionHeader(title: "What Made the Difference", subtitle: "Points each stock added or cost against \(shortName) over \(periodText)")
         VStack(spacing: 0) {
           ForEach(Array(helped) + Array(hurt)) { item in
-            NavigationLink {
-              StockDetailView(symbol: item.symbol)
-            } label: {
+            NavigationLink(value: StockRoute(symbol: item.symbol)) {
               HStack(spacing: 12) {
                 TickerBadge(symbol: item.symbol, size: 36)
                 VStack(alignment: .leading, spacing: 2) {
@@ -402,6 +424,15 @@ struct MatchupChart: View {
   var marketName: String
   /// Just the two lines: no shading, no zero line, a quiet solid market line. For small cards.
   var isCompact = false
+  /// The day under the finger, for the numbers above the chart to show.
+  var scrubbed: Binding<MarketMatchup.Point?> = .constant(nil)
+  @State private var selectedDate: Date?
+
+  /// The point nearest the finger.
+  private var selected: MarketMatchup.Point? {
+    guard let selectedDate, !isCompact else { return nil }
+    return points.min { abs($0.date.timeIntervalSince(selectedDate)) < abs($1.date.timeIntervalSince(selectedDate)) }
+  }
 
   private var isLong: Bool {
     guard let first = points.first?.date, let last = points.last?.date else { return false }
@@ -433,7 +464,23 @@ struct MatchupChart: View {
         RuleMark(y: .value("Start", 0))
           .foregroundStyle(.white.opacity(0.2))
       }
+      // Scrubbing: the day and both lines' points on it; the numbers above the chart follow the finger.
+      if let point = selected {
+        RuleMark(x: .value("Date", point.date))
+          .foregroundStyle(.white.opacity(0.6))
+          .lineStyle(StrokeStyle(lineWidth: 1))
+        PointMark(x: .value("Date", point.date), y: .value("Change", point.market * 100))
+          .foregroundStyle(.white)
+          .symbolSize(50)
+        PointMark(x: .value("Date", point.date), y: .value("Change", point.you * 100))
+          .foregroundStyle(Brand.mint)
+          .symbolSize(70)
+      }
     }
+    .chartXSelection(value: isCompact ? .constant(nil) : $selectedDate)
+    .sensoryFeedback(.selection, trigger: selected?.date)
+    .keepsHorizontalDrags()
+    .onChange(of: selected?.date) { scrubbed.wrappedValue = selected }
     .chartXAxis {
       AxisMarks(values: .automatic(desiredCount: 4)) { _ in
         // Years on long ranges, where every label would otherwise read "Jan 1".

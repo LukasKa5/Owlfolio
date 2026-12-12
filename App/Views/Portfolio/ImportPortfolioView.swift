@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -7,10 +8,11 @@ import UIKit
 import AppKit
 #endif
 
-/// Brings in an existing portfolio from a broker's CSV export.
+/// Brings in an existing portfolio from a broker's CSV export, or from a screenshot of the broker's app.
 struct ImportPortfolioView: View {
   private enum Phase {
     case choose
+    case reading
     case checking(count: Int)
     case review
   }
@@ -22,8 +24,8 @@ struct ImportPortfolioView: View {
   @State private var phase: Phase = .choose
   @State private var positions: [ImportedPosition] = []
   @State private var errorMessage: String?
-  @State private var copiedPrompt = false
   @State private var showsFilePicker = false
+  @State private var screenshot: PhotosPickerItem?
 
   private var included: [ImportedPosition] { positions.filter { $0.isIncluded && $0.symbol != nil } }
 
@@ -33,6 +35,7 @@ struct ImportPortfolioView: View {
       Group {
         switch phase {
         case .choose: chooser
+        case .reading: reading
         case .checking(let count): checking(count)
         case .review: review
         }
@@ -40,12 +43,19 @@ struct ImportPortfolioView: View {
       .background(Palette.canvas)
       .navigationTitle("Import Portfolio")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
+      .dipwiseSheetClose { dismiss() }
+      .onChange(of: screenshot) {
+        guard let screenshot else { return }
+        self.screenshot = nil
+        Task {
+          guard let data = try? await screenshot.loadTransferable(type: Data.self) else {
+            errorMessage = String(localized: "Couldn't open this image.")
+            return
+          }
+          readScreenshot(data)
         }
       }
-      .fileImporter(isPresented: $showsFilePicker, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText, .text]) { result in
+      .fileImporter(isPresented: $showsFilePicker, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText, .text, .pdf, .image]) { result in
         switch result {
         case .success(let url): read(url)
         case .failure(let error): errorMessage = error.localizedDescription
@@ -60,87 +70,63 @@ struct ImportPortfolioView: View {
 
   // MARK: Choose
 
+  /// One clear thing to do, choose the file, and the help tucked into three rows for the people who need it.
   private var chooser: some View {
     Form {
       Group {
         Section {
-          VStack(spacing: 14) {
-            LivelyOwl(mood: .calm)
-              .frame(width: 64, height: 74)
-            Text("Add all your stocks at once")
-              .font(.title3.bold())
-              .multilineTextAlignment(.center)
-            Text("In your broker's app or website, download your positions as a file (usually called CSV). Choose it here, and Dippy adds every stock with its shares and average price.")
-              .font(.subheadline)
-              .foregroundStyle(Palette.secondaryText)
-              .multilineTextAlignment(.center)
+          VStack(spacing: 16) {
+            Image(systemName: "doc.badge.arrow.up.fill")
+              .font(.system(size: 34, weight: .medium))
+              .foregroundStyle(.tint)
+              .frame(width: 76, height: 76)
+              .background(.tint.opacity(0.12), in: .rect(cornerRadius: 20, style: .continuous))
+              .accessibilityHidden(true)
+            VStack(spacing: 6) {
+              Text("Add all your stocks at once")
+                .font(.title3.bold())
+              Text("Choose your broker's CSV export or PDF statement.")
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             Button {
               showsFilePicker = true
             } label: {
-              Text("Choose CSV File")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+              Label("Choose File", systemImage: "folder")
+                .frame(maxWidth: 280)
             }
             .buttonStyle(.dipwisePrimary)
             if let errorMessage {
               Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote)
                 .foregroundStyle(Palette.loss)
-                .multilineTextAlignment(.leading)
             }
           }
           .frame(maxWidth: .infinity)
-          .padding(.vertical, 10)
+          .padding(.vertical, 12)
         } footer: {
-          Text("The file stays on your iPhone. Owlfolio never connects to or trades in your brokerage account.")
+          Label("Files are read on this device. Owlfolio never connects to your broker.", systemImage: "lock.fill")
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
         }
 
-        Section {
-          VStack(alignment: .leading, spacing: 10) {
-            Text(ImportFormat.example)
-              .font(.system(.footnote, design: .monospaced))
-              .textSelection(.enabled)
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .padding(12)
-              .background(Palette.canvas, in: .rect(cornerRadius: 12))
-            Text("One row per stock: its ticker, how many shares you own, and the average price you paid. A name and the date you first bought it are optional. Commas or semicolons both work.")
-              .font(.subheadline)
-              .foregroundStyle(Palette.secondaryText)
-              .fixedSize(horizontal: false, vertical: true)
+        Section("Need a file?") {
+          NavigationLink {
+            BrokerGuide()
+          } label: {
+            Label("Export from your broker", systemImage: "building.columns")
           }
-          .padding(.vertical, 4)
-          VStack(alignment: .leading, spacing: 10) {
-            Label("Let an AI make the file", systemImage: "sparkles")
-              .font(.headline)
-            Text("Paste a screenshot or a list of your positions into ChatGPT, Claude or Gemini with this prompt, and save its answer as a .csv file.")
-              .font(.subheadline)
-              .foregroundStyle(Palette.secondaryText)
-              .fixedSize(horizontal: false, vertical: true)
-            Button {
-              copyPrompt()
-            } label: {
-              Label(copiedPrompt ? "Prompt Copied" : "Copy AI Prompt", systemImage: copiedPrompt ? "checkmark" : "doc.on.doc")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
-            }
-            .buttonStyle(.dipwisePrimary)
-            .sensoryFeedback(.success, trigger: copiedPrompt) { _, new in new }
+          NavigationLink {
+            FileFormatGuide()
+          } label: {
+            Label("What the file looks like", systemImage: "tablecells")
           }
-          .padding(.vertical, 6)
-        } header: {
-          Text("The perfect file")
-        }
-
-        Section("How to export from your broker") {
-          ForEach(PortfolioImport.Broker.all) { broker in
-            DisclosureGroup(broker.name) {
-              Text(broker.steps)
-                .font(.subheadline)
-                .foregroundStyle(Palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            }
+          NavigationLink {
+            AIPromptGuide()
+          } label: {
+            Label("Let an AI make it", systemImage: "sparkles")
           }
         }
       }
@@ -149,28 +135,26 @@ struct ImportPortfolioView: View {
     .dipwiseListStyle()
   }
 
-  private func copyPrompt() {
-    #if os(iOS)
-    UIPasteboard.general.string = ImportFormat.aiPrompt
-    #else
-    NSPasteboard.general.clearContents()
-    NSPasteboard.general.setString(ImportFormat.aiPrompt, forType: .string)
-    #endif
-    withAnimation(.snappy) { copiedPrompt = true }
-    Task {
-      try? await Task.sleep(for: .seconds(2))
-      withAnimation(.snappy) { copiedPrompt = false }
+  private var reading: some View {
+    VStack(spacing: 14) {
+      ProgressView()
+        .controlSize(.large)
+      Text("Reading your positions…")
+        .font(.headline)
+      Text("Read on this device. Nothing is uploaded.")
+        .font(.subheadline)
+        .foregroundStyle(Palette.secondaryText)
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
   private func checking(_ count: Int) -> some View {
-    VStack(spacing: 18) {
-      LivelyOwl(mood: .calm)
-        .frame(width: 80, height: 92)
+    VStack(spacing: 14) {
       ProgressView()
+        .controlSize(.large)
       Text("Checking \(count) \(count == 1 ? "ticker" : "tickers")…")
         .font(.headline)
-      Text("Dippy is matching each position with live prices.")
+      Text("Matching each position with live prices.")
         .font(.subheadline)
         .foregroundStyle(Palette.secondaryText)
     }
@@ -261,11 +245,41 @@ struct ImportPortfolioView: View {
   private func read(_ url: URL) {
     let isScoped = url.startAccessingSecurityScopedResource()
     defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+    if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true, let data = try? Data(contentsOf: url) {
+      readScreenshot(data)
+      return
+    }
+    if UTType(filenameExtension: url.pathExtension)?.conforms(to: .pdf) == true, let data = try? Data(contentsOf: url) {
+      readPositions { try await StatementImport.positions(in: data) }
+      return
+    }
     guard let data = try? Data(contentsOf: url), let text = PortfolioImport.text(from: data) else {
       errorMessage = "Couldn't read this file. Make sure it's a CSV export."
       return
     }
     parse(text)
+  }
+
+  /// Reads the positions in a screenshot, then checks them like a file's.
+  private func readScreenshot(_ data: Data) {
+    readPositions { try await ScreenshotImport.positions(in: data) }
+  }
+
+  /// Reads positions with `reader` (a screenshot's or a PDF statement's), then checks them like a file's.
+  private func readPositions(_ reader: @escaping () async throws -> [ImportedPosition]) {
+    errorMessage = nil
+    withAnimation(.smooth) { phase = .reading }
+    Task {
+      do {
+        let found = try await reader()
+        withAnimation(.smooth) { phase = .checking(count: found.count) }
+        positions = await PortfolioImport.resolve(found)
+        withAnimation(.smooth) { phase = .review }
+      } catch {
+        errorMessage = error.localizedDescription
+        withAnimation(.smooth) { phase = .choose }
+      }
+    }
   }
 
   private func parse(_ text: String) {
@@ -291,11 +305,14 @@ struct ImportPortfolioView: View {
       if let existing = holdings.first(where: { $0.symbol == symbol }) {
         existing.shares = position.shares
         if position.averageCost > 0 { existing.averageCost = position.averageCost }
+        existing.splitsAppliedThrough = .now
         if let purchased = position.purchased { existing.addedAt = min(existing.addedAt, purchased) }
       } else {
         let holding = Holding(symbol: symbol, name: position.name.isEmpty ? symbol : position.name,
                               shares: position.shares, averageCost: position.averageCost)
         if let purchased = position.purchased { holding.addedAt = purchased }
+        // The broker's numbers already include every split so far.
+        holding.splitsAppliedThrough = .now
         modelContext.insert(holding)
       }
     }
@@ -362,5 +379,97 @@ private struct ImportRow: View {
     }
     .buttonStyle(.plain)
     .accessibilityAddTraits(position.isIncluded ? .isSelected : [])
+  }
+}
+
+/// Step-by-step export instructions for the common brokers.
+private struct BrokerGuide: View {
+  var body: some View {
+    Form {
+      Group {
+        Section {
+          ForEach(PortfolioImport.Broker.all) { broker in
+            DisclosureGroup(broker.name) {
+              Text(broker.steps)
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+          }
+        } footer: {
+          Text("Look for Export, Download or Statements in your broker's app or website, and choose CSV.")
+        }
+      }
+      .dipwiseRows()
+    }
+    .dipwiseListStyle()
+    .navigationTitle("Export from Your Broker")
+  }
+}
+
+/// A sample file and what each column means.
+private struct FileFormatGuide: View {
+  var body: some View {
+    Form {
+      Group {
+        Section {
+          Text(ImportFormat.example)
+            .font(.system(.footnote, design: .monospaced))
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 4)
+        } footer: {
+          Text("One row per stock: its ticker, how many shares you own, and the average price you paid. A name and the date you first bought it are optional. Commas or semicolons both work.")
+        }
+      }
+      .dipwiseRows()
+    }
+    .dipwiseListStyle()
+    .navigationTitle("File Format")
+  }
+}
+
+/// A prompt that turns a screenshot or list of positions into a file Owlfolio reads.
+private struct AIPromptGuide: View {
+  @State private var copied = false
+
+  var body: some View {
+    Form {
+      Group {
+        Section {
+          Button(copied ? "Prompt Copied" : "Copy AI Prompt", systemImage: copied ? "checkmark" : "doc.on.doc") {
+            copy()
+          }
+          .font(.headline)
+          .sensoryFeedback(.success, trigger: copied) { _, new in new }
+        } footer: {
+          Text("Paste a screenshot or a list of your positions into ChatGPT, Claude or Gemini with this prompt, and save its answer as a .csv file.")
+        }
+        Section("Prompt") {
+          Text(ImportFormat.aiPrompt)
+            .font(.footnote)
+            .foregroundStyle(Palette.secondaryText)
+            .textSelection(.enabled)
+            .padding(.vertical, 4)
+        }
+      }
+      .dipwiseRows()
+    }
+    .dipwiseListStyle()
+    .navigationTitle("Let an AI Make It")
+  }
+
+  private func copy() {
+    #if os(iOS)
+    UIPasteboard.general.string = ImportFormat.aiPrompt
+    #else
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(ImportFormat.aiPrompt, forType: .string)
+    #endif
+    withAnimation(.snappy) { copied = true }
+    Task {
+      try? await Task.sleep(for: .seconds(2))
+      withAnimation(.snappy) { copied = false }
+    }
   }
 }

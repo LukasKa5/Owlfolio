@@ -216,3 +216,80 @@ struct AchievementLevelTests {
     #expect(badge.isMastered && badge.progress == 1)
   }
 }
+
+@Suite("Stock splits")
+@MainActor
+struct SplitTests {
+  private func holding(shares: Double, cost: Double, appliedThrough: Date?) -> Holding {
+    let holding = Holding(symbol: "NVDA", name: "NVIDIA", shares: shares, averageCost: cost)
+    holding.splitsAppliedThrough = appliedThrough
+    return holding
+  }
+
+  private func quote(splits: [StockSplit]) -> Quote {
+    Quote(symbol: "NVDA", name: "NVIDIA", currency: "USD", price: 120, previousClose: 118, closes: [118, 120], splits: splits, updatedAt: .now)
+  }
+
+  @Test("A 10-for-1 split multiplies shares and divides the cost, once")
+  func appliesOnce() {
+    let start = Date.now.addingTimeInterval(-10 * 86_400)
+    let item = holding(shares: 5, cost: 1_000, appliedThrough: start)
+    let quotes = ["NVDA": quote(splits: [StockSplit(date: .now.addingTimeInterval(-86_400), ratio: 10)])]
+    let first = SplitAdjuster.apply(to: [item], quotes: quotes)
+    #expect(first.count == 1)
+    #expect(item.shares == 50)
+    #expect(item.averageCost == 100)
+    let second = SplitAdjuster.apply(to: [item], quotes: quotes)
+    #expect(second.isEmpty)
+    #expect(item.shares == 50)
+  }
+
+  @Test("Splits from before the person entered their numbers are never applied")
+  func ignoresOldSplits() {
+    let item = holding(shares: 5, cost: 100, appliedThrough: nil)
+    let quotes = ["NVDA": quote(splits: [StockSplit(date: .now.addingTimeInterval(-86_400), ratio: 10)])]
+    #expect(SplitAdjuster.apply(to: [item], quotes: quotes).isEmpty)
+    #expect(item.shares == 5)
+    #expect(item.splitsAppliedThrough != nil)
+  }
+
+  @Test("A reverse split and nonsense ratios")
+  func reverseAndInvalid() {
+    let start = Date.now.addingTimeInterval(-10 * 86_400)
+    let item = holding(shares: 100, cost: 2, appliedThrough: start)
+    let quotes = ["NVDA": quote(splits: [StockSplit(date: .now.addingTimeInterval(-3 * 86_400), ratio: .nan),
+                                         StockSplit(date: .now.addingTimeInterval(-2 * 86_400), ratio: 0),
+                                         StockSplit(date: .now.addingTimeInterval(-86_400), ratio: 0.1)])]
+    SplitAdjuster.apply(to: [item], quotes: quotes)
+    #expect(abs(item.shares - 10) < 0.000_001)
+    #expect(abs(item.averageCost - 20) < 0.000_001)
+  }
+}
+
+@Suite("Countries in Allocation")
+struct CountryShareTests {
+  @Test("Stocks count for where they trade, ETFs spread over their countries, unknown ETFs as Other")
+  func shares() {
+    let fund = ETFHoldings(symbol: "URTH", basedOn: nil, asOf: nil, holdings: [],
+                           countries: [.init(code: "US", weight: 0.7), .init(code: "JP", weight: 0.1)])
+    let result = Exposure.countryShares(positions: [("SAP.DE", 0.2, false), ("URTH", 0.6, true), ("VWRL.L", 0.2, true)],
+                                        holdings: ["URTH": fund])
+    let byCode = Dictionary(uniqueKeysWithValues: result.map { ($0.code, $0.share) })
+    #expect(abs((byCode["DE"] ?? 0) - 0.2) < 0.0001)
+    #expect(abs((byCode["US"] ?? 0) - 0.525) < 0.0001)
+    #expect(abs((byCode["JP"] ?? 0) - 0.075) < 0.0001)
+    #expect(abs((byCode[""] ?? 0) - 0.2) < 0.0001)
+    #expect(abs(result.reduce(0) { $0 + $1.share } - 1) < 0.0001)
+  }
+}
+
+@Suite("Winter Dippy")
+struct WinterTests {
+  @Test("The Christmas hat is Pro's, the last outfit before the country caps")
+  func christmasHat() {
+    #expect(DippyOutfit.christmasHat.requiresPro)
+    #expect(DippyOutfit.reward(for: "winter") == .christmasHat)
+    let hats = DippyOutfit.allCases.filter { $0.flag == nil }
+    #expect(hats.last == .christmasHat)
+  }
+}

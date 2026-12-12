@@ -182,12 +182,16 @@ struct CloudKitFlockBackend: FlockBackend {
     return try await records(NSPredicate(format: "updatedAt > %@", since), type: Self.portfolioType).compactMap { record in
       guard let installID = record["installID"] as? String,
             let symbols = record["symbols"] as? [String],
-            let weights = record["weights"] as? [Double], symbols.count == weights.count else { return nil }
+            let weights = record["weights"] as? [Double], symbols.count == weights.count,
+            FlockPortfolio.isPlausible(symbols: symbols, weights: weights) else { return nil }
+      // Anyone can write to the public database, so numbers no real portfolio has are dropped rather than ranked.
+      let yearReturn = (record["yearReturn"] as? Double).flatMap { (-0.95...5).contains($0) ? $0 : nil }
+      let volatility = (record["volatility"] as? Double).flatMap { (0...3).contains($0) ? $0 : nil }
       return FlockPortfolio(
         installID: installID,
         positions: zip(symbols, weights).map { FlockPortfolio.Position(symbol: $0, weight: $1) },
-        yearReturn: record["yearReturn"] as? Double,
-        volatility: record["volatility"] as? Double,
+        yearReturn: yearReturn,
+        volatility: volatility,
         updatedAt: record["updatedAt"] as? Date ?? .now
       )
     }

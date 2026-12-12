@@ -19,10 +19,30 @@ struct ZoneEditorChart: View {
   /// The scale when a drag began. The finger is read against it for the whole drag, so the chart can grow and shrink
   /// live underneath without the price under the finger jumping around.
   @State private var dragDomain: ClosedRange<Double>?
+  /// The zone while a finger moves it. Only the chart redraws during the drag; the form around it gets the new zone
+  /// when the finger lifts, so dragging stays smooth however much the screen shows.
+  @State private var liveLower: Double?
+  @State private var liveUpper: Double?
+  /// True while any finger is on a handle or the band. A drag the scroll view takes over never calls onEnded, but this
+  /// always resets, so the zone is handed over and nothing half-dragged stays behind.
+  @GestureState private var isDragging = false
 
   private var tint: Color { side.color }
-  private var upperValue: Double { upper?.wrappedValue ?? lower }
+  private var lowerValue: Double { liveLower ?? lower }
+  private var upperValue: Double { liveUpper ?? upper?.wrappedValue ?? lowerValue }
   private var currentDomain: ClosedRange<Double> { domain ?? initialDomain }
+
+  /// Which half-percent notch each handle sits on.
+  private var hapticStep: Int {
+    let notch = max((values.last ?? 100) * 0.005, 0.0001)
+    return Int((lowerValue / notch).rounded()) * 100_000 + Int((upperValue / notch).rounded())
+  }
+
+  /// Whether today's price sits inside the zone (or past the single level).
+  private var containsPrice: Bool {
+    guard let price = values.last else { return false }
+    return (lowerValue...max(lowerValue, upperValue)).contains(price)
+  }
 
   var body: some View {
     Chart { marks }
@@ -42,11 +62,17 @@ struct ZoneEditorChart: View {
         }
         .coordinateSpace(.named("zoneEditor"))
       }
-      .sensoryFeedback(.selection, trigger: Int(lower * 10) + Int(upperValue * 10))
+      // Haptics like a fine dial: a light tick every half percent of the price, the same feel on a $5 stock as on a
+      // $1,000 one, and a firmer click the moment a handle crosses today's price (the zone now holds it).
+      .sensoryFeedback(.selection, trigger: hapticStep)
+      .sensoryFeedback(.impact(weight: .medium, intensity: 0.9), trigger: containsPrice) { old, new in old != new }
       .onAppear { domain = initialDomain }
+      .onChange(of: isDragging) { _, dragging in
+        if !dragging { finishDrag() }
+      }
       .accessibilityElement()
       .accessibilityLabel(upper == nil ? "Price level" : "Price zone")
-      .accessibilityValue(upper == nil ? format(lower) : "\(format(lower)) to \(format(upperValue))")
+      .accessibilityValue(upper == nil ? format(lowerValue) : "\(format(lowerValue)) to \(format(upperValue))")
       .accessibilityAdjustableAction { direction in
         let step = (values.last ?? 100) * 0.005
         let delta = max(direction == .increment ? step : -step, minimumPrice - lower)
@@ -69,7 +95,7 @@ struct ZoneEditorChart: View {
         }
     }
     if upper != nil {
-      RectangleMark(yStart: .value("Low", lower), yEnd: .value("High", upperValue))
+      RectangleMark(yStart: .value("Low", lowerValue), yEnd: .value("High", upperValue))
         .foregroundStyle(tint.opacity(0.25))
     }
     ForEach(Array(values.enumerated()), id: \.offset) { index, value in
@@ -78,7 +104,7 @@ struct ZoneEditorChart: View {
         .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
         .interpolationMethod(.monotone)
     }
-    RuleMark(y: .value("Lower", lower))
+    RuleMark(y: .value("Lower", lowerValue))
       .foregroundStyle(tint)
       .lineStyle(StrokeStyle(lineWidth: 2, dash: upper == nil ? [5, 4] : []))
     if upper != nil {
@@ -92,7 +118,7 @@ struct ZoneEditorChart: View {
   private func editorOverlay(proxy: ChartProxy, geometry: GeometryProxy) -> some View {
     if let plotFrame = proxy.plotFrame {
       let frame: CGRect = geometry[plotFrame]
-      let yLower: CGFloat = clampY((proxy.position(forY: lower) ?? 0) + frame.minY, frame: frame)
+      let yLower: CGFloat = clampY((proxy.position(forY: lowerValue) ?? 0) + frame.minY, frame: frame)
       let yUpper: CGFloat = clampY((proxy.position(forY: upperValue) ?? 0) + frame.minY, frame: frame)
       let handleX: CGFloat = frame.maxX - 58
       ZStack {
@@ -108,13 +134,13 @@ struct ZoneEditorChart: View {
         }
         // When the zone is narrow the two labels would sit on top of each other: the lower one steps to the left.
         let crowded = upper != nil && abs(yLower - yUpper) < 36
-        handle(label: format(lower))
+        handle(label: format(lowerValue))
           .position(x: crowded ? handleX - 112 : handleX, y: yLower)
-          .gesture(handleDrag(proxy: proxy, frame: frame, isUpper: false))
+          .highPriorityGesture(handleDrag(proxy: proxy, frame: frame, isUpper: false))
         if upper != nil {
           handle(label: format(upperValue))
             .position(x: handleX, y: yUpper)
-            .gesture(handleDrag(proxy: proxy, frame: frame, isUpper: true))
+            .highPriorityGesture(handleDrag(proxy: proxy, frame: frame, isUpper: true))
         }
         // The fingertip sits on the handle itself, wherever the handle is on any screen size.
         Color.clear
@@ -157,21 +183,19 @@ struct ZoneEditorChart: View {
   }
 
   private func handleDrag(proxy: ChartProxy, frame: CGRect, isUpper: Bool) -> some Gesture {
-    DragGesture(coordinateSpace: .named("zoneEditor"))
+    DragGesture(minimumDistance: 0, coordinateSpace: .named("zoneEditor"))
+      .updating($isDragging) { _, state, _ in state = true }
       .onChanged { drag in
         if dragDomain == nil { dragDomain = currentDomain }
         guard let value = price(atY: drag.location.y, proxy: proxy, frame: frame) else { return }
         if isUpper {
-          upper?.wrappedValue = round(max(value, lower + minimumGap))
+          liveUpper = round(max(value, lowerValue + minimumGap))
         } else {
-          lower = max(minimumPrice, round(upper == nil ? value : min(value, upperValue - minimumGap)))
+          liveLower = max(minimumPrice, round(upper == nil ? value : min(value, upperValue - minimumGap)))
         }
         followZone()
       }
-      .onEnded { _ in
-        dragDomain = nil
-        fitToZone()
-      }
+      .onEnded { _ in finishDrag() }
   }
 
   /// Dragging the middle of the band moves the whole zone.
@@ -183,26 +207,35 @@ struct ZoneEditorChart: View {
       .contentShape(.rect)
       .frame(width: width, height: height)
       .position(x: frame.minX + width / 2, y: (yLower + yUpper) / 2)
-      .gesture(
+      .highPriorityGesture(
         DragGesture(coordinateSpace: .named("zoneEditor"))
+          .updating($isDragging) { _, state, _ in state = true }
           .onChanged { drag in
-            if dragStart == nil { dragStart = (lower, upperValue) }
+            if dragStart == nil { dragStart = (lowerValue, upperValue) }
             if dragDomain == nil { dragDomain = currentDomain }
             guard let start = dragStart,
                   let from = price(atY: drag.startLocation.y, proxy: proxy, frame: frame),
                   let to = price(atY: drag.location.y, proxy: proxy, frame: frame) else { return }
             // Never let the zone slide below zero.
             let delta = max(to - from, minimumPrice - start.lower)
-            lower = round(start.lower + delta)
-            upper?.wrappedValue = round(start.upper + delta)
+            liveLower = round(start.lower + delta)
+            liveUpper = round(start.upper + delta)
             followZone()
           }
-          .onEnded { _ in
-            dragStart = nil
-            dragDomain = nil
-            fitToZone()
-          }
+          .onEnded { _ in finishDrag() }
       )
+  }
+
+  /// Hands the dragged zone to the form once the finger lifts, or the drag is taken over, and settles the chart.
+  private func finishDrag() {
+    if let liveLower { lower = liveLower }
+    if let liveUpper, upper != nil { upper?.wrappedValue = liveUpper }
+    liveLower = nil
+    liveUpper = nil
+    dragStart = nil
+    guard dragDomain != nil else { return }
+    dragDomain = nil
+    fitToZone()
   }
 
   private func handle(label: String) -> some View {
@@ -224,7 +257,7 @@ struct ZoneEditorChart: View {
   private var minimumPrice: Double { (values.last ?? 1) >= 10 ? 0.05 : 0.001 }
 
   private var initialDomain: ClosedRange<Double> {
-    let all = values + [lower, upperValue] + [crowdZone?.lowerBound, crowdZone?.upperBound].compactMap { $0 }
+    let all = values + [lowerValue, upperValue] + [crowdZone?.lowerBound, crowdZone?.upperBound].compactMap { $0 }
     let low = all.min() ?? 0
     let high = all.max() ?? 1
     let pad = max((high - low) * 0.25, high * 0.03)

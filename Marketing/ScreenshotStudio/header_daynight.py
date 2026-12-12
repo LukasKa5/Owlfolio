@@ -1,5 +1,5 @@
 """The day-and-night header video: one day and night in Dippy's forest, as a 30-second loop at App Store Connect's
-header video spec (21:9, 3840 x 1646, 30 fps, .mov, no sound). It has no words, so one file serves every language.
+header video spec (21:9, 3840 x 1646, 30 fps, 28 s, H.264 .mov, no sound). It has no words, so one file serves every language.
 
 It follows the sky the way it really works, so every moment leads to the next and nothing ever jumps or stalls:
   - Looking south, as from Europe or North America: the sun rises behind the firs on the left (east) and sets behind
@@ -33,7 +33,8 @@ import sky as S
 SIZE = (3840, 1646)
 FPS = 30
 SUBFRAMES = 2                     # each frame blends two moments, a touch of motion blur, so 30 fps glides
-SECONDS = 30
+DAY = 30                          # the story's own clock: every time below is on this 30-unit day
+SECONDS = 28                      # the file: 28 s, safely inside App Store Connect's 5-30 s for header videos
 FRAMES = FPS * SECONDS
 HERE = Path(__file__).resolve().parent
 
@@ -48,7 +49,7 @@ PEAK = 0.8                        # how high the sun stands at noon, in sky.py's
 
 def angle(t):
     """The day's angle: 0 at noon, ±pi at midnight."""
-    return 2 * math.pi * (t - NOON) / SECONDS
+    return 2 * math.pi * (t - NOON) / DAY
 
 
 def sun_altitude(t):
@@ -103,12 +104,27 @@ class Stage:
             ld.line([(0, H * 0.12 * i), (W, H * 0.12 * i)], fill=(160, 210, 230, 16), width=max(1, round(2 * u)))
         self.lines = lines
 
-        night = c.forest(SIZE, cx, moon=False, drop=0.1, front_gap=0.8, sky=False)
-        self.land = {
-            "night": night,
-            "dusk": recolor(night, (1.25, 1.0, 1.05), (22, 6, 16)),
-            "day": recolor(night, (1.3, 1.6, 1.3), (8, 26, 22)),
-        }
+        # The very forest of the website and the app's intro (the same art in its day, dusk and night colors), across
+        # the whole width and standing on the bottom edge, so all three show one place.
+        def website_forest(name):
+            art = Image.open(HERE.parents[1] / "Website" / "assets" / f"forest-{name}.webp").convert("RGBA")
+            art = art.resize((W, round(art.height * W / art.width)), Image.LANCZOS)
+            # The art has little see-through gaps between its trees; on a video the sun's glow would shine through
+            # them after sunset, so each column is filled solid below its first tree, in the forest's own deepest color.
+            a = np.asarray(art)
+            solid = a[..., 3] > 200
+            base = tuple(int(v) for v in np.median(a[solid][:, :3], axis=0)) + (255,)
+            tops = np.where(solid.any(axis=0), solid.argmax(axis=0), art.height)
+            fill = np.zeros_like(a)
+            rows = np.arange(art.height)[:, None]
+            fill[rows >= tops[None, :] + 40] = base
+            backed = Image.fromarray(fill, "RGBA")
+            backed.alpha_composite(art)
+            layer = Image.new("RGBA", SIZE, (0, 0, 0, 0))
+            layer.alpha_composite(backed, (0, H - art.height))
+            return layer
+        self.land = {name: website_forest(name) for name in ("night", "dusk", "day")}
+        night = self.land["night"]
         alpha = np.asarray(night.getchannel("A"))
         self.land_alpha = night.getchannel("A")
         # The horizon is where the distant hills really are at the spot the sun goes down (just left of the tall firs
@@ -231,7 +247,7 @@ class Stage:
         return Image.blend(images["dusk"], images["night"], (dark - 0.5) * 2)
 
     def frame(self, index):
-        moments = [self.moment((index + k / SUBFRAMES) / FPS) for k in range(SUBFRAMES)]
+        moments = [self.moment((index + k / SUBFRAMES) / FPS * DAY / SECONDS) for k in range(SUBFRAMES)]
         image = moments[0]
         for k, other in enumerate(moments[1:], start=2):
             image = Image.blend(image, other, 1 / k)
@@ -251,7 +267,7 @@ class Stage:
             field.putalpha(self.starfield.getchannel("A").point(lambda a: round(a * stars)))
             canvas.alpha_composite(field)
             for x, y, sprite, cycles, offset in self.stars:
-                level = stars * (0.3 + 0.7 * (0.5 + 0.5 * math.sin(2 * math.pi * cycles * t / SECONDS + offset)))
+                level = stars * (0.3 + 0.7 * (0.5 + 0.5 * math.sin(2 * math.pi * cycles * t / DAY + offset)))
                 faded = sprite.copy()
                 faded.putalpha(sprite.getchannel("A").point(lambda a: round(a * level)))
                 canvas.alpha_composite(faded, (round(x - sprite.width / 2), round(y - sprite.height / 2)))

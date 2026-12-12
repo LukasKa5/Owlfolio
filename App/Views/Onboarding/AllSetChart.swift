@@ -3,37 +3,51 @@ import SwiftUI
 
 /// The intro's last picture, drawn exactly like the chart where the person just set their zone: price labels down the
 /// side, the stock's line, and the buy zone as a band with solid edges and its prices in green capsules. Then the
-/// price carries on, day by day with the ups and downs of the stock's own moves, down into the zone, and the dot turns
-/// green the moment it's inside.
-struct AllSetChart: View {
+/// price carries on, day by day with the ups and downs of the stock's own moves, down into the zone, slowing as it
+/// arrives. The moment it's inside, the price's dot turns mint, the zone brightens and soft rings ripple out from it.
+struct AllSetChart: View, Animatable {
   var story: AllSetStory
   var zone: ClosedRange<Double>
-  /// How many of the coming days are drawn so far.
-  var revealed: Int
+  /// How far into the coming days the line has reached, in days. Fractional while it glides: the chart is animated
+  /// frame by frame through this number, so the line and the price's dot always move together.
+  var revealed: Double
   var format: (Double) -> String
 
-  private var points: [Double] { story.history + story.future.prefix(revealed) }
-  private var tip: Double { points.last ?? zone.upperBound }
-  private var isInside: Bool { revealed >= story.future.count && tip <= zone.upperBound }
+  var animatableData: Double {
+    get { revealed }
+    set { revealed = newValue }
+  }
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  /// The line's points as (day, price), ending part way between two days while it glides.
+  private var points: [(x: Double, y: Double)] {
+    var result: [(x: Double, y: Double)] = story.history.enumerated().map { (x: Double($0.offset), y: $0.element) }
+    let reached = min(max(revealed, 0), Double(story.future.count))
+    let whole = Int(reached)
+    for (index, price) in story.future.prefix(whole).enumerated() {
+      result.append((x: Double(story.history.count + index), y: price))
+    }
+    let part = reached - Double(whole)
+    if part > 0, whole < story.future.count, let last = result.last {
+      let next = story.future[whole]
+      result.append((x: last.x + part, y: last.y + (next - last.y) * part))
+    }
+    return result
+  }
+  private var tip: (x: Double, y: Double) { points.last ?? (x: 0, y: zone.upperBound) }
+  private var isInside: Bool { revealed >= Double(story.future.count) - 0.001 && tip.y <= zone.upperBound }
 
   var body: some View {
     Chart {
       RectangleMark(yStart: .value("Low", zone.lowerBound), yEnd: .value("High", zone.upperBound))
-        .foregroundStyle(Palette.buy.opacity(0.25))
+        .foregroundStyle(Palette.buy.opacity(isInside ? 0.42 : 0.25))
       RuleMark(y: .value("Low", zone.lowerBound))
         .foregroundStyle(Palette.buy)
         .lineStyle(StrokeStyle(lineWidth: 2))
       RuleMark(y: .value("High", zone.upperBound))
         .foregroundStyle(Palette.buy)
         .lineStyle(StrokeStyle(lineWidth: 2))
-      ForEach(Array(points.enumerated()), id: \.offset) { index, value in
-        LineMark(x: .value("Day", index), y: .value("Price", value))
-          .foregroundStyle(.white.opacity(0.85))
-          .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-      }
-      PointMark(x: .value("Day", points.count - 1), y: .value("Price", tip))
-        .symbolSize(isInside ? 150 : 90)
-        .foregroundStyle(isInside ? Palette.buy : .white)
     }
     .chartXScale(domain: 0...(story.history.count + story.future.count))
     .chartYScale(domain: domain)
@@ -55,15 +69,45 @@ struct AllSetChart: View {
           // The zone's prices in the same capsules as the handles the person dragged, the lower one stepping left
           // when the zone is narrow.
           let crowded = abs(yLower - yUpper) < 30
+          // The price line and its dot, drawn here rather than as chart marks so they move together frame by frame
+          // as the line glides; the line stays the stock's white, and only the dot turns mint in the zone.
+          let located = points.compactMap { point in
+            proxy.position(for: (x: point.x, y: point.y)).map { CGPoint(x: frame.minX + $0.x, y: frame.minY + $0.y) }
+          }
+          Path { path in path.addLines(located) }
+            .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+          if let end = located.last {
+            Circle()
+              .fill(isInside ? Brand.mint : .white)
+              .frame(width: isInside ? 13 : 11, height: isInside ? 13 : 11)
+              .position(end)
+          }
           capsule(format(zone.upperBound))
             .position(x: frame.maxX - 58, y: yUpper)
           capsule(format(zone.lowerBound))
             .position(x: crowded ? frame.maxX - 170 : frame.maxX - 58, y: yLower)
+          // Mint rings ripple out from the price as it lands in the zone.
+          if isInside, !reduceMotion, let tipPoint = proxy.position(for: (x: tip.x, y: tip.y)) {
+            ForEach(0..<2, id: \.self) { ring in
+              Circle()
+                .stroke(Brand.mint, lineWidth: 2)
+                .frame(width: 16, height: 16)
+                .keyframeAnimator(initialValue: 0.0, repeating: true) { content, phase in
+                  let t = (phase + Double(ring) * 0.5).truncatingRemainder(dividingBy: 1)
+                  content.scaleEffect(1 + t * 2).opacity(0.9 * (1 - t))
+                } keyframes: { _ in
+                  LinearKeyframe(1.0, duration: 1.6)
+                }
+                .position(x: frame.minX + tipPoint.x, y: frame.minY + tipPoint.y)
+                .allowsHitTesting(false)
+            }
+          }
         }
       }
     }
-    .animation(.linear(duration: 0.12), value: revealed)
-    .animation(.spring(duration: 0.4, bounce: 0.4), value: isInside)
+    .animation(.smooth(duration: 0.8), value: isInside)
+    // The glide itself is drawn frame by frame above; the chart mustn't animate it a second time.
+    .animation(nil, value: revealed)
     .accessibilityHidden(true)
   }
 

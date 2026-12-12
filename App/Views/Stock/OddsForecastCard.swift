@@ -86,13 +86,6 @@ struct OddsForecastCard: View {
             OddsLegend(color: OddsCone.possible, title: "Possible")
             OddsLegend(color: color.opacity(0.5), title: rule.kind.isZone ? (isSell ? "Sell zone" : "Buy zone") : (isSell ? "Your sell price" : "Your buy price"))
           }
-          let chance = horizon == .month ? odds.monthChance : odds.quarterChance
-          Text(isSell
-               ? "Out of 100 likely paths, \(Int((chance * 100).rounded())) reach your sell zone \(Text(horizon.title))."
-               : "Out of 100 likely paths, \(Int((chance * 100).rounded())) reach your buy zone \(Text(horizon.title)).")
-            .font(.subheadline.weight(.semibold))
-            .fixedSize(horizontal: false, vertical: true)
-
           HStack(spacing: 12) {
             ForEach(Horizon.allCases) { option in
               Button {
@@ -117,7 +110,7 @@ struct OddsForecastCard: View {
         }
         .proLocked(!isPro && isSell, message: "See your odds of reaching your sell zone with Pro", feature: .odds)
 
-        Text("\(odds.lastTriggeredText). Worked out from \(symbol)'s daily moves over the past year, not a prediction.")
+        Text("From \(symbol)'s daily moves over the past year. Not a prediction.")
           .font(.caption)
           .foregroundStyle(.white.opacity(0.8))
           .fixedSize(horizontal: false, vertical: true)
@@ -234,16 +227,9 @@ private struct OddsCone: View {
     Chart {
       // The zone exactly as the plan editor draws it: a band across the whole chart with solid edges (one price as a
       // dashed line), and its prices in the same green capsules on the right.
-      if upper > rule.lower {
-        RectangleMark(yStart: .value("Zone low", rule.lower), yEnd: .value("Zone high", upper))
-          .foregroundStyle(color.opacity(0.25))
-        RuleMark(y: .value("Zone high", upper))
-          .foregroundStyle(color)
-          .lineStyle(StrokeStyle(lineWidth: 2))
-      }
-      RuleMark(y: .value("Zone low", rule.lower))
-        .foregroundStyle(color)
-        .lineStyle(StrokeStyle(lineWidth: 2, dash: upper > rule.lower ? [] : [5, 4]))
+      // The zone as the Alerts tab draws it: one soft band, no edge lines. One price is a thin band of its own.
+      RectangleMark(yStart: .value("Zone low", rule.lower), yEnd: .value("Zone high", max(upper, rule.lower * 1.004)))
+        .foregroundStyle(color.opacity(0.3))
       ForEach(bands) { band in
         AreaMark(x: .value("Day", band.day), yStart: .value("Low", band.low), yEnd: .value("High", band.high), series: .value("Band", "outer"))
           .foregroundStyle(OddsCone.possible)
@@ -282,29 +268,9 @@ private struct OddsCone: View {
         }
       }
     }
-    // A gutter past the cone's end, the width of a price capsule, so the zone's prices never sit on the prediction.
-    .chartXScale(domain: 0...Int(Double(today + days) * 1.55))
+    // The cone runs to the card's edge; the zone's prices are in the card's heading, not on the chart.
+    .chartXScale(domain: 0...(today + days))
     .chartYScale(domain: (low - pad)...(high + pad))
-    .chartOverlay { proxy in
-      GeometryReader { geometry in
-        if let plot = proxy.plotFrame {
-          let frame = geometry[plot]
-          // In the gutter right of the cone, centered in it.
-          let coneEnd = (proxy.position(forX: today + days) ?? frame.width * 0.71) + frame.minX
-          let x = (coneEnd + frame.maxX) / 2
-          let yLower = (proxy.position(forY: rule.lower) ?? 0) + frame.minY
-          if upper > rule.lower {
-            let yUpper = (proxy.position(forY: upper) ?? 0) + frame.minY
-            // Two prices close together stack apart vertically, staying in the gutter.
-            let gap = max(0, 28 - abs(yLower - yUpper)) / 2
-            capsule(quote.formatted(upper)).position(x: x, y: yUpper - gap)
-            capsule(quote.formatted(rule.lower)).position(x: x, y: yLower + gap)
-          } else {
-            capsule(quote.formatted(rule.lower)).position(x: x, y: yLower)
-          }
-        }
-      }
-    }
     .accessibilityLabel("Price chart with a cone of likely prices over the next \(days) trading days and your zone")
     // Heard as an Audio Graph: the recent prices, and when they were inside the zone.
     .accessibilityChartDescriptor(PriceAudioGraph(
@@ -314,19 +280,6 @@ private struct OddsCone: View {
     ) { quote.formatted($0) })
   }
 
-  /// The plan editor's handle, without the dragging.
-  private func capsule(_ text: String) -> some View {
-    Text(text)
-      .font(.caption2.bold().monospacedDigit())
-      .lineLimit(1)
-      .minimumScaleFactor(0.7)
-      .foregroundStyle(Palette.onTint)
-      .padding(.horizontal, 9)
-      .padding(.vertical, 5)
-      .background(color, in: .capsule)
-      .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
-      .accessibilityHidden(true)
-  }
 }
 
 /// A chance as a ring that fills up, with its horizon underneath.

@@ -5,12 +5,14 @@ import SwiftUI
 struct PriceFreshness: View {
   var symbol: String
   var exchange: String
+  /// The server couldn't refresh the price lately; said plainly rather than promising 15-minute updates.
+  var isStale = false
 
   var body: some View {
     Label {
       Text(text)
     } icon: {
-      Image(systemName: MarketData.hasIntradayChart(symbol) ? "clock" : "moon.stars")
+      Image(systemName: isStale ? "exclamationmark.clock" : MarketData.hasIntradayChart(symbol) ? "clock" : "moon.stars")
     }
     .font(.caption.weight(.semibold))
     .foregroundStyle(.white.opacity(0.7))
@@ -18,6 +20,7 @@ struct PriceFreshness: View {
   }
 
   private var text: LocalizedStringKey {
+    if isStale { return "Price may be delayed · Updating soon" }
     if MarketData.hasIntradayChart(symbol) { return "Updates every 15 minutes" }
     return exchange.isEmpty ? "Closing price · Alerts checked at the close" : "Closing price on \(exchange) · Alerts checked at the close"
   }

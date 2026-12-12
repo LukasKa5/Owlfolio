@@ -1,6 +1,101 @@
 {
-  "appId": "6827305805",
+  "appId": "6835488664",
   "derived": {
+    "appAssetLibraryAssets": {
+      "0d800019-76d4-8798-803b-e3f8a3575793": {
+        "renditionChecksum": "ef74f4e7dfc6407f4d89938a33d54832"
+      },
+      "11c00019-76d4-8798-8019-15611baca162": {
+        "renditionChecksum": "0274307842cd9e14c3d087c40fe6e845"
+      },
+      "1a000019-76d4-8798-801d-34b7a874d973": {
+        "renditionChecksum": "19a0c94edec4db66e49bcc2ed643d5bc"
+      },
+      "1b000019-76d4-8798-8014-45f6d351c2d4": {
+        "renditionChecksum": "d3ba9250979d32645ebdf57269088583"
+      },
+      "22c00019-76d4-8798-802f-d1c121a663f9": {
+        "renditionChecksum": "ecf4dc003053553ea63fa548026b53da"
+      },
+      "24800019-76d4-8798-8027-6e913aebc5c6": {
+        "renditionChecksum": "f09b8b97b540f4f26a369f1ad1ce34be"
+      },
+      "3e800019-76d4-8798-8026-b002aa36858c": {
+        "renditionChecksum": "c3e03a384e709c52cd14f9d57f4283ab"
+      },
+      "41000019-76d4-8798-802a-ec2b10184684": {
+        "renditionChecksum": "b8b524443a244a223e2a27dc9cf82d57"
+      },
+      "4ac00019-76d4-8798-8003-73b2e4c17dc1": {
+        "renditionChecksum": "359f9c1e85610f02311f60ba8e35dbfe"
+      },
+      "58000019-76d4-8798-8003-d8f426ba93c2": {
+        "renditionChecksum": "9d5ff53658f0adc6e86e41580771ac6e"
+      },
+      "5c800019-76d4-8798-801b-dff8eefaca22": {
+        "renditionChecksum": "2753a5e7e173a666d57b9ecd5fbcca51"
+      },
+      "65800019-76d4-8798-8028-dcb5272221d3": {
+        "renditionChecksum": "f2c8d36a12343e82b265bdb3022346fc"
+      },
+      "66c00019-76d4-8798-8033-7e46231ded3f": {
+        "renditionChecksum": "975e913f4b35e8bb86420d2461fce513"
+      },
+      "6d800019-76d4-8798-8003-52ffbf73db70": {
+        "renditionChecksum": "33d2bd231a06682b4bca69222eb5100e"
+      },
+      "6ec00019-76d4-8798-802f-adbb78ce3945": {
+        "renditionChecksum": "7da1d2e1c9f9ceaa2e467f57a32b21cf"
+      },
+      "72800019-76d4-8798-800d-54bed31e3b66": {
+        "renditionChecksum": "3c3b3b93a7aae55e515f044478b5b8bb"
+      },
+      "76800019-76d4-8798-803e-911ebe7c4cee": {
+        "renditionChecksum": "b874b5259d6b6069aec6a5695ec16ceb"
+      },
+      "84400019-76d4-8798-803f-0fb3f001d1c8": {
+        "renditionChecksum": "8db1f8f10a7e969ca828e9f9734643f5"
+      },
+      "85800019-76d4-8798-8011-44a486489ecd": {
+        "renditionChecksum": "e03c72752fd395d7bbe126c7d9b8cd47"
+      },
+      "8b400019-76d4-8798-8036-22cf950878fb": {
+        "renditionChecksum": "7620a0a298ab36d0cee941baf68bef7a"
+      },
+      "93400019-76d4-8798-800b-bf5d3504b5cb": {
+        "renditionChecksum": "995658e29d11124da4745b20e7d354e3"
+      },
+      "9d800019-76d4-8798-800f-9da42ecdba73": {
+        "renditionChecksum": "bc06481459bb475618f2013eb474ce52"
+      },
+      "a2000019-76d4-8798-8016-2e2454ad271d": {
+        "renditionChecksum": "38067330b7189a2092e97e779835e163"
+      },
+      "a5000019-76d4-8798-8036-136e9b97e3dc": {
+        "renditionChecksum": "0c100fc0c2ec4e9509f448c98a834ddf"
+      },
+      "adc00019-76d4-8798-8001-14aaebe09d05": {
+        "renditionChecksum": "f56c64f0b586be38f958ab452c4accf4"
+      },
+      "b2800019-76d4-8798-8021-ff8434de8039": {
+        "renditionChecksum": "c742b66c59d8e176eb856db20e61c93f"
+      },
+      "c5800019-76d4-8798-800a-34f8b00f4b37": {
+        "renditionChecksum": "9660a36bccd7aea09dfc7937ff139207"
+      },
+      "c6800019-76d4-8798-8021-996afa2d874e": {
+        "renditionChecksum": "2341331dd57dbcf864bf0448091cd31d"
+      },
+      "c8400019-76d4-8798-800b-e3668307affe": {
+        "renditionChecksum": "25c87dd8c7973a84233c9bc3f2285297"
+      },
+      "e2000019-76d4-8798-8005-38b83456e1f7": {
+        "renditionChecksum": "51ee3507280a0f20246515772c54f5e4"
+      },
+      "ea800019-76d4-8798-8000-f6712f053447": {
+        "renditionChecksum": "30ef60d90e7afd0594fee4311f0bb119"
+      }
+    },
     "pricing": {
       "automaticPrices": [
 
@@ -12,47 +107,182 @@
   "resources": {
     "ageRatingDeclaration": {
       "fields": {
+        "advertising": false,
+        "ageAssurance": false,
         "ageRatingOverrideV2": "NONE",
-        "koreaAgeRatingOverride": "NONE"
+        "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+        "contests": "INFREQUENT_OR_MILD",
+        "gambling": false,
+        "gamblingSimulated": "NONE",
+        "gunsOrOtherWeapons": "NONE",
+        "healthOrWellnessTopics": false,
+        "horrorOrFearThemes": "NONE",
+        "koreaAgeRatingOverride": "NONE",
+        "lootBox": false,
+        "matureOrSuggestiveThemes": "NONE",
+        "medicalOrTreatmentInformation": "NONE",
+        "messagingAndChat": false,
+        "parentalControls": false,
+        "profanityOrCrudeHumor": "NONE",
+        "sexualContentGraphicAndNudity": "NONE",
+        "sexualContentOrNudity": "NONE",
+        "socialMedia": false,
+        "socialMediaAgeRestricted": false,
+        "unrestrictedWebAccess": false,
+        "userGeneratedContent": false,
+        "violenceCartoonOrFantasy": "NONE",
+        "violenceRealistic": "NONE",
+        "violenceRealisticProlongedGraphicOrSadistic": "NONE"
       },
-      "id": "9a71c910-f22d-4543-97de-d76b54eedb4f",
+      "id": "da8831fd-42ea-4a1e-b9f0-9e982e5851bc",
       "type": "ageRatingDeclarations"
     },
     "app": {
       "fields": {
         "primaryLocale": "en-US"
       },
-      "id": "6827305805",
+      "id": "6835488664",
       "type": "apps"
     },
     "appInfo": {
       "fields": {
-
+        "primaryCategory": "FINANCE",
+        "secondaryCategory": "BUSINESS"
       },
-      "id": "9a71c910-f22d-4543-97de-d76b54eedb4f",
+      "id": "da8831fd-42ea-4a1e-b9f0-9e982e5851bc",
       "type": "appInfos"
     },
     "appInfoLocalization:en-US": {
       "fields": {
-        "name": "Dipwise"
+        "name": "Owlfolio: Portfolio Tracker",
+        "subtitle": "Stock alerts from your owl"
       },
-      "id": "0dde820d-c785-4d02-a03c-7daccb64a485",
+      "id": "591f4a77-2746-4c50-8b98-8c5559e7ddc3",
       "type": "appInfoLocalizations"
+    },
+    "appStoreReviewDetail:IOS:1.0": {
+      "fields": {
+        "contactEmail": "lukas.kaniansky@gmail.com",
+        "contactFirstName": "Lukáš",
+        "contactLastName": "Kaniansky",
+        "contactPhone": "+421944524064",
+        "demoAccountRequired": false
+      },
+      "id": "7bbcbb76-448e-44f5-9ab9-de20c7092b83",
+      "type": "appStoreReviewDetails"
     },
     "appStoreVersion:IOS:1.0": {
       "fields": {
         "releaseType": "AFTER_APPROVAL",
         "versionString": "1.0"
       },
-      "id": "02e7203d-8b42-46be-b312-232e61ce90af",
+      "id": "5530a1eb-5231-47e4-884c-f377e9dfb49c",
+      "type": "appStoreVersions"
+    },
+    "appStoreVersion:MAC_OS:1.0": {
+      "fields": {
+        "releaseType": "AFTER_APPROVAL",
+        "versionString": "1.0"
+      },
+      "id": "cc5afb68-8da2-4649-a65c-d43d64cd2ea7",
       "type": "appStoreVersions"
     },
     "appStoreVersionLocalization:IOS:1.0:en-US": {
       "fields": {
+        "description": "Most people miss the dip not because they don't see it coming, but because they aren't looking when it happens. Owlfolio looks for you.\n\nPick the price range where you'd happily buy a stock, and the range where you'd take profit. Dippy, your stock-watching owl, checks the market every 15 minutes, day and night, and sends you a notification the moment a stock reaches your plan. No charts to stare at, no account to create, no ads.\n\nYOUR PLAN, IN ONE DRAG\n- Set a buy zone and a sell zone by dragging two handles on the stock's real chart\n- See your odds before you commit: how likely your zone is to be reached within 30 and 90 days, and the typical wait\n- Add Dippy's pick, a buy zone plus the smart alerts dip buyers rely on, in one tap\n\nALERTS THAT EXPLAIN THEMSELVES\n- An alert the moment a stock enters your zone, sent from Owlfolio's servers so it arrives even when the app is closed\n- A heads-up when a stock gets close, so you have time to decide\n- 28 smart alerts in plain words: sharp drops, new 52-week lows, big daily moves, golden and death crosses, RSI, MACD, Bollinger Bands, trailing stops, stop losses, profit targets and dividends\n\nYOUR PORTFOLIO, CALM AND CLEAR\n- Your value, today's move, total return and dividend income, in your own currency\n- Import positions from any broker with a CSV file, or let an LLM make the file with the prompt built into the app\n- You vs the market: your portfolio against the S&P 500 or any ETF\n- Passive income planner: set a monthly goal and see when you'll reach it\n- US stocks and ETFs, plus Xetra, London, Paris, Amsterdam, Zurich, Milan and more\n\nTHE FLOCK\n- Vote where a stock is heading and see what the crowd thinks\n- Where other Owlfolio investors plan to buy, shown on your own chart\n- The flock's fear and greed, from anonymous daily check-ins\n- Fully anonymous and fully optional: never your name, amounts or contact details\n\nEVERYWHERE YOU ARE\n- Six Home Screen and Lock Screen widgets\n- Live Activities that follow a stock on your Lock Screen\n- Apple Watch app and complications\n- A Mac app with a portfolio in your menu bar\n- Made for iPhone Duo: stand it up and the outer display becomes a live stock desk\n- Your stocks and alerts sync through your own iCloud, with no account\n\nA ONE-MINUTE DAILY HABIT\n- A short daily brief: how your stocks moved and your closest plans\n- Streaks and achievements that dress Dippy in outfits he wears in the app, on widgets and on your wrist\n\nPRIVATE BY DESIGN\nNo ads, no trackers, no data sales, and no account needed. Your portfolio stays in your own iCloud.\n\nOWLFOLIO PRO\nFree includes 10 price alerts, 4 smart alerts, widgets, Apple Watch and the Mac app. Pro unlocks unlimited alerts, all 28 smart alerts with your own settings, odds for every buy and sell zone, heads-up alerts, You vs the market, the passive income planner, your investor profile, the full crowd report and the dividend calendar. The yearly plan starts with a free week.\n\nPayment is charged to your Apple Account at confirmation of purchase. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel them anytime in your Apple Account settings.\n\nTerms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nOwlfolio is not a broker, does not execute trades and doesn't give investment advice. Odds, crowd data and signals are information, not recommendations. Market data may be delayed and incorrect.",
+        "keywords": "alarm,tracker,portfolio,watchlist,dividend,invest,market,etf,signal,widget,zone,notify,shares,target",
+        "promotionalText": "Name the price you'd happily buy at. Dippy, your stock-watching owl, watches day and night and tells you the moment a stock gets there. No account, no ads, any broker."
+      },
+      "id": "e989ae94-8682-4c60-b31d-57f96f5c2c5f",
+      "type": "appStoreVersionLocalizations"
+    },
+    "appStoreVersionLocalization:MAC_OS:1.0:en-US": {
+      "fields": {
 
       },
-      "id": "c88831fb-142c-426e-ab48-2518d89b409b",
+      "id": "792fd06e-c03e-4077-95e7-ee06a175b387",
       "type": "appStoreVersionLocalizations"
+    },
+    "appStoreVersionPlacementGroup:IOS:1.0:en-US:APP_SCREENSHOT:IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE": {
+      "fields": {
+        "appScreenshot": [
+          {
+            "checksum": "asset:76800019-76d4-8798-803e-911ebe7c4cee",
+            "fileName": "01 9.png",
+            "fileSize": 2235032
+          },
+          {
+            "checksum": "asset:22c00019-76d4-8798-802f-d1c121a663f9",
+            "fileName": "02 9.png",
+            "fileSize": 2257725
+          },
+          {
+            "checksum": "asset:1a000019-76d4-8798-801d-34b7a874d973",
+            "fileName": "03 9.png",
+            "fileSize": 2293055
+          },
+          {
+            "checksum": "asset:9d800019-76d4-8798-800f-9da42ecdba73",
+            "fileName": "04 9.png",
+            "fileSize": 2556954
+          },
+          {
+            "checksum": "asset:41000019-76d4-8798-802a-ec2b10184684",
+            "fileName": "05 9.png",
+            "fileSize": 2689939
+          },
+          {
+            "checksum": "asset:c8400019-76d4-8798-800b-e3668307affe",
+            "fileName": "06 9.png",
+            "fileSize": 2155468
+          },
+          {
+            "checksum": "asset:24800019-76d4-8798-8027-6e913aebc5c6",
+            "fileName": "07 9.png",
+            "fileSize": 2408052
+          },
+          {
+            "checksum": "asset:93400019-76d4-8798-800b-bf5d3504b5cb",
+            "fileName": "08 9.png",
+            "fileSize": 2247514
+          },
+          {
+            "checksum": "asset:84400019-76d4-8798-803f-0fb3f001d1c8",
+            "fileName": "09 9.png",
+            "fileSize": 2593442
+          },
+          {
+            "checksum": "asset:1b000019-76d4-8798-8014-45f6d351c2d4",
+            "fileName": "10.png",
+            "fileSize": 2520046
+          }
+        ]
+      },
+      "id": "e989ae94-8682-4c60-b31d-57f96f5c2c5f",
+      "type": "appAssetLibraryPlacements"
+    },
+    "appStoreVersionPlacementGroup:IOS:1.0:en-US:PRODUCT_PAGE_HEADER_ASSET:DEFAULT_PROFILE": {
+      "fields": {
+        "productPageHeaderAsset": [
+          {
+            "checksum": "asset:2f000019-76d4-8798-8139-5ccec436afde",
+            "fileName": "header-day-night-3840x1646 4.mov",
+            "fileSize": 36883655,
+            "previewFrameTimeCode": "00:00:05:01"
+          }
+        ]
+      },
+      "id": "e989ae94-8682-4c60-b31d-57f96f5c2c5f",
+      "type": "appAssetLibraryPlacements"
+    },
+    "availability": {
+      "fields": {
+        "territories": [
+
+        ]
+      },
+      "id": "6835488664",
+      "type": "appAvailabilities"
     },
     "pricing": {
       "fields": {
@@ -61,7 +291,7 @@
 
         ]
       },
-      "id": "6827305805",
+      "id": "6835488664",
       "type": "appPriceSchedules"
     }
   }

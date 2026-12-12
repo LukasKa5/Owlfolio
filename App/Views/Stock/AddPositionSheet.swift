@@ -94,11 +94,7 @@ struct AddPositionSheet: View {
       .navigationTitle("Add to Portfolio")
       .dipwiseMacSheet(width: 520, height: 600)
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
-        }
-      }
+      .dipwiseSheetClose { dismiss() }
       .dipwiseSheet(isPresented: $showsImport, onDismiss: {
         if holdings.contains(where: \.isOwned) { dismiss() }
       }) {

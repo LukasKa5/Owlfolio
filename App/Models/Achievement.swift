@@ -35,7 +35,7 @@ struct Achievement: Identifiable {
 
   /// Every achievement and how close the user is to it.
   @MainActor
-  static func all(progress: ProgressStore, holdings: [Holding], quotes: [String: Quote]) -> [Achievement] {
+  static func all(progress: ProgressStore, holdings: [Holding], quotes: [String: Quote], isPro: Bool = false) -> [Achievement] {
     let alerts = holdings.flatMap { $0.alerts ?? [] }
     let smartKinds = Set(alerts.filter { $0.kind.isSmart }.map(\.kind)).count
     let fullPlans = holdings.filter { $0.buyZone != nil && $0.sellZone != nil }.count
@@ -62,24 +62,26 @@ struct Achievement: Identifiable {
       Achievement(id: "patient", title: String(localized: "Patient Owl"), detail: String(localized: "Keep an alert waiting for 30 days."),
                   explanation: String(localized: "The best prices rarely arrive on schedule. Letting a plan wait is a superpower most investors lack."),
                   systemImage: "hourglass", current: oldestActiveDays, goal: 30, unit: "days", more: [90, 180]),
-      Achievement(id: "streak-7", title: String(localized: "On Fire"), detail: String(localized: "Reach a 7-day streak."),
-                  explanation: String(localized: "A daily one-minute check-in builds the habit of reviewing your plan calmly instead of reacting."),
-                  systemImage: "flame.fill", current: Double(progress.longestStreak), goal: 7, unit: "days", more: [14]),
       Achievement(id: "streak-30", title: String(localized: "Unstoppable"), detail: String(localized: "Reach a 30-day streak."),
                   explanation: String(localized: "A month of daily check-ins. You're investing with routine, not emotion."),
                   systemImage: "bolt.fill", current: Double(progress.longestStreak), goal: 30, unit: "days", more: [100, 365]),
       Achievement(id: "flock-voice", title: String(localized: "Flock Voice"), detail: String(localized: "Vote on 10 stocks with the flock."),
                   explanation: String(localized: "Your votes make the crowd's mood more accurate for everyone, including you."),
                   systemImage: "person.3.fill", current: Double(progress.votes), goal: 10, unit: "votes", more: [50, 200]),
-      Achievement(id: "journal", title: String(localized: "Journal Keeper"), detail: String(localized: "Log 5 decisions in your Dip Journal."),
-                  explanation: String(localized: "Writing down what you did, and later seeing how it worked out, is the fastest way to improve."),
-                  systemImage: "book.closed.fill", current: Double(progress.journalEntries), goal: 5, unit: "entries", more: [25, 100]),
+      // Kept under its old ID, so the outfit it earned stays earned.
+      Achievement(id: "journal", title: String(localized: "On a Roll"), detail: String(localized: "Reach a 7-day streak."),
+                  explanation: String(localized: "A full week of one-minute check-ins. Habits like this are what keep investors calm when markets aren't."),
+                  systemImage: "flame.fill", current: Double(progress.longestStreak), goal: 7, unit: "days", more: [14, 21]),
       Achievement(id: "income", title: String(localized: "Income Seeker"), detail: String(localized: "Own a stock that pays dividends."),
                   explanation: String(localized: "Dividends pay you to wait. Reinvested, they've historically made up a big part of long-term returns."),
                   systemImage: "leaf.fill", current: Double(dividendStocks), goal: 1, unit: "stocks", more: [3, 8]),
       Achievement(id: "wise", title: String(localized: "Wise Owl"), detail: String(localized: "Do 50 daily briefs."),
                   explanation: String(localized: "Fifty mornings of checking your plan calmly. That's how good investors are made. Dippy is proud."),
                   systemImage: "graduationcap.fill", current: Double(progress.briefs), goal: 50, unit: "briefs", more: [150, 365]),
+      // Last of all: Pro's winter outfit. Wearing it lets it snow softly across the whole app.
+      Achievement(id: "winter", title: String(localized: "Winter Dippy"), detail: String(localized: "Comes with Owlfolio Pro."),
+                  explanation: String(localized: "Dippy puts on his Christmas hat, and your portfolio card on Home becomes a winter night: snow falls and settles on your chart, and now and then Santa flies past. Take the hat off to end it."),
+                  systemImage: "snowflake", current: isPro ? 1 : 0, goal: 1),
     ]
   }
 }

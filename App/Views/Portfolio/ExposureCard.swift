@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The companies and countries behind the portfolio, with ETFs opened up. Each company shows how much of the money it
+/// The companies behind the portfolio (their countries are in Allocation), with ETFs opened up. Each company shows how much of the money it
 /// is, split into what's held directly and what comes through funds; a big hidden overlap gets a quiet warning.
 struct ExposureCard: View {
   var exposure: Exposure
@@ -22,7 +22,7 @@ struct ExposureCard: View {
           Text("\(overlap.name) is \(overlap.total.formatted(percent)) of your money, \(overlap.throughFunds.formatted(percent)) of it through your ETFs.")
             .fixedSize(horizontal: false, vertical: true)
         } icon: {
-          Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.amber)
+          Image(systemName: "lightbulb.fill").foregroundStyle(Palette.amber)
         }
         .font(.subheadline.weight(.semibold))
       }
@@ -39,7 +39,7 @@ struct ExposureCard: View {
               let unit = geometry.size.width / max(largest, 0.0001)
               HStack(spacing: 2) {
                 if company.direct > 0 { Capsule().fill(Palette.buy).frame(width: max(3, company.direct * unit)) }
-                if company.throughFunds > 0 { Capsule().fill(Palette.buy.opacity(0.4)).frame(width: max(3, company.throughFunds * unit)) }
+                if company.throughFunds > 0 { Capsule().fill(Palette.throughFunds).frame(width: max(3, company.throughFunds * unit)) }
               }
             }
             .frame(height: 8)
@@ -50,28 +50,13 @@ struct ExposureCard: View {
         }
         HStack(spacing: 14) {
           legend(Palette.buy, "Held directly")
-          legend(Palette.buy.opacity(0.4), "Through your ETFs")
+          legend(Palette.throughFunds, "Through your ETFs")
           Spacer()
           if exposure.companies.count > 6 {
-            Button(showsAll ? "Show Less" : "Show More") { withAnimation(.smooth) { showsAll.toggle() } }
+            Button(showsAll ? "Show Less" : "Show All") { withAnimation(.smooth) { showsAll.toggle() } }
               .font(.footnote.weight(.semibold))
               .frame(minHeight: 44)
               .contentShape(.rect)
-          }
-        }
-      }
-
-      if !exposure.countries.isEmpty {
-        VStack(alignment: .leading, spacing: 8) {
-          Text("Where your money is").font(.footnote.weight(.semibold)).foregroundStyle(Palette.secondaryText)
-          FlowLayout(spacing: 6) {
-            ForEach(exposure.countries.prefix(8)) { country in
-              Text("\(country.name) \(country.weight.formatted(.percent.precision(.fractionLength(0))))")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(.quaternary.opacity(0.6), in: .capsule)
-            }
           }
         }
       }

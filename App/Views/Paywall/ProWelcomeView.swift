@@ -64,7 +64,11 @@ struct ProWelcomeView: View {
 
           VStack(spacing: 8) {
             // "Pro" in the brand's mint.
-            (Text("You're ") + Text("Pro").foregroundStyle(Brand.mint))
+            Text({
+              var pro = AttributedString("Pro")
+              pro.foregroundColor = Brand.mint
+              return AttributedString(localized: "You're ") + pro
+            }())
               .font(.largeTitle.bold())
               .foregroundStyle(.white)
             Text("Dippy is watching everything now.")

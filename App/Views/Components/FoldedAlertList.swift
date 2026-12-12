@@ -142,20 +142,31 @@ private struct HoverDeleteRow<Content: View>: View {
   var body: some View {
     HStack(spacing: 0) {
       content
-      Button("Delete Alert", systemImage: "trash", role: .destructive, action: delete)
-        .labelStyle(.iconOnly)
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Palette.sell)
-        .frame(width: 36, height: 36)
-        .background(Palette.sell.opacity(0.12), in: .circle)
-        .contentShape(.circle)
-        .buttonStyle(.plain)
-        .padding(.trailing, 12)
+      // The Mac's own way, like Reminders and Mail: a quiet borderless icon that shows while the row is hovered and
+      // turns red only under the pointer, not a filled pink circle that looks like part of the alert.
+      RowDeleteButton(action: delete)
+        .padding(.trailing, 10)
         .opacity(isHovered ? 1 : 0)
         .accessibilityHidden(!isHovered)
-        .help("Delete this alert")
     }
     .onHover { hovering in withAnimation(.snappy(duration: 0.15)) { isHovered = hovering } }
+  }
+}
+
+private struct RowDeleteButton: View {
+  var action: () -> Void
+  @State private var isHovered = false
+
+  var body: some View {
+    Button("Delete Alert", systemImage: "trash", role: .destructive, action: action)
+      .labelStyle(.iconOnly)
+      .buttonStyle(.borderless)
+      .font(.body)
+      .foregroundStyle(isHovered ? AnyShapeStyle(Palette.sell) : AnyShapeStyle(.secondary))
+      .frame(width: 28, height: 28)
+      .contentShape(.rect)
+      .onHover { isHovered = $0 }
+      .help("Delete this alert")
   }
 }
 #endif

@@ -4,6 +4,7 @@ import SwiftUI
 /// What a locked feature does. Each has a small demo that really responds to touch, on example numbers.
 enum LockedFeature: String, Identifiable, CaseIterable {
   case signals, profile, income, compare, dividends, risk, crowd, investors, odds, backtest, exposure
+  case alerts, headsUp, scanner, live, realtime
 
   var id: Self { self }
 
@@ -20,6 +21,11 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .odds: "See your odds before you wait"
     case .backtest: "See what buying every dip earned"
     case .exposure: "See what you really own"
+    case .alerts: "Watch every stock you care about"
+    case .headsUp: "Hear it's coming before it's here"
+    case .scanner: "See every dip, not just the top"
+    case .live: "See the flock move as it happens"
+    case .realtime: "Prices the second they change"
     }
   }
 
@@ -36,6 +42,11 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .odds: "Your odds"
     case .backtest: "Every dip, replayed"
     case .exposure: "What you really own"
+    case .alerts: "Unlimited alerts"
+    case .headsUp: "Heads-up alerts"
+    case .scanner: "Full Dip Scanner"
+    case .live: "Live flock feed"
+    case .realtime: "Real-time prices"
     }
   }
 
@@ -52,6 +63,11 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .odds: "dice.fill"
     case .backtest: "arrow.down.to.line"
     case .exposure: "square.stack.3d.down.right.fill"
+    case .alerts: "bell.badge.fill"
+    case .headsUp: "bell.and.waves.left.and.right.fill"
+    case .scanner: "magnifyingglass"
+    case .live: "dot.radiowaves.left.and.right"
+    case .realtime: "bolt.fill"
     }
   }
 
@@ -81,7 +97,7 @@ enum LockedFeature: String, Identifiable, CaseIterable {
                  ("chart.pie.fill", "Concentration", "Where one position carries too much.")]
     case .crowd: [("person.3.fill", "Crowd zones", "Where the flock plans to buy and sell any stock."),
                   ("checkmark.seal.fill", "Did it work?", "How buying the dip worked out for the flock."),
-                  ("antenna.radiowaves.left.and.right", "Dip Radar", "Stocks in the crowd's buy zone right now.")]
+                  ("antenna.radiowaves.left.and.right", "Crowd Picks", "Stocks in the crowd's buy zone right now.")]
     case .investors: [("trophy.fill", "The top 50", "The flock's best investors over 12 months, anonymous."),
                       ("list.bullet.rectangle.fill", "Their holdings", "What they own and how much."),
                       ("bell.and.waves.left.and.right.fill", "Follow them", "Get a nudge when they buy or sell.")]
@@ -91,8 +107,23 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .backtest: [("arrow.down.to.line", "Your dip size", "Any size you choose, from a 2% wobble to a 40% crash."),
                      ("clock.arrow.circlepath", "The past year, replayed", "Every time the stock fell that far, the same amount is bought."),
                      ("scalemass.fill", "The verdict", "What every dip buy is worth today, against buying monthly or all at once.")]
+    case .alerts: [("infinity", "No limit", "Buy zones, sell zones and smart alerts on every stock you watch."),
+                   ("bell.badge.fill", "Even when closed", "Dippy checks around the clock and taps you the moment one fires."),
+                   ("repeat", "Again and again", "An alert can come back every time the price returns.")]
+    case .headsUp: [("bell.and.waves.left.and.right.fill", "A nudge first", "A heads-up when a stock gets close to your zone, before it arrives."),
+                    ("slider.horizontal.3", "You choose how close", "From 2% to 10% away, per alert or for all of them."),
+                    ("clock.fill", "Time to get ready", "Check your cash and your plan before the moment comes.")]
+    case .scanner: [("list.number", "Every dip", "The whole list, not just the top three."),
+                    ("line.3.horizontal.decrease", "Three ways to look", "Furthest from the high, near the 52-week low, or oversold."),
+                    ("plus.circle.fill", "One tap to watch", "Open any dip and add it to your watchlist.")]
+    case .live: [("dot.radiowaves.left.and.right", "As it happens", "Every buy, sell and new alert in the flock, live and anonymous."),
+                 ("person.3.fill", "Who's moving", "See when many investors act on the same stock."),
+                 ("bell.fill", "Never miss a rush", "Spot a stock the crowd is piling into while it's happening.")]
+    case .realtime: [("bolt.fill", "No delay", "Prices the moment they change, instead of 15 minutes late."),
+                     ("bell.badge.fill", "Faster alerts", "Your zones checked against the live price."),
+                     ("chart.xyaxis.line", "Live charts", "Today's line moves as the market does.")]
     case .exposure: [("square.stack.3d.down.right.fill", "Inside your ETFs", "The companies your ETFs really hold, added to the stocks you own."),
-                     ("globe.europe.africa.fill", "Countries", "Where your money is invested, country by country."),
+                     ("circle.lefthalf.filled", "Yours or through funds", "How much of each company you hold yourself and how much comes through your ETFs."),
                      ("exclamationmark.triangle.fill", "Hidden overlap", "When one company is a big part of your money through several funds.")]
     }
   }
@@ -110,6 +141,11 @@ enum LockedFeature: String, Identifiable, CaseIterable {
     case .odds: "Drag to move your buy price."
     case .backtest: "Drag to change how big a dip has to be."
     case .exposure: "Tap a company to see where it comes from."
+    case .alerts: "Tap a stock to let Dippy watch it."
+    case .headsUp: "Drag to choose how close is close."
+    case .scanner: "Pick how to look for dips."
+    case .live: "Watch the feed come in."
+    case .realtime: "Switch between delayed and live."
     }
   }
 }
@@ -189,10 +225,8 @@ struct ProFeatureTour: View {
       }
       .foregroundStyle(.white)
       .background(Brand.nightMiddle.ignoresSafeArea())
+      .dipwiseSheetClose { dismiss() }
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
-        }
         ToolbarItem(placement: .principal) {
           ProBadge()
         }
@@ -258,6 +292,11 @@ struct ProFeatureTour: View {
     case .odds: OddsDemo()
     case .backtest: BacktestDemo()
     case .exposure: ExposureDemo()
+    case .alerts: AlertsDemo()
+    case .headsUp: HeadsUpDemo()
+    case .scanner: ScannerDemo()
+    case .live: LiveDemo()
+    case .realtime: RealtimeDemo()
     }
   }
 }
@@ -360,7 +399,7 @@ private struct BacktestDemo: View {
       .accessibilityLabel("A year of example prices with a dot at every dip bought")
       bigNumber(dipReturn.map { $0.formatted(signed) } ?? "–")
         .animation(.snappy, value: buys)
-      Slider(value: $dip, in: 0.03...0.25, step: 0.01) { Text("Dip size") }
+      Slider(value: Binding { dip } set: { dip = ($0 * 100).rounded() / 100 }, in: 0.03...0.25) { Text("Dip size") }
         .tint(Palette.buy)
       Text("Against +14.0% buying the same amount every month.")
         .font(.footnote)
@@ -422,7 +461,7 @@ private struct IncomeDemo: View {
         .font(.headline)
       bigNumber(String(localized: "\(Int(years.rounded())) years"))
         .animation(.snappy, value: years)
-      Slider(value: $monthly, in: 100...3000, step: 100) { Text("Monthly investment") }
+      Slider(value: Binding { monthly } set: { monthly = ($0 / 100).rounded() * 100 }, in: 100...3000) { Text("Monthly investment") }
         .tint(Palette.buy)
     }
   }
@@ -640,7 +679,7 @@ private struct ExposureDemo: View {
             GeometryReader { geometry in
               HStack(spacing: 2) {
                 Capsule().fill(Palette.buy).frame(width: geometry.size.width * row.direct * 8)
-                Capsule().fill(Palette.buy.opacity(0.45)).frame(width: geometry.size.width * row.funds * 8)
+                Capsule().fill(Palette.throughFunds).frame(width: geometry.size.width * row.funds * 8)
               }
             }
             .frame(height: 8)
@@ -653,6 +692,167 @@ private struct ExposureDemo: View {
           .contentShape(.rect)
         }
         .buttonStyle(.plain)
+      }
+    }
+  }
+}
+
+
+// MARK: - Demos for the alerts, the scanner, the live feed and real-time prices
+
+private struct AlertsDemo: View {
+  @State private var watched: Set<String> = ["NVDA", "AAPL", "AMZN"]
+  private let stocks = [("NVDA", "Buy at $206–$218"), ("AAPL", "Buy at $306–$323"), ("AMZN", "Buy at $236–$249"),
+                        ("META", "Sell at $780–$810"), ("TSLA", "Dip of 10% from high"), ("MSFT", "Golden cross")]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text(watched.count > 3 ? "\(watched.count) alerts. No limit with Pro." : "\(watched.count) of 3 free alerts")
+        .font(.headline)
+        .contentTransition(.numericText())
+      ForEach(stocks, id: \.0) { symbol, plan in
+        let on = watched.contains(symbol)
+        Button {
+          withAnimation(.snappy) { if on { watched.remove(symbol) } else { watched.insert(symbol) } }
+        } label: {
+          HStack(spacing: 12) {
+            TickerBadge(symbol: symbol, size: 32)
+            VStack(alignment: .leading, spacing: 0) {
+              Text(symbol).font(.subheadline.weight(.semibold))
+              Text(plan).font(.caption).foregroundStyle(.white.opacity(0.75))
+            }
+            Spacer()
+            Image(systemName: on ? "bell.fill" : "bell")
+              .foregroundStyle(on ? Palette.buy : .white.opacity(0.5))
+              .contentTransition(.symbolEffect(.replace))
+          }
+          .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(on ? "Watching" : "Off")
+      }
+    }
+  }
+}
+
+private struct HeadsUpDemo: View {
+  @State private var distance = 0.06
+  @State private var threshold = 0.05
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      Text("NVDA is \(distance.formatted(.percent.precision(.fractionLength(1)))) from your buy zone")
+        .font(.headline)
+        .contentTransition(.numericText())
+      if distance <= threshold {
+        HStack(spacing: 10) {
+          Image(systemName: "bell.and.waves.left.and.right.fill").foregroundStyle(Palette.amber)
+          VStack(alignment: .leading, spacing: 1) {
+            Text("NVDA is close to your buy zone").font(.subheadline.weight(.semibold))
+            Text("Just \(distance.formatted(.percent.precision(.fractionLength(1)))) to go. Get ready.").font(.caption).foregroundStyle(.white.opacity(0.8))
+          }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white.opacity(0.1), in: .rect(cornerRadius: 16, style: .continuous))
+        .transition(.move(edge: .top).combined(with: .opacity))
+      }
+      Slider(value: $distance.animation(.snappy), in: 0.01...0.15) { Text("Distance to the zone") }
+      Text("A heads-up comes at \(threshold.formatted(.percent.precision(.fractionLength(0)))) away.")
+        .font(.caption)
+        .foregroundStyle(.white.opacity(0.75))
+    }
+  }
+}
+
+private struct ScannerDemo: View {
+  @State private var mode = 0
+  private let lists: [[(String, String)]] = [
+    [("RHM.DE", "−50.3%"), ("NKE", "−47.9%"), ("ORCL", "−42.3%"), ("VOW3.DE", "−36.6%"), ("IFX.DE", "−36.4%")],
+    [("PFE", "+2.1%"), ("NKE", "+3.4%"), ("INTC", "+4.0%"), ("BA", "+4.6%"), ("DIS", "+4.9%")],
+    [("UNH", "RSI 24"), ("ADBE", "RSI 27"), ("NKE", "RSI 28"), ("PEP", "RSI 29"), ("ORCL", "RSI 29")],
+  ]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Picker("Look for", selection: $mode.animation(.snappy)) {
+        Text("From High").tag(0)
+        Text("Near Low").tag(1)
+        Text("Oversold").tag(2)
+      }
+      .pickerStyle(.segmented)
+      ForEach(Array(lists[mode].enumerated()), id: \.element.0) { index, item in
+        HStack(spacing: 12) {
+          Text("\(index + 1)").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.white.opacity(0.6)).frame(width: 20)
+          TickerBadge(symbol: item.0, size: 30)
+          Text(item.0).font(.subheadline.weight(.semibold))
+          Spacer()
+          Text(item.1).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(mode == 2 ? Palette.amber : (mode == 1 ? Palette.buy : Palette.sell))
+        }
+        .transition(.opacity)
+      }
+    }
+  }
+}
+
+private struct LiveDemo: View {
+  @State private var shown = 2
+  private let events = [("NVDA", "An investor set a buy zone", "bell.fill"), ("PLTR", "3 investors bought", "cart.fill"),
+                        ("AAPL", "An investor took profit", "arrow.up.right"), ("AMD", "12 new alerts this hour", "flame.fill"),
+                        ("ASML", "An investor bought the dip", "arrow.down.right")]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      ForEach(events.prefix(shown), id: \.0) { symbol, text, icon in
+        HStack(spacing: 12) {
+          TickerBadge(symbol: symbol, size: 30)
+          VStack(alignment: .leading, spacing: 0) {
+            Text(symbol).font(.subheadline.weight(.semibold))
+            Text(text).font(.caption).foregroundStyle(.white.opacity(0.8))
+          }
+          Spacer()
+          Image(systemName: icon).foregroundStyle(Palette.buy)
+        }
+        .transition(.move(edge: .top).combined(with: .opacity))
+      }
+    }
+    .task {
+      while shown < events.count && !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(1.4))
+        withAnimation(.snappy) { shown += 1 }
+      }
+    }
+  }
+}
+
+private struct RealtimeDemo: View {
+  @State private var live = true
+  @State private var tick = 0
+
+  private var price: Double { 228.52 + (live ? sin(Double(tick) / 2) * 0.9 : 0) }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Picker("Prices", selection: $live.animation(.snappy)) {
+        Text("Delayed").tag(false)
+        Text("Live").tag(true)
+      }
+      .pickerStyle(.segmented)
+      HStack(alignment: .firstTextBaseline) {
+        Text("NVDA").font(.headline)
+        Spacer()
+        Text(price, format: .currency(code: "USD"))
+          .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
+          .contentTransition(.numericText(value: price))
+      }
+      Label(live ? "Live, right now" : "From 15 minutes ago", systemImage: live ? "bolt.fill" : "clock")
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(live ? Palette.buy : .white.opacity(0.7))
+    }
+    .task {
+      while !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(1))
+        withAnimation(.snappy) { tick += 1 }
       }
     }
   }

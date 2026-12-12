@@ -10,11 +10,9 @@ enum AlertActions {
   static let seen = "SEEN"
   static let keepWatching = "KEEP_WATCHING"
   static let later = "LATER"
-  static let journal = "JOURNAL"
 
   static func register() {
     let actions = [
-      UNNotificationAction(identifier: journal, title: String(localized: "Log What I Did"), options: [.foreground], icon: UNNotificationActionIcon(systemImageName: "book.closed")),
       UNNotificationAction(identifier: seen, title: String(localized: "Done, Turn Off"), options: [], icon: UNNotificationActionIcon(systemImageName: "checkmark")),
       UNNotificationAction(identifier: keepWatching, title: String(localized: "Alert Me Again Next Time"), options: [], icon: UNNotificationActionIcon(systemImageName: "binoculars")),
       UNNotificationAction(identifier: later, title: String(localized: "Remind Me in an Hour"), options: [], icon: UNNotificationActionIcon(systemImageName: "clock")),
@@ -27,7 +25,7 @@ enum AlertActions {
   @MainActor
   static func handle(_ response: UNNotificationResponse, context: ModelContext) async -> Bool {
     let info = response.notification.request.content.userInfo
-    guard [seen, keepWatching, later, journal].contains(response.actionIdentifier),
+    guard [seen, keepWatching, later].contains(response.actionIdentifier),
           let id = (info["alertID"] as? String).flatMap(UUID.init) else { return false }
     let alert = (try? context.fetch(FetchDescriptor<PriceAlert>(predicate: #Predicate { $0.id == id })))?.first
     switch response.actionIdentifier {
@@ -35,9 +33,6 @@ enum AlertActions {
       alert?.seenAt = .now
     case keepWatching:
       if let alert { keepWatching(alert) }
-    case journal:
-      Router.shared.selectedTab = .home
-      Router.shared.journal = JournalRequest(alertID: id, action: nil)
     default:
       let content = response.notification.request.content.mutableCopy() as? UNMutableNotificationContent
       if let content {
@@ -50,13 +45,37 @@ enum AlertActions {
     return true
   }
 
-  /// Writes what the user did into the Dip Journal, at the price the alert fired at, and settles the alert.
+  /// Puts a fired alert away: it leaves Home's card and stays in the alert's history.
   @MainActor
-  static func log(_ action: JournalAction, for alert: PriceAlert, price: Double? = nil) {
-    alert.journalAction = action
-    alert.journalPrice = action.needsPrice ? (price ?? alert.triggeredPrice ?? 0) : 0
-    alert.journalDate = .now
-    if alert.seenAt == nil { alert.seenAt = .now }
+  static func settle(_ alert: PriceAlert) {
+    alert.seenAt = .now
+  }
+
+  /// Records that an alert fired when the push came from Owlfolio's server rather than this device's own check, so
+  /// Home always shows it, whether the app was open, in the background, or closed. A notification already recorded
+  /// (fired at or after it was delivered) is left as it is.
+  @MainActor
+  static func recordFired(_ notification: UNNotification, context: ModelContext) {
+    let info = notification.request.content.userInfo
+    guard info["aps"] != nil || info["alertID"] != nil,
+          let id = (info["alertID"] as? String).flatMap(UUID.init),
+          let alert = (try? context.fetch(FetchDescriptor<PriceAlert>(predicate: #Predicate { $0.id == id })))?.first
+    else { return }
+    let delivered = notification.date
+    if let fired = alert.triggeredAt, fired >= delivered.addingTimeInterval(-15 * 60) { return }
+    alert.triggeredAt = delivered
+    alert.triggerCount += 1
+    alert.conditionMet = true
+    alert.seenAt = nil
+    if !alert.repeats { alert.isActive = false }
+    try? context.save()
+  }
+
+  /// Every alert push still in Notification Center, recorded as fired: the ones that arrived while the app was closed.
+  @MainActor
+  static func recordDelivered(context: ModelContext) async {
+    let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
+    for notification in delivered { recordFired(notification, context: context) }
   }
 
   /// Leaves the alert on. It fires again once the price has left the condition and comes back.

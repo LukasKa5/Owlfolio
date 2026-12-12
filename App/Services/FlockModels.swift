@@ -202,7 +202,17 @@ struct FlockSentiment: Equatable {
   var actions: [FlockAction: Double]
 
   var today: Day? { days.last }
-  var score: Double { today?.score ?? 50 }
+  /// Check-ins over the last seven market days: what the index stands on.
+  var recentCount: Int { days.suffix(7).reduce(0) { $0 + $1.count } }
+  /// The index, pulled toward neutral while few people have answered: with 20 recent check-ins it's halfway between
+  /// what they said and 50, with 200 it's almost all theirs. So the first people to check in each day, or in the
+  /// first weeks, never swing it to an extreme on their own.
+  var score: Double {
+    let raw = today?.score ?? 50
+    let n = Double(recentCount)
+    return (raw * n + 50 * Self.prior) / (n + Self.prior)
+  }
+  private static let prior = 20.0
   /// The change from a week ago, in points.
   var weekChange: Double? {
     guard days.count > 7 else { return nil }

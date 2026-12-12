@@ -29,11 +29,12 @@ struct OnboardingView: View {
   /// Development only: `-onboardingPage 10` opens the sign-in finale.
   @State private var showsAccount = Self.startPage == 10
 
-  /// The steps people see, in order. "What brings you here?" and the chart warm-up are left out to keep the tour
-  /// short; the Flock joins once it's live.
-  /// The steps, in the order of the App Store images: meet Dippy, pick stocks, draw a zone, get the alert, the crowd,
-  /// the Home Screen, and the promise. Every step fits the screen without scrolling.
-  private var steps: [Int] { [0, 2, 4, 8] + (flock.isAvailable ? [5] : []) + [6, 9] }
+  /// The steps people see, in order. First a relationship: meet Dippy, tell him your name and what you came for, so
+  /// everything after speaks to you. Then the "aha": pick stocks and draw your own buy zone. Then why it works (the
+  /// alert, the crowd once the Flock is live, the Home Screen), a promise sealed by holding Dippy while the plan comes
+  /// together, and the plan itself, really being watched. Pro is offered only after all that, when the value is clear.
+  /// The chart warm-up is left out to keep the tour short. Every step fits the screen without scrolling.
+  private var steps: [Int] { [0, 11, 1, 2, 4, 8] + (flock.isAvailable ? [5] : []) + [6, 13, 9] }
 
   private func move(by delta: Int) {
     guard let index = steps.firstIndex(of: page), steps.indices.contains(index + delta) else { return }
@@ -56,6 +57,7 @@ struct OnboardingView: View {
     case 1: !model.styles.isEmpty
     case 2: !model.selected.isEmpty
     case 5: model.vote != nil
+    case 13: model.planReady
     default: true
     }
   }
@@ -63,7 +65,9 @@ struct OnboardingView: View {
   private var buttonTitle: LocalizedStringKey {
     switch page {
     case 2: model.selected.isEmpty ? "Pick at least one" : (model.selected.count == 1 ? "Watch 1 stock" : "Watch \(model.selected.count) stocks")
+    case 1: model.styles.isEmpty ? "Choose at least one" : "Continue"
     case 5: model.vote == nil ? "Cast your vote" : "Continue"
+    case 13: model.promised ? (model.planReady ? "See My Plan" : "Getting your plan ready…") : "Hold Dippy to promise"
     case 8: "Allow Notifications"
     case 9: "Start Watching"
     default: "Continue"
@@ -81,6 +85,8 @@ struct OnboardingView: View {
         Group {
           switch page {
           case 0: WelcomeStep(model: model).fitsScreen()
+          case 11: NameStep(model: model, onSubmit: advance).fitsScreen()
+          case 13: PromiseStep(model: model).fitsScreen()
           case 1: StyleStep(model: model).fitsScreen()
           case 2: PickStep(model: model).fitsScreen()
           case 3: ScrubStep(model: model).fitsScreen()
@@ -136,22 +142,34 @@ struct OnboardingView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: page)
       }
     }
+    #if os(iOS)
+    // The keyboard (for the name) slides over the bottom instead of pushing the whole step up: the title, the field
+    // and Dippy stay exactly where they were.
+    .ignoresSafeArea(.keyboard, edges: .bottom)
+    #endif
     .sensoryFeedback(.success, trigger: model.missionCelebration)
     .onChange(of: model.missionCelebration) { OwlCue.shared.play(.dance) }
     .foregroundStyle(.white)
     .environment(\.colorScheme, .dark)
     .task {
       await model.loadQuotes()
-      // Development only: opening straight on the zone step needs a stock picked.
-      if page == 4, model.zoneUpper == 0 {
+      // Development only: opening straight on the zone or promise step needs a stock picked and a zone drawn.
+      if [4, 8, 13].contains(page), model.zoneUpper == 0 {
         if model.selected.isEmpty, let first = model.previewSymbols.first { model.selected = [first] }
         model.prepareZone()
       }
+      #if DEBUG
+      // `-promiseMade` opens the promise step with the promise already made, to check the plan coming together.
+      if page == 13 {
+        if model.styles.isEmpty { model.styles = [.dips] }
+        if ProcessInfo.processInfo.arguments.contains("-promiseMade") { model.promised = true }
+      }
+      #endif
     }
     // Welcome back: someone who reinstalled gets their stocks from iCloud and goes straight to Home, not through
     // the intro again. Only before the intro adds its own stocks, which happens on the last page.
     .onChange(of: existingHoldings.count) { old, new in
-      if old == 0, new > 0, page < 9, !showsPaywall { onFinish() }
+      if old == 0, new > 0, page != 9, !showsPaywall { onFinish() }
     }
     .dipwiseSheet(isPresented: $showsPaywall, onDismiss: {
       SnapshotPublisher.publish(context: modelContext)
@@ -163,12 +181,12 @@ struct OnboardingView: View {
         withAnimation(.smooth) { showsAccount = true }
       }
     }) {
-      PaywallView()
+      PaywallView(introNote: model.proNote)
     }
     .overlay {
       // Didn't buy Pro and isn't signed in: one last page, in the same world, offering sign-in.
       if showsAccount {
-        AccountFinale(onFinish: onFinish)
+        AccountFinale(step: 1 / Double(max(steps.count - 1, 1)), onFinish: onFinish)
           .transition(.opacity)
       }
     }
@@ -184,17 +202,17 @@ struct OnboardingView: View {
       .buttonStyle(.glass)
       .buttonBorderShape(.circle)
       .controlSize(Self.barControlSize)
-      .opacity(page > 0 && page < 9 ? 1 : 0)
-      .disabled(page == 0 || page >= 9)
-      .accessibilityHidden(page == 0 || page >= 9)
+      .opacity(page != 0 && page != 9 ? 1 : 0)
+      .disabled(page == 0 || page == 9)
+      .accessibilityHidden(page == 0 || page == 9)
       Spacer()
       Button("Skip") { finishOrOfferPro() }
         .font(.subheadline.weight(.semibold))
         .buttonStyle(.glass)
         .controlSize(Self.barControlSize)
-        .opacity(page < 9 ? 1 : 0)
-        .disabled(page >= 9)
-        .accessibilityHidden(page >= 9)
+        .opacity(page != 9 ? 1 : 0)
+        .disabled(page == 9)
+        .accessibilityHidden(page == 9)
     }
     .padding(.horizontal, 20)
     // A display whose status bar sits on the side has almost no top inset; keep the buttons off its edge.
@@ -233,6 +251,7 @@ struct OnboardingView: View {
     default: break
     }
     if page == 2 { model.prepareZone() }
+    if page == 11 { model.saveName() }
     withAnimation(.easeInOut(duration: 0.35)) { move(by: 1) }
   }
 
@@ -328,9 +347,13 @@ struct StepTitle: View {
 
   private var headline: Text {
     let parts = String(localized: title).components(separatedBy: "*")
-    return parts.enumerated().reduce(Text("")) { result, part in
-      result + Text(part.element).foregroundStyle(part.offset % 2 == 1 ? Brand.mint : .white)
+    var styled = AttributedString()
+    for (offset, part) in parts.enumerated() {
+      var piece = AttributedString(part)
+      piece.foregroundColor = offset % 2 == 1 ? Brand.mint : .white
+      styled += piece
     }
+    return Text(styled)
   }
 
   /// The intro's type. The Mac has no Dynamic Type and sets its title styles small, so there it's set larger, to the
@@ -347,7 +370,7 @@ struct StepTitle: View {
     #if os(macOS)
     .system(size: space.isCompactIntro ? 18 : 22, weight: .semibold)
     #else
-    space.isCompactIntro ? .body.weight(.semibold) : .title3.weight(.semibold)
+    space.isCompactIntro ? .body : .title3
     #endif
   }
 
@@ -362,7 +385,7 @@ struct StepTitle: View {
       if let message {
         Text(message)
           .font(messageFont)
-          .foregroundStyle(.white)
+          .foregroundStyle(.white.opacity(0.88))
           .multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
       }
@@ -371,52 +394,24 @@ struct StepTitle: View {
   }
 }
 
+/// The first screen: Dippy introduces himself and his job in one line, waving hello, with nothing to do but continue.
+/// Tapping him still makes him react, as a little delight, not a chore.
 private struct WelcomeStep: View {
   var model: OnboardingModel
   @Environment(\.introSpace) private var space
-  @State private var taps = 0
-  private let lines: [LocalizedStringKey] = [
-    "Hoo! Tap me four times.",
-    "I'm Dippy, your stock-watching owl.",
-    "I watch your stocks day and night…",
-    "…and tell you when it's time to act.",
-    "Let's set me up in one minute!",
-  ]
 
   /// Dippy fills the middle of the screen: as big as the room allows, never bigger than on a phone.
-  private var owlHeight: CGFloat { min(240, max(120, space.height * 0.36)) }
+  private var owlHeight: CGFloat { min(250, max(120, space.height * 0.38)) }
 
   var body: some View {
     VStack(spacing: 0) {
-      StepTitle(title: "Hi, I'm *Dippy.*", message: "Your stock-watching owl.")
+      StepTitle(title: "Hi, I'm *Dippy.*", message: "I watch your stocks day and night and tell you the moment your price arrives.")
         .padding(.top, space.isCompactIntro ? 4 : 24)
       Spacer(minLength: 12)
-      // Dippy and what he says, as one: the bubble's tail points down at him.
-      VStack(spacing: 4) {
-        VStack(spacing: -1) {
-          SpeechBubble(text: lines[min(taps, lines.count - 1)])
-            .animation(.snappy, value: taps)
-          BubbleTail()
-            .fill(.white)
-            .frame(width: 22, height: 12)
-            .accessibilityHidden(true)
-        }
-        LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.8)
-          .frame(width: owlHeight * StepOwl.size.width / StepOwl.size.height, height: owlHeight)
-          .simultaneousGesture(TapGesture().onEnded {
-            taps += 1
-            if taps >= 4 { model.complete("welcome") }
-          })
-          .accessibilityLabel("Dippy the owl")
-          .accessibilityAddTraits(.isButton)
-          .overlay(alignment: .bottomTrailing) {
-            CoachHand(motion: .tap, isActive: taps == 0)
-              .offset(x: -owlHeight * 0.12, y: -owlHeight * 0.2)
-          }
-      }
+      LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.8)
+        .frame(width: owlHeight * StepOwl.size.width / StepOwl.size.height, height: owlHeight)
+        .accessibilityLabel("Dippy the owl")
       Spacer(minLength: 12)
-      MissionChip(text: "Tap Dippy 4 times", isDone: model.completedMissions.contains("welcome"))
-        .padding(.bottom, 12)
     }
   }
 }
@@ -433,70 +428,79 @@ private struct BubbleTail: Shape {
   }
 }
 
+/// What the person came for, laid out like every other step: the headline (with their name, if they gave it), Dippy
+/// answering each choice beside it, and one full-width row per answer, easy to read and to tap.
 private struct StyleStep: View {
   @Bindable var model: OnboardingModel
+  @Environment(\.introSpace) private var space
+  @ScaledMetric(relativeTo: .headline) private var rowHeight: CGFloat = 58
   @State private var hops = 0
 
-  var body: some View {
-    VStack(spacing: 18) {
-      VStack(spacing: 10) {
-        LivelyOwl(hopsOnTap: false, mood: .calm)
-          .frame(width: 74, height: 86)
-          .owlFlight(trigger: hops, height: 18)
-        SpeechBubble(text: model.lastStyle.map { LocalizedStringKey($0.owlReply) } ?? "What brings you here?")
-          .animation(.snappy, value: model.lastStyle)
-        Text("Choose all that apply")
-          .font(.subheadline)
-          .foregroundStyle(.white.opacity(0.8))
-      }
-      .padding(.top, 16)
+  private var title: LocalizedStringResource {
+    model.trimmedName.isEmpty ? "What brings\nyou *here?*" : "What brings you\nhere, *\(model.trimmedName)?*"
+  }
 
-      LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+  var body: some View {
+    VStack(spacing: space.isCompactIntro ? 10 : 16) {
+      StepTitle(title: title)
+        .padding(.top, space.isCompactIntro ? 4 : 24)
+      HStack(alignment: .center, spacing: 10) {
+        LivelyOwl(hopsOnTap: false, mood: .calm)
+          .frame(width: 40, height: 46)
+          .owlFlight(trigger: hops, height: 14)
+          .accessibilityHidden(true)
+        SpeechBubble(text: model.lastStyle.map { LocalizedStringKey($0.owlReply) } ?? "Choose all that apply")
+          .animation(.snappy, value: model.lastStyle)
+      }
+      .padding(.horizontal, 24)
+
+      VStack(spacing: 10) {
         ForEach(InvestorStyle.allCases) { style in
           let isSelected = model.styles.contains(style)
           Button {
             withAnimation(.snappy) { model.toggle(style: style) }
             if !isSelected { hops += 1 }
           } label: {
-            VStack(alignment: .leading, spacing: 10) {
-              HStack {
-                Image(systemName: style.systemImage)
-                  .font(.title3)
-                Spacer()
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                  .font(.headline)
-                  .opacity(isSelected ? 1 : 0.5)
-              }
+            HStack(spacing: 14) {
+              Image(systemName: style.systemImage)
+                .font(.body.weight(.semibold))
+                .frame(width: 26)
               Text(style.title)
-                .font(.subheadline.weight(.semibold))
+                .font(.headline)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-              Spacer(minLength: 0)
+              Spacer(minLength: 8)
+              Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                .font(.title3)
+                .opacity(isSelected ? 1 : 0.45)
+                .contentTransition(.symbolEffect(.replace))
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: space.isCompactIntro ? rowHeight * 0.8 : rowHeight)
             .foregroundStyle(isSelected ? Brand.owlInk : .white)
             .background(isSelected ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Brand.nightMiddle), in: .rect(cornerRadius: 18))
             .overlay {
               RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(isSelected ? 0 : 0.12))
             }
+            .contentShape(.rect(cornerRadius: 18))
           }
           .buttonStyle(.plain)
           .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
       }
+      .padding(.horizontal, 20)
 
       if model.styles.contains(.other) {
-        TextField("What should Dippy help you with?", text: $model.otherGoal, axis: .vertical)
-          .lineLimit(1...3)
-          .keyboardDoneButton()
+        // One line with a Done key: the intro has no bar for a checkmark.
+        TextField("What should Dippy help you with?", text: $model.otherGoal)
+          .submitLabel(.done)
           .padding(16)
           .background(Brand.nightMiddle, in: .rect(cornerRadius: 16))
+          .padding(.horizontal, 20)
           .transition(.move(edge: .top).combined(with: .opacity))
       }
+      Spacer(minLength: 0)
     }
-    .padding(.horizontal, 24)
-    .padding(.bottom, 12)
     .sensoryFeedback(.selection, trigger: model.styles)
   }
 }
@@ -504,7 +508,7 @@ private struct StyleStep: View {
 private struct PickStep: View {
   var model: OnboardingModel
   /// Tiles widen with the text size, so tickers and moves never get cut off.
-  @ScaledMetric(relativeTo: .headline) private var tileWidth: CGFloat = 150
+  @ScaledMetric(relativeTo: .headline) private var tileWidth: CGFloat = 156
   @ScaledMetric(relativeTo: .headline) private var tileHeight: CGFloat = 64
   @Environment(\.introSpace) private var space
 
@@ -535,17 +539,20 @@ private struct PickStep: View {
                   .lineLimit(1)
                   .dipwiseScale(0.5)
                 if let quote {
+                  // The day's move is never cut off: it keeps its full width and the ticker above it shrinks instead.
                   Text(quote.change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .lineLimit(1)
+                    .fixedSize()
                     .foregroundStyle(quote.change >= 0 ? Brand.mint : Color(red: 1, green: 0.56, blue: 0.56))
                 } else {
                   Text("—").font(.caption).foregroundStyle(.white.opacity(0.8))
                 }
               }
+              .layoutPriority(1)
               Spacer(minLength: 0)
               Image(systemName: isSelected ? "checkmark.circle.fill" : "plus.circle")
-                .font(.title3)
+                .font(.body)
                 .foregroundStyle(isSelected ? Palette.buy : .white.opacity(0.82))
             }
             .padding(12)
@@ -874,8 +881,10 @@ private struct RevealStep: View {
   @Environment(\.introSpace) private var space
   @Environment(\.onboardingStage) private var stage
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  /// How many of the coming days the line has reached.
-  @State private var revealed = 0
+  /// How far into the coming days the line has reached.
+  @State private var revealed = 0.0
+  /// True once the glide has actually reached the zone, for the words under the chart.
+  @State private var arrived = false
   @State private var showsAlert = false
 
   private var symbol: String { model.focusSymbol ?? "NVDA" }
@@ -889,13 +898,14 @@ private struct RevealStep: View {
   private var story: AllSetStory {
     AllSetStory(closes: quote?.recent(64).values ?? [], price: price, zone: zone)
   }
-  private var isInside: Bool { revealed >= story.future.count }
+  private var isInside: Bool { arrived }
   private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.currency(code: "USD")) }
 
   /// Laid out like the step where the zone was set: the title, the same chart card, and one card under it.
   var body: some View {
     VStack(spacing: space.isCompactIntro ? 10 : 18) {
-      StepTitle(title: "You're *all set.*", message: "Dippy is watching \(symbol) for you. Here's what happens when it dips.")
+      StepTitle(title: model.trimmedName.isEmpty ? "You're *all set.*" : "You're *all set,* \(model.trimmedName).",
+                message: "Dippy is watching \(symbol) for you. Here's what happens when it dips.")
         .padding(.top, space.isCompactIntro ? 4 : 24)
         // On a short screen, like iPhone Duo's outer display, the alert takes the title's place so the chart stays
         // seen: the title fades out as the solid alert lands, so no text ever shows under or around it.
@@ -958,30 +968,31 @@ private struct RevealStep: View {
     .accessibilityElement(children: .combine)
   }
 
-  /// Plays the story on a loop: the past, the days ahead drawn one by one down into the zone, the alert landing,
-  /// then again. With Reduce Motion, the finished picture.
+  /// Plays the story once, at one even pace: a moment on the past, the coming days drawn steadily down into the
+  /// zone (easing only at the very start and end, never rushing or crawling), a beat inside, and the alert landing,
+  /// where it stays. Playing once, like Apple's setup screens, instead of rewinding and replaying, keeps the page calm
+  /// while it's read. With Reduce Motion, the finished picture.
   private func play() async {
     let days = story.future.count
+    revealed = 0
+    arrived = false
+    showsAlert = false
     if reduceMotion {
-      revealed = days
+      revealed = Double(days)
+      arrived = true
       showsAlert = true
       return
     }
-    while !Task.isCancelled {
-      revealed = 0
-      showsAlert = false
-      try? await Task.sleep(for: .seconds(1.4))
-      for day in 1...days {
-        revealed = day
-        try? await Task.sleep(for: .milliseconds(130))
-        if Task.isCancelled { return }
-      }
-      try? await Task.sleep(for: .seconds(0.5))
-      withAnimation(.spring(duration: 0.5, bounce: 0.25)) { showsAlert = true }
-      try? await Task.sleep(for: .seconds(3.6))
-      withAnimation(.smooth(duration: 0.3)) { showsAlert = false }
-      try? await Task.sleep(for: .seconds(0.6))
-    }
+    try? await Task.sleep(for: .seconds(0.9))
+    if Task.isCancelled { return }
+    let glide = 4.2
+    withAnimation(.timingCurve(0.4, 0, 0.6, 1, duration: glide)) { revealed = Double(days) }
+    try? await Task.sleep(for: .seconds(glide))
+    if Task.isCancelled { return }
+    withAnimation(.smooth) { arrived = true }
+    try? await Task.sleep(for: .seconds(0.9))
+    if Task.isCancelled { return }
+    withAnimation(.smooth(duration: 0.7)) { showsAlert = true }
   }
 
   /// The alert as it lands on the Lock Screen.
@@ -1015,7 +1026,7 @@ private struct RevealStep: View {
   }
 }
 
-private struct SpeechBubble: View {
+struct SpeechBubble: View {
   var text: LocalizedStringKey
 
   var body: some View {
@@ -1051,23 +1062,32 @@ private struct PageDots: View {
 
 /// The intro's last page for people who didn't buy Pro: sign in to have the portfolio on every device, or carry on.
 private struct AccountFinale: View {
+  /// How far the sky moves from one step to the next.
+  var step: Double
   var onFinish: () -> Void
   @State private var showsEmail = false
+  /// Starts where the last step's sky was and moves on once, the way it does on every page before; a shorter move than
+  /// a whole step, so the moon stays well up over the forest instead of setting.
+  @State private var progress = 1.0
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     ZStack {
-      IntroBackdrop()
+      IntroBackdrop(progress: progress)
       GeometryReader { geometry in
         VStack(spacing: 18) {
           StepTitle(title: "Your stocks\n*on every device.*",
-                    message: "They sync through your iCloud to your iPhone, iPad, Mac and Apple Watch, nothing to set up. Sign in to make Owlfolio yours, with your name.")
+                    message: "Always in sync, with nothing to set up.")
+            .frame(maxWidth: 640)
             .padding(.top, geometry.size.isCompactIntro ? 8 : 40)
-          Spacer(minLength: 0)
-          if geometry.size.height > 720 {
-            LivelyOwl(mood: .calm, greeting: .wave, greetingDelay: 0.4)
-              .frame(width: StepOwl.size.width, height: StepOwl.size.height)
+          // The same portfolio on every device, filling whatever room is left; left out on screens too short for it.
+          if geometry.size.height > 560 {
+            DeviceFamily()
+              .frame(maxWidth: 620, maxHeight: .infinity)
+              .padding(.horizontal, 20)
+          } else {
+            Spacer(minLength: 0)
           }
-          Spacer(minLength: 0)
           VStack(spacing: 4) {
             SignInButtons(isOnDark: true, onSignedIn: onFinish)
             Button("Use Email Instead") { showsEmail = true }
@@ -1091,7 +1111,7 @@ private struct AccountFinale: View {
           .padding(.horizontal, 28)
           .padding(.bottom, 8)
           .frame(maxWidth: 520)
-          Text("Optional. Your stocks sync through iCloud either way.")
+          Text("Sign in to add your name. It's optional.")
             .font(.footnote)
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(.white.opacity(0.75))
@@ -1106,5 +1126,9 @@ private struct AccountFinale: View {
     .foregroundStyle(.white)
     .environment(\.colorScheme, .dark)
     .dipwiseSheet(isPresented: $showsEmail) { CreateAccountView(onDone: onFinish) }
+    .onAppear {
+      // The same glide as between any two steps, starting as the page comes in, then still.
+      withAnimation(reduceMotion ? nil : .smooth(duration: 1.6)) { progress = 1 + step * 0.4 }
+    }
   }
 }

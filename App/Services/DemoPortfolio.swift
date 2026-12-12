@@ -24,7 +24,9 @@ enum DemoPortfolio {
     guard isRequested else { return }
     for holding in (try? context.fetch(FetchDescriptor<Holding>())) ?? [] { context.delete(holding) }
     var bySymbol: [String: Holding] = [:]
-    for (index, item) in holdings.enumerated() {
+    // `-demoStocksOnly` leaves the ETF out, for the ETF Overlap screenshot: individual stocks against an index.
+    let stocksOnly = ProcessInfo.processInfo.arguments.contains("-demoStocksOnly")
+    for (index, item) in holdings.enumerated() where !(stocksOnly && item.0 == "VOO") {
       let holding = Holding(symbol: item.0, name: item.1, shares: item.2, averageCost: item.3)
       holding.addedAt = .now.addingTimeInterval(-Double(200 - index) * 86_400)
       context.insert(holding)

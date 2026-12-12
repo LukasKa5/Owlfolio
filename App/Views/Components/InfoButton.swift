@@ -87,9 +87,7 @@ struct HelpSheet: View {
       #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
       #endif
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-      }
+      .dipwiseSheetClose { dismiss() }
       }
       .dipwiseSheetBars()
     }

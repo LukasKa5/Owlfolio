@@ -12,7 +12,15 @@ struct DipwisePrimaryButtonStyle: ButtonStyle {
       .padding(.horizontal, 18)
       .padding(.vertical, 10)
       .frame(minHeight: 44)
-      .background(.tint, in: .capsule)
+      .background {
+        // A Mac draws the tint grey while its window isn't active, so while a sheet slides in its buttons would flash
+        // white or black before taking their color. They always keep their color here.
+        Capsule().fill(.tint)
+          #if os(macOS)
+          .environment(\.controlActiveState, .key)
+          .environment(\.appearsActive, true)
+          #endif
+      }
       .contentShape(.capsule)
       .opacity(isEnabled ? 1 : 0.4)
       .scaleEffect(configuration.isPressed ? 0.97 : 1)

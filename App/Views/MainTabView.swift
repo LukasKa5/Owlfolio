@@ -9,21 +9,26 @@ struct MainTabView: View {
     TabView(selection: $router.selectedTab) {
       Tab("Home", systemImage: "house", value: AppTab.home) {
         HomeView()
+          .marketingTabBar()
       }
       Tab("Watchlist", systemImage: "list.bullet", value: AppTab.watchlist) {
         WatchlistView()
+          .marketingTabBar()
       }
       Tab("Alerts", systemImage: "bell", value: AppTab.alerts) {
         AlertsView()
+          .marketingTabBar()
       }
       // The Flock appears once its iCloud backend is connected, so nobody sees an empty tab.
       if flock.isAvailable {
         Tab("Flock", systemImage: "person.3", value: AppTab.flock) {
           FlockView()
+          .marketingTabBar()
         }
       }
       Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
         SettingsView()
+          .marketingTabBar()
       }
     }
     // A sidebar on the Mac and on a roomy iPad; the tab bar on iPhone.
@@ -56,3 +61,19 @@ struct MainTabView: View {
   }
 }
 
+
+extension View {
+  /// Development only: `-hideTabBar` hides the tab bar, so App Store screenshots show each screen's own content all
+  /// the way down. Every tab and every screen pushed onto them carries it.
+  @ViewBuilder func marketingTabBar() -> some View {
+    #if DEBUG && os(iOS)
+    if ProcessInfo.processInfo.arguments.contains("-hideTabBar") {
+      toolbarVisibility(.hidden, for: .tabBar)
+    } else {
+      self
+    }
+    #else
+    self
+    #endif
+  }
+}

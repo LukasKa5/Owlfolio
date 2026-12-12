@@ -62,7 +62,8 @@ enum NotificationManager {
     if !alert.note.isEmpty {
       content.body += " Your note: \u{201C}\(alert.note)\u{201D}"
     }
-    content.sound = event.kind == .reached ? .default : nil
+    // Owlfolio's own two-note chime when a price arrives, so the sound alone says "Dippy": the server sends the same one.
+    content.sound = event.kind == .reached ? .owlfolioAlert : nil
     content.interruptionLevel = event.kind == .reached && !AlertSettings.quietHours ? .timeSensitive : .active
     content.threadIdentifier = symbol
     content.userInfo = ["symbol": symbol, "alertID": alert.id.uuidString]
@@ -156,4 +157,9 @@ enum NotificationManager {
     let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
     try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "test", content: content, trigger: trigger))
   }
+}
+
+extension UNNotificationSound {
+  /// Owlfolio's alert chime (App/Sounds/owlfolio-alert.caf), for the moment a stock reaches a plan.
+  static let owlfolioAlert = UNNotificationSound(named: UNNotificationSoundName("owlfolio-alert.caf"))
 }

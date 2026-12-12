@@ -11,8 +11,10 @@ struct DipwiseWidgets: WidgetBundle {
     FlockMoodWidget()
     FlockZonesWidget()
     OpenPlansControl()
+    #if os(iOS)
     ZoneLiveActivity()
     PortfolioLiveActivity()
+    #endif
   }
 }
 

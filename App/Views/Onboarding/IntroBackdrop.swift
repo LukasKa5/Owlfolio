@@ -16,21 +16,9 @@ struct IntroBackdrop: View {
 
 /// Everything is worked out from one animatable number, so moving between steps glides the sky, the light and the
 /// sun or moon together.
-/// When the moon first rose in this intro; shared by every sky the intro draws.
-@MainActor
-enum IntroMoonClock {
-  private static var risen: Date?
-  static var start: Date {
-    if let risen { return risen }
-    let now = Date.now
-    risen = now
-    return now
-  }
-}
 
 private struct IntroSky: View, Animatable {
   var progress: Double
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var animatableData: Double {
     get { progress }
@@ -184,13 +172,8 @@ private struct IntroSky: View, Animatable {
     ZStack {
       if sunArc <= 1.2 { celestial(at: sunArc, in: size, isSun: true) }
       if moon >= 0 {
-        // Like the header video, the moon never stands still: it keeps climbing slowly along its arc.
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
-          // One clock for every intro sky, so the moon carries on exactly where the screen before left it, including
-          // on the last page, which draws its own sky.
-          let drift = reduceMotion ? 0 : min(0.3, timeline.date.timeIntervalSince(IntroMoonClock.start) * 0.005)
-          celestial(at: moon + drift, in: size, isSun: false)
-        }
+        // The moon only moves when the intro moves on to the next screen, and stands still while someone reads.
+        celestial(at: moon, in: size, isSun: false)
       }
     }
   }
@@ -219,11 +202,12 @@ private struct IntroSky: View, Animatable {
     .position(point)
   }
 
-  /// The forest in the header's day, dusk and night tints, blended the way the sky is.
+  /// The forest in the header's day, dusk and night tints, blended the way the sky is. Each tint fades in over a fully
+  /// solid one beneath it, so the trees never turn see-through halfway between two of them.
   private func forest(darkness d: Double) -> some View {
     ZStack {
       tree("IntroForestDay").opacity(d <= 0.5 ? 1 : 0)
-      tree("IntroForestDusk").opacity(d <= 0.5 ? d * 2 : 2 - d * 2)
+      tree("IntroForestDusk").opacity(d <= 0.5 ? d * 2 : 1)
       tree("IntroForest").opacity(d <= 0.5 ? 0 : d * 2 - 1)
     }
   }

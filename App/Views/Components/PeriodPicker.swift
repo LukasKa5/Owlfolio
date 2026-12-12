@@ -88,7 +88,6 @@ private struct CustomPeriodSheet: View {
           }
           Section("Quick picks") {
             quickPick("Year to date", start: Calendar.current.date(from: Calendar.current.dateComponents([.year], from: .now)) ?? .now)
-            quickPick("Last 5 years", start: Calendar.current.date(byAdding: .year, value: -5, to: .now) ?? .now)
           }
         }
         .listRowBackground(Color.white.opacity(0.08))
@@ -97,15 +96,8 @@ private struct CustomPeriodSheet: View {
       .background(Brand.nightMiddle)
       .navigationTitle("Custom Range")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Show") {
-            period = .custom(min(start, end)...max(start, end))
-            dismiss()
-          }
-        }
-      }
+      .dipwiseSheetClose { dismiss() }
+      .dipwiseSheetConfirm("Show", action: show)
       #if os(iOS)
       .toolbarBackground(Brand.nightMiddle, for: .navigationBar)
       #endif
@@ -121,6 +113,11 @@ private struct CustomPeriodSheet: View {
       }
       .dipwiseSheetBars()
     }
+  }
+
+  private func show() {
+    period = .custom(min(start, end)...max(start, end))
+    dismiss()
   }
 
   private func quickPick(_ title: String, start date: Date) -> some View {

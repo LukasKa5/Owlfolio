@@ -1,3 +1,4 @@
+#if os(iOS)
 import ActivityKit
 import SwiftUI
 import WidgetKit
@@ -15,20 +16,17 @@ struct ZoneLiveActivity: Widget {
       return DynamicIsland {
         // Apple's own shape: what and where on the left, how far on the right, the way there across the bottom.
         DynamicIslandExpandedRegion(.leading) {
-          HStack(spacing: 8) {
-            OwlMark().frame(width: 24, height: 28)
-            VStack(alignment: .leading, spacing: 0) {
-              Text(context.attributes.symbol)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Glance.secondary)
-              Text(context.state.price)
-                .font(.headline.monospacedDigit())
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            }
+          VStack(alignment: .leading, spacing: 0) {
+            Text(context.attributes.symbol)
+              .font(.caption.weight(.semibold))
+              .foregroundStyle(Glance.secondary)
+            Text(context.state.price)
+              .font(.title3.weight(.semibold).monospacedDigit())
+              .lineLimit(1)
+              .minimumScaleFactor(0.6)
           }
           .foregroundStyle(Glance.text)
-          .padding(.leading, 4)
+          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.trailing) {
           VStack(alignment: .trailing, spacing: 0) {
@@ -36,24 +34,27 @@ struct ZoneLiveActivity: Widget {
               .font(.caption.weight(.semibold))
               .foregroundStyle(Glance.secondary)
             Text(ZoneActivityView.distanceText(context.state))
-              .font(.headline.monospacedDigit())
+              .font(.title3.weight(.semibold).monospacedDigit())
               .foregroundStyle(tint)
               .lineLimit(1)
               .minimumScaleFactor(0.6)
           }
-          .padding(.trailing, 4)
+          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          VStack(alignment: .leading, spacing: 6) {
-            ZoneActivityBar(progress: context.state.progress, tint: tint)
-            Text(context.attributes.zone)
-              .font(.caption.weight(.semibold).monospacedDigit())
-              .foregroundStyle(Glance.secondary)
-              .lineLimit(1)
-              .minimumScaleFactor(0.7)
+          // Dippy sits here, in the flat part of the island, where the rounded corners can't clip him.
+          HStack(spacing: 10) {
+            OwlMark().frame(width: 26, height: 30)
+            VStack(alignment: .leading, spacing: 6) {
+              ZoneActivityBar(progress: context.state.progress, tint: tint)
+              Text(context.attributes.zone)
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Glance.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            }
           }
-          .padding(.horizontal, 4)
-          .padding(.top, 6)
+          .padding(.top, 4)
         }
       } compactLeading: {
         // One thing, split across the island: how far along, as a ring, and how far is left.
@@ -75,6 +76,7 @@ struct ZoneLiveActivity: Widget {
       }
       .widgetURL(URL(string: "dipwise://stock/\(context.attributes.symbol)"))
       .keylineTint(tint)
+      .contentMargins(.horizontal, 18, for: .expanded)
     }
     .supplementalActivityFamilies([.small, .medium])
   }
@@ -198,17 +200,14 @@ struct PortfolioLiveActivity: Widget {
         // island, the Lock Screen's three boxes in one slim row across the bottom.
         DynamicIslandExpandedRegion(.leading) {
           VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 5) {
-              OwlMark().frame(width: 14, height: 16)
-              Text("Portfolio").font(.caption.weight(.semibold)).foregroundStyle(Glance.secondary)
-            }
+            Text("Portfolio").font(.caption.weight(.semibold)).foregroundStyle(Glance.secondary)
             Text(context.state.value)
-              .font(.headline.monospacedDigit())
+              .font(.title3.weight(.semibold).monospacedDigit())
               .lineLimit(1)
               .minimumScaleFactor(0.6)
           }
           .foregroundStyle(Glance.text)
-          .padding(.leading, 6)
+          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.trailing) {
           VStack(alignment: .trailing, spacing: 1) {
@@ -224,18 +223,20 @@ struct PortfolioLiveActivity: Widget {
                 .font(.caption.weight(.bold))
               Text(change)
             }
-            .font(.headline.monospacedDigit())
+            .font(.title3.weight(.semibold).monospacedDigit())
             .foregroundStyle(tint)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .accessibilityElement(children: .combine)
           }
-          .padding(.trailing, 6)
+          .dynamicIsland(verticalPlacement: .belowIfTooWide)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          PortfolioActivityDetails(state: context.state, isCompact: true)
-            .padding(.horizontal, 6)
-            .padding(.top, 4)
+          HStack(alignment: .center, spacing: 10) {
+            OwlMark().frame(width: 26, height: 30)
+            PortfolioActivityDetails(state: context.state, isCompact: true)
+          }
+          .padding(.top, 4)
         }
       } compactLeading: {
         OwlMark().frame(width: 16, height: 18)
@@ -250,6 +251,7 @@ struct PortfolioLiveActivity: Widget {
       }
       .widgetURL(URL(string: "dipwise://portfolio"))
       .keylineTint(tint)
+      .contentMargins(.horizontal, 18, for: .expanded)
     }
     .supplementalActivityFamilies([.small, .medium])
   }
@@ -279,3 +281,4 @@ private struct CompactPercent: View {
     .lineLimit(1)
   }
 }
+#endif

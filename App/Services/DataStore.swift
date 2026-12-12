@@ -103,6 +103,8 @@ final class DataStore {
     for holding in (try? source.fetch(FetchDescriptor<Holding>())) ?? [] where !existing.contains(holding.symbol) {
       let copy = Holding(symbol: holding.symbol, name: holding.name, shares: holding.shares, averageCost: holding.averageCost)
       copy.addedAt = holding.addedAt
+      copy.splitsAppliedThrough = holding.splitsAppliedThrough
+      copy.purchasesData = holding.purchasesData
       destination.insert(copy)
       for alert in holding.alerts ?? [] {
         let new = PriceAlert(rule: alert.rule, priceAtCreation: alert.priceAtCreation, note: alert.note)

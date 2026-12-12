@@ -30,6 +30,8 @@ struct InteractiveChart: View {
   var owlSize: CGFloat = 52
   /// Nil follows the market clock, like everywhere else in the app.
   var owlMood: OwlMood? = nil
+  /// Winter mode: snow falls onto the line and builds up there, and scrubbing knocks it off.
+  var isSnowing = false
   @Binding var selectedIndex: Int?
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -37,6 +39,7 @@ struct InteractiveChart: View {
   @State private var flights = 0
   @State private var flightDirection = 1.0
   @State private var landed = false
+  @State private var snow = ChartSnowpack(isFull: ProcessInfo.processInfo.isLowPowerModeEnabled)
 
   private var points: [(offset: Int, element: Double)] {
     values.enumerated().map { ($0.offset, $0.element) }
@@ -156,6 +159,12 @@ struct InteractiveChart: View {
     .keepsHorizontalDrags()
     .chartOverlay { proxy in
       GeometryReader { geometry in
+        if isSnowing, let plotFrame = proxy.plotFrame {
+          let plot = geometry[plotFrame]
+          ChartSnowLayer(snow: snow, points: values.indices.compactMap { index in
+            proxy.position(for: (x: index, y: values[index])).map { CGPoint(x: plot.minX + $0.x, y: plot.minY + $0.y) }
+          }, plot: plot)
+        }
         if showsOwl, let index = perchIndex ?? defaultPerch, values.indices.contains(index),
            let plotFrame = proxy.plotFrame,
            let position = proxy.position(for: (x: index, y: values[index])) {
@@ -179,7 +188,12 @@ struct InteractiveChart: View {
       return values[index] == values.max() || values[index] == values.min() ? .impact(weight: .heavy) : .selection
     }
     .onChange(of: selectedIndex) { _, index in
-      if let index { scareOwl(near: index) }
+      guard let index else { return }
+      scareOwl(near: index)
+      // The finger brushes the snow off the line where it passes.
+      if isSnowing && !reduceMotion {
+        snow.knock(at: (Double(index) + 0.5) / (Double(max(values.count - 1, 1)) + 1.1), time: Date.now.timeIntervalSinceReferenceDate)
+      }
     }
     .onChange(of: values) { perchIndex = nil }
     .onAppear {

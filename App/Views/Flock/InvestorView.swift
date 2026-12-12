@@ -116,9 +116,7 @@ struct InvestorView: View {
       }
       VStack(spacing: 10) {
         ForEach(Array(investor.portfolio.positions.enumerated()), id: \.element.symbol) { index, position in
-          NavigationLink {
-            FlockDetailView(symbol: position.symbol)
-          } label: {
+          NavigationLink(value: CrowdReport(symbol: position.symbol)) {
             HStack(spacing: 12) {
               TickerBadge(symbol: position.symbol, size: 32)
               Text(position.symbol)

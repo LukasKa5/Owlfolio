@@ -26,7 +26,7 @@
 //   /fx?from=EUR&to=USD
 //   /etf?symbol=EUNL.DE           what an ETF holds: top companies and countries (European ETFs via their US twin)
 //   /usage                         today's Marketstack requests and the budget
-//   POST /devices                  a device's push token and its price-level alerts, checked by the cron below
+//   POST /devices                  a device's push token and its price-level alerts (with X-Device-Secret), checked by the cron below
 //
 // Instant alerts: a cron trigger runs every 15 minutes on weekdays. It reads every device's alerts, prices each stock
 // once from the same cache, and sends an APNs push the moment a price crosses an alert's level.
@@ -66,7 +66,11 @@ export default {
         if (event.cron === EOD_CRON) await refreshClosingPrices(env, ctx);
         else if (usMarketIsOpen(new Date()) || env.ALWAYS_OPEN === "1") await refreshUSPrices(env, ctx);
       }
-      await checkAlerts(env, ctx);
+      // Only while a market people follow is trading, plus the evening run for closing prices: overnight and between
+      // sessions every price is unchanged, so checking would only spend reads.
+      if (event.cron === EOD_CRON || usMarketIsOpen(new Date()) || (env.EU_LIVE === "1" && europeIsOpen(new Date())) || env.ALWAYS_OPEN === "1") {
+        await checkAlerts(env, ctx);
+      }
     })());
   },
 
@@ -113,8 +117,12 @@ async function quote(params, env, ctx) {
   let price = closes[closes.length - 1];
 
   // Today's price, appended as a new session when the last end-of-day bar is from an earlier day.
+  let stale = false;
   if (!fiveYears) {
     const latest = await latestPrice(listing, env, ctx).catch(() => null);
+    // While a US stock's market is open its price should be under 45 minutes old. Older means Marketstack couldn't be
+    // asked (the day's budget is spent or it's down), and the app says so instead of claiming 15-minute updates.
+    if (listing.isUS && usMarketIsOpen(new Date())) stale = !latest || Date.now() / 1000 - latest.date > 45 * 60;
     if (latest && latest.price > 0) {
       price = latest.price;
       if (day(latest.date) > day(dates[dates.length - 1])) {
@@ -142,10 +150,12 @@ async function quote(params, env, ctx) {
     closes,
     dates,
     dividends: history.dividends,
+    splits: history.splits || [],
     opens,
     volumes,
     updatedAt: Math.floor(Date.now() / 1000),
     delay: null,
+    stale,
   };
 }
 
@@ -232,26 +242,48 @@ async function etf(params, env, ctx) {
   const listing = parse(symbol);
   const twin = US_TWINS[symbol] || (listing.isUS ? listing.vendor : null);
   if (!twin) throw failure(404, "no holdings for this ETF");
-  const body = await cached(`etf:${twin}`, ETF_KEEP, env, ctx, async () => {
-    const url = new URL(`${VENDOR}/etfholdings`);
-    url.searchParams.set("ticker", twin);
-    url.searchParams.set("limit", "1000");
-    url.searchParams.set("access_key", env.MARKETSTACK_KEY);
-    const response = await fetch(url);
-    const result = await response.json().catch(() => ({}));
-    await countRequests(env, 20);
-    if (!response.ok || result.error) throw failure(response.status === 404 ? 404 : 502, "etf holdings unavailable");
-    return summarizeHoldings(result);
+  const body = await cached(`etf-all:${twin}`, ETF_KEEP, env, ctx, async () => {
+    // Every holding, page by page (a world fund has thousands), so an overlap compares whole funds, not their tops.
+    // Cached for everyone afterwards, so the pages are paid for once.
+    let rows = [];
+    let first = null;
+    for (let offset = 0; offset < 12000; offset += 1000) {
+      const url = new URL(`${VENDOR}/etfholdings`);
+      url.searchParams.set("ticker", twin);
+      url.searchParams.set("limit", "1000");
+      url.searchParams.set("offset", String(offset));
+      url.searchParams.set("access_key", env.MARKETSTACK_KEY);
+      const response = await fetch(url);
+      const result = await response.json().catch(() => ({}));
+      await countRequests(env, 20);
+      if (!response.ok || result.error) {
+        if (offset === 0) throw failure(response.status === 404 ? 404 : 502, "etf holdings unavailable");
+        break;
+      }
+      first = first || result;
+      const page = holdingRows(result);
+      rows = rows.concat(page);
+      if (page.length < 1000) break;
+    }
+    return summarizeHoldings(first, rows);
   });
   if (!body || !body.holdings || body.holdings.length === 0) throw failure(404, "no holdings for this ETF");
   return { symbol, basedOn: twin === listing.vendor ? null : twin, ...body };
 }
 
-/// The fund filing → the top companies and the countries, in percent of the fund.
-function summarizeHoldings(result) {
+function filingOutput(result) {
   const root = result.data || result;
-  const output = (Array.isArray(root) ? root[0] : root)?.output || root.output || {};
-  const rows = (output.holdings || []).map((row) => row.investment_security || row).filter(Boolean);
+  return (Array.isArray(root) ? root[0] : root)?.output || root.output || {};
+}
+
+/// One page of a filing's holdings.
+function holdingRows(result) {
+  return (filingOutput(result).holdings || []).map((row) => row.investment_security || row).filter(Boolean);
+}
+
+/// The fund filing → every company and the countries, in percent of the fund.
+function summarizeHoldings(result, rows = holdingRows(result)) {
+  const output = filingOutput(result);
   const positions = rows
     .map((row) => ({ name: row.name || row.title || "", isin: row.isin || null, weight: Number(row.percent_value || 0) / 100,
                      country: row.invested_country || null, category: row.asset_category || "" }))
@@ -260,7 +292,7 @@ function summarizeHoldings(result) {
   for (const row of positions) if (row.country) countries[row.country] = (countries[row.country] || 0) + row.weight;
   return {
     asOf: output.attributes?.end_report_period || null,
-    holdings: positions.sort((a, b) => b.weight - a.weight).slice(0, 40).map(({ name, isin, weight }) => ({ name, isin, weight })),
+    holdings: positions.sort((a, b) => b.weight - a.weight).map(({ name, isin, weight }) => ({ name, isin, weight })),
     countries: Object.entries(countries).map(([code, weight]) => ({ code, weight })).sort((a, b) => b.weight - a.weight).slice(0, 12),
   };
 }
@@ -338,20 +370,28 @@ async function dailyHistory(listing, years, env, ctx) {
   // Split adjustment: every price before a split is divided by the splits that came after it.
   let factor = 1;
   const adjusted = [];
+  const splits = [];
   for (let index = rows.length - 1; index >= 0; index--) {
     const row = rows[index];
     const bar = {
       date: sessionSeconds(row.date),
       open: Number(row.open ?? row.close) * scale / factor,
       close: Number(row.close) * scale / factor,
+      // The day's range, so a zone the price touched during the day counts even if it closed outside it.
+      high: Number(row.high ?? row.close) * scale / factor,
+      low: Number(row.low ?? row.close) * scale / factor,
       volume: Number(row.volume || 0) * factor,
       dividend: Number(row.dividend || 0) * scale / factor,
     };
     adjusted.push(bar);
     const split = Number(row.split_factor || 1);
-    if (split > 0 && split !== 1) factor *= split;
+    if (split > 0 && split !== 1) {
+      factor *= split;
+      splits.push({ date: sessionSeconds(row.date), ratio: split });
+    }
   }
   adjusted.reverse();
+  splits.reverse();
   const bars = adjusted.filter((bar) => bar.close > 0);
   return {
     bars,
@@ -360,6 +400,7 @@ async function dailyHistory(listing, years, env, ctx) {
     exchange: exchangeName(first.exchange_code || listing.mic || first.exchange),
     assetType: assetType(first.asset_type),
     dividends: bars.filter((bar) => bar.dividend > 0).map((bar) => ({ date: bar.date, amount: bar.dividend })),
+    splits,
   };
 }
 
@@ -480,11 +521,14 @@ async function refreshClosingPrices(env, ctx) {
     if (!row || !history) continue;
     const scale = isPence(row.price_currency) ? 0.01 : 1;
     const bar = { date: sessionSeconds(row.date), open: Number(row.open ?? row.close) * scale, close: Number(row.close) * scale,
+                  high: Number(row.high ?? row.close) * scale, low: Number(row.low ?? row.close) * scale,
                   volume: Number(row.volume || 0), dividend: Number(row.dividend || 0) * scale };
     const split = Number(row.split_factor || 1);
     // A split today divides every earlier price, so the history stays continuous.
     if (split > 0 && split !== 1) {
-      history.bars = history.bars.map((old) => ({ ...old, open: old.open / split, close: old.close / split, dividend: old.dividend / split, volume: old.volume * split }));
+      history.bars = history.bars.map((old) => ({ ...old, open: old.open / split, close: old.close / split, high: (old.high ?? old.close) / split, low: (old.low ?? old.close) / split, dividend: old.dividend / split, volume: old.volume * split }));
+      // The app moves people's shares, costs and alert prices by the same ratio.
+      history.splits = [...(history.splits || []), { date: bar.date, ratio: split }].slice(-20);
     }
     const last = history.bars[history.bars.length - 1];
     if (last && day(last.date) === day(bar.date)) history.bars[history.bars.length - 1] = bar;
@@ -508,6 +552,16 @@ async function storedHistory(listing, env, ctx) {
   return fresh;
 }
 
+/// Regular European hours (Xetra, London, Paris, …) in Central European time, with room for the closing auctions.
+function europeIsOpen(date) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Berlin", weekday: "short", hour: "numeric", minute: "numeric", hour12: false,
+  }).formatToParts(date).map((part) => [part.type, part.value]));
+  if (parts.weekday === "Sat" || parts.weekday === "Sun") return false;
+  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  return minutes >= 8 * 60 && minutes <= 17 * 60 + 45;
+}
+
 /// Regular US hours in New York time, with a little room for the last bar.
 function usMarketIsOpen(date) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
@@ -518,87 +572,453 @@ function usMarketIsOpen(date) {
   return minutes >= 9 * 60 + 30 && minutes <= 16 * 60 + 15;
 }
 
-// MARK: - Instant alerts
+// MARK: - Server alerts
+//
+// Each device's price-level alerts, checked every 15 minutes. With the D1 database bound as `DB` (schema.sql), alerts
+// are stored one row each and indexed by symbol, so a run prices every symbol once, finds only the alerts that crossed
+// with one query per symbol, and sends pushes in parallel batches; that keeps working with tens of thousands of
+// devices. Without `DB`, the original KV layout is used, which is fine for a beta of a few hundred devices.
+//
+// Every registration carries the device's own random secret (X-Device-Secret). The first registration stores its
+// SHA-256; later ones must match, so knowing a push token isn't enough to replace or clear someone's alerts.
+
+const PUSH_BATCH = 25;
+const REST_MS = 20 * 60 * 60 * 1000;
+const MAX_ALERTS = 200;
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/// Only what an alert needs, with every field checked, so nothing odd is ever stored or pushed.
+function cleanAlerts(list) {
+  return list.slice(0, MAX_ALERTS).flatMap((alert) => {
+    const rule = cleanRule(alert.rule);
+    const level = rule ? 0 : Number(alert.level);
+    if (typeof alert.id !== "string" || typeof alert.symbol !== "string" || !Number.isFinite(level) || (!rule && level <= 0)) return [];
+    return [{
+      rule,
+      id: alert.id.slice(0, 64),
+      symbol: alert.symbol.toUpperCase().slice(0, 24),
+      below: Boolean(alert.below),
+      level,
+      currency: /^[A-Z]{3}$/.test(alert.currency || "") ? alert.currency : "USD",
+      title: String(alert.title || "").slice(0, 120),
+      body: String(alert.body || "").slice(0, 240),
+    }];
+  });
+}
+
+// MARK: - Smart alerts
+//
+// Alerts that aren't a single price level (RSI, a big daily move or gap, a weekly drop, a losing streak, a golden or
+// death cross, a trailing stop that follows new highs) are checked here too, from the same cached daily history the
+// app's charts use, so they cost no extra Marketstack requests. Like on the device, each fires when its condition
+// becomes true, not again while it stays true.
+
+const RULE_KINDS = new Set(["dailyMove", "gapMove", "weeklyDrop", "losingStreak", "rsiBelow", "rsiAbove", "goldenCross", "deathCross", "trailingStop",
+  "belowAverage", "aboveAverage", "newLow", "newHigh", "bollingerLow", "bollingerHigh", "macdBullish", "macdBearish"]);
+
+function cleanRule(rule) {
+  if (!rule || typeof rule !== "object" || !RULE_KINDS.has(rule.kind)) return null;
+  const value = Number(rule.value) || 0;
+  const days = Math.max(1, Math.min(250, Math.round(Number(rule.days) || 1)));
+  const peak = Math.max(0, Number(rule.peak) || 0);
+  const since = Math.max(0, Math.round(Number(rule.since) || 0));
+  if (!Number.isFinite(value) || value < 0 || value > 100) return null;
+  return { kind: rule.kind, value, days, peak, since };
+}
+
+/// Exponential moving average, the same as Quote.ema in the app: seeded with the first value.
+function ema(values, period) {
+  const k = 2 / (period + 1);
+  const result = [];
+  for (const value of values) result.push(result.length ? value * k + result[result.length - 1] * (1 - k) : value);
+  return result;
+}
+
+function average(values) {
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+/// Wilder's RSI, the same as Quote.rsi() in the app.
+function rsi(closes, period = 14) {
+  if (closes.length <= period + 1) return null;
+  const changes = closes.slice(1).map((close, index) => close - closes[index]);
+  let gain = average(changes.slice(0, period).map((c) => Math.max(c, 0)));
+  let loss = average(changes.slice(0, period).map((c) => Math.max(-c, 0)));
+  for (const change of changes.slice(period)) {
+    gain = (gain * (period - 1) + Math.max(change, 0)) / period;
+    loss = (loss * (period - 1) + Math.max(-change, 0)) / period;
+  }
+  return loss > 0 ? 100 - 100 / (1 + gain / loss) : 100;
+}
+
+/// Whether a smart alert's condition holds, from the stock's daily closes with today's fresh price last.
+function ruleMet(rule, data, price) {
+  const closes = data.closes.slice();
+  closes[closes.length - 1] = price;
+  const count = closes.length;
+  const previous = count >= 2 ? closes[count - 2] : price;
+  switch (rule.kind) {
+    case "dailyMove": return previous > 0 && Math.abs(price / previous - 1) >= rule.value;
+    case "gapMove": {
+      const open = data.opens[data.opens.length - 1];
+      return open > 0 && previous > 0 && Math.abs(open / previous - 1) >= rule.value;
+    }
+    case "weeklyDrop": {
+      const then = closes[count - 1 - rule.days];
+      return then > 0 && price / then - 1 <= -rule.value;
+    }
+    case "losingStreak": {
+      let streak = 0;
+      for (let index = count - 1; index > 0 && closes[index] < closes[index - 1]; index--) streak++;
+      return streak >= rule.days;
+    }
+    case "rsiBelow": { const value = rsi(closes); return value !== null && value <= rule.value; }
+    case "rsiAbove": { const value = rsi(closes); return value !== null && value >= rule.value; }
+    case "goldenCross":
+    case "deathCross": {
+      if (count < 200) return false;
+      const fast = average(closes.slice(-50));
+      const slow = average(closes.slice(-200));
+      return rule.kind === "goldenCross" ? fast > slow : fast < slow;
+    }
+    // Levels that move every day: worked out from today's history, not frozen at the price they had when set.
+    case "belowAverage":
+    case "aboveAverage": {
+      if (count < rule.days) return false;
+      const level = average(closes.slice(-rule.days));
+      return rule.kind === "belowAverage" ? price <= level : price >= level;
+    }
+    case "newLow":
+    case "newHigh": {
+      if (count < 2) return false;
+      const before = closes.slice(0, -1);
+      return rule.kind === "newLow" ? price <= Math.min(...before) : price >= Math.max(...before);
+    }
+    case "bollingerLow":
+    case "bollingerHigh": {
+      if (count < 20) return false;
+      const window = closes.slice(-20);
+      const mean = average(window);
+      const deviation = Math.sqrt(average(window.map((value) => (value - mean) ** 2)));
+      return rule.kind === "bollingerLow" ? price <= mean - 2 * deviation : price >= mean + 2 * deviation;
+    }
+    case "macdBullish":
+    case "macdBearish": {
+      if (count <= 35) return false;
+      const fast = ema(closes, 12);
+      const slow = ema(closes, 26);
+      const line = fast.map((value, index) => value - slow[index]);
+      const signal = ema(line, 9);
+      const last = line[line.length - 1];
+      const lastSignal = signal[signal.length - 1];
+      return rule.kind === "macdBullish" ? last > lastSignal : last < lastSignal;
+    }
+    case "trailingStop": {
+      // The highest close since the alert was set, so the stop climbs with the stock even while the app is closed.
+      let peak = Math.max(rule.peak, price);
+      data.dates.forEach((date, index) => { if (date >= rule.since) peak = Math.max(peak, closes[index]); });
+      return price <= peak * (1 - rule.value);
+    }
+    default: return false;
+  }
+}
+
+/// Each symbol's daily data for smart alerts, from the cached quote, priced at the fresh price just checked.
+async function ruleData(symbols, env, ctx) {
+  const data = {};
+  const one = async (symbol) => {
+    const result = await quote(new URLSearchParams({ symbol }), env, ctx).catch(() => null);
+    if (result && result.closes.length) data[symbol] = result;
+  };
+  for (let index = 0; index < symbols.length; index += 6) await Promise.all(symbols.slice(index, index + 6).map(one));
+  return data;
+}
 
 /// Stores a device's alerts, keeping when each one last fired so a re-sync doesn't fire it again.
 async function registerDevice(request, env) {
   const body = await request.json();
-  if (!body.token || !Array.isArray(body.alerts)) throw failure(400, "token and alerts required");
-  const key = `device:${body.token}`;
+  if (typeof body.token !== "string" || !/^[0-9a-f]{64,200}$/i.test(body.token) || !Array.isArray(body.alerts)) {
+    throw failure(400, "token and alerts required");
+  }
+  const secret = request.headers.get("x-device-secret") || "";
+  if (secret.length < 32) throw failure(401, "device secret required");
+  const secretHash = await sha256Hex(secret);
+  const alerts = cleanAlerts(body.alerts);
+  const device = {
+    token: body.token,
+    environment: body.environment === "production" ? "production" : "sandbox",
+    locale: /^[A-Za-z_-]{2,16}$/.test(body.locale || "") ? body.locale : "en-US",
+  };
+  return env.DB ? registerD1(env, device, secretHash, alerts) : registerKV(env, device, secretHash, alerts);
+}
+
+async function registerD1(env, device, secretHash, alerts) {
+  const existing = await env.DB.prepare("SELECT secret FROM devices WHERE token = ?").bind(device.token).first();
+  if (existing && existing.secret && existing.secret !== secretHash) throw failure(403, "wrong device secret");
+  const statements = [];
+  if (alerts.length === 0) {
+    statements.push(env.DB.prepare("DELETE FROM alerts WHERE token = ?").bind(device.token));
+    statements.push(env.DB.prepare("DELETE FROM devices WHERE token = ?").bind(device.token));
+    await env.DB.batch(statements);
+    return { ok: true, alerts: 0 };
+  }
+  statements.push(env.DB.prepare(
+    "INSERT INTO devices (token, secret, environment, locale, updated_at) VALUES (?, ?, ?, ?, ?) " +
+    "ON CONFLICT(token) DO UPDATE SET environment = excluded.environment, locale = excluded.locale, updated_at = excluded.updated_at"
+  ).bind(device.token, secretHash, device.environment, device.locale, Date.now()));
+  // Alerts that are gone are removed; the rest keep when they last fired.
+  const ids = alerts.map((alert) => alert.id);
+  statements.push(env.DB.prepare(
+    `DELETE FROM alerts WHERE token = ? AND id NOT IN (${ids.map(() => "?").join(",")})`
+  ).bind(device.token, ...ids));
+  for (const alert of alerts) {
+    statements.push(env.DB.prepare(
+      "INSERT INTO alerts (token, id, symbol, below, level, currency, title, body, rule, fired_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0) " +
+      "ON CONFLICT(token, id) DO UPDATE SET symbol = excluded.symbol, below = excluded.below, level = excluded.level, " +
+      "currency = excluded.currency, title = excluded.title, body = excluded.body, rule = excluded.rule"
+    ).bind(device.token, alert.id, alert.symbol, alert.below ? 1 : 0, alert.level, alert.currency, alert.title, alert.body,
+           alert.rule ? JSON.stringify(alert.rule) : null));
+  }
+  await env.DB.batch(statements);
+  return { ok: true, alerts: alerts.length };
+}
+
+async function registerKV(env, device, secretHash, alerts) {
+  const key = `device:${device.token}`;
   const previous = JSON.parse((await env.DEVICES.get(key)) || "{}");
+  if (previous.secret && previous.secret !== secretHash) throw failure(403, "wrong device secret");
   const fired = previous.fired || {};
-  const ids = new Set(body.alerts.map((alert) => alert.id));
+  const ids = new Set(alerts.map((alert) => alert.id));
   for (const id of Object.keys(fired)) if (!ids.has(id)) delete fired[id];
-  if (body.alerts.length === 0) {
+  if (alerts.length === 0) {
     await env.DEVICES.delete(key);
     return { ok: true, alerts: 0 };
   }
-  await env.DEVICES.put(key, JSON.stringify({
-    token: body.token,
-    environment: body.environment === "production" ? "production" : "sandbox",
-    locale: body.locale || "en-US",
-    alerts: body.alerts.slice(0, 200),
-    fired,
-  }));
-  return { ok: true, alerts: body.alerts.length };
+  const met = previous.met || {};
+  for (const id of Object.keys(met)) if (!ids.has(id)) delete met[id];
+  await env.DEVICES.put(key, JSON.stringify({ ...device, secret: secretHash, alerts, fired, met, updated: Date.now() }));
+  return { ok: true, alerts: alerts.length };
 }
 
-/// Every 15 minutes on weekdays: price each alerted stock once, push every crossed alert.
-async function checkAlerts(env, ctx) {
-  const devices = [];
-  let cursor;
-  do {
-    const page = await env.DEVICES.list({ prefix: "device:", cursor });
-    for (const entry of page.keys) {
-      const device = JSON.parse((await env.DEVICES.get(entry.name)) || "null");
-      if (device) devices.push(device);
-    }
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
-
-  const symbols = [...new Set(devices.flatMap((device) => device.alerts.map((alert) => alert.symbol)))];
+/// The price each symbol is checked against, fetched a few at a time. Only fresh prices: a stale one never fires.
+/// The price each alerted stock is checked at, and for markets followed by their close, that day's low and high in
+/// `ranges`, so a buy zone the price dipped into during the session fires even when it closed back above it.
+async function alertPrices(symbols, env, ctx, ranges = {}) {
   const prices = {};
-  for (const symbol of symbols) {
+  const one = async (symbol) => {
     let listing;
-    try { listing = parse(symbol); } catch { continue; }
+    try { listing = parse(symbol); } catch { return; }
     const latest = await latestPrice(listing, env, ctx).catch(() => null);
-    // Only prices from the last hour: a stale price must never fire an alert.
     if (latest && Date.now() / 1000 - latest.date < 60 * 60) {
       prices[symbol] = latest.price;
     } else if (!listing.isUS && env.EU_LIVE !== "1") {
       // Markets followed by their close: the latest close, once it's from the last day and a half.
       const history = bulk(env) ? await kvJSON(env, `hist:${listing.vendor}`) : await dailyHistory(listing, 1, env, ctx).catch(() => null);
       const last = history && history.bars && history.bars[history.bars.length - 1];
-      if (last && Date.now() / 1000 - last.date < 36 * 60 * 60) prices[symbol] = last.close;
+      if (last && Date.now() / 1000 - last.date < 36 * 60 * 60) {
+        prices[symbol] = last.close;
+        if (last.low > 0 && last.high > 0) ranges[symbol] = { low: Math.min(last.low, last.close), high: Math.max(last.high, last.close) };
+      }
+    }
+  };
+  for (let index = 0; index < symbols.length; index += 6) await Promise.all(symbols.slice(index, index + 6).map(one));
+  return prices;
+}
+
+/// The price a level alert is judged at: the day's low for an alert below (it was touched if the low reached it),
+/// the day's high for one above, otherwise the price itself.
+function touchPrice(alert, symbol, prices, ranges) {
+  const range = ranges[symbol];
+  if (!range) return prices[symbol];
+  return alert.below ? range.low : range.high;
+}
+
+// MARK: - Splits
+//
+// After a split, prices change overnight (a 10-for-1 split takes $1,200 to $120) but an alert's level is the price the
+// app sent before it. Until the app opens and sends adjusted levels, the server divides each level, and a trailing
+// stop's peak, by the splits since that device last sent its alerts, so a split never fires a buy zone by mistake.
+
+/// Splits in the last 45 days for each symbol, from the cached history the charts already use.
+async function recentSplits(symbols, env, ctx) {
+  const since = Date.now() / 1000 - 45 * 86400;
+  const found = {};
+  const one = async (symbol) => {
+    const result = await quote(new URLSearchParams({ symbol }), env, ctx).catch(() => null);
+    const splits = ((result && result.splits) || []).filter((split) => split.date >= since && split.ratio > 0 && split.ratio !== 1);
+    if (splits.length) found[symbol] = splits;
+  };
+  for (let index = 0; index < symbols.length; index += 6) await Promise.all(symbols.slice(index, index + 6).map(one));
+  return found;
+}
+
+/// How much prices have been divided by since `sentAt` (milliseconds): 1 when there was no split since.
+function splitFactor(splits, sentAt) {
+  return (splits || []).reduce((factor, split) => split.date * 1000 > sentAt ? factor * split.ratio : factor, 1);
+}
+
+/// An alert's level and rule as they are after the splits since it was sent.
+function adjusted(alert, factor) {
+  if (factor === 1) return alert;
+  const rule = alert.rule && typeof alert.rule === "object" ? { ...alert.rule, peak: alert.rule.peak / factor } : alert.rule;
+  return { ...alert, level: alert.level / factor, rule };
+}
+
+function pushPayload(alert, locale, price) {
+  const formatted = new Intl.NumberFormat(String(locale).replace("_", "-"), { style: "currency", currency: alert.currency || "USD" }).format(price);
+  return {
+    aps: { alert: { title: alert.title, body: alert.body.replace("{price}", formatted) }, sound: "owlfolio-alert.caf", "thread-id": alert.symbol },
+    symbol: alert.symbol,
+    alertID: alert.id,
+  };
+}
+
+/// Every 15 minutes on weekdays: price each alerted stock once, push every crossed alert.
+async function checkAlerts(env, ctx) {
+  return env.DB ? checkAlertsD1(env, ctx) : checkAlertsKV(env, ctx);
+}
+
+async function checkAlertsD1(env, ctx) {
+  const { results: rows } = await env.DB.prepare("SELECT DISTINCT symbol FROM alerts").all();
+  const ranges = {};
+  const prices = await alertPrices(rows.map((row) => row.symbol), env, ctx, ranges);
+  const restBefore = Date.now() - REST_MS;
+  const splits = await recentSplits(Object.keys(prices), env, ctx);
+  await checkRulesD1(env, ctx, prices, splits);
+  for (const [symbol, price] of Object.entries(prices)) {
+    if (splits[symbol]) {
+      await checkSplitLevelsD1(env, symbol, prices, ranges, splits[symbol], restBefore);
+      continue;
+    }
+    // Only the price-level alerts on this stock that are crossed now and haven't fired in the last 20 hours.
+    const { results: due } = await env.DB.prepare(
+      "SELECT a.token, a.id, a.symbol, a.below, a.level, a.currency, a.title, a.body, d.environment, d.locale " +
+      "FROM alerts a JOIN devices d ON d.token = a.token " +
+      "WHERE a.symbol = ? AND a.rule IS NULL AND a.fired_at < ? AND ((a.below = 1 AND a.level >= ?) OR (a.below = 0 AND a.level <= ?))"
+    ).bind(symbol, restBefore, ranges[symbol] ? ranges[symbol].low : price, ranges[symbol] ? ranges[symbol].high : price).all();
+    for (let index = 0; index < due.length; index += PUSH_BATCH) {
+      const batch = due.slice(index, index + PUSH_BATCH);
+      // A zone touched during the day is reported at the price it reached there.
+      const statuses = await Promise.all(batch.map((row) =>
+        sendPush(env, row, pushPayload(row, row.locale, touchPrice({ below: row.below === 1 }, symbol, prices, ranges))).catch(() => 0)));
+      const updates = [];
+      batch.forEach((row, i) => {
+        if (statuses[i] === 200) updates.push(env.DB.prepare("UPDATE alerts SET fired_at = ? WHERE token = ? AND id = ?").bind(Date.now(), row.token, row.id));
+        if (statuses[i] === 410) {
+          updates.push(env.DB.prepare("DELETE FROM alerts WHERE token = ?").bind(row.token));
+          updates.push(env.DB.prepare("DELETE FROM devices WHERE token = ?").bind(row.token));
+        }
+      });
+      if (updates.length) await env.DB.batch(updates);
     }
   }
+}
 
-  const rest = 20 * 60 * 60 * 1000;
+/// Price levels on a stock that split recently: each level divided by the splits since its device last sent it.
+async function checkSplitLevelsD1(env, symbol, prices, ranges, splits, restBefore) {
+  const { results: alerts } = await env.DB.prepare(
+    "SELECT a.token, a.id, a.symbol, a.below, a.level, a.currency, a.title, a.body, d.environment, d.locale, d.updated_at " +
+    "FROM alerts a JOIN devices d ON d.token = a.token WHERE a.symbol = ? AND a.rule IS NULL AND a.fired_at < ?"
+  ).bind(symbol, restBefore).all();
+  const due = alerts.filter((row) => {
+    const level = row.level / splitFactor(splits, row.updated_at);
+    const touched = touchPrice({ below: row.below === 1 }, symbol, prices, ranges);
+    return row.below === 1 ? touched <= level : touched >= level;
+  });
+  const updates = [];
+  for (let index = 0; index < due.length; index += PUSH_BATCH) {
+    const batch = due.slice(index, index + PUSH_BATCH);
+    const statuses = await Promise.all(batch.map((row) =>
+      sendPush(env, row, pushPayload(row, row.locale, touchPrice({ below: row.below === 1 }, symbol, prices, ranges))).catch(() => 0)));
+    batch.forEach((row, i) => {
+      if (statuses[i] === 200) updates.push(env.DB.prepare("UPDATE alerts SET fired_at = ? WHERE token = ? AND id = ?").bind(Date.now(), row.token, row.id));
+    });
+  }
+  for (let index = 0; index < updates.length; index += 50) await env.DB.batch(updates.slice(index, index + 50));
+}
+
+/// Smart alerts in D1: each one's condition is worked out, and it fires the run it turns true.
+async function checkRulesD1(env, ctx, prices, splits = {}) {
+  const { results: rows } = await env.DB.prepare("SELECT DISTINCT symbol FROM alerts WHERE rule IS NOT NULL").all();
+  const symbols = rows.map((row) => row.symbol).filter((symbol) => prices[symbol] !== undefined);
+  const data = await ruleData(symbols, env, ctx);
+  for (const symbol of Object.keys(data)) {
+    const { results: alerts } = await env.DB.prepare(
+      "SELECT a.token, a.id, a.symbol, a.currency, a.title, a.body, a.rule, a.met, d.environment, d.locale, d.updated_at " +
+      "FROM alerts a JOIN devices d ON d.token = a.token WHERE a.symbol = ? AND a.rule IS NOT NULL"
+    ).bind(symbol).all();
+    const updates = [];
+    const due = [];
+    for (const alert of alerts) {
+      const rule = adjusted({ level: 0, rule: JSON.parse(alert.rule) }, splitFactor(splits[symbol], alert.updated_at)).rule;
+      const met = ruleMet(rule, data[symbol], prices[symbol]);
+      if (met !== Boolean(alert.met)) updates.push(env.DB.prepare("UPDATE alerts SET met = ? WHERE token = ? AND id = ?").bind(met ? 1 : 0, alert.token, alert.id));
+      if (met && !alert.met) due.push(alert);
+    }
+    for (let index = 0; index < due.length; index += PUSH_BATCH) {
+      const batch = due.slice(index, index + PUSH_BATCH);
+      const statuses = await Promise.all(batch.map((row) => sendPush(env, row, pushPayload(row, row.locale, prices[symbol])).catch(() => 0)));
+      batch.forEach((row, i) => {
+        if (statuses[i] === 200) updates.push(env.DB.prepare("UPDATE alerts SET fired_at = ? WHERE token = ? AND id = ?").bind(Date.now(), row.token, row.id));
+        if (statuses[i] === 410) {
+          updates.push(env.DB.prepare("DELETE FROM alerts WHERE token = ?").bind(row.token));
+          updates.push(env.DB.prepare("DELETE FROM devices WHERE token = ?").bind(row.token));
+        }
+      });
+    }
+    for (let index = 0; index < updates.length; index += 50) await env.DB.batch(updates.slice(index, index + 50));
+  }
+}
+
+async function checkAlertsKV(env, ctx) {
+  const devices = [];
+  let cursor;
+  do {
+    const page = await env.DEVICES.list({ prefix: "device:", cursor });
+    const loaded = await Promise.all(page.keys.map((entry) => env.DEVICES.get(entry.name)));
+    for (const text of loaded) {
+      const device = JSON.parse(text || "null");
+      if (device) devices.push(device);
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+
+  const ranges = {};
+  const prices = await alertPrices([...new Set(devices.flatMap((device) => device.alerts.map((alert) => alert.symbol)))], env, ctx, ranges);
+  const ruled = [...new Set(devices.flatMap((device) => device.alerts.filter((alert) => alert.rule).map((alert) => alert.symbol)))];
+  const data = await ruleData(ruled.filter((symbol) => prices[symbol] !== undefined), env, ctx);
+  const splits = await recentSplits(Object.keys(prices), env, ctx);
   for (const device of devices) {
     let changed = false;
-    for (const alert of device.alerts) {
+    let gone = false;
+    device.met = device.met || {};
+    const due = device.alerts.filter((sent) => {
+      const alert = adjusted(sent, splitFactor(splits[sent.symbol], device.updated ?? Number.MAX_SAFE_INTEGER));
       const price = prices[alert.symbol];
-      if (price === undefined) continue;
-      const crossed = alert.below ? price <= alert.level : price >= alert.level;
-      const last = device.fired[alert.id] || 0;
-      if (!crossed || Date.now() - last < rest) continue;
-      const formatted = new Intl.NumberFormat(device.locale.replace("_", "-"), { style: "currency", currency: alert.currency || "USD" }).format(price);
-      const status = await sendPush(env, device, {
-        aps: { alert: { title: alert.title, body: alert.body.replace("{price}", formatted) }, sound: "default", "thread-id": alert.symbol },
-        symbol: alert.symbol,
-        alertID: alert.id,
-      });
-      if (status === 410) {
-        await env.DEVICES.delete(`device:${device.token}`);
-        changed = false;
-        break;
+      if (price === undefined) return false;
+      if (alert.rule) {
+        if (!data[alert.symbol]) return false;
+        const met = ruleMet(alert.rule, data[alert.symbol], price);
+        const turned = met && !device.met[alert.id];
+        if (met !== Boolean(device.met[alert.id])) { device.met[alert.id] = met; changed = true; }
+        return turned;
       }
-      if (status === 200) {
-        device.fired[alert.id] = Date.now();
-        changed = true;
-      }
-    }
-    if (changed) await env.DEVICES.put(`device:${device.token}`, JSON.stringify(device));
+      const touched = touchPrice(alert, alert.symbol, prices, ranges);
+      const crossed = alert.below ? touched <= alert.level : touched >= alert.level;
+      return crossed && Date.now() - (device.fired[alert.id] || 0) >= REST_MS;
+    });
+    const statuses = await Promise.all(due.map((alert) => sendPush(env, device, pushPayload(alert, device.locale,
+      alert.rule ? prices[alert.symbol] : touchPrice(alert, alert.symbol, prices, ranges))).catch(() => 0)));
+    due.forEach((alert, i) => {
+      if (statuses[i] === 410) gone = true;
+      if (statuses[i] === 200) { device.fired[alert.id] = Date.now(); changed = true; }
+    });
+    if (gone) await env.DEVICES.delete(`device:${device.token}`);
+    else if (changed) await env.DEVICES.put(`device:${device.token}`, JSON.stringify(device));
   }
 }
 
@@ -687,14 +1107,25 @@ function budget(env) {
 }
 
 async function usedToday(env) {
+  if (env.DB) {
+    const row = await env.DB.prepare("SELECT count FROM usage WHERE day = ?").bind(new Date().toISOString().slice(0, 10)).first();
+    return Number(row ? row.count : 0);
+  }
   const store = env.CACHE || env.DEVICES;
   return Number((await store.get(`usage:${new Date().toISOString().slice(0, 10)}`)) || 0);
 }
 
-/// Marketstack counts every symbol in a request. KV isn't a perfect counter, which is fine for a safety margin.
+/// Marketstack counts every symbol in a request. With D1 the count is one atomic upsert, so concurrent requests are
+/// never lost; without it, KV's read-then-write can undercount a little, which is fine for a safety margin.
 async function countRequests(env, count) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (env.DB) {
+    await env.DB.prepare("INSERT INTO usage (day, count) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET count = count + excluded.count")
+      .bind(day, count).run();
+    return;
+  }
   const store = env.CACHE || env.DEVICES;
-  const key = `usage:${new Date().toISOString().slice(0, 10)}`;
+  const key = `usage:${day}`;
   const used = Number((await store.get(key)) || 0);
   await store.put(key, String(used + count), { expirationTtl: 40 * 86400 });
 }

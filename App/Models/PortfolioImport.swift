@@ -113,7 +113,7 @@ enum PortfolioImport {
     var positions: [ImportedPosition] = []
     for row in rows {
       guard let raw = cleanSymbol(value(row, columns.symbol), isin: columns.isin.map { value(row, $0) }),
-            let shares = number(value(row, columns.shares)), shares > 0 else { continue }
+            let shares = number(value(row, columns.shares)), shares.isFinite, shares > 0 else { continue }
       var cost = columns.averageCost.flatMap { number(value(row, $0)) } ?? 0
       if cost <= 0, let total = columns.totalCost.flatMap({ number(value(row, $0)) }), total > 0 { cost = total / shares }
       let name = columns.name.map { value(row, $0) } ?? ""
@@ -130,7 +130,7 @@ enum PortfolioImport {
     for row in rows {
       guard let action = columns.action.map({ value(row, $0).lowercased() }),
             let raw = cleanSymbol(value(row, columns.symbol), isin: columns.isin.map { value(row, $0) }),
-            let quantity = number(value(row, columns.shares)).map(abs), quantity > 0 else { continue }
+            let quantity = number(value(row, columns.shares)).map(abs), quantity.isFinite, quantity > 0 else { continue }
       let isBuy = action.contains("buy") || action == "bot" || action.contains("bought")
       let isSell = action.contains("sell") || action == "sld" || action.contains("sold")
       guard isBuy || isSell else { continue }
@@ -306,6 +306,11 @@ enum PortfolioImport {
     var list = [raw]
     if raw.contains(".") || raw.contains("/") || raw.contains(" ") {
       list.append(raw.replacingOccurrences(of: ".", with: "-").replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: " ", with: "-"))
+    }
+    // A company name rather than a ticker, as broker screenshots often show: the best search matches.
+    if raw.contains(where: \.isLowercase) || raw.count > 8 {
+      let matches = (try? await service.search(raw)) ?? []
+      list.append(contentsOf: matches.prefix(2).map(\.symbol))
     }
     return list
   }

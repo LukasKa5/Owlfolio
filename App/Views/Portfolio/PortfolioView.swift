@@ -8,10 +8,12 @@ struct PortfolioView: View {
   @Environment(QuoteStore.self) private var quotes
   @Environment(SubscriptionManager.self) private var subscription
   @Environment(FlockService.self) private var flock
+  @Environment(\.modelContext) private var modelContext
   @AppStorage(AlertSettings.cashBalanceKey) private var cash = 0.0
   @State private var period: ChartPeriod = .preset(.day)
   @State private var selectedIndex: Int?
   @State private var allocation: AllocationMode = .holding
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var sort: PositionSort = .value
   @State private var showsCashEditor = false
   /// Nil until the user acts; then it decides, because ended activities linger in the system's list.
@@ -22,8 +24,27 @@ struct PortfolioView: View {
   /// What each ETF in the portfolio holds, for "What You Really Own".
   @State private var fundHoldings: [String: ETFHoldings] = [:]
 
+  /// The summary, kept between redraws: scrubbing the chart redraws on every frame, and rebuilding every position's
+  /// history, currency conversion and dividends each time made it stutter. Rebuilt only when what it's made from changes.
+  @State private var cachedSummary: (key: HomeSnapshot.Key, summary: PortfolioSummary)?
+
   private var summary: PortfolioSummary {
+    if let cachedSummary, cachedSummary.key == summaryKey { return cachedSummary.summary }
+    return freshSummary()
+  }
+
+  private func freshSummary() -> PortfolioSummary {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase, intraday: quotes.intraday)
+  }
+
+  /// Everything the summary depends on: prices, today's bars, the currency and rates, and each holding's shares and cost.
+  private var summaryKey: HomeSnapshot.Key {
+    var stamp = holdings.count
+    for holding in holdings {
+      stamp = stamp &* 31 &+ Int(holding.shares * 1000) &+ Int(holding.averageCost * 100) &+ holding.symbol.hashValue
+    }
+    return HomeSnapshot.Key(updated: quotes.lastUpdated, intraday: quotes.intraday.values.reduce(0) { $0 + $1.values.count },
+                            currency: quotes.baseCurrency, rates: quotes.rates.count, period: .preset(.day), holdings: stamp)
   }
 
   private func money(_ value: Double) -> String { quotes.formatBase(value) }
@@ -41,13 +62,16 @@ struct PortfolioView: View {
             followLiveButton(summary)
             positions(summary)
           } trailing: {
-            performance(summary)
             MatchupSummaryCard()
             if let profile = InvestorProfile.make(summary: summary, holdings: holdings, quotes: quotes.quotes, flock: flock.portfolios) {
               InvestorProfileCard(profile: profile)
             }
             allocationSection(summary)
             exposureSection(summary)
+            ETFOverlapLink()
+            if summary.positions.contains(where: { $0.cost > 0 && $0.value < $0.cost }) {
+              TaxLossLink(count: summary.positions.filter { $0.cost > 0 && $0.value < $0.cost }.count)
+            }
             riskSection(summary)
             dividends(summary)
             buyingPower(summary)
@@ -68,11 +92,15 @@ struct PortfolioView: View {
     }
     }
     .background(Palette.canvas)
+    .task(id: summaryKey) {
+      let key = summaryKey
+      cachedSummary = (key, freshSummary())
+    }
     .task(id: RiskKey(updated: quotes.lastUpdated, count: holdings.count, currency: quotes.baseCurrency)) {
       cachedRisk = PortfolioRisk.make(summary: summary, benchmark: quotes[Benchmark.symbol])
     }
-    .task(id: period) {
-      if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
+    .task(id: IntradayKey(isIntraday: period.isIntraday, symbols: holdings.map(\.symbol))) {
+      if period.isIntraday { await quotes.keepIntradayFresh(symbols: holdings.map(\.symbol)) }
     }
     #if DEBUG
     // Development only: `-startLive` starts the Live Activity once prices are in, for checking its layouts.
@@ -122,54 +150,54 @@ struct PortfolioView: View {
 
   // MARK: Performance
 
-  private func performance(_ summary: PortfolioSummary) -> some View {
-    let history = summary.history(period: period)
-    let selected = selectedIndex.flatMap { history.values.indices.contains($0) ? $0 : nil }
-    return VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "Performance", subtitle: "Value of today's positions over time")
-      VStack(alignment: .leading, spacing: 12) {
-        HStack(alignment: .firstTextBaseline) {
-          if let selected {
-            Text(money(history.values[selected]))
-              .font(.title2.bold().monospacedDigit())
-            Text(history.dates.indices.contains(selected) ? history.dates[selected].formatted(date: .abbreviated, time: .omitted) : "")
-              .font(.subheadline)
-              .foregroundStyle(Palette.secondaryText)
-          } else if let first = history.values.first, let last = history.values.last, first > 0 {
-            ChangeBadge(change: last / first - 1, caption: period.isCustom ? "in period" : "over \(period.title)", positiveColor: Palette.gain, negativeColor: Palette.loss)
-          }
-        }
-        .frame(height: 30, alignment: .leading)
-        InteractiveChart(values: history.values, dates: history.dates, showsOwl: true, owlSize: 40, selectedIndex: $selectedIndex)
-          .frame(height: 200)
-        PeriodPicker(period: $period, presets: [.day, .week, .month, .threeMonths, .year], earliest: summary.earliestDate)
-      }
-      .padding(18)
-      .heroCardStyle()
-    }
-  }
-
   // MARK: Allocation
 
   private enum AllocationMode: String, CaseIterable, Identifiable {
     case holding = "Holdings"
     case type = "Asset type"
-    case currency = "Currency"
+    case country = "Country"
     var id: Self { self }
+
+    var centerCaption: String {
+      switch self {
+      case .holding: String(localized: "holdings")
+      case .type: String(localized: "asset types")
+      case .country: String(localized: "countries")
+      }
+    }
+  }
+
+  /// Countries with ETFs opened up where their holdings are known, so a world ETF counts for the US, Japan and the
+  /// rest instead of wherever it happens to be listed.
+  private func countrySlices(_ summary: PortfolioSummary) -> [PortfolioSummary.Slice] {
+    let positions = summary.positions.map { ($0.holding.symbol, $0.weight, $0.quote.assetType.uppercased() == "ETF") }
+    // A fund whose holdings aren't known counts for the countries of the index it tracks, never as "Other".
+    var known = fundHoldings
+    for position in summary.positions where position.quote.assetType.uppercased() == "ETF" && (known[position.holding.symbol]?.countries.isEmpty ?? true) {
+      known[position.holding.symbol] = ETFHoldings(symbol: position.holding.symbol, basedOn: nil, asOf: nil, holdings: [],
+                                                   countries: Exposure.inferredCountries(name: position.quote.name, symbol: position.holding.symbol))
+    }
+    return Exposure.countryShares(positions: positions, holdings: known).map { item in
+      let name = item.code.isEmpty ? String(localized: "Other") : (Locale.current.localizedString(forRegionCode: item.code) ?? item.code)
+      // The code is what people write for long names when space is short: US, UK, UAE…
+      let short = item.code == "GB" ? "UK" : item.code == "AE" ? "UAE" : item.code
+      return PortfolioSummary.Slice(label: name, value: item.share * summary.totalValue, share: item.share,
+                                    shortLabel: short.isEmpty || short == name ? nil : short)
+    }
   }
 
   private func allocationSection(_ summary: PortfolioSummary) -> some View {
     let slices: [PortfolioSummary.Slice] = switch allocation {
     case .holding: summary.allocationByHolding
     case .type: summary.allocationByType
-    case .currency: summary.allocationByCurrency
+    case .country: countrySlices(summary)
     }
     let palette: [Color] = [Palette.buy, Palette.amber, .teal, .indigo, .pink, .orange, .cyan, .purple, .yellow, .gray]
     return VStack(alignment: .leading, spacing: 14) {
       SectionHeader(title: "Allocation") { InfoButton(topic: .allocation) }
       VStack(spacing: 18) {
         Picker("Group by", selection: $allocation) {
-          ForEach(AllocationMode.allCases) { Text($0.rawValue).tag($0) }
+          ForEach(AllocationMode.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
         }
         .pickerStyle(.segmented)
 
@@ -183,8 +211,8 @@ struct PortfolioView: View {
             VStack(spacing: 0) {
               Text("\(slices.count)")
                 .font(.title2.bold())
-              Text(allocation.rawValue.lowercased())
-                .font(.caption2)
+              Text(allocation.centerCaption)
+                .font(.caption)
                 .foregroundStyle(Palette.secondaryText)
             }
           }
@@ -194,9 +222,16 @@ struct PortfolioView: View {
             ForEach(Array(slices.prefix(6).enumerated()), id: \.element.id) { index, slice in
               HStack(spacing: 8) {
                 Circle().fill(palette[index % palette.count]).frame(width: 9, height: 9)
-                Text(slice.label)
-                  .font(.subheadline.weight(.semibold))
-                  .lineLimit(1)
+                // The whole name when it fits, else its short form (United States becomes US), and only then smaller
+                // type, never cut off.
+                ViewThatFits(in: .horizontal) {
+                  Text(slice.label).fixedSize()
+                  if let short = slice.shortLabel { Text(short).fixedSize() }
+                  Text(slice.label).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .font(.subheadline.weight(.semibold))
+                .accessibilityLabel(slice.label)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 4)
                 Text(slice.share, format: .percent.precision(.fractionLength(0)))
                   .font(.subheadline.monospacedDigit())
@@ -207,7 +242,7 @@ struct PortfolioView: View {
         }
 
         if let biggest = summary.biggestPosition, biggest.weight > 0.35 {
-          Label("\(biggest.holding.symbol) is \(biggest.weight.formatted(.percent.precision(.fractionLength(0)))) of your portfolio. Consider whether that concentration fits your plan.", systemImage: "exclamationmark.triangle.fill")
+          Label("\(biggest.holding.symbol) is \(biggest.weight.formatted(.percent.precision(.fractionLength(0)))) of your portfolio. Consider whether that concentration fits your plan.", systemImage: "lightbulb.fill")
             .font(.footnote)
             .foregroundStyle(Palette.amberText)
         }
@@ -331,7 +366,7 @@ struct PortfolioView: View {
             .cardStyle()
           }
         }
-        .proLocked(!subscription.isPro, message: "See which companies and countries your money is really in with Pro", feature: .exposure)
+        .proLocked(!subscription.isPro, message: "See which companies your money is really in with Pro", feature: .exposure)
       }
       .task(id: funds) {
         for symbol in funds where fundHoldings[symbol] == nil {
@@ -353,13 +388,18 @@ struct PortfolioView: View {
           InfoButton(topic: .risk)
         }
         VStack(alignment: .leading, spacing: 14) {
-          LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+          LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: dynamicTypeSize.isAccessibilitySize ? 2 : 3), spacing: 10) {
             MiniStat(title: "Volatility", value: risk.volatility.formatted(percent))
             MiniStat(title: "Biggest fall", value: risk.maxDrawdown.formatted(percent), color: Palette.loss)
             MiniStat(title: "Worst day", value: risk.worstDay.formatted(.percent.precision(.fractionLength(1))), color: Palette.loss)
             MiniStat(title: "Beta vs S&P 500", value: risk.beta.map { $0.formatted(.number.precision(.fractionLength(2))) } ?? "–")
-            MiniStat(title: "If the market fell 20%", value: risk.crashLoss.map { "−" + quotes.formatBase($0) } ?? "–", color: Palette.loss)
-            MiniStat(title: "Largest position", value: risk.largest.map { "\($0.symbol) \($0.weight.formatted(percent))" } ?? "–")
+            MiniStat(title: "If the market fell 20%", value: risk.crashLoss.map { "−" + $0.formatted(.currency(code: quotes.baseCurrency).precision(.fractionLength(0))) } ?? "–", color: Palette.loss)
+            // The symbol goes in the caption, so the tile's number reads like every other one.
+            if let largest = risk.largest {
+              MiniStat(title: "Largest: \(largest.symbol)", value: largest.weight.formatted(percent))
+            } else {
+              MiniStat(title: "Largest position", value: "–")
+            }
           }
           Text(risk.verdict)
             .font(.subheadline)
@@ -403,13 +443,31 @@ struct PortfolioView: View {
             PositionRow(position: position, money: money)
           }
           .buttonStyle(.plain)
+          // Swipe to delete, like the watchlist; a long press does the same on any device.
+          .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button("Delete", systemImage: "trash", role: .destructive) { delete(position.holding) }
+          }
+          .contextMenu {
+            Button("Delete", systemImage: "trash", role: .destructive) { delete(position.holding) }
+          }
           if position.id != sorted.last?.id {
             Divider().padding(.leading, 66)
           }
         }
       }
       .cardStyle()
+      .swipeActionsContainerIfAvailable()
     }
+  }
+
+  /// Removes the stock with its alerts, the same as deleting it from the watchlist.
+  private func delete(_ holding: Holding) {
+    for alert in holding.alerts ?? [] {
+      Task { await flock.withdraw(alert) }
+    }
+    withAnimation(.smooth) { modelContext.delete(holding) }
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
   }
 
   // MARK: Buying power
@@ -474,45 +532,47 @@ private struct DividendFigure: View {
   }
 }
 
+/// One position, read in two halves: the left is about the stock (its ticker and how it moved today), the right is
+/// about the user's money (what it's worth and what it has made in total since they bought). Each figure carries its
+/// own small label, so "today" and "total" can't be mixed up.
 private struct PositionRow: View {
   var position: PortfolioSummary.Position
   var money: (Double) -> String
 
+  private var signedPercent: FloatingPointFormatStyle<Double>.Percent { .percent.precision(.fractionLength(1)).sign(strategy: .always()) }
+
   var body: some View {
-    VStack(spacing: 8) {
-      HStack(spacing: 12) {
-        TickerBadge(symbol: position.holding.symbol, size: 40)
-        VStack(alignment: .leading, spacing: 2) {
-          Text(position.holding.symbol).font(.headline)
-          Text("\(position.holding.shares.formatted()) × \(position.quote.formatted(position.quote.price))")
-            .font(.caption)
-            .foregroundStyle(Palette.secondaryText)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+    VStack(alignment: .leading, spacing: 10) {
+      // Side by side when it fits; otherwise the value moves under the ticker, so neither is ever cut off.
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .top, spacing: 12) {
+          identity
+          Spacer(minLength: 8)
+          figures(alignment: .trailing)
         }
-        Spacer(minLength: 8)
-        VStack(alignment: .trailing, spacing: 2) {
-          Text(money(position.value)).font(.headline.monospacedDigit())
-          HStack(spacing: 8) {
-            ChangeBadge(change: position.quote.change).font(.caption)
-            if let total = position.totalReturn {
-              Text(total, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(total >= 0 ? Palette.green : Palette.loss)
-                .accessibilityLabel(Text("\(total.formatted(.percent.precision(.fractionLength(1)))) since you bought"))
-            }
+        VStack(alignment: .leading, spacing: 8) {
+          identity
+          figures(alignment: .leading)
+            .padding(.leading, 52)
+        }
+      }
+      HStack(spacing: 10) {
+        GeometryReader { geometry in
+          ZStack(alignment: .leading) {
+            Capsule().fill(.quaternary)
+            Capsule()
+              .fill(Palette.green.opacity(0.75))
+              .frame(width: max(4, geometry.size.width * position.weight))
           }
         }
-        // The numbers never wrap; the shares line beside them gives way first.
-        .fixedSize()
-        .layoutPriority(1)
+        .frame(height: 4)
+        .frame(minWidth: 24)
+        Text(verbatim: "\(position.holding.shares.formatted()) × \(position.quote.formatted(position.quote.price)) · \(position.weight.formatted(.percent.precision(.fractionLength(0))))")
+          .font(.caption.monospacedDigit())
+          .foregroundStyle(Palette.secondaryText)
+          .fixedSize(horizontal: false, vertical: true)
+          .layoutPriority(1)
       }
-      GeometryReader { geometry in
-        Capsule()
-          .fill(Palette.green.opacity(0.7))
-          .frame(width: max(4, geometry.size.width * position.weight), height: 4)
-      }
-      .frame(height: 4)
       .padding(.leading, 52)
     }
     .padding(.horizontal, 16)
@@ -520,6 +580,57 @@ private struct PositionRow: View {
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
     .accessibilityValue("\(position.weight.formatted(.percent.precision(.fractionLength(0)))) of portfolio")
+  }
+
+  private var identity: some View {
+    HStack(alignment: .top, spacing: 12) {
+      TickerBadge(symbol: position.holding.symbol, size: 40)
+      VStack(alignment: .leading, spacing: 3) {
+        Text(position.holding.symbol)
+          .font(.headline)
+          .fixedSize()
+        // Only today's move under the ticker, so it fits on any screen and with any text size.
+        figure(label: nil, value: position.quote.change, showsArrow: true)
+          .fixedSize()
+      }
+    }
+  }
+
+  private func figures(alignment: HorizontalAlignment) -> some View {
+    VStack(alignment: alignment, spacing: 3) {
+      Text(money(position.value))
+        .font(.headline.monospacedDigit())
+      if let total = position.totalReturn {
+        figure(label: nil, value: total, amount: position.value - position.value / (1 + total))
+      }
+    }
+    // The numbers never wrap or cut off.
+    .fixedSize()
+  }
+
+  /// A small gray label and its colored figure: "Today ↗ +1.2%" or "Total +€312 · +8.0%".
+  private func figure(label: LocalizedStringKey?, value: Double, amount: Double? = nil, showsArrow: Bool = false) -> some View {
+    HStack(spacing: 5) {
+      if let label {
+        Text(label)
+          .foregroundStyle(Palette.secondaryText)
+      }
+      HStack(spacing: 3) {
+        if showsArrow {
+          Image(systemName: value >= 0 ? "arrow.up.right" : "arrow.down.right")
+            .font(.caption2.weight(.heavy))
+            .accessibilityHidden(true)
+        }
+        if let amount {
+          Text((amount >= 0 ? "+" : "") + money(amount) + " · ")
+        }
+        Text(value, format: signedPercent)
+      }
+      .fontWeight(.semibold)
+      .foregroundStyle(value >= 0 ? Palette.gain : Palette.loss)
+    }
+    .font(.caption.monospacedDigit())
+    .lineLimit(1)
   }
 }
 
@@ -548,14 +659,10 @@ private struct CashEditorView: View {
       .dipwiseListStyle()
       .navigationTitle("Cash")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Save") {
-            cash = max(0, draft ?? 0)
-            dismiss()
-          }
-        }
+      .dipwiseSheetClose { dismiss() }
+      .dipwiseSheetConfirm("Save") {
+        cash = max(0, draft ?? 0)
+        dismiss()
       }
       .onAppear { draft = cash > 0 ? cash : nil }
       }
@@ -568,4 +675,62 @@ private struct RiskKey: Equatable {
   var updated: Date?
   var count: Int
   var currency: String
+}
+
+/// The way into ETF Overlap from the portfolio: one row, like a Settings row, in the app's card.
+private struct ETFOverlapLink: View {
+  var body: some View {
+    NavigationLink(value: HomeScreen.etfOverlap) {
+      HStack(spacing: 14) {
+        Image(systemName: "circle.lefthalf.filled")
+          .font(.title3)
+          .foregroundStyle(Palette.buy)
+          .frame(width: 30)
+        VStack(alignment: .leading, spacing: 2) {
+          Text("ETF Overlap")
+            .font(.headline)
+          Text("How much two ETFs own the same companies")
+            .font(.subheadline)
+            .foregroundStyle(Palette.secondaryText)
+        }
+        Spacer(minLength: 8)
+        DisclosureChevron()
+      }
+      .padding(16)
+      .contentShape(.rect)
+      .cardStyle()
+    }
+    .buttonStyle(.plain)
+  }
+}
+
+/// The way into the Tax-Loss Check: a quiet row most of the year, a reminder in November and December.
+private struct TaxLossLink: View {
+  var count: Int
+
+  private var isYearEnd: Bool { Calendar.current.component(.month, from: .now) >= 11 }
+
+  var body: some View {
+    NavigationLink(value: HomeScreen.taxLoss) {
+      HStack(spacing: 14) {
+        Image(systemName: "doc.text.magnifyingglass")
+          .font(.title3)
+          .foregroundStyle(isYearEnd ? Palette.amberText : Palette.buy)
+          .frame(width: 30)
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Tax-Loss Check")
+            .font(.headline)
+          Text(isYearEnd ? "Before the year ends: ^[\(count) position](inflect: true) below what you paid" : "^[\(count) position](inflect: true) below what you paid")
+            .font(.subheadline)
+            .foregroundStyle(Palette.secondaryText)
+        }
+        Spacer(minLength: 8)
+        DisclosureChevron()
+      }
+      .padding(16)
+      .contentShape(.rect)
+      .cardStyle()
+    }
+    .buttonStyle(.plain)
+  }
 }

@@ -137,6 +137,7 @@ struct SkeletonRow: View {
 struct SkeletonHero: View {
   var chartHeight: CGFloat = 230
   var showsPills = true
+  var showsTiles = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
@@ -151,6 +152,13 @@ struct SkeletonHero: View {
       .frame(height: chartHeight)
       if showsPills {
         Capsule().fill(.white.opacity(0.08)).frame(height: 50)
+      }
+      if showsTiles {
+        HStack(spacing: 10) {
+          ForEach(0..<3, id: \.self) { _ in
+            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.07)).frame(height: 84)
+          }
+        }
       }
     }
     .padding(20)
@@ -172,6 +180,20 @@ struct StockDetailSkeleton: View {
       VStack(alignment: .leading, spacing: 14) {
         SkeletonHeader(titleWidth: 110, subtitleWidth: 180)
         SkeletonCard(height: 160)
+      }
+    }
+  }
+}
+
+/// Home's outline while prices load: the navy portfolio card with its chart and tiles, then two sections.
+struct HomeSkeleton: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 32) {
+      SkeletonHero(chartHeight: 230, showsTiles: true)
+      VStack(alignment: .leading, spacing: 14) {
+        SkeletonHeader(titleWidth: 140, subtitleWidth: 220)
+        SkeletonCard(height: 170)
+        SkeletonCard(height: 170)
       }
     }
   }

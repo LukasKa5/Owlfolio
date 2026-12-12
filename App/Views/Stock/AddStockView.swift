@@ -11,6 +11,73 @@ struct AddStockView: View {
   @State private var isSearching = false
   @State private var searchFailed = false
   @State private var path: [SymbolMatch] = []
+  @Environment(FlockService.self) private var flock
+  @AppStorage("addStock.category.v2") private var category = Category.popular
+
+  /// What to browse before typing: Dippy's picks, what the flock adds most, and the classics.
+  enum Category: String, CaseIterable, Identifiable {
+    case popular, picks, added
+    var id: Self { self }
+    var title: LocalizedStringKey {
+      switch self {
+      case .picks: "Dippy's Picks"
+      case .added: "Most Added"
+      case .popular: "Popular"
+      }
+    }
+    var footer: LocalizedStringKey {
+      switch self {
+      case .picks: "Lesser-known stocks the flock is quietly buying or setting alerts on this week. Information, not advice."
+      case .added: "What Owlfolio investors set the most new alerts on this week."
+      case .popular: "The stocks and ETFs people around you watch most."
+      }
+    }
+  }
+
+  /// The household names everyone already knows: they belong in Popular, never in Dippy's Picks.
+  private static let famous: Set<String> = [
+    "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "GOOG", "META", "TSLA", "AVGO", "BRK.B", "JPM", "LLY", "V", "MA", "UNH", "XOM",
+    "NFLX", "COST", "WMT", "PG", "JNJ", "HD", "ORCL", "ABBV", "BAC", "CRM", "KO", "CVX", "AMD", "MRK", "CSCO", "PEP",
+    "MCD", "ADBE", "IBM", "DIS", "INTC", "NKE", "SBUX", "BA", "F", "GM", "VOO", "SPY", "QQQ", "VT", "VTI", "IVV",
+    "SAP.DE", "SIE.DE", "VWCE.DE", "EUNL.DE", "SXR8.DE", "ASML", "TSM",
+  ]
+
+  /// Dippy's picks: lesser-known stocks the flock is quietly piling into. From what Owlfolio already sees: stocks in
+  /// the crowd's buy zone (and how sure the crowd is), and stocks getting a rush of new alerts this week. The famous
+  /// names are left out, so this is where people discover something new. Information, not advice.
+  private var picks: [SymbolMatch] {
+    var score: [String: Double] = [:]
+    var names: [String: String] = [:]
+    var detail: [String: String] = [:]
+    for item in flock.radar where !Self.famous.contains(item.symbol) {
+      score[item.symbol, default: 0] += Double(item.conviction) + Double(item.watchers) / 10
+      names[item.symbol] = item.name
+      detail[item.symbol] = String(localized: "In the crowd's buy zone")
+    }
+    for item in flock.overview.trending where !Self.famous.contains(item.symbol) {
+      score[item.symbol, default: 0] += Double(item.alertsThisWeek) * 2 + item.buyShare * 20
+      if detail[item.symbol] == nil { detail[item.symbol] = String(localized: "\(item.alertsThisWeek) new alerts this week") }
+    }
+    return score.sorted { $0.value > $1.value }.prefix(8).map { symbol, _ in
+      let name = names[symbol].flatMap { $0.isEmpty ? nil : $0 } ?? CompanyDirectory.name(for: symbol) ?? symbol
+      return SymbolMatch(symbol: symbol, name: name, exchange: "", type: detail[symbol] ?? "")
+    }
+  }
+
+  private var mostAdded: [SymbolMatch] {
+    flock.overview.trending.prefix(8).map {
+      SymbolMatch(symbol: $0.symbol, name: CompanyDirectory.name(for: $0.symbol) ?? $0.symbol, exchange: "",
+                  type: String(localized: "\($0.alertsThisWeek) new alerts"))
+    }
+  }
+
+  private var browsing: [SymbolMatch] {
+    switch category {
+    case .picks: picks.isEmpty ? mostAdded.filter { !Self.famous.contains($0.symbol) } : picks
+    case .added: mostAdded.isEmpty ? Self.popular : mostAdded
+    case .popular: Self.popular
+    }
+  }
 
   /// What people around here buy most: in Germany, Austria and Switzerland that starts with the world ETFs of their
   /// savings plans, on Xetra.
@@ -50,8 +117,19 @@ struct AddStockView: View {
       List {
         Group {
         if query.isEmpty {
-          Section("Popular") {
-            ForEach(Self.popular) { row(for: $0) }
+          Section {
+            Picker("Browse", selection: $category.animation(.smooth)) {
+              ForEach(Category.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+          }
+          Section {
+            ForEach(browsing) { row(for: $0) }
+          } footer: {
+            Text(category.footer)
           }
         } else if searchFailed {
           ContentUnavailableView("Search Unavailable", systemImage: "wifi.exclamationmark", description: Text("Check your connection and try again."))
@@ -82,11 +160,7 @@ struct AddStockView: View {
       #endif
       .navigationTitle("Add Stock")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
-        }
-      }
+      .dipwiseSheetClose { dismiss() }
       .navigationDestination(for: SymbolMatch.self) { match in
         StockSetupView(match: match) { symbol in
           dismiss()
@@ -94,6 +168,7 @@ struct AddStockView: View {
         }
       }
       .task(id: query) { await search() }
+      .task { await flock.loadOverview() }
       }
       .dipwiseSheetBars()
     }

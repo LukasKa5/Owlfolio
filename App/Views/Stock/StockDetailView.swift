@@ -10,22 +10,35 @@ struct StockDetailView: View {
   @Environment(SubscriptionManager.self) private var subscription
   @Environment(\.modelContext) private var modelContext
   @Environment(\.dismiss) private var dismiss
-  @State private var period: ChartPeriod = .preset(.day)
+  @State private var period: ChartPeriod = Self.startPeriod
+
+  /// Development only: `-homePeriod 1mo` opens the stock's chart on that range too, for screenshots.
+  private static var startPeriod: ChartPeriod {
+    #if DEBUG
+    let arguments = ProcessInfo.processInfo.arguments
+    if let index = arguments.firstIndex(of: "-homePeriod"), arguments.indices.contains(index + 1),
+       let range = ChartRange(rawValue: arguments[index + 1]) { return .preset(range) }
+    #endif
+    return .preset(.day)
+  }
   @State private var fiveYearQuote: Quote?
   @State private var selectedIndex: Int?
   @State private var showsPositionEditor = false
   @State private var showsRemoveConfirmation = false
   @State private var showsPlanBuilder = Router.startSheet == "plan"
   @State private var showsPaywall = false
-  @State private var journalAlert: PriceAlert?
+  /// A stock that isn't on the watchlist still opens in full, like Apple's Stocks, on a stand-in that's never saved.
+  /// It joins the watchlist only when the user taps Add.
+  @State private var preview: Holding
   /// The big price grows with Dynamic Type, like the portfolio value on Home.
   @ScaledMetric(relativeTo: .largeTitle) private var priceSize = 40.0
 
   init(symbol: String) {
     self.symbol = symbol
     _matches = Query(filter: #Predicate<Holding> { $0.symbol == symbol })
+    _preview = State(initialValue: Holding(symbol: symbol, name: symbol))
     // Only US stocks and ETFs have a day of 5-minute prices; everything else opens on its week.
-    _period = State(initialValue: .preset(MarketData.hasIntradayChart(symbol) ? .day : .week))
+    _period = State(initialValue: Self.startPeriod == .preset(.day) ? .preset(MarketData.hasIntradayChart(symbol) ? .day : .week) : Self.startPeriod)
   }
 
   private var ranges: [ChartRange] {
@@ -34,6 +47,12 @@ struct StockDetailView: View {
 
   @State private var isFollowing: Bool?
   private var holding: Holding? { matches.first }
+
+  /// "NVIDIA", not "NVIDIA Corporation" and never just "NVDA".
+  private var displayName: String {
+    let name = quote?.name ?? holding?.name ?? ""
+    return name.isEmpty || name == symbol ? (CompanyDirectory.name(for: symbol) ?? symbol) : name.companyShortName
+  }
   private var quote: Quote? { quotes[symbol] }
   private func format(_ value: Double) -> String { quote?.formatted(value) ?? value.formatted(.number.precision(.fractionLength(2))) }
 
@@ -75,24 +94,44 @@ struct StockDetailView: View {
   var body: some View {
     Group {
       if let holding {
-        SmoothLoad(isDataReady: quote != nil, placeholder: StockDetailSkeleton()) { content(for: holding) }
+        SmoothLoad(isDataReady: quote != nil, placeholder: StockDetailSkeleton()) { content(for: holding, isPreview: false) }
       } else {
-        ContentUnavailableView("Not Watching \(symbol)", systemImage: "binoculars", description: Text("This stock was removed."))
+        SmoothLoad(isDataReady: quote != nil, placeholder: StockDetailSkeleton()) { content(for: preview, isPreview: true) }
       }
     }
     .background(Palette.canvas)
     .navigationTitle(symbol)
     .navigationBarTitleDisplayMode(.inline)
+    #if os(iOS)
+    // The stock's logo and everyday name with its ticker, so nobody has to know what a ticker stands for.
+    .toolbar {
+      ToolbarItem(placement: .principal) {
+        HStack(spacing: 8) {
+          TickerBadge(symbol: symbol, size: 26)
+          VStack(alignment: .leading, spacing: 0) {
+            Text(displayName)
+              .font(.subheadline.weight(.semibold))
+              .lineLimit(1)
+            Text(symbol)
+              .font(.caption)
+              .foregroundStyle(Palette.secondaryText)
+          }
+        }
+        .accessibilityElement(children: .combine)
+      }
+    }
+    #endif
     .dipwiseSheet(isPresented: $showsPositionEditor) {
       if let holding { PositionEditorView(holding: holding) }
     }
     .dipwiseSheet(isPresented: $showsPlanBuilder) {
       if let holding { PlanBuilderView(holding: holding) }
     }
-    .dipwiseSheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quote) }
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .task(id: IntradayKey(isIntraday: period.isIntraday, symbols: [symbol])) {
+      if period.isIntraday { await quotes.keepIntradayFresh(symbols: [symbol]) }
+    }
     .task(id: period) {
-      if period.isIntraday { await quotes.loadIntraday(symbols: [symbol]) }
       guard period.needsLongHistory(earliestDaily: quote?.dates.first), fiveYearQuote == nil else { return }
       fiveYearQuote = try? await QuoteService().quote(for: symbol, fiveYears: true)
     }
@@ -106,13 +145,17 @@ struct StockDetailView: View {
     }
   }
 
-  private func content(for holding: Holding) -> some View {
+  private func content(for holding: Holding, isPreview: Bool) -> some View {
     ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
           WideColumns(spacing: 28) {
             header(for: holding)
-            planSection(for: holding).id("plan")
+            if isPreview {
+              watchCard
+            } else {
+              planSection(for: holding).id("plan")
+            }
             if let quote {
               // Odds only for zones the price hasn't reached yet.
               let open = { (alert: PriceAlert?) in alert.flatMap { ($0.distance(for: quote) ?? 0) > 0 ? $0.rule : nil } }
@@ -121,10 +164,18 @@ struct StockDetailView: View {
                   .id("odds")
                 followButton(holding: holding, quote: quote)
               }
+              // Before any alert too: priced at today's price until there's a buy zone.
+              WhatIfCard(holding: holding, quote: quote, zone: open(holding.buyZone))
+                .id("whatif")
               DipBacktestCard(symbol: symbol, quote: quote, isPro: subscription.isPro)
+                .id("backtest")
+              HistoryInsightsCard(symbol: symbol)
+                .id("history")
             }
           } trailing: {
             if let quote { keyStats(quote) }
+            // A fund shows what it's made of.
+            if quote?.assetType.uppercased() == "ETF" { ETFContentsSection(symbol: symbol).id("contents") }
             if holding.isOwned { positionSection(for: holding) }
             if let quote, !quote.dividends.isEmpty { dividendSection(quote, holding: holding) }
             FlockTeaser(symbol: symbol, quote: quote)
@@ -139,9 +190,15 @@ struct StockDetailView: View {
         #if DEBUG
         // Development only: `-scrollToOdds` opens the stock on its Your Odds card, for screenshots.
         let arguments = ProcessInfo.processInfo.arguments
-        try? await Task.sleep(for: .seconds(1.5))
+        try? await Task.sleep(for: .seconds(3))
         if arguments.contains("-scrollToOdds") {
           withAnimation(.smooth) { proxy.scrollTo("odds", anchor: UnitPoint(x: 0.5, y: 0.08)) }
+        } else if arguments.contains("-scrollToBacktest") {
+          withAnimation(.smooth) { proxy.scrollTo("backtest", anchor: UnitPoint(x: 0.5, y: 0.08)) }
+        } else if arguments.contains("-scrollToHistory") {
+          withAnimation(.smooth) { proxy.scrollTo("history", anchor: UnitPoint(x: 0.5, y: 0.08)) }
+        } else if arguments.contains("-scrollToContents") {
+          withAnimation(.smooth) { proxy.scrollTo("contents", anchor: UnitPoint(x: 0.5, y: 0.08)) }
         } else if arguments.contains("-scrollToPlan") {
           withAnimation(.smooth) { proxy.scrollTo("plan", anchor: UnitPoint(x: 0.5, y: 0.08)) }
         }
@@ -152,10 +209,14 @@ struct StockDetailView: View {
     .refreshable { await quotes.refresh(symbols: [symbol]) }
     .toolbar {
       ToolbarItem(placement: .dipwiseTrailing) {
+        if isPreview {
+          Button("Add to Watchlist", systemImage: "plus") { addToWatchlist() }
+        } else {
         Menu("Options", systemImage: "ellipsis") {
           Button("Add Alerts", systemImage: "bell.badge") { showsPlanBuilder = true }
           Button(holding.isOwned ? "Edit Position" : "Add Position", systemImage: "chart.pie") { showsPositionEditor = true }
           Button("Stop Watching", systemImage: "trash", role: .destructive) { showsRemoveConfirmation = true }
+        }
         }
       }
     }
@@ -166,14 +227,83 @@ struct StockDetailView: View {
     }
   }
 
+  // MARK: Not on the watchlist yet
+
+  /// Where the plan goes on a watched stock: one card that adds it, as watched or owned.
+  private var watchCard: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      HStack(spacing: 12) {
+        Image(systemName: "binoculars.fill")
+          .font(.title3.weight(.semibold))
+          .foregroundStyle(Palette.buy)
+          .frame(width: 44, height: 44)
+          .background(Palette.buy.opacity(0.12), in: .circle)
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Not on your watchlist")
+            .font(.headline)
+          Text("Add \(symbol) and Dippy can watch your price.")
+            .font(.subheadline)
+            .foregroundStyle(Palette.secondaryText)
+        }
+      }
+      HStack(spacing: 10) {
+        Button {
+          addToWatchlist()
+        } label: {
+          Label("Add to Watchlist", systemImage: "plus")
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .foregroundStyle(Palette.onTint)
+            .background(Palette.buy, in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        Button {
+          addToWatchlist()
+          showsPositionEditor = true
+        } label: {
+          Label("I Own It", systemImage: "briefcase.fill")
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .foregroundStyle(Palette.buy)
+            .background(Palette.buy.opacity(0.12), in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+      }
+    }
+    .padding(18)
+    .cardStyle()
+  }
+
+  private func addToWatchlist() {
+    guard holding == nil else { return }
+    let name = quote.map { $0.name.isEmpty ? symbol : $0.name } ?? symbol
+    withAnimation(.smooth) { modelContext.insert(Holding(symbol: symbol, name: name)) }
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
+    ToastCenter.shared.show("Added to your watchlist", systemImage: "binoculars.fill")
+  }
+
   // MARK: Header
+
+  /// Above the price: on iPhone the bar already shows the logo and name, so this is where it trades; on Mac, the name.
+  private func headerCaption(for holding: Holding) -> String {
+    #if os(iOS)
+    let parts = [quote?.exchange ?? "", quote?.currency ?? ""].filter { !$0.isEmpty }
+    return parts.isEmpty ? holding.symbol : parts.joined(separator: " · ")
+    #else
+    return holding.name
+    #endif
+  }
 
   private func header(for holding: Holding) -> some View {
     let series = series
     let selection = selectedIndex.flatMap { series.values.indices.contains($0) ? $0 : nil }
     return VStack(alignment: .leading, spacing: 16) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(selection.flatMap { series.dates.indices.contains($0) ? (period.isIntraday ? series.dates[$0].formatted(date: .omitted, time: .shortened) : series.dates[$0].formatted(date: .abbreviated, time: .omitted)) : nil } ?? holding.name)
+        Text(selection.flatMap { series.dates.indices.contains($0) ? (period.isIntraday ? series.dates[$0].formatted(date: .omitted, time: .shortened) : series.dates[$0].formatted(date: .abbreviated, time: .omitted)) : nil } ?? headerCaption(for: holding))
           .font(.subheadline.weight(.semibold))
           .foregroundStyle(selection == nil ? AnyShapeStyle(Palette.secondaryText) : AnyShapeStyle(.primary))
           .lineLimit(1)
@@ -194,7 +324,7 @@ struct StockDetailView: View {
               ChangeBadge(change: last / first - 1, caption: period.isCustom ? "in period" : period.title, positiveColor: Palette.gain, negativeColor: Palette.loss)
             }
           }
-          PriceFreshness(symbol: symbol, exchange: quote.exchange)
+          PriceFreshness(symbol: symbol, exchange: quote.exchange, isStale: quote.stale == true)
             .padding(.top, 2)
         }
       }
@@ -232,24 +362,6 @@ struct StockDetailView: View {
         InfoButton(topic: .zones)
       }
       VStack(alignment: .leading, spacing: 0) {
-        if let quote, ![holding.buyZone, holding.sellZone].compactMap({ $0 }).isEmpty {
-          let report = flock.reports[symbol]
-          VStack(alignment: .leading, spacing: 10) {
-            ZoneTrack(
-              price: quote.price,
-              bands: [holding.buyZone, holding.sellZone].compactMap { $0 }.map { ZoneTrack.Band(range: $0.targetPrice...max($0.targetPrice, $0.upperPrice), side: $0.kind.side, isCrowd: false) }
-                + [report?.buyZone.map { ZoneTrack.Band(range: $0, side: .buy, isCrowd: true) },
-                   report?.sellZone.map { ZoneTrack.Band(range: $0, side: .sell, isCrowd: true) }].compactMap { $0 },
-              low: quote.low52,
-              high: quote.high52,
-              format: format
-            )
-            ZoneLegend(showsCrowd: report?.buyZone != nil || report?.sellZone != nil)
-          }
-          .padding(16)
-          Divider()
-        }
-
         if active.isEmpty {
           VStack(spacing: 12) {
             LivelyOwl().frame(width: 56, height: 64)
@@ -288,17 +400,17 @@ struct StockDetailView: View {
         }
 
         if !active.isEmpty {
+          // The same big button as when there's no plan yet: one clear way to change the plan.
           Button {
             showsPlanBuilder = true
           } label: {
-            Label("Add alerts", systemImage: "plus.circle.fill")
-              .font(.subheadline.weight(.semibold))
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .padding(16)
-              .contentShape(.rect)
+            Label("Edit Alerts", systemImage: "pencil")
+              .font(.headline)
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, 4)
           }
-          .buttonStyle(.plain)
-          .foregroundStyle(.tint)
+          .buttonStyle(.dipwisePrimary)
+          .padding(16)
         }
 
         if !fired.isEmpty {
@@ -312,7 +424,7 @@ struct StockDetailView: View {
                 VStack(alignment: .leading, spacing: 2) {
                   Text(alert.summary(for: quote))
                     .font(.subheadline)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                   if let triggeredAt = alert.triggeredAt, let price = alert.triggeredPrice {
                     Text("Fired \(triggeredAt.formatted(.relative(presentation: .named))) at \(format(price))")
                       .font(.caption)
@@ -320,18 +432,18 @@ struct StockDetailView: View {
                   }
                 }
                 Spacer()
-                Button(alert.journalAction?.title ?? "Log") { journalAlert = alert }
+                Button("Alert Me Again") { rearm(alert) }
                   .font(.caption.weight(.semibold))
                   .buttonStyle(.bordered)
                   .controlSize(.small)
               }
               .padding(.vertical, 4)
               .contextMenu {
-                Button("Re-arm", systemImage: "arrow.clockwise") { rearm(alert) }
+                Button("Alert Me Again", systemImage: "bell") { rearm(alert) }
               }
             }
           } label: {
-            Label("History · \(fired.count) fired", systemImage: "clock.arrow.circlepath")
+            Label("Alert History", systemImage: "clock.arrow.circlepath")
               .font(.subheadline.weight(.semibold))
           }
           .padding(16)
@@ -498,9 +610,6 @@ private struct PlanRow: View {
           }
         }
         .font(.caption)
-        if let quote {
-          TargetTrack(progress: alert.progress(for: quote), isReached: distance == 0, tint: tint)
-        }
       }
       Spacer(minLength: 6)
       VStack(alignment: .trailing, spacing: 2) {
@@ -510,7 +619,7 @@ private struct PlanRow: View {
           .dipwiseScale(0.5)
           .foregroundStyle(distance == 0 || (distance ?? 1) < 0.035 ? tint : .primary)
         Text(distance == 0 ? "active" : "away")
-          .font(.caption2)
+          .font(.caption)
           .foregroundStyle(Palette.secondaryText)
       }
       DisclosureChevron()

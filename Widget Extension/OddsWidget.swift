@@ -12,7 +12,7 @@ struct OddsWidget: Widget {
     }
     .configurationDisplayName("Your Odds")
     .description("The chance your closest plan is reached in the next 30 days.")
-    .supportedFamilies([.systemSmall, .systemMedium])
+    .supportedFamilies(WidgetData.families([.systemSmall, .systemMedium]))
   }
 }
 
@@ -37,7 +37,7 @@ struct OddsProvider: TimelineProvider {
   func getTimeline(in context: Context, completion: @escaping (Timeline<OddsEntry>) -> Void) {
     Task {
       let quotes = await WidgetData.quotes(for: TargetSnapshotStore.loadTargets().map(\.symbol))
-      completion(Timeline(entries: [Self.entry(quotes: quotes)], policy: .after(.now.addingTimeInterval(WidgetData.refresh))))
+      completion(Timeline(entries: [Self.entry(quotes: quotes)], policy: WidgetData.policy))
     }
   }
 
@@ -122,6 +122,7 @@ struct OddsWidgetView: View {
         Text(chance.formatted(.percent.precision(.fractionLength(0))))
           .font(.system(size: size * 0.26, weight: .bold, design: .rounded).monospacedDigit())
           .minimumScaleFactor(0.6)
+          .contentTransition(.numericText(value: chance))
       } else {
         Image(systemName: "lock.fill")
           .font(.system(size: size * 0.22, weight: .semibold))

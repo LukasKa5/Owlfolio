@@ -104,9 +104,7 @@ struct CreateAccountView: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(HelpSheet.background(isNavy: isNavy).ignoresSafeArea())
-    .toolbar {
-      ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-    }
+    .dipwiseSheetClose { dismiss() }
       }
       .dipwiseSheetBars()
     }

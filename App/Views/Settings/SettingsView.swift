@@ -9,6 +9,7 @@ struct SettingsView: View {
   @AppStorage(AlertSettings.headsUpEnabledKey) private var headsUpEnabled = false
   @AppStorage(AlertSettings.headsUpThresholdKey) private var headsUpThreshold = 0.03
   @AppStorage(AlertSettings.bigDaysKey) private var bigDays = true
+  @AppStorage(DividendNotices.enabledKey) private var dividendNotices = true
   @AppStorage(AlertSettings.shareWithFlockKey) private var shareWithFlock = false
   @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
   @AppStorage(AlertSettings.baseCurrencyKey) private var baseCurrency = AlertSettings.defaultBaseCurrency
@@ -27,6 +28,8 @@ struct SettingsView: View {
   @Environment(\.requestReview) private var requestReview
   @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
   @State private var showsPaywall = Router.startSheet == "paywall"
+  /// The locked feature whose explainer is showing.
+  @State private var tour: LockedFeature?
   @State private var showsImport = false
   @State private var showsManageSubscription = false
   @State private var showsRedeemCode = false
@@ -93,6 +96,7 @@ struct SettingsView: View {
         #endif
       }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(item: $tour) { ProFeatureTour(feature: $0) }
       .dipwiseSheet(isPresented: $showsImport) { ImportPortfolioView() }
       .dipwiseManageSubscriptions(isPresented: $showsManageSubscription)
       .offerCodeRedemption(isPresented: $showsRedeemCode)
@@ -140,7 +144,7 @@ struct SettingsView: View {
       }
       // Early warning is Pro, as on a stock's alerts: for everyone else it stays off and offers Pro when turned on.
       Toggle(isOn: Binding(get: { subscription.isPro && headsUpEnabled },
-                           set: { isOn in if subscription.isPro { headsUpEnabled = isOn } else if isOn { showsPaywall = true } })) {
+                           set: { isOn in if subscription.isPro { headsUpEnabled = isOn } else if isOn { tour = .headsUp } })) {
         Label {
           VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
@@ -165,6 +169,18 @@ struct SettingsView: View {
           }
         } icon: {
           Image(systemName: "chart.line.uptrend.xyaxis")
+        }
+      }
+      Toggle(isOn: $dividendNotices) {
+        Label {
+          VStack(alignment: .leading, spacing: 2) {
+            Text("Dividends")
+            Text("The day before a stock you own goes ex-dividend, and when it raises its dividend.")
+              .font(.caption)
+              .foregroundStyle(Palette.secondaryText)
+          }
+        } icon: {
+          Image(systemName: "leaf.fill")
         }
       }
       Toggle(isOn: $quietAlerts) {
@@ -239,7 +255,8 @@ struct SettingsView: View {
         Task { await quotes.setBaseCurrency(code) }
       }
       LabeledContent("Cash for buying dips") {
-        TextField("0", value: $cash, format: .currency(code: baseCurrency))
+        // No cash yet is an empty field, so typing starts fresh instead of after "0,00 €".
+        TextField("0", value: Binding { cash > 0 ? cash : nil } set: { cash = max($0 ?? 0, 0) }, format: .currency(code: baseCurrency))
           .keyboardType(.decimalPad)
           .keyboardDoneButton()
           .labelsHidden()
@@ -334,6 +351,8 @@ struct SettingsView: View {
         Button("Prepare My Data", systemImage: "doc.text") { exportURL = UserData.export(from: modelContext) }
       }
       Button("Delete All My Data", systemImage: "trash", role: .destructive) { showsDeleteAll = true }
+        // The Mac draws a destructive row in plain text; red says what it does everywhere.
+        .foregroundStyle(.red)
     } header: {
       Text("Your Data")
     } footer: {
@@ -345,10 +364,7 @@ struct SettingsView: View {
     .alert("Delete all your data?", isPresented: $showsDeleteAll) {
       Button("Cancel", role: .cancel) {}
       Button("Delete Everything", role: .destructive) {
-        Task {
-          await UserData.deleteEverything(in: modelContext, flock: flock)
-          UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
-        }
+        UserData.deleteEverything(in: modelContext, flock: flock)
       }
     } message: {
       Text("This can't be undone.")
@@ -433,6 +449,12 @@ struct SettingsView: View {
         }
       }
       Button("Show Onboarding Again") { hasCompletedOnboarding = false }
+      // Development only: lets the daily brief, its flock check-in and this week's votes be done again right away,
+      // as many times a day as testing needs.
+      Button("Reset Today's Brief and Flock Check-In") {
+        progress.resetTodayForTesting()
+        DeveloperReset.briefAndFlock()
+      }
     }
   }
   #endif
@@ -445,3 +467,24 @@ struct SettingsView: View {
     }
   }
 }
+
+#if DEBUG
+/// Development only: undoes today's brief, flock check-in and this week's votes, so they can be tested again.
+enum DeveloperReset {
+  @MainActor
+  static func briefAndFlock() {
+    let defaults = UserDefaults.standard
+    defaults.removeObject(forKey: "flock.checkIn")
+    let today = FlockCalendar.dayKey()
+    if let data = defaults.data(forKey: "flock.checkInHistory"),
+       let history = try? JSONDecoder().decode([FlockCheckIn].self, from: data) {
+      defaults.set(try? JSONEncoder().encode(history.filter { $0.day != today }), forKey: "flock.checkInHistory")
+    }
+    let week = FlockCalendar.weekKey()
+    for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("vote-") && key.hasSuffix("-\(week)") {
+      defaults.removeObject(forKey: key)
+    }
+    ToastCenter.shared.show("Brief and flock check-in reset", systemImage: "arrow.counterclockwise")
+  }
+}
+#endif

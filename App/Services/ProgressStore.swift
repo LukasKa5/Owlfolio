@@ -75,6 +75,14 @@ final class ProgressStore {
       daily = Daily()
     }
 
+    #if DEBUG
+    // Development only: `-demoStreak 12` gives the demo a streak of that many days, for screenshots.
+    let arguments = ProcessInfo.processInfo.arguments
+    if let index = arguments.firstIndex(of: "-demoStreak"), arguments.indices.contains(index + 1), let days = Int(arguments[index + 1]) {
+      stored.checkIns = Set((0..<days).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: .now) }.map { Self.key(for: $0) })
+      stored.longestStreak = max(stored.longestStreak, days)
+    }
+    #endif
     // Progress made on another device arrives through iCloud; take it in.
     NotificationCenter.default.addObserver(forName: .settingsDidSync, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.reload() }
@@ -96,8 +104,8 @@ final class ProgressStore {
     date.formatted(.iso8601.year().month().day())
   }
 
-  /// Days in a row with a brief. Weekends are rest days, like the market's: a brief then still counts, but skipping
-  /// one never breaks the streak. Today doesn't break it either until it's over.
+  /// Days in a row with a brief. Every day counts, weekends too (the weekend brief recaps the week), and one day
+  /// missed starts it again from 0. Today doesn't break it until it's over.
   var streak: Int {
     let calendar = Calendar.current
     var day = Date.now
@@ -106,7 +114,7 @@ final class ProgressStore {
     for _ in 0..<3660 {
       if isActive(on: day) {
         count += 1
-      } else if !calendar.isDateInWeekend(day) && !isToday {
+      } else if !isToday {
         break
       }
       isToday = false
@@ -131,6 +139,18 @@ final class ProgressStore {
     stored.checkIns.insert(Self.key(for: .now))
     stored.longestStreak = max(stored.longestStreak, streak)
   }
+
+  #if DEBUG
+  /// Development only: today's brief not done yet, so the brief and its streak moment can be tested again. Changes
+  /// the running store itself (on the Mac too), then saves.
+  func resetTodayForTesting() {
+    stored.checkIns.remove(Self.key(for: .now))
+    stored.lastBrief = nil
+    daily.days[Self.key(for: .now)] = nil
+    saveDaily()
+    save()
+  }
+  #endif
 
   // MARK: XP and levels
 

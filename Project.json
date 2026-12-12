@@ -26,10 +26,7 @@
         },
         {
           "embed": true,
-          "target": "Dipwise Widget Extension",
-          "destinationFilters": [
-            "iOS"
-          ]
+          "target": "Dipwise Widget Extension"
         }
       ],
       "deploymentTarget": "26.0",
@@ -239,7 +236,9 @@
         "properties": {
           "com.apple.security.application-groups": [
             "group.app.kaniansky.owlfolio"
-          ]
+          ],
+          "com.apple.security.app-sandbox": true,
+          "com.apple.security.network.client": true
         }
       },
       "info": {
@@ -253,7 +252,7 @@
           }
         }
       },
-      "platform": "iOS",
+      "platform": "auto",
       "settings": {
         "CURRENT_PROJECT_VERSION": "1",
         "MARKETING_VERSION": "1.0",
@@ -270,7 +269,11 @@
           "path": "Shared"
         }
       ],
-      "type": "app-extension"
+      "type": "app-extension",
+      "supportedDestinations": [
+        "iOS",
+        "macOS"
+      ]
     },
     "DipwiseTests": {
       "deploymentTarget": "26.0",

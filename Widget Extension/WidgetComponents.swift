@@ -136,6 +136,7 @@ struct WidgetChangePill: View {
       .background((change >= 0 ? Glance.buy : Glance.sell).opacity(0.18), in: .capsule)
       .lineLimit(1)
       .fixedSize()
+      .contentTransition(.numericText(value: change))
   }
 }
 
@@ -177,12 +178,111 @@ enum WidgetData {
     return quotes
   }
 
-  static let refresh: TimeInterval = 30 * 60
-
-  /// Dates every few minutes for the next half hour, so Dippy changes pose between data refreshes.
-  static func livingDates(count: Int = 6, from start: Date = .now) -> [Date] {
-    (0..<count).map { start.addingTimeInterval(Double($0) * rotation) }
+  /// When a widget asks for fresh prices again: every 15 minutes while the US market is open, which is as often as
+  /// the prices themselves change, then just after the close for the final prices, and otherwise every two hours (for
+  /// crypto and markets in other time zones) or at the next open, whichever comes first. That stays well inside the
+  /// daily refresh budget WidgetKit gives each widget. The app also reloads the widgets whenever it gets new prices.
+  static func nextRefresh(after now: Date = .now) -> Date {
+    if MarketClock.isOpen(at: now) {
+      return min(now.addingTimeInterval(15 * 60), MarketClock.nextChange(after: now).addingTimeInterval(5 * 60))
+    }
+    return min(now.addingTimeInterval(2 * 3600), MarketClock.nextChange(after: now).addingTimeInterval(2 * 60))
   }
+
+  static var policy: TimelineReloadPolicy { .after(nextRefresh()) }
+
   /// How often rotating widgets move on to the next stock.
   static let rotation: TimeInterval = 5 * 60
+
+  /// Entry dates every few minutes until the next refresh, for widgets that page through several stocks.
+  static func rotationDates(from start: Date = .now) -> [Date] {
+    let end = nextRefresh(after: start)
+    let count = max(1, min(24, Int(end.timeIntervalSince(start) / rotation)))
+    return (0..<count).map { start.addingTimeInterval(Double($0) * rotation) }
+  }
+
+  /// The sizes a widget offers, the same on iPhone, iPad and Mac. The extra large sizes, for iPad and the Mac desktop,
+  /// only where a widget has its own layout for them, so none of them is ever a small widget stretched to fit.
+  static func families(_ base: [WidgetFamily], extraLarge: Bool = false, accessories: [WidgetFamily] = []) -> [WidgetFamily] {
+    var families = base
+    if extraLarge {
+      families.append(.systemExtraLarge)
+      if #available(iOS 27.0, macOS 27.0, *) { families.append(.systemExtraLargePortrait) }
+    }
+    return families + accessories
+  }
+
+  /// Lock Screen sizes, which only exist on iPhone and iPad.
+  #if os(iOS)
+  static let lockScreen: [WidgetFamily] = [.accessoryRectangular, .accessoryInline]
+  static let lockScreenWithCircle: [WidgetFamily] = [.accessoryRectangular, .accessoryCircular, .accessoryInline]
+  #else
+  static let lockScreen: [WidgetFamily] = []
+  static let lockScreenWithCircle: [WidgetFamily] = []
+  #endif
+}
+
+extension WidgetFamily {
+  /// The extra large portrait size, which only exists from iOS 27 and macOS 27.
+  var isExtraLargePortrait: Bool {
+    if #available(iOS 27.0, macOS 27.0, *) { return self == .systemExtraLargePortrait }
+    return false
+  }
+}
+
+/// How far a plan has to go, in one short phrase: "4.2% away", or a filled "In zone" tag once it's there.
+struct WidgetDistance: View {
+  var status: TargetStatus
+  var size: Font.TextStyle = .subheadline
+
+  var body: some View {
+    let color = status.target.rule.kind.side.brandColor
+    Group {
+      if status.distance == 0 {
+        Text("In zone")
+          .font(.caption.weight(.heavy))
+          .foregroundStyle(Glance.background)
+          .padding(.horizontal, 8)
+          .padding(.vertical, 3)
+          .background(color, in: .capsule)
+      } else {
+        Text("\(distanceText(status.distance)) away")
+          .font(.system(size, design: .rounded).weight(.bold).monospacedDigit())
+          .foregroundStyle((status.distance ?? 1) < 0.035 ? color : Glance.text)
+          .contentTransition(.numericText(value: status.distance ?? 0))
+      }
+    }
+    .lineLimit(1)
+    .minimumScaleFactor(0.6)
+    .fixedSize(horizontal: true, vertical: false)
+  }
+}
+
+/// One stock in a list: its logo, ticker and name, then today's price and move.
+struct WidgetMoverRow: View {
+  var quote: Quote
+  var badge: CGFloat = 26
+
+  var body: some View {
+    HStack(spacing: 10) {
+      WidgetBadge(symbol: quote.symbol, size: badge)
+      VStack(alignment: .leading, spacing: 0) {
+        Text(quote.symbol)
+          .font(.subheadline.bold())
+        Text(quote.name)
+          .font(.caption2)
+          .foregroundStyle(Glance.secondary)
+      }
+      .lineLimit(1)
+      Spacer(minLength: 6)
+      Text(compactPrice(quote.price, currency: quote.currency))
+        .font(.footnote.weight(.semibold).monospacedDigit())
+        .lineLimit(1)
+        .fixedSize()
+        .contentTransition(.numericText(value: quote.price))
+      WidgetChangePill(change: quote.change)
+        .frame(minWidth: 58, alignment: .trailing)
+    }
+    .accessibilityElement(children: .combine)
+  }
 }

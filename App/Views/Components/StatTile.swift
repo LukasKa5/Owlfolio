@@ -30,6 +30,7 @@ struct StatTile: View {
           .fixedSize(horizontal: false, vertical: true)
       }
       .font(.title3.bold().monospacedDigit())
+      .contentTransition(.numericText())
       .padding(.top, 2)
       Text(title)
         .font(.caption.weight(.medium))
@@ -54,8 +55,9 @@ struct StatTile: View {
   /// Joins a currency sign or code to the number beside it with a non-breaking space, and digit groups to each other, so
   /// a number never breaks apart: a range wraps at its dash, and "29 202,75 €" never leaves the € alone on a line.
   static func keepingCurrencyAttached(_ value: String) -> String {
-    value.replacing(/(\d) (\d)/) { "\($0.1)\u{00A0}\($0.2)" }
-      .replacing(/(\d) (\p{Sc}|[A-Z]{2,3}\$?)/) { "\($0.1)\u{00A0}\($0.2)" }
+    value.replacing(/(\d)[ \u{00A0}\u{202F}](\d)/) { "\($0.1)\u{00A0}\($0.2)" }
+      .replacing(/(\d)[ \u{202F}]%/) { "\($0.1)\u{00A0}%" }
+      .replacing(/(\d)[ \u{202F}](\p{Sc}|[A-Z]{2,3}\$?)/) { "\($0.1)\u{00A0}\($0.2)" }
       .replacing(/(\p{Sc}|[A-Z]{2,3}\$?) (\d)/) { "\($0.1)\u{00A0}\($0.2)" }
   }
 }

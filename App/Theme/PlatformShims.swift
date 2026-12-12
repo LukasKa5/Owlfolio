@@ -2,6 +2,19 @@ import StoreKit
 import SwiftUI
 
 /// One name for things iPhone and Mac do differently, so shared screens read the same on both.
+/// A sheet's close action, handed from inside its navigation stack up to the sheet's root, which draws the X.
+struct SheetCloseAction {
+  var run: () -> Void
+}
+
+struct SheetCloseKey: PreferenceKey {
+  static let defaultValue: SheetCloseAction? = nil
+  /// The innermost screen's close wins, so a screen pushed inside a sheet closes the way it should.
+  static func reduce(value: inout SheetCloseAction?, nextValue: () -> SheetCloseAction?) {
+    value = nextValue() ?? value
+  }
+}
+
 extension ToolbarItemPlacement {
   static var dipwiseLeading: ToolbarItemPlacement {
     #if os(iOS)
@@ -72,6 +85,32 @@ extension View {
     }
     #else
     self
+    #endif
+  }
+
+  /// Every sheet's close X. On iPhone and iPad it's in the toolbar, where the system puts it. On the Mac it's the
+  /// sheet's own round X in its top corner, with Esc: a toolbar Close there adds a system bar along the bottom that
+  /// the Mac draws grey (white in light mode) until the sheet has finished sliding in, a stripe under the sheet.
+  @ViewBuilder func dipwiseSheetClose(_ close: @escaping () -> Void) -> some View {
+    #if os(macOS)
+    // Handed up to the sheet's root, which draws it once in the title bar's row, leading, beside the title, where a
+    // Mac puts a window's controls: never over what's in the sheet, and in the same spot on every sheet.
+    preference(key: SheetCloseKey.self, value: SheetCloseAction(run: close))
+    #else
+    toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close, action: close) } }
+    #endif
+  }
+
+  /// A sheet's main button, like Save or Show. On iPhone and iPad it's in the toolbar's confirm spot. On the Mac it's
+  /// the app's big button along the bottom of the sheet, in the sheet's own color, with Return, never a system bar.
+  @ViewBuilder func dipwiseSheetConfirm(_ title: LocalizedStringKey, isDisabled: Bool = false, action: @escaping () -> Void) -> some View {
+    #if os(macOS)
+    safeAreaInset(edge: .bottom, spacing: 0) {
+      SheetConfirmBar(title: title, isDisabled: isDisabled, action: action)
+    }
+    #else
+    // While typing it's the checkmark that puts the keyboard away, like Notes.
+    modifier(SheetConfirmButton(title: title, isDisabled: isDisabled, action: action))
     #endif
   }
 
@@ -211,7 +250,51 @@ extension View {
   }
 }
 
+extension ToolbarItemPlacement {
+  /// A sheet's trailing end, for something that isn't a button, like the brief's streak: the confirm spot on iPhone
+  /// and iPad, the top bar on the Mac, where the confirm spot would add a bar along the bottom.
+  static var dipwiseSheetTrailing: ToolbarItemPlacement {
+    #if os(macOS)
+    .primaryAction
+    #else
+    .confirmationAction
+    #endif
+  }
+}
+
+/// The close X on a sheet that only sometimes has one.
+struct OptionalSheetClose: ViewModifier {
+  var isShown: Bool
+  var close: () -> Void
+
+  func body(content: Content) -> some View {
+    if isShown { content.dipwiseSheetClose(close) } else { content }
+  }
+}
+
 #if os(macOS)
+/// The Mac's bar along the bottom of a sheet with its one main button, in the sheet's own color.
+private struct SheetConfirmBar: View {
+  var title: LocalizedStringKey
+  var isDisabled: Bool
+  var action: () -> Void
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.isNavySheet) private var isNavy
+
+  var body: some View {
+    Button(action: action) {
+      Text(title).frame(maxWidth: .infinity)
+    }
+    .buttonStyle(.dipwisePrimary)
+    .keyboardShortcut(.defaultAction)
+    .disabled(isDisabled)
+    .padding(.horizontal, 22)
+    .padding(.vertical, 14)
+    .frame(maxWidth: .infinity)
+    .background(isNavy ? Brand.nightMiddle : (colorScheme == .dark ? Color("SheetBackground") : Color("CanvasBackground")))
+  }
+}
+
 private struct SheetBars: ViewModifier {
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.isNavySheet) private var isNavy
@@ -251,6 +334,16 @@ private struct SheetSurface: ViewModifier {
       .containerBackground(sheetColor, for: .window)
       .background(SheetWindowBackground(isNavy: isNavy))
       .onPreferenceChange(NavySheetPreference.self) { isNavy = $0 }
+      // The X centers in the title bar's row of a sheet with a title, and sits in the corner of one without.
+      .overlayPreferenceValue(SheetCloseKey.self, alignment: .topLeading) { close in
+        if let close {
+          DipwiseCloseButton(action: close.run)
+            .padding(.leading, 10)
+            .padding(.top, 9)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .ignoresSafeArea()
+        }
+      }
       // Never smaller than a comfortable window, so lists and forms inside a sheet always have room to show. Only a
       // minimum: the sheet opens at its content's own size (`dipwiseMacSheet`), so nothing wider is ever cut off.
       .frame(minWidth: 560, minHeight: 640)
@@ -329,10 +422,15 @@ extension View {
     }
     #elseif os(macOS)
     if isNavy {
-      // Dark inside, navy behind the title bar and the bar with Close too, in light mode as much as in dark.
+      // Dark inside, navy behind the title bar and the bar with Close too, in light mode as much as in dark. Painted
+      // here, from the very first frame: the sheet around it only learns it's navy a moment later, through the
+      // preference, and would show its light or dark canvas until then.
       self
         .environment(\.colorScheme, .dark)
         .environment(\.isNavySheet, true)
+        .background { Brand.nightMiddle.ignoresSafeArea() }
+        .containerBackground(Brand.nightMiddle, for: .window)
+        .background(SheetWindowBackground(isNavy: true))
         .preference(key: NavySheetPreference.self, value: true)
     } else {
       self
@@ -380,21 +478,36 @@ private struct SheetWindowBackground: NSViewRepresentable {
 
   private final class WindowPainter: NSView {
     var isNavy = false
+    static let navy = NSUserInterfaceItemIdentifier("dipwise.navySheet")
+    static let backdropID = NSUserInterfaceItemIdentifier("dipwise.sheetBackdrop")
 
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
       paint()
-      // SwiftUI sets the sheet's window up after this view arrives, so paint again once it has.
-      DispatchQueue.main.async { [weak self] in self?.paint() }
-      // The toolbar arrives a moment later still, with its own title bar background.
-      for delay in [0.25, 0.8] {
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.paint() }
+      // SwiftUI builds the sheet's window, its title bar and the bar with Close bit by bit as the sheet slides in, each
+      // with the system's own white or grey background. Painting on every frame of that first second catches each
+      // piece the moment it appears, so the bar never shows white or grey before the sheet's color.
+      guard window != nil else { return }
+      let start = Date.now
+      let timer = Timer(timeInterval: 1.0 / 120, repeats: true) { [weak self] timer in
+        MainActor.assumeIsolated {
+          guard let self, self.window != nil, Date.now.timeIntervalSince(start) < 1.2 else {
+            timer.invalidate()
+            return
+          }
+          self.paint()
+        }
       }
+      // In every run loop mode: while a sheet slides in, the Mac runs its animation outside the default mode.
+      RunLoop.main.add(timer, forMode: .common)
     }
 
     func paint() {
       guard let window else { return }
+      // Once a navy sheet has painted its window, the sheet around it never paints it back to the canvas color.
+      if !isNavy && window.identifier == Self.navy { return }
       if isNavy {
+        window.identifier = Self.navy
         // An always-navy sheet: its bars and buttons drawn for dark, on the same navy as inside, in either mode.
         window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = NSColor(Brand.nightMiddle)
@@ -409,6 +522,26 @@ private struct SheetWindowBackground: NSViewRepresentable {
       // color underneath, so the whole sheet is one color from top to bottom.
       window.titlebarAppearsTransparent = true
       if let frame = window.contentView?.superview { clearMaterials(in: frame) }
+      backdrop(in: window)
+    }
+
+    /// The sheet's color as a plain layer right behind its content, covering the whole window, bars included. While
+    /// a sheet slides in, the Mac shows its own grey or white material behind the bar with Close and keeps showing it
+    /// for a moment whatever the window's color is; this layer sits above that material, so the bar is the sheet's
+    /// color from the very first frame.
+    private func backdrop(in window: NSWindow) {
+      guard let content = window.contentView, let frame = content.superview else { return }
+      let view = frame.subviews.first { $0.identifier == Self.backdropID } ?? {
+        let view = NSView(frame: frame.bounds)
+        view.identifier = Self.backdropID
+        view.wantsLayer = true
+        view.autoresizingMask = [.width, .height]
+        frame.addSubview(view, positioned: .below, relativeTo: content)
+        return view
+      }()
+      var color = window.backgroundColor.cgColor
+      window.effectiveAppearance.performAsCurrentDrawingAppearance { color = window.backgroundColor.cgColor }
+      view.layer?.backgroundColor = color
     }
 
     private func clearMaterials(in view: NSView) {
@@ -435,15 +568,16 @@ struct DipwiseCloseButton: View {
   /// Outside a toolbar the system's close button draws the word "Close", so the X is drawn explicitly.
   var body: some View {
     #if os(macOS)
-    // A Mac glass button takes the accent color; the close button stays neutral, like a Mac sheet's own.
+    // The same Liquid Glass circle as iPhone's X. A Mac glass button style would take the accent color, so the glass is
+    // drawn directly and the X stays neutral.
     Button(role: .close, action: action) {
       Label("Close", systemImage: "xmark")
         .labelStyle(.iconOnly)
         .font(.body.weight(.semibold))
         .foregroundStyle(.primary)
         .frame(width: 30, height: 30)
-        .background(.regularMaterial, in: .circle)
         .contentShape(.circle)
+        .glassEffect(.regular.interactive(), in: .circle)
     }
       .buttonStyle(.plain)
       .keyboardShortcut(.cancelAction)

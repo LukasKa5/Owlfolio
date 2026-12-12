@@ -1,4 +1,4 @@
-# Dipwise quote proxy
+# Owlfolio quote proxy
 
 A Cloudflare Worker between the app and [Marketstack](https://marketstack.com/pricing) (Professional plan, $49.99 a month, 100,000 requests a month). It keeps the Marketstack key off devices and caches every stock once for all users, so data costs grow with the number of distinct stocks people look at, not with people.
 
@@ -60,17 +60,24 @@ You can also just ask apilayer support. With bulk mode off, the worker fetches s
    npx wrangler login
    npx wrangler kv namespace create CACHE      # paste the id into wrangler.toml
    npx wrangler kv namespace create DEVICES    # paste the id into wrangler.toml
+   npx wrangler d1 create owlfolio             # paste the database_id into wrangler.toml and uncomment [[d1_databases]]
+   npx wrangler d1 execute owlfolio --remote --file=schema.sql
    npx wrangler secret put MARKETSTACK_KEY     # paste the key
    npx wrangler deploy
    ```
-   Wrangler prints your URL, such as `https://dipwise-quotes.yourname.workers.dev`.
+   The D1 database holds the alerts. Without it they're kept in KV, which works for a beta, but a single alert run can
+   only reach about 900 devices there before Cloudflare's limit of 1,000 requests per run cuts it off. With D1 alerts
+   are looked up by stock, so a run stays small however many devices there are.
+   Wrangler prints your URL, such as `https://owlfolio-quotes.yourname.workers.dev`.
 3. **App.** Set `MarketData.proxyURL` in `Shared/MarketData.swift` to that URL and rebuild. Release builds read prices only through the proxy.
 
 Check it in a browser: `https://…workers.dev/quote?symbol=AAPL`, `/quote?symbol=SAP.DE`, `/search?q=vanguard`.
 
 ## Instant alerts (push)
 
-The cron runs every 15 minutes on weekdays. It prices every stock with an alert once, from the same cache, and sends the notification the moment a price crosses a buy zone, sell zone or price level, even with the app closed. It never fires on a price older than an hour.
+The cron runs every 15 minutes on weekdays, but checks alerts only while the US market (or, with `EU_LIVE`, Europe) is open, plus once after the close. It prices every stock with an alert once, from the same cache, and sends the notification the moment a price crosses a buy zone, sell zone or price level, even with the app closed. Smart alerts are checked too, from the cached daily history at no extra Marketstack cost: RSI, big daily moves and gaps, weekly drops, losing streaks, golden and death crosses, trailing stops that rise with new highs, and the levels that move every day (moving averages, new 52-week lows and highs, Bollinger bands, MACD crossings), worked out fresh each run rather than frozen when the alert was set. Each fires when its condition turns true. It never fires on a price older than an hour. Volume, dividend, market-comparison and crowd alerts stay with the app.
+
+For markets followed by their close (Xetra, London and the rest, unless `EU_LIVE`), a price level counts as reached when the day's low (or high) touched it, even if the close ended back outside. After a split, every level and trailing-stop peak a device sent before it is divided by the split until the app sends adjusted ones, so a split never fires an alert by mistake. Alerts play Owlfolio's own chime (`owlfolio-alert.caf`); an app without it plays the default sound.
 
 This needs the paid Apple Developer Program.
 

@@ -10,7 +10,6 @@ enum HelpTopic: Identifiable, Hashable {
   case planHealth
   case signals
   case trackRecord
-  case dipJournal
   case streak
   case buyingPower
   case dividends
@@ -40,13 +39,12 @@ enum HelpTopic: Identifiable, Hashable {
     case .planHealth: String(localized: "Plan health")
     case .signals: String(localized: "Signals right now")
     case .trackRecord: String(localized: "Track record")
-    case .dipJournal: String(localized: "Dip Journal")
     case .streak: String(localized: "Streaks and XP")
     case .buyingPower: String(localized: "Buying power")
     case .dividends: String(localized: "Dividend income")
     case .allocation: String(localized: "Allocation")
     case .risk: String(localized: "Portfolio risk")
-    case .radar: String(localized: "Dip Radar")
+    case .radar: String(localized: "Crowd Picks")
     case .dipBacktest: String(localized: "If you'd bought every dip")
     case .flock: String(localized: "The flock")
     case .category(let category): category.title
@@ -65,7 +63,6 @@ enum HelpTopic: Identifiable, Hashable {
     case .risk: "waveform.path.ecg"
     case .signals: "dot.radiowaves.left.and.right"
     case .trackRecord: "checkmark.seal.fill"
-    case .dipJournal: "book.closed.fill"
     case .streak: "flame.fill"
     case .buyingPower: "banknote.fill"
     case .dividends: "leaf.fill"
@@ -97,20 +94,18 @@ enum HelpTopic: Identifiable, Hashable {
       String(localized: "Signals are what the technical indicators say about your stocks today, even if you haven't set an alert. For example, an RSI below 30 often means a stock has been sold heavily. Tap a signal to turn it into an alert.")
     case .trackRecord:
       String(localized: "When an alert fires, Dippy remembers the price. Later, it compares that price with today's, so you can see whether your buy alerts led to gains and whether your sell alerts saved you from drops.")
-    case .dipJournal:
-      String(localized: "When an alert fires, note what you did: bought, sold, held, or skipped. Over time the journal shows how your real decisions worked out. It's the fastest way to learn your own habits.")
     case .streak:
-      String(localized: "Doing the one-minute Daily Brief keeps your streak alive and earns XP. Setting alerts, voting, and journaling earn XP too. Levels and achievements celebrate steady, calm habits.")
+      String(localized: "Do the one-minute Daily Brief once a day to keep your streak alive, weekends included. Miss a day and it starts again from 0. Achievements earn outfits for Dippy.")
     case .buyingPower:
       String(localized: "Buying power compares the cash you keep ready with the budgets on your buy zones. If your zones need more than you have, you'll know before the dip arrives.")
     case .dividends:
       String(localized: "Expected income is based on what each stock paid over the last twelve months, times your shares. Yield on cost compares that income with what you originally paid.")
     case .allocation:
-      String(localized: "Allocation shows how your money is spread across stocks, asset types, and currencies. If one position is a large share of the total, a bad day for it is a bad day for you.")
+      String(localized: "Allocation shows how your money is spread across stocks, asset types, and countries, with your ETFs opened up country by country. If one position is a large share of the total, a bad day for it is a bad day for you.")
     case .flock:
       String(localized: "The flock is every Owlfolio investor. When someone sets an alert, its price level is shared anonymously (never names, holdings, or notes). Dippy combines thousands of them to show where the crowd plans to buy (green) and sell (red), how strong its conviction is, and how past dip-buys worked out. Vote each week to add your view.")
     case .radar:
-      String(localized: "Dip Radar lists popular stocks that are trading inside, or just above, the range where most Owlfolio investors plan to buy.")
+      String(localized: "Crowd Picks lists popular stocks that are trading inside, or just above, the range where most Owlfolio investors plan to buy.")
     case .category(let category):
       switch category {
       case .zones: String(localized: "Your buy and sell plan for a stock.")

@@ -1,4 +1,4 @@
-# Dipwise: honest rating and earnings forecast
+# Owlfolio: honest rating and earnings forecast
 
 _November 8, 2026. These numbers are a planning model, not a promise. They use the conversion and price assumptions from `Pricing.md`; replace them with real App Store Connect numbers after launch._
 
@@ -20,7 +20,31 @@ _November 8, 2026. These numbers are a planning model, not a promise. They use t
 - **Today's Market on Home (new):** winners and losers among popular stocks, plus what Dipwise investors are adding and setting alerts on this week. It's a reason to open the app every day, and the crowd lists exist nowhere else.
 - **Dippy:** a character makes a finance app shareable. That's your cheapest marketing.
 
-## Monthly forecast
+## Realistic forecast (use this one for planning)
+
+The scenarios further down use optimistic rates. Benchmarks for finance apps (RevenueCat's yearly reports) point lower:
+
+- **Installs → paying: 1.2–2.5% in year 1.** Planned here at **1.8%**.
+- **Yearly renewal: 35–45%** for a consumer tracker at €49.99. Planned at **40%**, so most first-year payers leave at month 12, not gradually.
+- **About €34 net per yearly payer** after Apple's 15% and VAT (≈ €2.80 a month).
+
+| Scenario | Month 12 payers | Net per month at 12 | Month 24 payers | Net per month at 24 |
+|---|---|---|---|---|
+| Organic only (ASO, reviews) | ~250 | ~€700 | ~490 | ~€1,400 |
+| Organic + steady short videos in DE/EN | ~540 | ~€1,500 | ~1,080 | ~€3,000 |
+| The above + one App Store feature (~25,000 installs) | ~990 | ~€2,800 | ~1,260 | ~€3,500 |
+
+**5,000 paying users** needs roughly 300,000 installs at these rates. That's three years or more, unless the app is featured more than once or a video series takes off.
+
+### Costs decide when it pays
+
+- **Data licence is the wildcard.** If Marketstack confirms commercial display rights in writing (~$50 a month), fixed costs are about €65 a month: **break-even at ~25 yearly payers.** If they don't and a commercial delayed feed is needed (Twelve Data, EODHD, MarketData.app: $300–500 a month), **break-even moves to ~110–180 payers.** Get that answer in writing before launch.
+- **Paid ads lose money.** Finance installs cost €2.50–6.00 on Apple Search Ads, Meta and TikTok in the US and DACH. At 2% conversion and ~€35 first-year value, an install is worth about **€0.70**. Use ads only to test store images and keywords, not to grow.
+- **Growth has to come from** App Store search (ASO), Apple featuring, ratings above 4.7, and short videos people share ("Dippy caught the dip").
+
+## Optimistic forecast (the original assumptions, for comparison)
+
+### Monthly forecast
 
 **Assumptions:**
 - Installs → paying: 3.2% (8% start a trial, 40% of trials pay).
@@ -83,3 +107,7 @@ After subtracting about €1,000 in ads and €65 in costs, **€5,000 net a mon
 - Accessibility you can demo: Audio Graph, chart jumps and VoiceOver actions.
 - Localized screenshots and an App Store story in German and English.
 - Submit a featuring nomination in App Store Connect › Featuring Nominations 6–8 weeks before launch and before each big update.
+- **Lead the nomination with the three rarest things:** (1) a short screen recording with VoiceOver on, where the price chart's Audio Graph is heard dropping into a buy zone; (2) one alert across the whole ecosystem: Live Activity and Dynamic Island, Apple Watch, the Mac menu bar; (3) Ask Dippy running on Apple's on-device model, with no cloud AI.
+- **Seed the Flock before launch:** 50–150 TestFlight users for 3–4 weeks, so nobody opens an empty community.
+- **Native-speaker review** of German and English, and an AX5 Dynamic Type pass on the smallest iPhone.
+- **Keep Home calm.** Editors like a clear hierarchy (Apple Stocks meets Things): the portfolio card, alerts that fired and your plans first; discovery belongs in the Flock tab.

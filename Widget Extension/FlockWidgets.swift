@@ -13,7 +13,7 @@ struct FlockProvider: TimelineProvider {
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<FlockEntry>) -> Void) {
     let entry = FlockEntry(date: .now, snapshot: FlockSnapshot.load(), isPro: Self.isPro)
-    completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(WidgetData.refresh))))
+    completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(3600))))
   }
 
   static var isPro: Bool { AppGroup.defaults.bool(forKey: "isPro") }
@@ -88,7 +88,7 @@ struct FlockZonesWidget: Widget {
     StaticConfiguration(kind: kind, provider: FlockProvider()) { entry in
       FlockZonesView(entry: entry)
     }
-    .configurationDisplayName("Dip Radar")
+    .configurationDisplayName("Crowd Picks")
     .description("Stocks in the crowd's buy zone right now, ranked by how eager the flock is to buy.")
     .supportedFamilies([.systemMedium])
   }
@@ -101,7 +101,7 @@ struct FlockZonesView: View {
     Group {
       if let picks = entry.snapshot?.picks, !picks.isEmpty {
         VStack(alignment: .leading, spacing: 6) {
-          WidgetHeader("Dip Radar")
+          WidgetHeader("Crowd Picks")
           ForEach(Array(picks.prefix(3).enumerated()), id: \.element.id) { index, pick in
             Link(destination: URL(string: "dipwise://stock/\(pick.symbol)")!) {
               HStack(spacing: 8) {

@@ -21,15 +21,19 @@ final class MarketMovers {
   private var loadedAt: Date?
 
   /// Household names on both sides of the Atlantic, so the board is never empty before the flock is big.
+  /// Also the Dip Scanner's universe, so it scans the stocks and ETFs people buy most on both sides of the Atlantic.
   static let popular = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AVGO", "AMD", "NFLX", "PLTR", "JPM",
-                        "V", "COST", "KO", "DIS", "UBER", "INTC", "SAP.DE", "SIE.DE", "ALV.DE", "RHM.DE", "MBG.DE", "DTE.DE"]
+                        "V", "MA", "COST", "KO", "PEP", "DIS", "UBER", "INTC", "ORCL", "CRM", "ADBE", "ASML", "LLY", "UNH",
+                        "JNJ", "PG", "WMT", "MCD", "NKE", "PYPL", "SHOP", "COIN", "O", "VOO", "QQQ", "SCHD",
+                        "SAP.DE", "SIE.DE", "ALV.DE", "RHM.DE", "MBG.DE", "DTE.DE", "BAS.DE", "BAYN.DE", "IFX.DE", "VOW3.DE",
+                        "EUNL.DE", "VWCE.DE"]
 
 
   /// Loads at most every 15 minutes, the pace the data updates at.
   func load(adding symbols: [String]) async {
     if let loadedAt, Date.now.timeIntervalSince(loadedAt) < 15 * 60, !quotes.isEmpty { return }
     loadedAt = .now
-    let universe = Array(Set(Self.popular + symbols.prefix(16))).filter(MarketData.isSupported)
+    let universe = Array(Set(Self.popular + symbols.prefix(24))).filter(MarketData.isSupported)
     let fresh = await QuoteService().quotes(for: universe)
     quotes = fresh.values.filter { $0.price > 0 }
   }

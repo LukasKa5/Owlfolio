@@ -54,11 +54,10 @@ struct RadarCard: View {
         TickerBadge(symbol: item.symbol, size: 38)
         VStack(alignment: .leading, spacing: 1) {
           Text(item.symbol).font(.headline)
-          Text(format(item.price))
+          Text(item.name.isEmpty ? (CompanyDirectory.name(for: item.symbol) ?? format(item.price)) : item.name.companyShortName)
             .lineLimit(1)
-            .dipwiseScale(0.5)
-            .font(.subheadline.monospacedDigit())
-            .foregroundStyle(.primary)
+            .font(.subheadline)
+            .foregroundStyle(Palette.secondaryText)
         }
         Spacer()
         ConvictionGauge(score: item.conviction, diameter: 42)
@@ -67,7 +66,7 @@ struct RadarCard: View {
         Label(item.buyZone.contains(item.price) ? "In the crowd's buy zone" : "Just above the buy zone", systemImage: "scope")
           .font(.caption.weight(.semibold))
           .foregroundStyle(Palette.buy)
-        Text("\(format(item.buyZone.lowerBound))–\(format(item.buyZone.upperBound)) · \(item.watchers) investors")
+        Text("Now \(format(item.price)) · zone \(format(item.buyZone.lowerBound))–\(format(item.buyZone.upperBound))")
           .font(.caption)
           .foregroundStyle(Palette.secondaryText)
           .lineLimit(1)
@@ -153,15 +152,31 @@ struct AlertLadder: View {
     }
   }
 
+  /// Read top to bottom like a price chart: above today's price, where people wait to sell; then today; then below,
+  /// where they wait to buy. Each row says how far from today it is, and how many people wait there.
   var body: some View {
+    let above = steps.filter { $0.offset >= 0.001 }
+    let below = steps.filter { $0.offset < -0.001 }
+    let atNow = steps.filter { abs($0.offset) < 0.001 }
     VStack(alignment: .leading, spacing: 6) {
-      ForEach(steps) { step in
-        row(step)
-        if abs(step.offset) < 0.001 {
-          nowLine
-        }
+      if !above.isEmpty {
+        sideTitle("Above today: waiting to sell", systemImage: "arrow.up.to.line", color: Palette.sell)
+        ForEach(above) { row($0) }
+      }
+      ForEach(atNow) { row($0) }
+      nowLine
+      if !below.isEmpty {
+        ForEach(below) { row($0) }
+        sideTitle("Below today: waiting to buy", systemImage: "arrow.down.to.line", color: Palette.buy)
       }
     }
+  }
+
+  private func sideTitle(_ title: LocalizedStringKey, systemImage: String, color: Color) -> some View {
+    Label(title, systemImage: systemImage)
+      .font(.caption.weight(.bold))
+      .foregroundStyle(color)
+      .padding(.vertical, 4)
   }
 
   private var nowLine: some View {
@@ -178,11 +193,17 @@ struct AlertLadder: View {
 
   private func row(_ step: Step) -> some View {
     HStack(spacing: 10) {
-      Text(format(price(step)))
-        .font(.caption.weight(.semibold).monospacedDigit())
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(width: 84, alignment: .trailing)
+      // How far from today first (what people compare), the price under it.
+      VStack(alignment: .trailing, spacing: 0) {
+        Text((step.offset + 0.025).formatted(.percent.precision(.fractionLength(0)).sign(strategy: .always())))
+          .font(.caption.weight(.bold).monospacedDigit())
+        Text(format(price(step)))
+          .font(.caption.monospacedDigit())
+          .foregroundStyle(Palette.secondaryText)
+      }
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
+      .frame(width: 72, alignment: .trailing)
       GeometryReader { geometry in
         let unit = (geometry.size.width - 4) / CGFloat(biggest)
         HStack(spacing: 4) {
@@ -198,12 +219,16 @@ struct AlertLadder: View {
         }
         .frame(maxHeight: .infinity)
       }
-      .frame(height: 14)
-      Text("\(step.buy + step.sell)")
-        .font(.caption.weight(.semibold).monospacedDigit())
-        .frame(minWidth: 22, alignment: .trailing)
+      .frame(height: 16)
+      // The people waiting there, buyers in green and sellers in red, so nobody has to read the bar lengths.
+      HStack(spacing: 4) {
+        if step.buy > 0 { Text("\(step.buy)").foregroundStyle(Palette.buy) }
+        if step.sell > 0 { Text("\(step.sell)").foregroundStyle(Palette.sell) }
+      }
+      .font(.caption.weight(.bold).monospacedDigit())
+      .frame(minWidth: 30, alignment: .trailing)
       Text("You")
-        .font(.caption2.bold())
+        .font(.caption.bold())
         .foregroundStyle(Palette.onTint)
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
@@ -222,11 +247,45 @@ struct VoteCard: View {
   var votes: FlockVotes
   var userVote: Bool?
   var vote: (Bool) -> Void
+  @Environment(QuoteStore.self) private var quotes
+
+  private var companyName: String {
+    CompanyDirectory.name(for: symbol)
+      ?? MarketMovers.shared.quotes.first { $0.symbol == symbol }.map(\.name.companyShortName)
+      ?? symbol
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
+      // The company first, logo and name, so a ticker on its own never has to be recognised.
+      HStack(spacing: 12) {
+        TickerBadge(symbol: symbol, size: 40)
+        VStack(alignment: .leading, spacing: 1) {
+          Text(companyName)
+            .font(.headline)
+            .lineLimit(2)
+          Text(symbol)
+            .font(.subheadline)
+            .foregroundStyle(Palette.secondaryText)
+        }
+        Spacer(minLength: 8)
+        // Today's price and move, as on every other stock row in the app.
+        if let quote = quotes.quotes[symbol] {
+          VStack(alignment: .trailing, spacing: 2) {
+            Text(quote.formatted(quote.price))
+              .font(.headline.monospacedDigit())
+              .lineLimit(1)
+            ChangeBadge(change: quote.change)
+              .font(.subheadline)
+              .lineLimit(1)
+          }
+          .fixedSize()
+        }
+      }
+      .accessibilityElement(children: .combine)
       Text("Where's \(symbol) heading in the next 30 days?")
-        .font(.headline)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Palette.secondaryText)
       if let userVote {
         VStack(alignment: .leading, spacing: 8) {
           GeometryReader { geometry in
@@ -261,6 +320,10 @@ struct VoteCard: View {
     }
     .padding(18)
     .cardStyle()
+    .task(id: symbol) {
+      guard quotes.quotes[symbol] == nil, let fresh = try? await QuoteService().quote(for: symbol) else { return }
+      quotes.store(fresh)
+    }
     .animation(.smooth, value: userVote)
     .sensoryFeedback(.success, trigger: userVote)
   }
@@ -309,9 +372,7 @@ struct FlockTeaser: View {
       if !flock.isAvailable {
         EmptyHint(systemImage: "person.3", text: "Crowd statistics are coming soon.")
       } else if let report = flock.reports[symbol] {
-        NavigationLink {
-          FlockDetailView(symbol: symbol)
-        } label: {
+        NavigationLink(value: CrowdReport(symbol: symbol)) {
           VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 16) {
               ConvictionGauge(score: report.conviction, diameter: 64)

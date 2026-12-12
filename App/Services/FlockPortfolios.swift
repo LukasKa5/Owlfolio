@@ -22,6 +22,15 @@ struct FlockPortfolio: Hashable, Sendable {
   func weight(of symbol: String) -> Double? {
     positions.first { $0.symbol == symbol }?.weight
   }
+
+  /// Whether a shared mix could be a real portfolio: up to 60 distinct tickers, each a share between 0 and 1, adding
+  /// up to the whole. The public database takes writes from anyone, so anything else is ignored.
+  static func isPlausible(symbols: [String], weights: [Double]) -> Bool {
+    guard (1...60).contains(symbols.count), Set(symbols).count == symbols.count,
+          symbols.allSatisfy({ (1...24).contains($0.count) }),
+          weights.allSatisfy({ $0.isFinite && $0 > 0 && $0 <= 1 }) else { return false }
+    return abs(weights.reduce(0, +) - 1) <= 0.02
+  }
 }
 
 /// A member adding to or trimming a position.
@@ -133,6 +142,19 @@ enum FlockInsights {
     }
     .filter { $0.total >= 3 }
     .sorted { $0.total > $1.total }
+  }
+
+  /// A member's 12-month result worked out here from real prices and their shared weights, not the number their device
+  /// reported, so a made-up return can't put anyone at the top. Nil without prices for most of the portfolio.
+  static func verifiedReturn(_ portfolio: FlockPortfolio, quotes: [String: Quote]) -> Double? {
+    var total = 0.0
+    var covered = 0.0
+    for position in portfolio.positions {
+      guard let quote = quotes[position.symbol], let first = quote.closes.first, first > 0, quote.closes.count > 200 else { continue }
+      total += position.weight * (quote.price / first - 1)
+      covered += position.weight
+    }
+    return covered >= 0.6 ? total / covered : nil
   }
 
   /// Members with enough holdings and a known 12-month result, best first.

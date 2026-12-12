@@ -17,6 +17,11 @@ struct HeroCard: View {
   var status: DippyStatus?
 
   @State private var selectedIndex: Int?
+  @AppStorage(DippyOutfit.storageKey, store: AppGroup.defaults) private var outfit = DippyOutfit.none.rawValue
+  @Environment(SubscriptionManager.self) private var subscription
+  /// Winter mode: how much snow has settled on the line since the card appeared.
+
+  private var isWinter: Bool { WinterMode.isOn(outfit: outfit, isPro: subscription.isPro) }
   @ScaledMetric(relativeTo: .largeTitle) private var valueSize = 40.0
 
   private var isIntraday: Bool {
@@ -37,8 +42,11 @@ struct HeroCard: View {
         // On one day the line takes the color of the day's change, so a day that's up never draws red because it
         // opened higher than it closed.
         InteractiveChart(values: values, dates: dates, lineColor: isIntraday ? change.map { $0 >= 0 ? Palette.gain : Palette.loss } : nil,
-                         owlMood: mood, selectedIndex: $selectedIndex)
+                         owlMood: mood, isSnowing: isWinter, selectedIndex: $selectedIndex)
           .frame(height: 190)
+          .overlay(alignment: .top) {
+            if isWinter { SantaFlyover().frame(height: 60).clipped() }
+          }
       } else {
         HStack {
           Spacer()
@@ -67,7 +75,16 @@ struct HeroCard: View {
         .animation(.smooth, value: status)
       }
 
-      PeriodPicker(period: $period, presets: [.day, .week, .month, .threeMonths, .year], earliest: earliest)
+      PeriodPicker(period: $period, presets: [.day, .week, .month, .threeMonths, .year, .fiveYears], earliest: earliest)
+
+      // Beyond today the line is today's shares priced back in time, not a record of past buys, so it says so.
+      if !isIntraday && values.count > 1 {
+        Text("Your positions today, valued over time")
+          .font(.caption)
+          .foregroundStyle(.white.opacity(0.7))
+          .frame(maxWidth: .infinity, alignment: .center)
+          .padding(.top, -6)
+      }
 
       // Three tiles side by side when their numbers fit at full size; on narrow screens, like iPhone Duo's outer
       // display, or at large text sizes, rows instead, so no number is ever shrunk to fit.
@@ -92,6 +109,7 @@ struct HeroCard: View {
       .onTapGesture { openDetails?() }
     }
     .padding(20)
+    .winterHeroScene(isWinter)
     .heroCardStyle()
   }
 

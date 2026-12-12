@@ -57,6 +57,13 @@ final class OnboardingModel {
     return ["AAPL", "NVDA", "MSFT", "TSLA", "AMZN", "GOOGL", "META", "VOO", "KO", "O", "AMD", "NFLX"]
   }
 
+  /// What Dippy calls the person from here on, if they tell him: the same name Home greets them with.
+  var name = UserDefaults.standard.string(forKey: DippyName.key) ?? ""
+  var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+  /// Held Dippy to promise to stick to the plan.
+  var promised = false
+  /// The plan has been put together on screen after the promise, so the tour can go on.
+  var planReady = false
   var styles: Set<InvestorStyle> = []
   var lastStyle: InvestorStyle?
   var otherGoal = ""
@@ -142,18 +149,69 @@ final class OnboardingModel {
     zoneUpper = (quote.price * 0.95 / step).rounded() * step
   }
 
-  /// Creates the chosen stocks, a buy zone for the focus stock, and starter zones for the rest within the free limit.
+  /// Keeps the name the person typed, so Home and the profile greet them with it.
+  func saveName() {
+    let typed = trimmedName
+    if typed.isEmpty { return }
+    UserDefaults.standard.set(typed, forKey: DippyName.key)
+  }
+
+  /// What the person promises, in their own words: their buy zone if they drew one, what they came for, and letting
+  /// Dippy watch. Three lines at most.
+  var promises: [String] {
+    var lines: [String] = []
+    if let symbol = focusSymbol, let quote = focusQuote, zoneUpper > 0 {
+      lines.append(String(localized: "I'll buy \(symbol) at my price, \(quote.formatted(zoneLower))–\(quote.formatted(zoneUpper)), not on a whim."))
+    }
+    let goal: String? = switch InvestorStyle.allCases.first(where: { styles.contains($0) && $0 != .other }) {
+    case .dips: String(localized: "I won't chase a stock while it's running.")
+    case .income: String(localized: "I'll let my dividends grow, month by month.")
+    case .protect: String(localized: "I'll protect what I've already earned.")
+    case .calm: String(localized: "I'll stop checking prices all day.")
+    default: nil
+    }
+    if let goal { lines.append(goal) }
+    lines.append(String(localized: "I'll let Dippy watch, and get on with my life."))
+    return lines
+  }
+
+  /// One line for the Pro offer at the end of the tour, from what the person said they came for.
+  var proNote: String {
+    let wants: [String] = InvestorStyle.allCases.filter { styles.contains($0) }.compactMap {
+      switch $0 {
+      case .dips: String(localized: "all 28 smart alerts")
+      case .income: String(localized: "the passive income planner")
+      case .protect: String(localized: "odds for your sell zones")
+      case .calm: String(localized: "heads-up alerts before a stock gets there")
+      case .other: nil
+      }
+    }
+    let pro = wants.isEmpty
+      ? String(localized: "Pro lets Dippy watch everything you own.")
+      : String(localized: "Pro adds what you came for: \(wants.formatted(.list(type: .and))).")
+    return trimmedName.isEmpty ? pro : String(localized: "\(trimmedName), your plan is ready. \(pro)")
+  }
+
+  /// Creates the chosen stocks and the buy zone the person drew for their first one, so what the tour ends on is
+  /// true: Dippy really is watching that zone. The other stocks are watched only; their plans are the person's to make.
   func commit(context: ModelContext, quoteStore: QuoteStore, isPro: Bool) -> [PriceAlert] {
     UserDefaults.standard.set(styles.map(\.rawValue), forKey: AlertSettings.investorStyleKey)
     if !otherGoal.isEmpty { UserDefaults.standard.set(otherGoal, forKey: "investorGoalNote") }
-    let created: [PriceAlert] = []
+    saveName()
+    var created: [PriceAlert] = []
     let existing = Set(((try? context.fetch(FetchDescriptor<Holding>())) ?? []).map(\.symbol))
     for symbol in selected where !existing.contains(symbol) {
       guard let quote = quotes[symbol] else { continue }
       quoteStore.store(quote)
       let holding = Holding(symbol: symbol, name: quote.name)
       context.insert(holding)
-      // Watched only. The intro shows how a buy zone works, but the user sets their own plans afterwards.
+      if symbol == focusSymbol, zoneUpper > zoneLower, zoneLower > 0 {
+        let alert = PriceAlert(rule: AlertRule(kind: .buyZone, lower: zoneLower, upper: zoneUpper), priceAtCreation: quote.price)
+        alert.holding = holding
+        alert.prime(with: quote)
+        context.insert(alert)
+        created.append(alert)
+      }
     }
     try? context.save()
     return created

@@ -62,7 +62,7 @@ struct QuoteService: Sendable {
     components.queryItems = [
       URLQueryItem(name: "range", value: fiveYears ? "5y" : "1y"),
       URLQueryItem(name: "interval", value: fiveYears ? "1wk" : "1d"),
-      URLQueryItem(name: "events", value: "div"),
+      URLQueryItem(name: "events", value: "div,split"),
     ]
     let (data, _) = try await Self.session.data(from: components.url!)
     let response = try JSONDecoder().decode(ChartResponse.self, from: data)
@@ -116,6 +116,10 @@ struct QuoteService: Sendable {
 
     let dividends = (result.events?.dividends?.values.map { DividendPayment(date: Date(timeIntervalSince1970: TimeInterval($0.date)), amount: $0.amount * scale) } ?? [])
       .sorted { $0.date < $1.date }
+    let splits = (result.events?.splits?.values.compactMap { split -> StockSplit? in
+      guard let numerator = split.numerator, let denominator = split.denominator, numerator > 0, denominator > 0 else { return nil }
+      return StockSplit(date: Date(timeIntervalSince1970: TimeInterval(split.date)), ratio: numerator / denominator)
+    } ?? []).sorted { $0.date < $1.date }
 
     return Quote(
       symbol: meta.symbol,
@@ -128,6 +132,7 @@ struct QuoteService: Sendable {
       closes: closes,
       dates: dates,
       dividends: dividends,
+      splits: splits,
       opens: opens,
       volumes: volumes,
       updatedAt: .now
@@ -150,6 +155,10 @@ struct QuoteService: Sendable {
   /// Today's prices in five-minute steps, for US stocks and ETFs (the only intraday data on the Marketstack plan).
   func intraday(for symbol: String) async throws -> (values: [Double], dates: [Date]) {
     guard MarketData.hasIntradayChart(symbol) else { throw QuoteError.noData }
+    #if DEBUG
+    // Screenshots: the 1D line is the frozen day's own session, so it agrees with that day's change.
+    if let day = Self.marketingDate { return try await yahooIntraday(for: symbol, endingAt: day) }
+    #endif
     let delay = Self.effectiveDelay
     if let proxy = MarketData.proxyURL {
       let series = try await Self.proxied(IntradayPayload.self, proxy, "intraday", ["symbol": symbol, "delay": "\(Int(delay))"])
@@ -164,10 +173,18 @@ struct QuoteService: Sendable {
     return (kept.map(\.0), kept.map(\.1))
   }
 
-  private func yahooIntraday(for symbol: String) async throws -> (values: [Double], dates: [Date]) {
+  private func yahooIntraday(for symbol: String, endingAt end: Date? = nil) async throws -> (values: [Double], dates: [Date]) {
     var components = URLComponents(string: "https://query1.finance.yahoo.com/v8/finance/chart/\(symbol)")!
-    // Five days, keeping only the latest session: before today's open "1d" is empty, and 1D should show yesterday.
-    components.queryItems = [URLQueryItem(name: "range", value: "5d"), URLQueryItem(name: "interval", value: "5m")]
+    if let end {
+      // One past day: five-minute bars while Yahoo still has them (about 60 days), hourly after that.
+      let interval = Date.now.timeIntervalSince(end) < 55 * 86_400 ? "5m" : "1h"
+      components.queryItems = [URLQueryItem(name: "period1", value: "\(Int(end.timeIntervalSince1970) - 4 * 86_400)"),
+                               URLQueryItem(name: "period2", value: "\(Int(end.timeIntervalSince1970))"),
+                               URLQueryItem(name: "interval", value: interval)]
+    } else {
+      // Five days, keeping only the latest session: before today's open "1d" is empty, and 1D should show yesterday.
+      components.queryItems = [URLQueryItem(name: "range", value: "5d"), URLQueryItem(name: "interval", value: "5m")]
+    }
     let (data, _) = try await Self.session.data(from: components.url!)
     let response = try JSONDecoder().decode(ChartResponse.self, from: data)
     guard let result = response.chart.result?.first else { throw QuoteError.noData }
@@ -281,6 +298,12 @@ private struct ChartResponse: Decodable {
   }
   struct Events: Decodable {
     var dividends: [String: Dividend]?
+    var splits: [String: Split]?
+  }
+  struct Split: Decodable {
+    var date: Int
+    var numerator: Double?
+    var denominator: Double?
   }
   struct Dividend: Decodable {
     var amount: Double

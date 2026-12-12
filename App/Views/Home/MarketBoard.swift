@@ -32,6 +32,7 @@ struct MarketBoard: View {
     var symbol: String
     var detail: String
     var value: String
+    var price: String?
     var color: Color
     var id: String { symbol }
   }
@@ -51,7 +52,7 @@ struct MarketBoard: View {
     case .winners, .losers:
       return (shown == .winners ? movers.winners : movers.losers).map { quote in
         Row(symbol: quote.symbol, detail: quote.name.companyShortName, value: quote.change.formatted(signed),
-            color: quote.change >= 0 ? Palette.gain : Palette.loss)
+            price: quote.formatted(quote.price), color: quote.change >= 0 ? Palette.gain : Palette.loss)
       }
     case .added:
       return flock.flows.filter { $0.buyers > 0 }.sorted { $0.buyers > $1.buyers }.prefix(5).map { flow in
@@ -87,16 +88,9 @@ struct MarketBoard: View {
             .padding(16)
         }
         ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-          NavigationLink {
-            if heldSymbols.contains(row.symbol) {
-              StockDetailView(symbol: row.symbol)
-            } else {
-              FlockDetailView(symbol: row.symbol)
-            }
-          } label: {
-            rowView(row, rank: index + 1)
-          }
-          .buttonStyle(.plain)
+          // Every row opens the stock's own page, watched or not.
+          NavigationLink(value: StockRoute(symbol: row.symbol)) { rowView(row, rank: index + 1) }
+            .buttonStyle(.plain)
           if index < rows.count - 1 {
             Divider().padding(.leading, 98)
           }
@@ -121,7 +115,9 @@ struct MarketBoard: View {
       Text("\(rank)")
         .font(.subheadline.weight(.semibold).monospacedDigit())
         .foregroundStyle(Palette.secondaryText)
-        .frame(width: 18)
+        .lineLimit(1)
+        .fixedSize()
+        .frame(minWidth: 22, alignment: .center)
       TickerBadge(symbol: row.symbol, size: 40)
       VStack(alignment: .leading, spacing: 2) {
         Text(row.symbol)
@@ -132,11 +128,20 @@ struct MarketBoard: View {
           .lineLimit(1)
       }
       Spacer(minLength: 8)
-      Text(row.value)
-        .font(.headline.monospacedDigit())
-        .foregroundStyle(row.color)
-        .lineLimit(1)
-        .dipwiseScale(0.7)
+      // The same as the Dip Scanner's rows: the number that matters in its color, the price quietly under it.
+      VStack(alignment: .trailing, spacing: 2) {
+        Text(row.value)
+          .font(.headline.monospacedDigit())
+          .foregroundStyle(row.color)
+          .lineLimit(1)
+          .fixedSize()
+        if let price = row.price {
+          Text(price)
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(Palette.secondaryText)
+            .lineLimit(1)
+        }
+      }
       DisclosureChevron()
     }
     .padding(.horizontal, 16)

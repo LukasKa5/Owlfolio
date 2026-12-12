@@ -12,9 +12,8 @@ struct PlansWidget: Widget {
     }
     .configurationDisplayName("Your Plans")
     .description("Every buy and sell zone, closest first, with the zone and today's price spelled out.")
-    #if os(iOS)
-    .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
-    #endif
+    .supportedFamilies(WidgetData.families([.systemSmall, .systemMedium, .systemLarge], extraLarge: true,
+                                           accessories: WidgetData.lockScreenWithCircle))
   }
 }
 
@@ -39,14 +38,12 @@ struct PlansProvider: TimelineProvider {
       let targets = TargetSnapshotStore.loadTargets()
       let quotes = await WidgetData.quotes(for: targets.map(\.symbol))
       let statuses = TargetStatus.sorted(targets: targets, quotes: quotes)
-      // The small widget flips to the next plan every few minutes by itself.
-      // Several entries even for one plan, so Dippy changes pose between refreshes.
-      let steps = 6
+      // The small widget moves on to the next plan every few minutes by itself, and the bigger ones turn the page.
       let start = WidgetState.planIndex
-      let entries = (0..<steps).map { step in
-        PlansEntry(date: .now.addingTimeInterval(Double(step) * WidgetData.rotation), statuses: statuses, index: start + step)
+      let entries = WidgetData.rotationDates().enumerated().map { step, date in
+        PlansEntry(date: date, statuses: statuses, index: start + step)
       }
-      completion(Timeline(entries: entries, policy: .after(.now.addingTimeInterval(WidgetData.refresh))))
+      completion(Timeline(entries: entries, policy: WidgetData.policy))
     }
   }
 
@@ -85,9 +82,11 @@ struct PlansWidgetView: View {
       case .accessoryRectangular: rectangular
       case .accessoryCircular: circular
       case .accessoryInline: inline
-      case .systemMedium: list(perPage: 3)
-      case .systemLarge: list(perPage: 4)
-      default: small
+      case .systemMedium: list(perPage: 3, columns: 1, detailed: false)
+      case .systemLarge: list(perPage: 4, columns: 1, detailed: true)
+      case .systemExtraLarge: list(perPage: 6, columns: 2, detailed: true)
+      default:
+        if family.isExtraLargePortrait { list(perPage: 7, columns: 1, detailed: true) } else { small }
       }
     }
     .foregroundStyle(Glance.text)
@@ -97,6 +96,7 @@ struct PlansWidgetView: View {
 
   // MARK: Small
 
+  /// One plan, said as a sentence: "4.2% to your buy zone", and where the price is now.
   @ViewBuilder
   private var small: some View {
     if let status = current {
@@ -105,36 +105,36 @@ struct PlansWidgetView: View {
         WidgetHeader(isPreview: isPreview) {
           HStack(spacing: 6) {
             WidgetBadge(symbol: status.target.symbol, size: 22)
-            VStack(alignment: .leading, spacing: -1) {
-              Text(status.target.symbol)
-                .font(.subheadline.bold())
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-              if let quote = status.quote {
-                Text(changeText(quote.change))
-                  .font(.caption2.weight(.bold).monospacedDigit())
-                  .foregroundStyle(quote.change >= 0 ? Glance.buy : Glance.sell)
-                  .lineLimit(1)
-              }
-            }
+            Text(status.target.symbol)
+              .font(.subheadline.bold())
+              .lineLimit(1)
+              .minimumScaleFactor(0.5)
           }
         } accessory: {
           EmptyView()
         }
         Spacer(minLength: 2)
-        Text(distanceText(status.distance))
-          .font(.system(size: 32, weight: .bold, design: .rounded).monospacedDigit())
+        Text(status.distance == 0 ? String(localized: "In zone") : distanceText(status.distance))
+          .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
           .foregroundStyle(status.distance == 0 ? color : Glance.text)
           .lineLimit(1)
           .minimumScaleFactor(0.5)
-          .contentTransition(.numericText())
-        Text(zoneLabel(status))
+          .contentTransition(.numericText(value: status.distance ?? 0))
+        Group {
+          if status.distance == 0 { Text(verbatim: compactSummary(status)) } else { Text(zoneLabel(status)) }
+        }
           .font(.caption.weight(.semibold))
           .foregroundStyle(color)
           .lineLimit(1)
           .minimumScaleFactor(0.5)
-        Spacer(minLength: 6)
-        ZoneRuler(status: status)
+        Spacer(minLength: 8)
+        if let quote = status.quote {
+          Text("Now \(compactPrice(quote.price, currency: quote.currency))")
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(Glance.secondary)
+            .lineLimit(1)
+            .contentTransition(.numericText(value: quote.price))
+        }
         if entry.statuses.count > 1 {
           WidgetPageDots(count: entry.statuses.count, index: entry.index)
             .frame(maxWidth: .infinity)
@@ -142,7 +142,8 @@ struct PlansWidgetView: View {
         }
       }
       .id(status.id)
-      .transition(.opacity.combined(with: .scale(scale: 0.96)))
+      .transition(.push(from: .trailing))
+      .accessibilityElement(children: .combine)
     } else {
       empty
     }
@@ -151,41 +152,49 @@ struct PlansWidgetView: View {
   /// Whole phrases per side, so each language can word them naturally.
   private func zoneLabel(_ status: TargetStatus) -> LocalizedStringKey {
     let isSell = status.target.rule.kind.side == .sell
-    if status.distance == 0 { return isSell ? "In your sell zone" : "In your buy zone" }
     return isSell ? "to your sell zone" : "to your buy zone"
   }
 
-  // MARK: Medium and large
+  // MARK: Lists
 
-  /// Pages through every plan, a few at a time; the timeline turns the page every few minutes.
+  /// Pages through every plan, a few at a time, closest first; the timeline turns the page every few minutes.
+  /// Detailed rows add today's price, where there's room for it.
   @ViewBuilder
-  private func list(perPage: Int) -> some View {
+  private func list(perPage: Int, columns: Int, detailed: Bool) -> some View {
     if entry.statuses.isEmpty {
       empty
     } else {
       let pages = max(1, (entry.statuses.count + perPage - 1) / perPage)
       let page = entry.index % pages
       let rows = Array(entry.statuses.dropFirst(page * perPage).prefix(perPage))
+      let spacing: CGFloat = detailed ? 8 : 5
       VStack(alignment: .leading, spacing: 0) {
-        WidgetHeader("Closest to your zones", isPreview: isPreview) {
+        WidgetHeader("Your Plans", isPreview: isPreview) {
           if pages > 1 {
             WidgetPageDots(count: pages, index: page)
           }
         }
-        .padding(.bottom, family == .systemLarge ? 10 : 6)
-        VStack(spacing: family == .systemLarge ? 6 : 4) {
-          ForEach(rows) { status in
-            Link(destination: URL(string: "dipwise://stock/\(status.target.symbol)")!) {
-              if family == .systemLarge { largeRow(status) } else { compactRow(status) }
+        .padding(.bottom, detailed ? 10 : 6)
+        Grid(horizontalSpacing: spacing, verticalSpacing: spacing) {
+          ForEach(0..<Int((Double(perPage) / Double(columns)).rounded(.up)), id: \.self) { line in
+            GridRow {
+              ForEach(0..<columns, id: \.self) { column in
+                let index = line * columns + column
+                if index < rows.count {
+                  let status = rows[index]
+                  Link(destination: URL(string: "dipwise://stock/\(status.target.symbol)")!) {
+                    if detailed { detailedRow(status) } else { compactRow(status) }
+                  }
+                } else {
+                  // Empty slots keep every row the same height, on the last page and with only a few plans.
+                  Color.clear
+                }
+              }
             }
-            .frame(maxHeight: family == .systemLarge ? 82 : .infinity)
-          }
-          // With several pages, empty slots keep rows the same height on the last one.
-          ForEach(0..<(pages > 1 ? perPage - rows.count : 0), id: \.self) { _ in
-            Color.clear.frame(maxHeight: .infinity)
+            .frame(maxHeight: detailed ? 86 : .infinity)
           }
         }
-        .frame(maxHeight: .infinity)
+        .frame(maxHeight: .infinity, alignment: .top)
         .id(page)
         .transition(.push(from: .bottom))
       }
@@ -193,60 +202,59 @@ struct PlansWidgetView: View {
     }
   }
 
-  /// One plan in words, for the medium widget: the stock, its zone, and how far the price has to go.
+  /// One plan in a line: the stock, its zone, and how far the price has to go.
   private func compactRow(_ status: TargetStatus) -> some View {
-    HStack(spacing: 8) {
-      WidgetBadge(symbol: status.target.symbol, size: 24)
-      VStack(alignment: .leading, spacing: 1) {
+    HStack(spacing: 10) {
+      WidgetBadge(symbol: status.target.symbol, size: 26)
+      VStack(alignment: .leading, spacing: 0) {
         Text(status.target.symbol)
-          .font(.caption.bold())
-          .lineLimit(1)
+          .font(.subheadline.bold())
         Text(compactSummary(status))
-          .font(.caption2.weight(.semibold))
+          .font(.caption.weight(.semibold))
           .foregroundStyle(status.target.rule.kind.side.brandColor)
-          .lineLimit(1)
-          .minimumScaleFactor(0.5)
+          .minimumScaleFactor(0.6)
       }
+      .lineLimit(1)
       Spacer(minLength: 4)
-      DistanceLabel(status: status)
+      WidgetDistance(status: status, size: .footnote)
     }
     .padding(.horizontal, 10)
-    .frame(maxHeight: .infinity)
-    .background(Glance.tile, in: .rect(cornerRadius: 11, style: .continuous))
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(Glance.tile, in: .rect(cornerRadius: 12, style: .continuous))
+    .accessibilityElement(children: .combine)
   }
 
-  /// One plan in full, for the large widget: also today's price and where it sits against the zone.
-  private func largeRow(_ status: TargetStatus) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 9) {
-        WidgetBadge(symbol: status.target.symbol, size: 28)
+  /// One plan with room to breathe: also today's price, and the ruler showing where it sits against the zone.
+  private func detailedRow(_ status: TargetStatus) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 10) {
+        WidgetBadge(symbol: status.target.symbol, size: 30)
         VStack(alignment: .leading, spacing: 1) {
-          HStack(spacing: 6) {
-            Text(status.target.symbol)
-              .font(.subheadline.bold())
-              .lineLimit(1)
-            if let quote = status.quote {
-              Text("Now \(compactPrice(quote.price, currency: quote.currency))")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(Glance.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            }
-          }
+          Text(status.target.symbol)
+            .font(.subheadline.bold())
           Text(compactSummary(status))
             .font(.caption.weight(.semibold))
             .foregroundStyle(status.target.rule.kind.side.brandColor)
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(0.6)
         }
+        .lineLimit(1)
         Spacer(minLength: 4)
-        DistanceLabel(status: status)
+        VStack(alignment: .trailing, spacing: 1) {
+          WidgetDistance(status: status)
+          if let quote = status.quote {
+            Text("Now \(compactPrice(quote.price, currency: quote.currency))")
+              .font(.caption.monospacedDigit())
+              .foregroundStyle(Glance.secondary)
+              .lineLimit(1)
+              .contentTransition(.numericText(value: quote.price))
+          }
+        }
       }
-      ZoneRuler(status: status)
     }
     .padding(.horizontal, 12)
-    .frame(maxHeight: 82)
-    .background(Glance.tile, in: .rect(cornerRadius: 13, style: .continuous))
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(Glance.tile, in: .rect(cornerRadius: 14, style: .continuous))
+    .accessibilityElement(children: .combine)
   }
 
   private var empty: some View {

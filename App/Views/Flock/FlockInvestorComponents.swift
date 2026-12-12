@@ -1,15 +1,14 @@
 import SwiftUI
 
-/// An anonymous investor's face: Dippy on a circle in that investor's own color.
+/// An anonymous investor's face: Dippy himself, with nothing behind him.
 struct InvestorAvatar: View {
   var investor: FlockInvestor
   var size: CGFloat = 44
 
   var body: some View {
     OwlMark()
-      .frame(width: size * 0.62)
+      .frame(width: size * 0.86, height: size)
       .frame(width: size, height: size)
-      .background(Color(hue: investor.hue, saturation: 0.45, brightness: 0.55), in: .circle)
       .accessibilityHidden(true)
   }
 }

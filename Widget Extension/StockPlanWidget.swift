@@ -48,7 +48,7 @@ struct StockPlanWidget: Widget {
     }
     .configurationDisplayName("Stock Plan")
     .description("A stock's price with your green buy zones and red sell zones. Leave the stock empty to tour all of them.")
-    .supportedFamilies([.systemSmall, .systemMedium])
+    .supportedFamilies(WidgetData.families([.systemSmall, .systemMedium]))
   }
 }
 
@@ -79,16 +79,15 @@ struct StockPlanProvider: AppIntentTimelineProvider {
     // With no stock chosen, the widget tours every stock you watch, a few minutes each.
     let symbols = configuration.stock.map { [$0.id] } ?? TargetSnapshotStore.loadStocks().map(\.symbol)
     guard !symbols.isEmpty else {
-      return Timeline(entries: [StockPlanEntry(date: .now, symbol: nil, quote: nil, targets: [])], policy: .after(.now.addingTimeInterval(WidgetData.refresh)))
+      return Timeline(entries: [StockPlanEntry(date: .now, symbol: nil, quote: nil, targets: [])], policy: WidgetData.policy)
     }
     let quotes = await WidgetData.quotes(for: symbols)
-    let steps = 6
-    let entries = (0..<steps).map { step in
+    let entries = WidgetData.rotationDates().enumerated().map { step, date in
       let symbol = symbols[step % symbols.count]
-      return StockPlanEntry(date: .now.addingTimeInterval(Double(step) * WidgetData.rotation), symbol: symbol,
+      return StockPlanEntry(date: date, symbol: symbol,
                             quote: quotes[symbol], targets: targets.filter { $0.symbol == symbol })
     }
-    return Timeline(entries: entries, policy: .after(.now.addingTimeInterval(WidgetData.refresh)))
+    return Timeline(entries: entries, policy: WidgetData.policy)
   }
 }
 
@@ -159,6 +158,7 @@ struct StockPlanWidgetView: View {
           .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
           .lineLimit(1)
           .minimumScaleFactor(0.5)
+          .contentTransition(.numericText(value: quote.price))
         WidgetChangePill(change: quote.change)
       }
     } else {
@@ -179,6 +179,7 @@ struct StockPlanWidgetView: View {
             .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
             .lineLimit(1)
             .minimumScaleFactor(0.5)
+            .contentTransition(.numericText(value: quote.price))
           Spacer(minLength: 0)
           Text(changeText(quote.change))
             .font(.caption2.weight(.bold).monospacedDigit())

@@ -19,6 +19,8 @@ final class Router {
   var selectedTab: AppTab = Router.startTab
   /// Goes up each time the Mac's File > Add Stock is chosen, so Home opens its sheet.
   var addStockRequests = 0
+  /// Goes up each time something asks the Alerts tab to open its history, such as Home's fired-alerts row.
+  var alertHistoryRequests = 0
   /// Sheets any screen can ask for, such as Dippy's chat taking the user somewhere.
   var showsAskDippy = Router.startSheet == "ask"
   var showsPaywall = false
@@ -46,7 +48,6 @@ final class Router {
   /// flag crashed SwiftUI when a stock was opened from one of those screens, like a position on the Portfolio.
   var homePath = Router.startPath
   /// Logging what the user did after an alert fired, from Home's card or the notification's "Log What I Did".
-  var journal: JournalRequest?
   var showsBrief = Router.startSheet == "brief"
   /// Development only: `-show brief|progress|plan|income` opens that screen at launch, for screenshots.
   static var startSheet: String? {
@@ -74,13 +75,41 @@ final class Router {
     if isDebug && ProcessInfo.processInfo.arguments.contains("portfolio") { path.append(HomeScreen.portfolio) }
     /// Development only: `-startTab profile` opens straight onto the Investor Profile.
     if isDebug && ProcessInfo.processInfo.arguments.contains("profile") { path.append(HomeScreen.profile) }
+    if startSheet == "matchup" || startSheet == "benchmark" { path.append(HomeScreen.matchup) }
+    // Development only: `-show dip-scanner`, `-show etf-overlap` or `-show tax-loss` opens that screen.
+    switch startSheet {
+    case "dip-scanner": path.append(HomeScreen.dipScanner)
+    case "etf-overlap": path.append(HomeScreen.etfOverlap)
+    case "tax-loss": path.append(HomeScreen.taxLoss)
+    default: break
+    }
     return path
+  }
+
+  /// Back to a fresh start, after deleting everything: Home, nothing open on top.
+  func reset() {
+    selectedTab = .home
+    homePath = NavigationPath()
+    showsAskDippy = false
+    showsPaywall = false
+    showsProgress = false
+    showsBrief = false
+    settingsSection = nil
   }
 
   /// Opens one of Home's own screens on top of whatever Home shows.
   func show(_ screen: HomeScreen) {
+    // Pushed onto Home's stack only once Home is the visible tab: a screen pushed onto a stack that isn't on screen
+    // yet can arrive blank.
+    guard selectedTab != .home else {
+      homePath.append(screen)
+      return
+    }
     selectedTab = .home
-    homePath.append(screen)
+    Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(350))
+      homePath.append(screen)
+    }
   }
 
   private static var isDebug: Bool {
@@ -134,14 +163,11 @@ final class Router {
   }
 }
 
-/// Which fired alert to log, and the answer already picked, if any.
-struct JournalRequest: Identifiable, Hashable {
-  var alertID: UUID
-  var action: JournalAction?
-  var id: UUID { alertID }
-}
-
 /// Home's own screens, pushed on its path next to stocks.
 enum HomeScreen: Hashable {
-  case portfolio, profile, income
+  case portfolio, profile, income, matchup, insights, dipScanner, etfOverlap, taxLoss
+  /// The ETF comparison starting from one fund, the second side left to choose.
+  case etfCompare(String)
+  /// One of the Flock's top investors.
+  case investor(String)
 }

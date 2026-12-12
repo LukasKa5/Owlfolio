@@ -19,6 +19,8 @@ struct PortfolioSummary {
     var label: String
     var value: Double
     var share: Double
+    /// A shorter name for a legend that's tight on room, like "US" for United States.
+    var shortLabel: String? = nil
     var id: String { label }
   }
 
@@ -119,7 +121,7 @@ struct PortfolioSummary {
       }
       return (values, grid)
     }
-    let full = history(sessions: 260)
+    let full = history(sessions: period == .preset(.fiveYears) ? 1300 : 260)
     return period.slice(values: full.values, dates: full.dates)
   }
 
@@ -133,7 +135,6 @@ struct PortfolioSummary {
   }
 
   var allocationByType: [Slice] { group { $0.quote.assetType.isEmpty ? String(localized: "Other") : Self.typeName($0.quote.assetType) } }
-  var allocationByCurrency: [Slice] { group { $0.quote.currency } }
 
   private func group(by key: (Position) -> String) -> [Slice] {
     let total = totalValue

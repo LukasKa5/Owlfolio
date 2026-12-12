@@ -245,6 +245,10 @@ struct LivelyOwl: View {
   }
 
   private func say(_ text: String, for seconds: Double = 1.4) {
+    #if DEBUG
+    // App Store captures (`-quietOwl`): Dippy moves as always but says nothing, so no bubble lands in a screenshot.
+    if ProcessInfo.processInfo.arguments.contains("-quietOwl") { return }
+    #endif
     withAnimation(.bouncy) { bubble = text }
     Task {
       try? await Task.sleep(for: .seconds(seconds))

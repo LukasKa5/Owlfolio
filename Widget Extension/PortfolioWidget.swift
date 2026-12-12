@@ -2,8 +2,8 @@ import Charts
 import SwiftUI
 import WidgetKit
 
-/// The portfolio at a glance: its value, today's move, and how it's been trending. The large size adds the
-/// closest buy zone, spelled out, and today's biggest movers.
+/// The portfolio at a glance: its value, today's move, and how it's been trending. The bigger sizes add today's
+/// biggest movers, and nothing else, so one look is enough.
 struct PortfolioWidget: Widget {
   let kind = "PortfolioWidget"
 
@@ -12,10 +12,9 @@ struct PortfolioWidget: Widget {
       PortfolioWidgetView(entry: entry)
     }
     .configurationDisplayName("Portfolio")
-    .description("Your portfolio's value, today's move, and its last month. The large size adds your closest buy zone and today's movers.")
-    #if os(iOS)
-    .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
-    #endif
+    .description("Your portfolio's value, today's move, and its last month. Bigger sizes add today's biggest movers.")
+    .supportedFamilies(WidgetData.families([.systemSmall, .systemMedium, .systemLarge], extraLarge: true,
+                                           accessories: WidgetData.lockScreen))
   }
 }
 
@@ -40,7 +39,7 @@ struct PortfolioProvider: TimelineProvider {
     Task {
       let symbols = TargetSnapshotStore.loadStocks().map(\.symbol) + TargetSnapshotStore.loadTargets().map(\.symbol)
       let quotes = await WidgetData.quotes(for: symbols)
-      completion(Timeline(entries: [Self.entry(quotes: quotes)], policy: .after(.now.addingTimeInterval(WidgetData.refresh))))
+      completion(Timeline(entries: [Self.entry(quotes: quotes)], policy: WidgetData.policy))
     }
   }
 
@@ -50,7 +49,7 @@ struct PortfolioProvider: TimelineProvider {
     let closest = TargetStatus.sorted(targets: TargetSnapshotStore.loadTargets(), quotes: quotes)
       .first { $0.target.rule.kind.isZone || $0.target.rule.kind == .priceBelow || $0.target.rule.kind == .priceAbove }
     let movers = stocks.compactMap { quotes[$0.symbol] }.sorted { abs($0.change) > abs($1.change) }
-    return PortfolioEntry(date: date, portfolio: portfolio, closest: closest, movers: Array(movers.prefix(3)))
+    return PortfolioEntry(date: date, portfolio: portfolio, closest: closest, movers: Array(movers.prefix(6)))
   }
 
   static let sample: PortfolioEntry = {
@@ -83,8 +82,10 @@ struct PortfolioWidgetView: View {
         case .accessoryRectangular: rectangular(portfolio)
         case .accessoryInline: Text("\(portfolio.formatted(portfolio.value)) \(changeText(portfolio.dayChange))")
         case .systemMedium: medium(portfolio)
-        case .systemLarge: large(portfolio)
-        default: small(portfolio)
+        case .systemLarge: tall(portfolio, movers: 3)
+        case .systemExtraLarge: wide(portfolio)
+        default:
+          if family.isExtraLargePortrait { tall(portfolio, movers: 6) } else { small(portfolio) }
         }
       } else {
         empty
@@ -97,79 +98,71 @@ struct PortfolioWidgetView: View {
 
   // MARK: Sizes
 
+  /// The value and today's move, with the month's trend underneath.
   private func small(_ portfolio: WatchPortfolio) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       header
       Spacer(minLength: 4)
       value(portfolio, size: 26)
-      todayLine(portfolio)
+      todayLine(portfolio, showsAmount: false)
       PortfolioChart(history: portfolio.history, isUp: portfolio.isUpOverHistory)
         .frame(height: 34)
-        .padding(.top, 6)
+        .padding(.top, 8)
     }
   }
 
+  /// The numbers on the left, the month's chart on the right.
   private func medium(_ portfolio: WatchPortfolio) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       header
-      HStack(spacing: 14) {
+      HStack(alignment: .top, spacing: 16) {
         VStack(alignment: .leading, spacing: 3) {
-          Spacer(minLength: 4)
-          value(portfolio, size: 28)
+          value(portfolio, size: 30)
           todayLine(portfolio)
-          if let month = portfolio.historyChange {
-            Text("\(changeText(month)) this month")
-              .font(.caption2.weight(.semibold).monospacedDigit())
-              .foregroundStyle(Glance.secondary)
-              .lineLimit(1)
-              .minimumScaleFactor(0.5)
-          }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        PortfolioChart(history: portfolio.history, isUp: portfolio.isUpOverHistory)
+        chart(portfolio)
           .frame(maxWidth: .infinity)
-          .padding(.top, 6)
       }
+      .padding(.top, 8)
+      .frame(maxHeight: .infinity, alignment: .top)
     }
   }
 
-  private func large(_ portfolio: WatchPortfolio) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
-      VStack(alignment: .leading, spacing: 3) {
+  /// Large and extra large portrait: the numbers, a big chart, and today's movers under it.
+  private func tall(_ portfolio: WatchPortfolio, movers count: Int) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      header
+      value(portfolio, size: family == .systemLarge ? 34 : 40)
+        .padding(.top, 6)
+      todayLine(portfolio)
+      chart(portfolio)
+        .frame(maxHeight: .infinity)
+        .padding(.vertical, 12)
+      movers(count: count)
+    }
+  }
+
+  /// Extra large, wide on iPad and the Mac desktop: the portfolio on the left, today's movers on the right.
+  private func wide(_ portfolio: WatchPortfolio) -> some View {
+    HStack(spacing: 24) {
+      VStack(alignment: .leading, spacing: 0) {
         header
-        value(portfolio, size: 32)
+        value(portfolio, size: 44)
+          .padding(.top, 8)
         todayLine(portfolio)
+        chart(portfolio)
+          .frame(maxHeight: .infinity)
+          .padding(.top, 14)
       }
-      PortfolioChart(history: portfolio.history, isUp: portfolio.isUpOverHistory)
-        .frame(height: 64)
-      if let closest = entry.closest {
-        WidgetTile(padding: 10) {
-          ClosestZoneRow(status: closest)
-        }
-      }
-      if !entry.movers.isEmpty {
-        VStack(alignment: .leading, spacing: 6) {
-          Text("Today's movers")
-            .font(.caption.weight(.bold))
-            .foregroundStyle(Glance.secondary)
-          ForEach(entry.movers, id: \.symbol) { quote in
-            HStack(spacing: 8) {
-              WidgetBadge(symbol: quote.symbol, size: 22)
-              Text(quote.symbol)
-                .font(.caption.bold())
-                .lineLimit(1)
-              Spacer(minLength: 4)
-              Text(compactPrice(quote.price, currency: quote.currency))
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(Glance.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-              WidgetChangePill(change: quote.change)
-            }
-          }
-        }
-      }
-      Spacer(minLength: 0)
+      .frame(maxWidth: .infinity)
+      Rectangle()
+        .fill(Glance.track)
+        .frame(width: 1)
+        .padding(.vertical, 4)
+      movers(count: 5)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(width: 300)
     }
   }
 
@@ -182,6 +175,7 @@ struct PortfolioWidgetView: View {
         .font(.headline.monospacedDigit())
         .lineLimit(1)
         .minimumScaleFactor(0.5)
+        .contentTransition(.numericText(value: portfolio.value))
       Text("\(changeText(portfolio.dayChange)) today")
         .font(.caption.monospacedDigit())
     }
@@ -208,20 +202,50 @@ struct PortfolioWidgetView: View {
       .font(.system(size: size, weight: .bold, design: .rounded).monospacedDigit())
       .lineLimit(1)
       .minimumScaleFactor(0.5)
-      .contentTransition(.numericText())
+      .contentTransition(.numericText(value: portfolio.value))
   }
 
-  private func todayLine(_ portfolio: WatchPortfolio) -> some View {
+  private func todayLine(_ portfolio: WatchPortfolio, showsAmount: Bool = true) -> some View {
     let isUp = portfolio.dayChangeAmount >= 0
+    let amount = "\(isUp ? "+" : "")\(portfolio.formatted(portfolio.dayChangeAmount))"
     return HStack(spacing: 3) {
       Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
         .font(.system(size: 9, weight: .heavy))
-      Text("\(changeText(portfolio.dayChange)) · \(isUp ? "+" : "")\(portfolio.formatted(portfolio.dayChangeAmount)) today")
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
+      Group {
+        if showsAmount {
+          Text("\(amount) (\(changeText(portfolio.dayChange))) today")
+        } else {
+          Text("\(changeText(portfolio.dayChange)) today")
+        }
+      }
+      .lineLimit(1)
+      .minimumScaleFactor(0.5)
+      .contentTransition(.numericText(value: portfolio.dayChange))
     }
     .font(.caption.weight(.semibold).monospacedDigit())
     .foregroundStyle(isUp ? Glance.buy : Glance.sell)
+  }
+
+  /// The recent trend as a line, nothing written on it: the number above already says what matters.
+  private func chart(_ portfolio: WatchPortfolio) -> some View {
+    PortfolioChart(history: portfolio.history, isUp: portfolio.isUpOverHistory)
+  }
+
+  @ViewBuilder
+  private func movers(count: Int) -> some View {
+    let quotes = Array(entry.movers.prefix(count))
+    if !quotes.isEmpty {
+      VStack(alignment: .leading, spacing: family == .systemLarge ? 8 : 12) {
+        Text("Today's movers")
+          .font(.caption.weight(.bold))
+          .foregroundStyle(Glance.secondary)
+        ForEach(quotes, id: \.symbol) { quote in
+          Link(destination: URL(string: "dipwise://stock/\(quote.symbol)")!) {
+            WidgetMoverRow(quote: quote, badge: family == .systemLarge ? 24 : 28)
+          }
+        }
+      }
+    }
   }
 }
 
@@ -239,7 +263,7 @@ struct ClosestZoneRow: View {
             .font(.caption.bold())
             .lineLimit(1)
           Text(compactSummary(status))
-            .font(.caption2.weight(.semibold))
+            .font(.caption.weight(.semibold))
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -247,7 +271,6 @@ struct ClosestZoneRow: View {
         Spacer(minLength: 4)
         DistanceLabel(status: status)
       }
-      ZoneRuler(status: status)
     }
   }
 }

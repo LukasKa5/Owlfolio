@@ -1,3 +1,4 @@
+import StoreKit
 import Charts
 import SwiftData
 import SwiftUI
@@ -26,12 +27,22 @@ struct AlertsView: View {
   @Environment(SubscriptionManager.self) private var subscription
   @Environment(FlockService.self) private var flock
   @Environment(\.modelContext) private var modelContext
+  @Environment(Router.self) private var router
+  @Environment(\.requestReview) private var requestReview
   @AppStorage("alertsSort") private var sortRaw = Sort.closest.rawValue
   @State private var filter: Filter = .active
-  @State private var journalAlert: PriceAlert?
   @State private var planHolding: Holding?
   @State private var showsPaywall = false
+  /// The locked feature whose explainer is showing.
+  @State private var tour: LockedFeature?
   @State private var search = ""
+  /// Alerts that fired since the history was last opened, marked New for this visit.
+  @State private var newlyFired: Set<UUID> = []
+  @State private var handledHistoryRequests = 0
+  /// A long history shows its four most recent stocks first.
+  @State private var showsAllHistory = false
+
+  private static let historyLimit = 4
 
   private var sort: Sort { Sort(rawValue: sortRaw) ?? .closest }
 
@@ -85,7 +96,7 @@ struct AlertsView: View {
           filterBar
 
           if !subscription.isPro {
-            FreePlanUsage(used: holdings.flatMap(\.activeAlerts).count) { showsPaywall = true }
+            FreePlanUsage(used: holdings.flatMap(\.activeAlerts).count) { tour = .alerts }
               .padding(16)
               .cardStyle()
           }
@@ -95,31 +106,13 @@ struct AlertsView: View {
               .padding(.top, 40)
           } else if groups.isEmpty {
             if search.isEmpty {
-              EmptyHint(systemImage: "clock.arrow.circlepath", text: filter == .history ? "Alerts that fire will appear here, ready for your Dip Journal." : "No alerts match this filter.")
+              EmptyHint(systemImage: "clock.arrow.circlepath", text: filter == .history ? "Alerts that fire will appear here." : "No alerts match this filter.")
             } else {
               ContentUnavailableView.search(text: search)
             }
           }
 
-          LazyVGrid(columns: Self.cardColumns, spacing: 18) {
-          ForEach(groups, id: \.holding.id) { group in
-            StockAlertsCard(
-              holding: group.holding,
-              quote: quotes[group.holding.symbol],
-              alerts: group.alerts,
-              showsOdds: subscription.isPro,
-              edit: { alert in
-                if alert.isActive { planHolding = group.holding } else { journalAlert = alert }
-              },
-              add: { addAlert(for: group.holding) },
-              plan: { planHolding = group.holding },
-              delete: delete,
-              rearm: rearm,
-              journal: { journalAlert = $0 }
-            )
-            .dipwiseHoverLift(cornerRadius: 26)
-          }
-          }
+          alertCards
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
@@ -132,36 +125,100 @@ struct AlertsView: View {
       .searchable(text: $search, prompt: "Search your alerts")
       .toolbar {
         ToolbarItem(placement: .dipwiseLeading) {
-          NavigationLink {
-            AlertInsightsView()
-          } label: {
-            Label("Insights", systemImage: "chart.bar.xaxis")
-          }
-        }
-        ToolbarItem(placement: .dipwiseTrailing) {
           Menu("Sort", systemImage: "arrow.up.arrow.down") {
-            Picker("Sort by", selection: $sortRaw) {
+            Picker("Sort by", selection: $sortRaw.animation(.smooth)) {
               ForEach(Sort.allCases) { Text($0.rawValue).tag($0.rawValue) }
             }
           }
         }
+        ToolbarItem(placement: .dipwiseTrailing) {
+          NavigationLink(value: HomeScreen.insights) {
+            Label("Insights", systemImage: "chart.bar.xaxis")
+          }
+        }
       }
       .refreshable { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }
-      .navigationDestination(for: String.self) { StockDetailView(symbol: $0) }
       .dipwiseHomeScreens()
-      .dipwiseSheet(item: $journalAlert) { alert in JournalSheet(alert: alert, quote: quotes[alert.symbol]) }
+      .task(id: router.alertHistoryRequests) { openHistoryIfAsked() }
+      .onChange(of: filter) { _, newFilter in
+        if newFilter == .history { markFiredAsSeen() } else { showsAllHistory = false }
+      }
       .dipwiseSheet(item: $planHolding) { holding in PlanBuilderView(holding: holding) }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(item: $tour) { ProFeatureTour(feature: $0) }
       #if DEBUG
       .task {
-        // Development only: `-show alert-plan` or `-show journal` opens that sheet, for screenshots.
+        // Development only: `-show alert-plan` opens that sheet, for screenshots.
         if Router.startSheet == "alert-plan" { planHolding = holdings.first }
-        if Router.startSheet == "journal" {
-          journalAlert = holdings.flatMap { $0.alerts ?? [] }.first { !$0.isActive }
-        }
       }
       #endif
     }
+  }
+
+  /// One card per stock; a long history starts with its most recent stocks.
+  @ViewBuilder
+  private var alertCards: some View {
+    let all = groups
+    let isHistory = filter == .history
+    if isHistory && !all.isEmpty {
+      historyHint
+    }
+
+    let shown = isHistory && !showsAllHistory ? Array(all.prefix(Self.historyLimit)) : all
+    LazyVGrid(columns: Self.cardColumns, spacing: 18) {
+    ForEach(shown, id: \.holding.id) { group in
+      StockAlertsCard(
+        holding: group.holding,
+        quote: quotes[group.holding.symbol],
+        alerts: group.alerts,
+        showsOdds: subscription.isPro,
+        edit: { alert in
+          planHolding = group.holding
+        },
+        add: { addAlert(for: group.holding) },
+        plan: { planHolding = group.holding },
+        delete: delete,
+        rearm: rearm,
+        newlyFired: newlyFired
+      )
+      .dipwiseHoverLift(cornerRadius: 26)
+    }
+    }
+    if isHistory && all.count > Self.historyLimit {
+      ShowAllButton(isExpanded: $showsAllHistory)
+    }
+  }
+
+  /// What the two choices on a fired alert do, said once above the history.
+  private var historyHint: some View {
+    Label {
+      Text("**Alert Me Again** turns an alert back on, so Dippy tells you the next time the price gets there. **Delete** removes it for good.")
+        .font(.footnote)
+        .foregroundStyle(Palette.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+    } icon: {
+      Image(systemName: "clock.arrow.circlepath")
+        .foregroundStyle(Palette.buy)
+    }
+    .padding(.horizontal, 4)
+  }
+
+  /// Home's fired-alerts row asked for the history.
+  private func openHistoryIfAsked() {
+    guard router.alertHistoryRequests != handledHistoryRequests else { return }
+    handledHistoryRequests = router.alertHistoryRequests
+    search = ""
+    if filter == .history { markFiredAsSeen() } else { withAnimation(.snappy) { filter = .history } }
+  }
+
+  /// Opening the history counts as seeing what fired: those alerts leave Home's row and are marked New here until
+  /// the history is opened again.
+  private func markFiredAsSeen() {
+    let unseen = holdings.flatMap { $0.alerts ?? [] }.filter { !$0.isActive && $0.triggeredAt != nil && $0.seenAt == nil }
+    guard !unseen.isEmpty else { return }
+    newlyFired = Set(unseen.map(\.id))
+    for alert in unseen { AlertActions.settle(alert) }
+    try? modelContext.save()
   }
 
   private var filterBar: some View {
@@ -196,7 +253,7 @@ struct AlertsView: View {
     if AlertLimits.canAddAlert(in: modelContext, isPro: subscription.isPro) {
       planHolding = holding
     } else {
-      showsPaywall = true
+      tour = .alerts
     }
   }
 
@@ -209,12 +266,26 @@ struct AlertsView: View {
 
   private func rearm(_ alert: PriceAlert) {
     guard AlertLimits.canAddAlert(in: modelContext, isPro: subscription.isPro) else {
-      showsPaywall = true
+      tour = .alerts
       return
     }
-    alert.rearm(currentPrice: quotes[alert.symbol]?.price ?? alert.priceAtCreation)
+    withAnimation(.smooth) { alert.rearm(currentPrice: quotes[alert.symbol]?.price ?? alert.priceAtCreation) }
     try? modelContext.save()
     SnapshotPublisher.publish(context: modelContext)
+    ToastCenter.shared.show("Dippy will tell you next time", systemImage: "bell.fill")
+    askForRatingIfDue()
+  }
+
+  /// The one moment to ask for a rating: right after Dippy's alert worked and the user decided what's next.
+  private func askForRatingIfDue() {
+    #if DEBUG
+    if DemoPortfolio.isRequested { return }
+    #endif
+    guard ReviewMoment.isDue(in: modelContext) else { return }
+    Task {
+      try? await Task.sleep(for: .seconds(1.5))
+      requestReview()
+    }
   }
 }
 
@@ -229,7 +300,7 @@ private struct StockAlertsCard: View {
   var plan: () -> Void
   var delete: (PriceAlert) -> Void
   var rearm: (PriceAlert) -> Void
-  var journal: (PriceAlert) -> Void
+  var newlyFired: Set<UUID> = []
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
@@ -293,16 +364,47 @@ private struct StockAlertsCard: View {
       }
 
       FoldedAlertList(alerts: alerts, quote: quote, delete: delete) { alert in
-        Button {
-          edit(alert)
-        } label: {
-          AlertRow(alert: alert, quote: quote, showsOdds: showsOdds)
+        VStack(alignment: .leading, spacing: 0) {
+          Button {
+            edit(alert)
+          } label: {
+            AlertRow(alert: alert, quote: quote, showsOdds: showsOdds, isNew: newlyFired.contains(alert.id))
+          }
+          .buttonStyle(.plain)
+          // A fired alert says plainly what can happen next: watch again, or go for good.
+          if !alert.isActive {
+            HStack(spacing: 10) {
+              Button { rearm(alert) } label: {
+                Label("Alert Me Again", systemImage: "bell.fill")
+                  .font(.subheadline.weight(.semibold))
+                  .lineLimit(1)
+                  .dipwiseScale(0.8)
+                  .frame(maxWidth: .infinity, minHeight: 44)
+                  .foregroundStyle(Palette.onTint)
+                  .background(Palette.buy, in: .capsule)
+                  .contentShape(.capsule)
+              }
+              .buttonStyle(.plain)
+              Button(role: .destructive) { delete(alert) } label: {
+                Label("Delete", systemImage: "trash")
+                  .font(.subheadline.weight(.semibold))
+                  .lineLimit(1)
+                  .dipwiseScale(0.8)
+                  .frame(maxWidth: .infinity, minHeight: 44)
+                  .foregroundStyle(Palette.sell)
+                  .background(Palette.sell.opacity(0.12), in: .capsule)
+                  .contentShape(.capsule)
+              }
+              .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
+          }
         }
-        .buttonStyle(.plain)
         .contextMenu {
           Button(alert.isActive ? "Edit" : "Log Decision", systemImage: alert.isActive ? "pencil" : "book.closed") { edit(alert) }
           if !alert.isActive {
-            Button("Re-arm", systemImage: "arrow.clockwise") { rearm(alert) }
+            Button("Alert Me Again", systemImage: "bell") { rearm(alert) }
           }
           Button("Delete", systemImage: "trash", role: .destructive) { delete(alert) }
         }
@@ -310,7 +412,7 @@ private struct StockAlertsCard: View {
         .accessibilityAction(named: alert.isActive ? "Edit" : "Log Decision") { edit(alert) }
         .accessibilityActions {
           if !alert.isActive {
-            Button("Re-arm") { rearm(alert) }
+            Button("Alert Me Again") { rearm(alert) }
           }
           Button("Delete", role: .destructive) { delete(alert) }
         }
@@ -371,6 +473,7 @@ private struct AlertRow: View {
   var alert: PriceAlert
   var quote: Quote?
   var showsOdds: Bool
+  var isNew = false
 
   var body: some View {
     let tint = alert.kind.side.color
@@ -386,24 +489,27 @@ private struct AlertRow: View {
           .font(.subheadline.weight(.semibold))
           .fixedSize(horizontal: false, vertical: true)
         if alert.isActive {
-          if let quote {
-            TargetTrack(progress: alert.progress(for: quote), isReached: distance == 0, tint: tint)
-          }
+          // The distance is the percentage on the right; a bar repeating it only crowded the card.
           if showsOdds, let quote, let odds = AlertOdds(rule: alert.rule, quote: quote), (distance ?? 1) > 0 {
             Label(odds.headline, systemImage: "dice")
               .font(.caption)
               .foregroundStyle(Palette.amberText)
           }
         } else if let price = alert.triggeredPrice {
-          HStack(spacing: 6) {
-            Text("Fired at \(quote?.formatted(price) ?? price.formatted())")
-            if let quote { ChangeBadge(change: quote.price / price - 1, caption: "since") }
+          // One line when it fits, the change under the price when it doesn't, never squeezed.
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+              Text("Fired at \(quote?.formatted(price) ?? price.formatted())")
+              if let quote { ChangeBadge(change: quote.price / price - 1, caption: "since") }
+            }
+            .fixedSize()
+            VStack(alignment: .leading, spacing: 2) {
+              Text("Fired at \(quote?.formatted(price) ?? price.formatted())")
+              if let quote { ChangeBadge(change: quote.price / price - 1, caption: "since") }
+            }
           }
           .font(.caption)
           .foregroundStyle(Palette.secondaryText)
-          Text(alert.journalAction.map { "You \($0.title.lowercased())" } ?? "Tap to log what you did")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(alert.journalAction == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(Palette.amber))
         }
       }
       Spacer(minLength: 6)
@@ -412,9 +518,19 @@ private struct AlertRow: View {
           .font(.subheadline.bold().monospacedDigit())
           .foregroundStyle(distance == 0 || (distance ?? 1) < 0.035 ? tint : .secondary)
       } else if let triggeredAt = alert.triggeredAt {
-        Text(triggeredAt, format: .relative(presentation: .named))
-          .font(.caption)
-          .foregroundStyle(Palette.secondaryText)
+        VStack(alignment: .trailing, spacing: 4) {
+          if isNew {
+            Text("New")
+              .font(.caption2.weight(.bold))
+              .foregroundStyle(Palette.onTint)
+              .padding(.horizontal, 8)
+              .padding(.vertical, 3)
+              .background(Palette.buy, in: .capsule)
+          }
+          Text(triggeredAt, format: .relative(presentation: .named))
+            .font(.caption)
+            .foregroundStyle(Palette.secondaryText)
+        }
       }
     }
     .padding(.horizontal, 16)

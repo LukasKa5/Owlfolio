@@ -146,8 +146,26 @@ final class FlockService {
     let enoughMembers = portfolios.count >= FlockInsights.minimumMembers
     ownership = enoughMembers ? FlockInsights.ownership(portfolios).filter { $0.holders >= FlockInsights.minimumGroup } : []
     flows = enoughMembers ? FlockInsights.flows(moves).filter { $0.total >= FlockInsights.minimumGroup } : []
-    leaders = portfolios.count >= FlockInsights.minimumMembersForLeaders ? FlockInsights.leaders(portfolios, moves: moves) : []
+    leaders = portfolios.count >= FlockInsights.minimumMembersForLeaders ? await verifiedLeaders(portfolios, moves: moves) : []
     await notifyFollowedMoves()
+  }
+
+  /// The leaders, ranked by returns checked against real prices: the best 40 as reported are priced here, and each
+  /// keeps the return its holdings really made. Sample data is already honest, so it's ranked as it is.
+  private func verifiedLeaders(_ portfolios: [FlockPortfolio], moves: [FlockMove]) async -> [FlockInvestor] {
+    guard backend?.isSample == false else { return FlockInsights.leaders(portfolios, moves: moves) }
+    let candidates = portfolios
+      .filter { $0.positions.count >= FlockInsights.minimumHoldings && $0.yearReturn != nil }
+      .sorted { ($0.yearReturn ?? 0) > ($1.yearReturn ?? 0) }
+      .prefix(40)
+    let symbols = Array(Set(candidates.flatMap { $0.positions.map(\.symbol) }).prefix(150))
+    let quotes = await quoteService.quotes(for: symbols)
+    let checked = candidates.map { portfolio in
+      var portfolio = portfolio
+      portfolio.yearReturn = FlockInsights.verifiedReturn(portfolio, quotes: quotes)
+      return portfolio
+    }
+    return FlockInsights.leaders(checked, moves: moves)
   }
 
   func investor(_ id: String) -> FlockInvestor? {
@@ -257,10 +275,16 @@ final class FlockService {
   private func loadRadar() async {
     let symbols = overview.trending.prefix(12).map(\.symbol)
     let quotes = await quoteService.quotes(for: symbols)
+    // Every stock's crowd report at once, instead of one after another.
+    await withTaskGroup(of: Void.self) { group in
+      for symbol in symbols {
+        guard let price = quotes[symbol]?.price else { continue }
+        group.addTask { await self.load(symbol: symbol, currentPrice: price) }
+      }
+    }
     var items: [RadarItem] = []
     for symbol in symbols {
       guard let quote = quotes[symbol] else { continue }
-      await load(symbol: symbol, currentPrice: quote.price)
       guard let report = reports[symbol], let zone = report.buyZone else { continue }
       // Include stocks inside the zone or within 3% above it.
       guard quote.price <= zone.upperBound * 1.03 else { continue }
@@ -313,6 +337,18 @@ final class FlockService {
     alert.flockRecordName = try? await backend.publish(
       symbol: alert.symbol, rule: alert.rule, priceAtCreation: alert.priceAtCreation, installID: FlockConfiguration.installID
     )
+  }
+
+  /// Takes back everything this install shared, for Delete All My Data: from values read before the data was wiped,
+  /// all at once, so it never holds anything up.
+  func withdrawEverything(recordNames: [String], installID: String) async {
+    guard let backend else { return }
+    await withTaskGroup(of: Void.self) { group in
+      for name in recordNames {
+        group.addTask { try? await backend.withdraw(recordName: name) }
+      }
+      group.addTask { try? await backend.withdrawPortfolio(installID: installID) }
+    }
   }
 
   func withdraw(_ alert: PriceAlert) async {

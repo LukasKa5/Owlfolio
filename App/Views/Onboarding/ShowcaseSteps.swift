@@ -100,6 +100,77 @@ struct PhoneMockup<Screen: View>: View {
   }
 }
 
+/// A MacBook Pro, for the intro on a Mac: people see Owlfolio the way it will look on their own Mac, its desktop
+/// with the widgets and its notifications in the corner, not on an iPhone.
+struct MacMockup<Screen: View>: View {
+  @ViewBuilder var screen: Screen
+
+  static var screenSize: CGSize { CGSize(width: 640, height: 420) }
+  private static var bezel: CGFloat { 12 }
+  private static var baseHeight: CGFloat { 16 }
+  /// The whole laptop, at scale 1.
+  static var naturalSize: CGSize {
+    CGSize(width: screenSize.width + bezel * 2 + 56, height: screenSize.height + bezel * 2 + baseHeight)
+  }
+
+  var body: some View {
+    VStack(spacing: 0) {
+      ZStack(alignment: .top) {
+        screen
+          .frame(width: Self.screenSize.width, height: Self.screenSize.height, alignment: .top)
+          .clipShape(.rect(topLeadingRadius: 10, topTrailingRadius: 10, style: .continuous))
+        // The camera notch, in the middle of the menu bar.
+        UnevenRoundedRectangle(bottomLeadingRadius: 8, bottomTrailingRadius: 8, style: .continuous)
+          .fill(.black)
+          .frame(width: 120, height: MacMenuBar.height)
+      }
+      .padding(Self.bezel)
+      .background(Color(white: 0.05),
+                  in: .rect(topLeadingRadius: 22, bottomLeadingRadius: 6, bottomTrailingRadius: 6, topTrailingRadius: 22, style: .continuous))
+      .overlay {
+        UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 6, bottomTrailingRadius: 6, topTrailingRadius: 22, style: .continuous)
+          .strokeBorder(DeviceFinish.edge, lineWidth: 1)
+      }
+      // The aluminum base, with the groove for opening the lid.
+      UnevenRoundedRectangle(topLeadingRadius: 2, bottomLeadingRadius: 14, bottomTrailingRadius: 14, topTrailingRadius: 2, style: .continuous)
+        .fill(LinearGradient(colors: [Color(white: 0.82), Color(white: 0.58)], startPoint: .top, endPoint: .bottom))
+        .frame(width: Self.naturalSize.width, height: Self.baseHeight)
+        .overlay(alignment: .top) {
+          UnevenRoundedRectangle(bottomLeadingRadius: 5, bottomTrailingRadius: 5, style: .continuous)
+            .fill(Color(white: 0.5))
+            .frame(width: 110, height: 5)
+        }
+    }
+    .frame(width: Self.naturalSize.width, height: Self.naturalSize.height, alignment: .top)
+    .shadow(color: DeviceFinish.shadow, radius: 24, y: 14)
+    .accessibilityElement(children: .contain)
+  }
+}
+
+/// A Mac's menu bar over the wallpaper, with Owlfolio as the app in front.
+struct MacMenuBar: View {
+  static let height: CGFloat = 26
+
+  var body: some View {
+    HStack(spacing: 16) {
+      Image(systemName: "apple.logo")
+      Text(verbatim: "Owlfolio").fontWeight(.bold)
+      Text("File")
+      Text("View")
+      Spacer()
+      Image(systemName: "wifi")
+      Image(systemName: "battery.100percent")
+      Text(verbatim: "9:41")
+    }
+    .font(.system(size: 12, weight: .medium))
+    .foregroundStyle(.white)
+    .padding(.horizontal, 16)
+    .frame(height: Self.height)
+    .background(.black.opacity(0.12))
+    .accessibilityHidden(true)
+  }
+}
+
 /// The iPhone status bar, drawn at real size.
 private struct PhoneStatusBar: View {
   var showsTime = true
@@ -163,13 +234,18 @@ struct WidgetShowcaseStep: View {
   private var showcase: some View {
     ShowcaseLayout(
       eyebrow: "Home Screen",
-      title: "Always on your\n*Home Screen.*",
+      title: Self.title,
       message: "Your portfolio and closest buy zones, a glance away.",
     ) {
+      #if os(macOS)
+      MacMockup { desktop }
+        .modifier(FitsStage(natural: MacMockup<EmptyView>.naturalSize))
+      #else
       PhoneMockup(visibleHeight: 470, scale: 1) {
         homeScreen
       }
       .modifier(FitsStage(natural: PhoneMockup<EmptyView>.naturalSize(visibleHeight: 470)))
+      #endif
     }
     .frame(maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -183,55 +259,84 @@ struct WidgetShowcaseStep: View {
     }
   }
 
+  private static var title: LocalizedStringResource {
+    #if os(macOS)
+    "Always on your\n*desktop.*"
+    #else
+    "Always on your\n*Home Screen.*"
+    #endif
+  }
+
+  /// The same widgets on a Mac's desktop, the way macOS shows them: in a column at the side, without names under them.
+  private var desktop: some View {
+    ZStack(alignment: .topLeading) {
+      DeviceFinish.wallpaper
+      VStack(spacing: 0) {
+        MacMenuBar()
+        HStack(alignment: .top, spacing: 16) {
+          VStack(spacing: 16) {
+            widget(width: Metrics.medium) {
+              PortfolioWidgetView(entry: PortfolioEntry(date: LivingClock.tick(step), portfolio: model.samplePortfolio,
+                                                        closest: model.sampleStatuses.first, movers: []), previewFamily: .systemMedium)
+            }
+            widget(width: Metrics.medium) {
+              PlansWidgetView(entry: PlansEntry(date: LivingClock.tick(step), statuses: model.sampleStatuses, index: step), previewFamily: .systemMedium)
+            }
+          }
+          VStack(spacing: 16) {
+            widget(width: Metrics.small) {
+              StockPlanWidgetView(
+                entry: StockPlanEntry(date: LivingClock.tick(step), symbol: focus, quote: focus.flatMap { model.quotes[$0] },
+                                      targets: model.sampleStatuses.map(\.target).filter { $0.symbol == focus }),
+                previewFamily: .systemSmall
+              )
+            }
+            widget(width: Metrics.small) {
+              PortfolioWidgetView(entry: PortfolioEntry(date: LivingClock.tick(step), portfolio: model.samplePortfolio,
+                                                        closest: nil, movers: []), previewFamily: .systemSmall)
+            }
+          }
+        }
+        .padding(.top, 20)
+        .padding(.leading, 22)
+      }
+    }
+  }
+
+  /// One wide widget, one small one beside four apps, on a real Home Screen grid; the full-screen image adds a row
+  /// of apps and the Dock.
   private var homeScreen: some View {
     ZStack(alignment: .top) {
       DeviceFinish.wallpaper
       VStack(spacing: 0) {
         PhoneStatusBar()
-        VStack(spacing: 14) {
+        HomeScreenPage(showsWholePage: showsScreenOnly) {
           labeled {
             widget(width: Metrics.medium) {
               PortfolioWidgetView(entry: PortfolioEntry(date: LivingClock.tick(step), portfolio: model.samplePortfolio,
                                                         closest: model.sampleStatuses.first, movers: []), previewFamily: .systemMedium)
             }
           }
+        } small: {
           labeled {
-            widget(width: Metrics.medium) {
-              PlansWidgetView(entry: PlansEntry(date: LivingClock.tick(step), statuses: model.sampleStatuses, index: step), previewFamily: .systemMedium)
-            }
-          }
-          HStack(alignment: .top, spacing: Metrics.gap) {
-            labeled {
-              widget(width: Metrics.small) {
-                StockPlanWidgetView(
-                  entry: StockPlanEntry(date: LivingClock.tick(step), symbol: focus, quote: focus.flatMap { model.quotes[$0] },
-                                        targets: model.sampleStatuses.map(\.target).filter { $0.symbol == focus }),
-                  previewFamily: .systemSmall
-                )
-              }
-            }
-            labeled {
-              widget(width: Metrics.small) {
-                PortfolioWidgetView(entry: PortfolioEntry(date: LivingClock.tick(step), portfolio: model.samplePortfolio,
-                                                          closest: nil, movers: []), previewFamily: .systemSmall)
-              }
+            widget(width: Metrics.small) {
+              StockPlanWidgetView(
+                entry: StockPlanEntry(date: LivingClock.tick(step), symbol: focus, quote: focus.flatMap { model.quotes[$0] },
+                                      targets: model.sampleStatuses.map(\.target).filter { $0.symbol == focus }),
+                previewFamily: .systemSmall
+              )
             }
           }
         }
         .padding(.top, 18)
       }
+      .frame(maxHeight: .infinity, alignment: .top)
     }
   }
 
-  /// Widgets on the Home Screen carry the app's name beneath them.
+  /// With iOS's large icons, the Home Screen shows no names under widgets or apps.
   private func labeled<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-    VStack(spacing: 6) {
-      content()
-      Text("Owlfolio")
-        .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(.white)
-        .accessibilityHidden(true)
-    }
+    content()
   }
 
   private func widget<Content: View>(width: CGFloat, @ViewBuilder content: () -> Content) -> some View {
@@ -505,15 +610,21 @@ struct NotifyStep: View {
       title: "I'll *alert* you.",
       message: "The second a stock reaches your zone, with your plan right in the alert.",
     ) {
+      #if os(macOS)
+      MacMockup { desktop }
+        .modifier(FitsStage(natural: MacMockup<EmptyView>.naturalSize))
+      #else
       PhoneMockup(visibleHeight: 470, scale: 1) {
         lockScreen
       }
       .modifier(FitsStage(natural: PhoneMockup<EmptyView>.naturalSize(visibleHeight: 470)))
+      #endif
     }
     .frame(maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     .sensoryFeedback(.impact(weight: .light), trigger: visible.count)
-    .task { await play() }
+    // Plays again once prices arrive, so the buy alert for the person's own zone is never missing.
+    .task(id: alerts.map(\.id)) { await play() }
   }
 
   /// Today, or the screenshot day when capturing for the App Store.
@@ -522,6 +633,26 @@ struct NotifyStep: View {
     if showsScreenOnly, let day = QuoteService.marketingDate { return day }
     #endif
     return .now
+  }
+
+  /// A Mac's desktop, where the alerts arrive in the top corner the way macOS shows notifications.
+  private var desktop: some View {
+    ZStack(alignment: .topTrailing) {
+      DeviceFinish.wallpaper
+      VStack(spacing: 0) {
+        MacMenuBar()
+        VStack(spacing: 8) {
+          ForEach(visible) { alert in
+            notification(alert)
+              .transition(.move(edge: .trailing).combined(with: .opacity))
+          }
+        }
+        .frame(width: 350)
+        .padding(.top, 10)
+        .padding(.trailing, 12)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+      }
+    }
   }
 
   private var lockScreen: some View {

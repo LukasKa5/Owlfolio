@@ -4,8 +4,8 @@ import SwiftUI
 /// The community hub: what the Dipwise flock is buying, selling, and watching.
 struct FlockView: View {
   private enum Board: String, CaseIterable, Identifiable {
-    case radar = "Dip Radar"
-    case trending = "Trending"
+    case radar = "Crowd Picks"
+    case trending = "Most Alerts"
     case live = "Live"
     var id: Self { self }
   }
@@ -18,9 +18,15 @@ struct FlockView: View {
   @State private var query = ""
   @State private var results: [SymbolMatch] = []
   @State private var showsPaywall = false
+  /// The locked feature whose explainer is showing.
+  @State private var tour: LockedFeature?
   @State private var showsFullFeed = false
   @AppStorage(AlertSettings.shareWithFlockKey) private var sharesPortfolio = false
   @Environment(\.modelContext) private var modelContext
+
+  #if DEBUG
+  @State private var scrollPosition = ScrollPosition(idType: String.self)
+  #endif
 
   var body: some View {
     NavigationStack {
@@ -34,6 +40,7 @@ struct FlockView: View {
             hero
             if let sentiment = flock.sentiment {
               FlockSentimentCard(sentiment: sentiment, mine: flock.myCheckIn)
+                .id("sentiment")
             }
             topInvestors
             owned
@@ -56,18 +63,27 @@ struct FlockView: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 32)
+        #if DEBUG
+        // Development only: `-scrollToSentiment` brings the Fear & Greed card to the top, for screenshots.
+        .task(id: flock.sentiment != nil) {
+          guard flock.sentiment != nil, ProcessInfo.processInfo.arguments.contains("-scrollToSentiment") else { return }
+          try? await Task.sleep(for: .seconds(1.5))
+          withAnimation(.smooth) { scrollPosition.scrollTo(id: "sentiment", anchor: .top) }
+        }
+        #endif
         .dipwiseReadableColumn()
         .frame(maxWidth: .infinity)
         .dipwiseNoSideScroll()
       }
+      #if DEBUG
+      .scrollPosition($scrollPosition)
+      #endif
       .background(Palette.canvas)
       .navigationTitle("Flock")
       .toolbar {
         if flock.isAvailable {
           ToolbarItem(placement: .dipwiseTrailing) {
-            NavigationLink {
-              InvestorProfileView()
-            } label: {
+            NavigationLink(value: HomeScreen.profile) {
               Label("Your Profile", systemImage: "person.crop.circle")
             }
           }
@@ -76,15 +92,16 @@ struct FlockView: View {
       .searchable(text: $query, prompt: "Crowd report for any stock")
       .task(id: query) { await search() }
       .task { await flock.loadOverview() }
+      // With no stocks of one's own, or if the first load came back empty, the boards load again: they're about the
+      // whole flock, not about what this person owns.
+      .task(id: holdings.count) {
+        if flock.overview.trending.isEmpty || flock.radar.isEmpty { await flock.loadOverview(force: true) }
+      }
       .task { await flock.loadSentiment() }
       .refreshable { await flock.loadOverview(force: true) }
       .dipwiseHomeScreens()
-      // Its own route type: on the Mac every tab's stack stays alive in the sidebar, and a plain String here would
-      // answer the Watchlist's and Home's stock links with a crowd report.
-      .navigationDestination(for: CrowdReport.self) { report in
-        FlockDetailView(symbol: report.symbol)
-      }
       .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(item: $tour) { ProFeatureTour(feature: $0) }
     }
   }
 
@@ -122,10 +139,9 @@ struct FlockView: View {
           .frame(width: 58, height: 67)
       }
       if !faces.isEmpty {
-        HStack(spacing: -10) {
+        HStack(spacing: -4) {
           ForEach(faces) { investor in
             InvestorAvatar(investor: investor, size: 38)
-              .overlay { Circle().strokeBorder(Brand.nightMiddle, lineWidth: 2.5) }
           }
           Text("+\(max(0, overview.investors - faces.count).formatted())")
             .font(.caption.weight(.bold).monospacedDigit())
@@ -162,18 +178,27 @@ struct FlockView: View {
         VStack(alignment: .leading, spacing: 10) {
           Text("In the crowd's buy zone now")
             .font(.subheadline.weight(.semibold))
-          HStack(spacing: 8) {
+          // The company's name with its ticker, so nobody has to know what PLTR is.
+          VStack(spacing: 8) {
             ForEach(flock.radar.prefix(3)) { item in
               NavigationLink(value: CrowdReport(symbol: item.symbol)) {
-                HStack(spacing: 6) {
-                  TickerBadge(symbol: item.symbol, size: 24)
-                  Text(item.symbol)
-                    .font(.subheadline.weight(.bold))
+                HStack(spacing: 10) {
+                  TickerBadge(symbol: item.symbol, size: 32)
+                  VStack(alignment: .leading, spacing: 0) {
+                    Text(item.name.isEmpty ? (CompanyDirectory.name(for: item.symbol) ?? item.symbol) : item.name.companyShortName)
+                      .font(.subheadline.weight(.semibold))
+                      .lineLimit(1)
+                    Text(item.symbol)
+                      .font(.caption)
+                      .foregroundStyle(.white.opacity(0.7))
+                  }
+                  Spacer(minLength: 8)
+                  DisclosureChevron()
                 }
-                .padding(.leading, 5)
-                .padding(.trailing, 10)
-                .padding(.vertical, 5)
-                .background(Palette.buy.opacity(0.2), in: .capsule)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Palette.buy.opacity(0.18), in: .rect(cornerRadius: 14, style: .continuous))
+                .contentShape(.rect)
               }
               .buttonStyle(.plain)
             }
@@ -199,9 +224,7 @@ struct FlockView: View {
         ScrollView(.horizontal) {
           HStack(spacing: 12) {
             ForEach(Array(flock.leaders.prefix(10).enumerated()), id: \.element.id) { index, investor in
-              NavigationLink {
-                InvestorView(id: investor.id)
-              } label: {
+              NavigationLink(value: HomeScreen.investor(investor.id)) {
                 InvestorCard(investor: investor, rank: index + 1)
               }
               .buttonStyle(.plain)
@@ -265,9 +288,11 @@ struct FlockView: View {
   private var boards: some View {
     VStack(alignment: .leading, spacing: 16) {
       Picker("Board", selection: $board.animation(.smooth)) {
-        ForEach(Board.allCases) { Text($0.rawValue).tag($0) }
+        ForEach(Board.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
       }
       .pickerStyle(.segmented)
+      // The Mac shows a picker's title beside it; the segments say it all.
+      .labelsHidden()
 
       switch board {
       case .radar: radar
@@ -302,6 +327,14 @@ struct FlockView: View {
 
   private var trending: some View {
     VStack(spacing: 0) {
+      // What "most" means here, so it's never mistaken for price moves.
+      Label("Stocks with the most new alerts this week", systemImage: "bell.badge")
+        .font(.subheadline)
+        .foregroundStyle(Palette.secondaryText)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+      Divider()
       ForEach(Array(flock.overview.trending.enumerated()), id: \.element.id) { index, item in
         NavigationLink(value: CrowdReport(symbol: item.symbol)) {
           TrendingRow(rank: index + 1, item: item)
@@ -327,19 +360,10 @@ struct FlockView: View {
         .buttonStyle(.plain)
       }
       if available.count > 5 {
-        Button {
-          withAnimation(.smooth) { showsFullFeed.toggle() }
-        } label: {
-          Label(showsFullFeed ? "Show Less" : "Show \(available.count - 5) More", systemImage: showsFullFeed ? "chevron.up" : "chevron.down")
-            .font(.subheadline.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Palette.buy)
+        ShowAllButton(isExpanded: $showsFullFeed)
       }
       if !subscription.isPro {
-        ProUnlockButton(title: "See the Full Live Feed with Pro", isWide: true) { showsPaywall = true }
+        ProUnlockButton(title: "See the Full Live Feed with Pro", isWide: true) { tour = .live }
       }
     }
     .padding(18)

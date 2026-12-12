@@ -25,7 +25,7 @@ struct OwlTip {
     OwlTip(title: String(localized: "Earnings season"), body: String(localized: "Prices can swing sharply around earnings reports. Consider wider zones or waiting until the dust settles.")),
     OwlTip(title: String(localized: "Average cost matters"), body: String(localized: "Track your average purchase price. It turns vague feelings into clear numbers about gains and losses.")),
     OwlTip(title: String(localized: "One plan per stock"), body: String(localized: "Before you own something, know where you'd buy more and where you'd take profit. That's a complete plan.")),
-    OwlTip(title: String(localized: "Learn from your journal"), body: String(localized: "Look back at your Dip Journal. Did your dip buys work? Patterns in your own decisions are the best teacher.")),
+    OwlTip(title: String(localized: "Look back, calmly"), body: String(localized: "Check Insights now and then. Did your buy alerts fire at good prices? Patterns in your own plans are the best teacher.")),
   ]
 
   /// A different tip each day.

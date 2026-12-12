@@ -4,6 +4,7 @@ import SwiftUI
 /// A one-minute morning routine, ready before the US open: how your stocks did in the last session, your closest plans, how you feel about the market (shared
 /// anonymously with the flock, which answers back with everyone's mood), a flock question, a lesson, and your streak.
 struct DailyBriefView: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Query(sort: \Holding.addedAt) private var holdings: [Holding]
   @Environment(\.dismiss) private var dismiss
   @Environment(QuoteStore.self) private var quotes
@@ -27,7 +28,7 @@ struct DailyBriefView: View {
   @State private var didCheckIn = false
 
   private enum Step {
-    case movers, week, plans, ahead, mood, crowd, question, lesson, finish
+    case movers, week, plans, ahead, results, mood, crowd, discover, you, history, question, lesson, finish
   }
 
   /// Weekends and market holidays get their own brief: nothing traded today, so it recaps the week and looks ahead to
@@ -42,7 +43,9 @@ struct DailyBriefView: View {
   /// The mood check-in appears once the flock is live, since its answer is the flock's own mood.
   private var stepList: [Step] {
     let opening: [Step] = quietDay == nil ? [.movers, .plans] : [.week, .plans, .ahead]
-    return opening + (flock.isAvailable ? [.mood, .crowd] : []) + [.question, .lesson, .finish]
+    let calls: [Step] = VoteLog.earlier().isEmpty ? [] : [.results]
+    let me: [Step] = summary.hasPositions ? [.you, .history] : []
+    return opening + calls + (flock.isAvailable ? [.mood, .crowd] : []) + [.discover] + me + [.question, .lesson, .finish]
   }
 
   private var steps: Int { stepList.count }
@@ -53,19 +56,39 @@ struct DailyBriefView: View {
   }
 
   @State private var votesCast = 0
+  /// The hit rate of the user's calls, scored once as the brief opens.
+  @State private var record: (right: Int, total: Int) = (0, 0)
+  private var movers2 = MarketMovers.shared
   @State private var changingMind = false
+  /// Years of each owned stock's own past, for the history step, by symbol.
+  @State private var pasts: [String: StockHistoryInsights] = [:]
+  /// The S&P 500 (through SPY), to put the user's day next to the market's.
+  @State private var market: Quote?
   /// Picked once when the brief opens, so voting never swaps the questions under the user's finger.
   @State private var pickedVotes: [String]?
 
   /// Up to three stocks to vote on, watched-only ones first, so the flock hears about every stock people follow.
   private var voteSymbols: [String] { pickedVotes ?? freshVoteSymbols }
 
+  /// Up to three stocks to vote on, never one already voted on this week: the person's own first (watched before owned,
+  /// so the flock hears about everything people follow), then stocks from the wider list in an order of their own,
+  /// different for every person and every week, so votes spread across the less popular names too and every stock
+  /// in the flock gets heard.
   private var freshVoteSymbols: [String] {
     let watched = holdings.filter { !$0.isOwned }.map(\.symbol)
     let owned = holdings.filter(\.isOwned).map(\.symbol)
-    let all = watched + owned
-    let open = all.filter { flock.userVote(for: $0) == nil }
-    let picks = Array((open.isEmpty ? all : open).prefix(3))
+    let own = (watched + owned).filter { flock.userVote(for: $0) == nil }
+    // A stable hash (Swift's own changes every launch), so a person keeps the same order all week.
+    var seed = (FlockConfiguration.installID + FlockCalendar.weekKey()).utf8.reduce(UInt64(5381)) { ($0 << 5) &+ $0 &+ UInt64($1) }
+    let others = (MarketMovers.popular + flock.overview.trending.map(\.symbol))
+      .filter { !own.contains($0) && flock.userVote(for: $0) == nil }
+      .map { symbol -> (String, UInt64) in
+        seed = seed &* 6364136223846793005 &+ 1442695040888963407
+        return (symbol, seed)
+      }
+      .sorted { $0.1 < $1.1 }
+      .map(\.0)
+    let picks = Array(NSOrderedSet(array: own + others).array.compactMap { $0 as? String }.prefix(3))
     return picks.isEmpty ? [flock.overview.trending.first?.symbol ?? "AAPL"] : picks
   }
 
@@ -77,27 +100,37 @@ struct DailyBriefView: View {
     NavigationStack {
       Group {
     VStack(spacing: 0) {
-      ScrollView {
-        Group {
-          switch current {
-          case .movers: movers
-          case .week: week
-          case .ahead: ahead
-          case .plans: plans
-          case .mood: mood
-          case .crowd: crowd
-          case .question: question
-          case .lesson: lesson
-          case .finish: finish
+      // One screen at a time, like the intro: the next one fades up in place (a calm crossfade with a small lift),
+      // each in its own scroll view starting at the top, so screens of different heights never jump or slide.
+      ZStack {
+        ScrollView {
+          Group {
+            switch current {
+            case .movers: movers
+            case .week: week
+            case .ahead: ahead
+            case .plans: plans
+            case .results: results
+            case .discover: discover
+            case .you: you
+            case .history: history
+            case .mood: mood
+            case .crowd: crowd
+            case .question: question
+            case .lesson: lesson
+            case .finish: finish
+            }
           }
+          .padding(20)
+          .frame(maxWidth: 600)
+          .frame(maxWidth: .infinity)
+          .dipwiseNoSideScroll()
         }
         .id(step)
-        .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .move(edge: .leading).combined(with: .opacity)))
-        .padding(20)
-        .frame(maxWidth: 600)
-        .frame(maxWidth: .infinity)
-        .dipwiseNoSideScroll()
+        // The system's own soft change: the old screen blurs away as the new one comes into focus, in place.
+        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(BlurReplaceTransition(configuration: .upUp)))
       }
+      .frame(maxHeight: .infinity)
       Button(action: next) {
         Text(step == steps - 1 ? "Done" : "Continue")
           .font(.headline)
@@ -110,14 +143,30 @@ struct DailyBriefView: View {
       .frame(maxWidth: 600)
     }
     .background(Palette.canvas)
+    .dipwiseHomeScreens()
     // The same bar as every sheet: the X where every X is, the progress in the middle, the streak at the end.
+    #if os(macOS)
+    // A Mac sheet has no bar of its own here, so the brief draws its row: room for the sheet's X at the leading edge
+    // (drawn by the sheet, in the same spot as on every sheet), the progress, and the streak. Nothing sits under the X.
+    .safeAreaInset(edge: .top, spacing: 0) {
+      HStack(spacing: 14) {
+        Color.clear.frame(width: 34, height: 1)
+        Spacer(minLength: 0)
+        progressBar
+        Spacer(minLength: 0)
+        Color.clear.frame(width: 34, height: 1)
+      }
+      .padding(.leading, 10)
+      .padding(.trailing, 16)
+      .frame(height: 52)
+    }
+    .dipwiseSheetClose { dismiss() }
+    #else
     .toolbar {
       ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
       ToolbarItem(placement: .principal) { progressBar }
-      ToolbarItem(placement: .confirmationAction) {
-        StreakChip(streak: progress.streak, isDoneToday: progress.isBriefDoneToday)
-      }
     }
+    #endif
     .navigationBarTitleDisplayMode(.inline)
       }
       .dipwiseSheetBars()
@@ -125,8 +174,15 @@ struct DailyBriefView: View {
     .onAppear {
       guard !didPickKind else { return }
       didPickKind = true
+      // The stocks to vote on are chosen once, as the brief opens, so they never change while it's in use.
+      if pickedVotes == nil { pickedVotes = freshVoteSymbols }
       quietDay = WeekRecap.reason(quotes: holdings.compactMap { quotes[$0.symbol] })
-      if Self.debugStartsAtFinish { step = steps - 1 }
+      record = VoteLog.score(prices: quotes.quotes.mapValues(\.price))
+      if Self.debugStartsAtFinish {
+        step = steps - 1
+        if !progress.isBriefDoneToday { progress.record(.brief) }
+        celebration += 1
+      }
     }
     .overlay { Confetti(trigger: celebration) }
     .sensoryFeedback(.success, trigger: celebration)
@@ -287,16 +343,7 @@ struct DailyBriefView: View {
       if movers.isEmpty {
         EmptyHint(systemImage: "binoculars", text: "Add a few stocks and the owl will report on them every day.")
       } else {
-        if summary.hasPositions {
-          HStack {
-            Text("Your portfolio")
-              .font(.headline)
-            Spacer()
-            ChangeBadge(change: summary.dayChange, caption: quotes.formatBase(summary.dayChangeAmount))
-          }
-          .padding(16)
-          .cardStyle(cornerRadius: 20)
-        }
+        if summary.hasPositions { dayHero }
         VStack(spacing: 0) {
           ForEach(Array(movers), id: \.0.id) { holding, quote in
             HStack(spacing: 12) {
@@ -330,12 +377,299 @@ struct DailyBriefView: View {
                 ? "\(first.symbol) is in your \(first.kind.title.lowercased()) right now. Time to check your plan."
                 : "\(first.symbol) is \(distance.formatted(.percent.precision(.fractionLength(1)))) from your \(first.kind.title.lowercased()).")
         ForEach(nearest) { alert in
-          AlertCard(alert: alert, quote: quotes[alert.symbol])
+          VStack(alignment: .leading, spacing: 8) {
+            AlertCard(alert: alert, quote: quotes[alert.symbol])
+            if let quote = quotes[alert.symbol], let odds = AlertOdds(rule: alert.rule, quote: quote), (alert.distance(for: quote) ?? 0) > 0 {
+              Label(odds.headline, systemImage: "dice.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.amberText)
+                .padding(.leading, 6)
+            }
+          }
         }
       } else {
         OwlSays(text: "No plans yet. Set a buy zone on a stock and I'll track how close it gets every day.")
       }
     }
+  }
+
+  /// The day in one card: the portfolio's move, big and white, and what it is in money.
+  private var dayHero: some View {
+    let isUp = summary.dayChange >= 0
+    return VStack(alignment: .leading, spacing: 10) {
+      Text("Your portfolio today")
+        .font(.subheadline.weight(.semibold))
+      HStack(alignment: .firstTextBaseline, spacing: 10) {
+        Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
+          .font(.title.weight(.heavy))
+          .foregroundStyle(isUp ? Palette.buy : Palette.sell)
+          .accessibilityHidden(true)
+        Text(summary.dayChange, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
+          .heroNumber()
+          .foregroundStyle(isUp ? Palette.buy : Palette.sell)
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
+          .contentTransition(.numericText())
+      }
+      Text("\(isUp ? "+" : "")\(quotes.formatBase(summary.dayChangeAmount)) · \(quotes.formatBase(summary.totalValue)) in total")
+        .font(.subheadline.weight(.semibold).monospacedDigit())
+    }
+    .foregroundStyle(.white)
+    .padding(20)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .heroCardStyle()
+    .accessibilityElement(children: .combine)
+  }
+
+  /// Yesterday's calls, scored: did the price go the way you said? A running hit rate, a reason to come back.
+  private var results: some View {
+    let calls = Array(VoteLog.earlier().prefix(5))
+    let rightNow = calls.filter { call in quotes[call.symbol].map { VoteLog.isRight(call, now: $0.price) } ?? false }
+    return VStack(alignment: .leading, spacing: 18) {
+      OwlSays(text: rightNow.count == calls.count && !calls.isEmpty ? "Every call you made is right so far. Sharp eyes!"
+              : "Here's how your calls are doing.")
+      if record.total > 0 {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Your hit rate")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.8))
+          Text(Double(record.right) / Double(record.total), format: .percent.precision(.fractionLength(0)))
+            .heroNumber()
+            .foregroundStyle(Palette.buy)
+          Text("\(record.right) of \(record.total) calls right")
+            .font(.subheadline)
+            .foregroundStyle(.white.opacity(0.85))
+        }
+        .foregroundStyle(.white)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .heroCardStyle()
+      }
+      VStack(spacing: 0) {
+        ForEach(Array(calls.enumerated()), id: \.element) { index, call in
+          let price = quotes[call.symbol]?.price ?? MarketMovers.shared.quotes.first { $0.symbol == call.symbol }?.price
+          let change = price.map { $0 / call.price - 1 }
+          let isRight = price.map { VoteLog.isRight(call, now: $0) }
+          HStack(spacing: 12) {
+            TickerBadge(symbol: call.symbol, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(call.symbol).font(.headline)
+              Text(call.bullish ? "You said up" : "You said down")
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+            }
+            Spacer()
+            if let change {
+              Text(change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
+                .font(.headline.monospacedDigit())
+                .foregroundStyle(change >= 0 ? Palette.gain : Palette.loss)
+            }
+            Image(systemName: isRight == true ? "checkmark.circle.fill" : (isRight == false ? "xmark.circle.fill" : "clock"))
+              .font(.title3)
+              .foregroundStyle(isRight == true ? Palette.buy : (isRight == false ? Palette.sell : Palette.secondaryText))
+              .accessibilityLabel(isRight == true ? "Right so far" : (isRight == false ? "Not yet" : "Waiting"))
+          }
+          .padding(.horizontal, 16)
+          .padding(.vertical, 12)
+          .accessibilityElement(children: .combine)
+          if index < calls.count - 1 { Divider().padding(.leading, 68) }
+        }
+      }
+      .cardStyle()
+    }
+  }
+
+  /// Something new every day: the stock the flock is rushing into and a fresh dip, both outside your portfolio.
+  private var discover: some View {
+    let held = Set(holdings.map(\.symbol))
+    let rush = flock.overview.trending.first { !held.contains($0.symbol) }
+    let dip = DipScanner.dips(in: movers2.quotes, filter: .fromHigh).first { !held.contains($0.quote.symbol) }
+    return VStack(alignment: .leading, spacing: 18) {
+      OwlSays(text: "Two things worth a look today.")
+      VStack(spacing: 0) {
+        if let rush {
+          discoverRow(symbol: rush.symbol, title: "The flock's rush", detail: String(localized: "\(rush.alertsThisWeek) new alerts this week"),
+                      systemImage: "flame.fill", tint: Palette.amber)
+        }
+        if rush != nil && dip != nil { Divider().padding(.leading, 68) }
+        if let dip {
+          discoverRow(symbol: dip.quote.symbol, title: "Furthest below its high", detail: String(localized: "\(dip.label(for: .fromHigh)) below its 1-year high"),
+                      systemImage: "arrow.down.right", tint: Palette.sell)
+        }
+        if rush == nil && dip == nil {
+          ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+        }
+      }
+      .cardStyle()
+      Text("Information, not advice.")
+        .font(.caption)
+        .foregroundStyle(Palette.secondaryText)
+    }
+    .task {
+      if flock.overview.trending.isEmpty { await flock.loadOverview() }
+      await movers2.load(adding: holdings.map(\.symbol))
+    }
+  }
+
+  /// Information only, nothing to tap: the brief is a one-minute routine, and leaving it halfway loses the streak.
+  private func discoverRow(symbol: String, title: LocalizedStringKey, detail: String, systemImage: String, tint: Color) -> some View {
+    HStack(spacing: 12) {
+      TickerBadge(symbol: symbol, size: 40)
+      VStack(alignment: .leading, spacing: 2) {
+        Label(title, systemImage: systemImage)
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(tint)
+        Text(CompanyDirectory.name(for: symbol) ?? symbol).font(.headline)
+        Text(detail).font(.subheadline).foregroundStyle(Palette.secondaryText)
+      }
+      Spacer(minLength: 0)
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .accessibilityElement(children: .combine)
+  }
+
+  /// Your numbers: things no broker shows. How today ranks among your whole year, your green-day streak, how far
+  /// you are from your own high, today against the S&P 500, and what your dividends earn every day.
+  private var you: some View {
+    let stats = BriefStats(summary: summary, market: market)
+    let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    return VStack(alignment: .leading, spacing: 18) {
+      OwlSays(text: "Your numbers. You won't find these anywhere else.")
+      if let headline = stats.headline {
+        VStack(alignment: .leading, spacing: 8) {
+          Label("Today, ranked", systemImage: stats.isUpDay ? "trophy.fill" : "cloud.rain.fill")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(stats.isUpDay ? Palette.amber : .white)
+          Text(headline)
+            .font(.title2.bold())
+            .fixedSize(horizontal: false, vertical: true)
+          Text("Out of every trading day in the past year.")
+            .font(.subheadline)
+            .opacity(0.85)
+        }
+        .foregroundStyle(.white)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .heroCardStyle()
+        .accessibilityElement(children: .combine)
+      }
+      LazyVGrid(columns: columns, spacing: 12) {
+        if let versus = stats.versusMarket {
+          StatTile(title: versus >= 0 ? "Ahead of the S&P 500" : "Behind the S&P 500",
+                   value: String(localized: "\(abs(versus * 100).formatted(.number.precision(.fractionLength(1)))) pts"),
+                   systemImage: "flag.checkered", tint: versus >= 0 ? Palette.gain : Palette.loss)
+        }
+        StatTile(title: stats.redStreak > 0 ? "Red days in a row" : "Green days in a row",
+                 value: (stats.redStreak > 0 ? stats.redStreak : stats.greenStreak).formatted(),
+                 systemImage: stats.redStreak > 0 ? "cloud.rain.fill" : "flame.fill",
+                 tint: stats.redStreak > 0 ? Palette.loss : Palette.amber)
+        if let fromHigh = stats.fromHigh {
+          StatTile(title: "From your 1-year high",
+                   value: fromHigh > -0.0005 ? String(localized: "At the top") : fromHigh.formatted(.percent.precision(.fractionLength(1))),
+                   systemImage: "mountain.2.fill", tint: Palette.buy)
+        }
+        StatTile(title: "Dividends every day", value: quotes.formatBase(stats.dividendsPerDay),
+                 systemImage: "leaf.fill", tint: Palette.gain)
+      }
+    }
+    .task {
+      if market == nil { market = try? await QuoteService().quote(for: "SPY") }
+      await loadPasts()
+    }
+  }
+
+  /// The biggest positions' own history, loaded a step early so the next screen is ready.
+  private func loadPasts() async {
+    let symbols = summary.positions.sorted { $0.weight > $1.weight }.prefix(6).map(\.holding.symbol)
+    for symbol in symbols where pasts[symbol] == nil {
+      if let insights = await LongHistory.insights(for: symbol) { pasts[symbol] = insights }
+    }
+  }
+
+  /// From your stocks' own past: how long the one furthest below its high took to come back after its big falls,
+  /// and which of your stocks has the clearest record in this month. Worked out from years of prices, on the device.
+  private var history: some View {
+    let positions = summary.positions.sorted { $0.weight > $1.weight }
+    // The owned stock furthest below its 1-year high, among those with recoveries to show.
+    let bounce = positions
+      .filter { pasts[$0.holding.symbol]?.averageDays != nil }
+      .min { fromHigh($0.quote) < fromHigh($1.quote) }
+    // The clearest month: the most one-sided record, up or down.
+    let season = positions
+      .compactMap { position -> (String, StockHistoryInsights)? in
+        guard let past = pasts[position.holding.symbol], past.monthResults.count >= 3 else { return nil }
+        return (position.holding.symbol, past)
+      }
+      .max { lhs, rhs in
+        let a = abs(Double(lhs.1.upYears) / Double(lhs.1.monthResults.count) - 0.5)
+        let b = abs(Double(rhs.1.upYears) / Double(rhs.1.monthResults.count) - 0.5)
+        return a == b ? abs(lhs.1.averageMonth ?? 0) < abs(rhs.1.averageMonth ?? 0) : a < b
+      }
+    return VStack(alignment: .leading, spacing: 18) {
+      OwlSays(text: "Your stocks have been here before. Here's what happened.")
+      if let bounce, let past = pasts[bounce.holding.symbol], past.averageDays != nil {
+        VStack(alignment: .leading, spacing: 10) {
+          HStack(spacing: 12) {
+            TickerBadge(symbol: bounce.holding.symbol, size: 40)
+            Label("Bouncing back", systemImage: "arrow.uturn.up")
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(Palette.buy)
+            Spacer(minLength: 0)
+          }
+          RecoveryChart(insights: past)
+          if let line = past.recoveryLine(symbol: bounce.holding.symbol) {
+            Text(line)
+              .font(.subheadline)
+              .foregroundStyle(Palette.secondaryText)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          let below = fromHigh(bounce.quote)
+          if below < -0.02 {
+            Text("Today it's \(abs(below).formatted(.percent.precision(.fractionLength(0)))) below its 1-year high.")
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(Palette.amberText)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+        .accessibilityElement(children: .combine)
+      }
+      if let (symbol, past) = season, let line = past.seasonLine(symbol: symbol) {
+        VStack(alignment: .leading, spacing: 12) {
+          HStack(spacing: 12) {
+            TickerBadge(symbol: symbol, size: 40)
+            Label("Every \(past.monthName)", systemImage: "calendar")
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(Palette.amberText)
+            Spacer(minLength: 0)
+          }
+          Text(line)
+            .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
+          SeasonChart(results: past.monthResults)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+        .accessibilityElement(children: .combine)
+      }
+      if bounce == nil && season == nil {
+        ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+      }
+      Text("Past prices, not a promise.")
+        .font(.caption)
+        .foregroundStyle(Palette.secondaryText)
+    }
+    .task { await loadPasts() }
+  }
+
+  /// How far a stock closed below its 1-year high, 0 at the high.
+  private func fromHigh(_ quote: Quote) -> Double {
+    guard let high = quote.closes.max(), high > 0 else { return 0 }
+    return min(0, quote.price / high - 1)
   }
 
   private var mood: some View {
@@ -485,6 +819,9 @@ struct DailyBriefView: View {
             vote = bullish
             withAnimation(.smooth) { votesCast += 1 }
             Task { await flock.vote(symbol: symbol, bullish: bullish) }
+            if let price = quotes[symbol]?.price ?? MarketMovers.shared.quotes.first(where: { $0.symbol == symbol })?.price {
+              VoteLog.record(symbol: symbol, bullish: bullish, price: price)
+            }
             if isFirst { progress.record(.vote) }
           }
         }
@@ -497,7 +834,11 @@ struct DailyBriefView: View {
       if pickedVotes == nil { pickedVotes = freshVoteSymbols }
       vote = voteSymbols.compactMap { flock.userVote(for: $0) }.first
       for symbol in voteSymbols {
-        if let price = quotes[symbol]?.price { await flock.load(symbol: symbol, currentPrice: price) }
+        // Stocks from the wider list may not be in the person's prices yet: their price comes from the scanner's
+        // list, or is fetched, so every card loads the flock's split and takes a vote.
+        var price = quotes[symbol]?.price ?? MarketMovers.shared.quotes.first { $0.symbol == symbol }?.price
+        if price == nil { price = (try? await QuoteService().quote(for: symbol))?.price }
+        if let price { await flock.load(symbol: symbol, currentPrice: price) }
       }
     }
   }
@@ -521,28 +862,8 @@ struct DailyBriefView: View {
   }
 
   private var finish: some View {
-    VStack(spacing: 24) {
-      Image(systemName: "flame.fill")
-        .font(.system(size: 104))
-        .foregroundStyle(Palette.amber.gradient)
-        .symbolEffect(.bounce, value: celebration)
-        .padding(.top, 20)
-        .accessibilityHidden(true)
-      VStack(spacing: 6) {
-        Text(progress.streak <= 1 ? "Streak started!" : "\(progress.streak)-day streak!")
-          .font(.largeTitle.bold())
-          .contentTransition(.numericText())
-          .multilineTextAlignment(.center)
-        Text("Come back tomorrow to keep it going.")
-          .foregroundStyle(Palette.secondaryText)
-          .multilineTextAlignment(.center)
-      }
-      StreakWeek(progress: progress, celebrate: celebration)
-        .padding(.vertical, 16)
-        .padding(.horizontal, 12)
-        .cardStyle()
-    }
-    .frame(maxWidth: .infinity)
+    StreakCelebration(progress: progress, trigger: celebration)
+      .padding(.top, 8)
   }
 
   private func next() {
@@ -551,7 +872,7 @@ struct DailyBriefView: View {
       Task { await flock.checkIn(feeling: feeling, action: action) }
     }
     if step < steps - 1 {
-      withAnimation(.smooth) { step += 1 }
+      withAnimation(.smooth(duration: 0.5)) { step += 1 }
       if step == steps - 1, !didRecord {
         didRecord = true
         if !progress.isBriefDoneToday {
@@ -585,7 +906,7 @@ private struct WeekStrip: View {
             .frame(width: 40, height: 40)
             .background((isUp ? Palette.gain : Palette.loss).opacity(0.16), in: .circle)
           Text(day.change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))
-            .font(.caption2.weight(.semibold).monospacedDigit())
+            .font(.caption.weight(.semibold).monospacedDigit())
             .lineLimit(1)
             .dipwiseScale(0.7)
         }
@@ -604,7 +925,8 @@ struct OwlSays: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: 12) {
-      LivelyOwl()
+      // Always awake here: the brief is a conversation, even when the market is closed.
+      LivelyOwl(mood: .calm)
         .frame(width: 52, height: 60)
       Text(text)
         .font(.headline)

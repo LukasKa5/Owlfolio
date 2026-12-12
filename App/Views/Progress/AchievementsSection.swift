@@ -11,6 +11,9 @@ struct AchievementsSection: View {
   @State private var selected: Achievement?
   @State private var cheers = 0
   @State private var showsPaywall = false
+  /// Unlock with Pro in an achievement's sheet: the Pro offer opens here once that sheet has closed. Opened from inside
+  /// that sheet instead, it would be closed again a moment later, when the system rebuilds the sheet under it.
+  @State private var opensPaywallAfterSheet = false
 
   /// The habits, plus Pro, which earns the top hat.
   private var items: [Achievement] {
@@ -30,12 +33,18 @@ struct AchievementsSection: View {
       flags
     }
     .sensoryFeedback(.success, trigger: cheers)
-    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
-    .dipwiseSheet(item: $selected) { item in
-      AchievementDetail(achievement: item, equipped: $equipped, onWear: wear)
-        .dipwiseMacSheet(width: 460, height: 620)
-        .presentationDetents([.large])
-        .dipwiseGrabber()
+    .dipwiseSheet(item: $selected, onDismiss: {
+      guard opensPaywallAfterSheet else { return }
+      opensPaywallAfterSheet = false
+      showsPaywall = true
+    }) { item in
+      AchievementDetail(achievement: item, equipped: $equipped, onWear: wear) {
+        opensPaywallAfterSheet = true
+        selected = nil
+      }
+      .dipwiseMacSheet(width: 460, height: 620)
+      .presentationDetents([.large])
+      .dipwiseGrabber()
     }
   }
 
@@ -50,7 +59,8 @@ struct AchievementsSection: View {
              : equipped.flag != nil ? String(localized: "Wearing the \(equipped.title) cap")
              : String(localized: "Wearing the \(equipped.title)"))
           .font(.headline)
-        Text("Unlock an achievement to earn its outfit. Dippy wears it in the app, on widgets, and on your wrist.")
+        Text(equipped == .christmasHat ? "Winter mode is on: it's snowing on your portfolio card on Home. Take the hat off to stop it."
+             : "Unlock an achievement to earn its outfit. Dippy wears it in the app, on widgets, and on your wrist.")
           .font(.subheadline)
           .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
@@ -93,9 +103,9 @@ struct AchievementsSection: View {
         }
         .overlay(alignment: .topTrailing) {
           if !item.isUnlocked {
-            Image(systemName: item.id == "pro" ? "crown.fill" : "lock.fill")
+            Image(systemName: reward?.requiresPro == true ? "crown.fill" : "lock.fill")
               .font(.caption.weight(.bold))
-              .foregroundStyle(item.id == "pro" ? Palette.amber : .secondary)
+              .foregroundStyle(reward?.requiresPro == true ? Palette.amber : .secondary)
           }
         }
         Text(item.title)
@@ -115,11 +125,11 @@ struct AchievementsSection: View {
         }
         if item.isUnlocked && (item.isMastered || reward != nil && !isWorn) {
           Text(isWorn ? "Wearing" : (reward == nil || item.isMastered && isWorn ? "Mastered" : "Tap to wear"))
-            .font(.caption2.weight(.bold))
+            .font(.caption.weight(.bold))
             .foregroundStyle(isWorn ? Palette.buy : .secondary)
         } else if item.isUnlocked && isWorn {
           Text("Wearing")
-            .font(.caption2.weight(.bold))
+            .font(.caption.weight(.bold))
             .foregroundStyle(Palette.buy)
         } else {
           ProgressView(value: item.progress)
@@ -162,7 +172,7 @@ struct AchievementsSection: View {
                 .environment(\.dippyOutfit, flag)
                 .frame(width: 60, height: 54)
               Text(flag.title)
-                .font(.caption2.weight(.semibold))
+                .font(.caption.weight(.semibold))
                 .lineLimit(1)
                 .dipwiseScale(0.7)
             }
@@ -179,6 +189,7 @@ struct AchievementsSection: View {
         }
       }
     }
+    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
   }
 
   private func wear(_ outfit: DippyOutfit) {
@@ -198,8 +209,8 @@ private struct AchievementDetail: View {
   var achievement: Achievement
   @Binding var equipped: DippyOutfit
   var onWear: (DippyOutfit) -> Void
+  var onUnlock: () -> Void
   @Environment(\.dismiss) private var dismiss
-  @State private var showsPaywall = false
 
   private var reward: DippyOutfit? { DippyOutfit.reward(for: achievement.id) }
 
@@ -228,13 +239,10 @@ private struct AchievementDetail: View {
       #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
       #endif
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-      }
+      .dipwiseSheetClose { dismiss() }
       }
       .dipwiseSheetBars()
     }
-    .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
   }
 
   /// The reward on the app's navy, the way Dippy appears on Home.
@@ -306,7 +314,7 @@ private struct AchievementDetail: View {
         if achievement.isUnlocked {
           onWear(equipped == reward ? .none : reward)
         } else {
-          showsPaywall = true
+          onUnlock()
         }
       } label: {
         Text(!achievement.isUnlocked ? "Unlock with Pro" : equipped == reward ? "Take It Off" : "Wear the \(reward.title)")

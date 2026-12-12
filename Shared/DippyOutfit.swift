@@ -18,7 +18,9 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
   case crown
   case graduationCap
   case topHat
-  // The US and the German-speaking countries first, the markets Owlfolio is made for; then the rest.
+  /// Pro's winter outfit, last of the outfits: wearing it lets it snow across the app.
+  case christmasHat
+  // Shown in `flags` order, not this one; new countries go at the end so saved choices keep their names.
   case flagUS, flagDE, flagAT, flagCH, flagCA, flagBR, flagGB, flagFR, flagIT, flagES, flagNL, flagPL, flagCZ, flagSK, flagJP, flagKR
 
   var id: Self { self }
@@ -39,6 +41,7 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     case .crown: String(localized: "Crown")
     case .graduationCap: String(localized: "Graduation Cap")
     case .topHat: String(localized: "Top Hat")
+    case .christmasHat: String(localized: "Christmas Hat")
     default: flag.map { Locale.current.localizedString(forRegionCode: $0.region) ?? $0.region } ?? ""
     }
   }
@@ -59,11 +62,12 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     case .crown: "streak-30"
     case .graduationCap: "wise"
     case .topHat: "pro"
+    case .christmasHat: "winter"
     default: nil
     }
   }
 
-  var requiresPro: Bool { self == .topHat || flag != nil }
+  var requiresPro: Bool { self == .topHat || self == .christmasHat || flag != nil }
 
   /// How far the outfit reaches beyond Dippy himself, in the icon's coordinates, or nil when it stays on him.
   var extent: CGRect? {
@@ -79,12 +83,16 @@ enum DippyOutfit: String, CaseIterable, Identifiable, Codable {
     case .graduationCap: CGRect(x: 296, y: 156, width: 432, height: 1)
     case .topHat: CGRect(x: 306, y: 102, width: 412, height: 1)
     case .bankerVisor: CGRect(x: 260, y: 104, width: 504, height: 1)
+    case .christmasHat: CGRect(x: 300, y: 112, width: 478, height: 1)
     default: flag == nil ? nil : CGRect(x: 366, y: 160, width: 292, height: 1)
     }
   }
 
-  /// The country caps Pro members can wear, one per country. (The cases keep their old names, so saved choices stay.)
-  static let flags: [DippyOutfit] = allCases.filter { $0.flag != nil }
+  /// The country caps Pro members can wear, one per country, in alphabetical order of their names in the person's
+  /// language, so no country is put ahead of another.
+  static var flags: [DippyOutfit] {
+    allCases.filter { $0.flag != nil }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+  }
 
   /// The outfit an achievement awards, if any.
   static func reward(for achievementID: String) -> DippyOutfit? {
@@ -393,6 +401,32 @@ extension DippyOutfit {
                      with: .color(.white.opacity(0.2)), style: StrokeStyle(lineWidth: 10, lineCap: .round))
       // A brim over both ear tufts that curves with his head, like a hat that's really on.
       Self.band(in: &context, left: 326, right: 698, lift: 6, width: 34, color: ink)
+
+    case .christmasHat:
+      // A soft red Christmas hat whose tip flops over to his left, with a white fur brim over both ear tufts and a pom-pom.
+      let red = Color(red: 0.86, green: 0.13, blue: 0.17)
+      let fold = Color(red: 0.62, green: 0.06, blue: 0.11)
+      let hat = Path { path in
+        path.move(to: CGPoint(x: 330, y: 292))
+        path.addCurve(to: CGPoint(x: 548, y: 122), control1: CGPoint(x: 328, y: 188), control2: CGPoint(x: 424, y: 120))
+        path.addCurve(to: CGPoint(x: 738, y: 214), control1: CGPoint(x: 646, y: 122), control2: CGPoint(x: 712, y: 150))
+        path.addCurve(to: CGPoint(x: 646, y: 178), control1: CGPoint(x: 706, y: 196), control2: CGPoint(x: 672, y: 176))
+        path.addCurve(to: CGPoint(x: 696, y: 292), control1: CGPoint(x: 676, y: 206), control2: CGPoint(x: 694, y: 246))
+        Self.addSeat(to: &path, left: 330, right: 696, lift: 8, reversed: true)
+        path.closeSubpath()
+      }
+      context.fill(hat, with: .color(red))
+      // The fold where the tip bends over, and a soft highlight on the dome, so it reads as felt, not a flat shape.
+      var shaded = context
+      shaded.clip(to: hat)
+      shaded.stroke(Path { $0.move(to: CGPoint(x: 600, y: 140)); $0.addQuadCurve(to: CGPoint(x: 652, y: 238), control: CGPoint(x: 660, y: 170)) },
+                    with: .color(fold.opacity(0.75)), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+      shaded.stroke(Path { $0.move(to: CGPoint(x: 392, y: 262)); $0.addQuadCurve(to: CGPoint(x: 500, y: 150), control: CGPoint(x: 404, y: 178)) },
+                    with: .color(.white.opacity(0.18)), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+      Self.band(in: &context, left: 314, right: 710, lift: 20, width: 58, color: Color(red: 0.86, green: 0.9, blue: 0.95))
+      Self.band(in: &context, left: 316, right: 708, lift: 24, width: 48, color: .white)
+      context.fill(Path(ellipseIn: CGRect(x: 700, y: 176, width: 78, height: 78)), with: .color(Color(red: 0.86, green: 0.9, blue: 0.95)))
+      context.fill(Path(ellipseIn: CGRect(x: 703, y: 177, width: 70, height: 70)), with: .color(.white))
 
     default:
       flag?.drawCap(in: &context)

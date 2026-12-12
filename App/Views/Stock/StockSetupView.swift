@@ -11,8 +11,8 @@ struct StockSetupView: View {
   @Environment(FlockService.self) private var flock
   @State private var quote: Quote?
   @State private var ownsIt = false
-  @State private var shares: Double?
-  @State private var averageCost: Double?
+  @State private var entry = PositionEntry()
+  @State private var showsAddPurchase = false
   @State private var added: Holding?
 
   var body: some View {
@@ -48,26 +48,20 @@ struct StockSetupView: View {
 
         Section {
           Toggle("I own this", isOn: $ownsIt.animation(.smooth))
-          if ownsIt {
-            LabeledContent("Shares") {
-              TextField("0", value: $shares, format: .number)
-                .keyboardType(.decimalPad)
-                .keyboardDoneButton()
-                .multilineTextAlignment(.trailing)
-            }
-            LabeledContent("Average cost") {
-              TextField("Optional", value: $averageCost, format: .number.precision(.fractionLength(2)))
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-            }
-          }
         } footer: {
-          Text("Leave this off to simply watch the stock. Owlfolio never connects to your broker.")
+          if !ownsIt {
+            Text("Leave this off to simply watch the stock. Owlfolio never connects to your broker.")
+          }
+        }
+        // The same position entry as everywhere else: shares and average cost, or each purchase on its own.
+        if ownsIt {
+          PositionSections(symbol: match.symbol, entry: $entry, showsAddPurchase: $showsAddPurchase)
         }
       }
       .dipwiseRows()
     }
     .dipwiseListStyle()
+    .purchaseSheet(isPresented: $showsAddPurchase, symbol: match.symbol, entry: $entry)
     .navigationTitle(match.symbol)
     .navigationBarTitleDisplayMode(.inline)
     .safeAreaInset(edge: .bottom) {
@@ -79,7 +73,7 @@ struct StockSetupView: View {
             .padding(.vertical, 8)
         }
         .buttonStyle(.dipwisePrimary)
-        .disabled(quote == nil)
+        .disabled(quote == nil || (ownsIt && !entry.isValid))
         Text("Choose a buy zone, a sell zone, or smart alerts. You can skip this.")
           .font(.caption)
           .foregroundStyle(Palette.secondaryText)
@@ -111,12 +105,8 @@ struct StockSetupView: View {
 
   private func save() {
     guard let quote, added == nil else { return }
-    let holding = Holding(
-      symbol: match.symbol,
-      name: quote.name.isEmpty ? match.name : quote.name,
-      shares: ownsIt ? (shares ?? 0) : 0,
-      averageCost: ownsIt ? (averageCost ?? 0) : 0
-    )
+    let holding = Holding(symbol: match.symbol, name: quote.name.isEmpty ? match.name : quote.name)
+    if ownsIt { entry.apply(to: holding) }
     modelContext.insert(holding)
     try? modelContext.save()
     SnapshotPublisher.publish(context: modelContext)

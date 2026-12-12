@@ -32,11 +32,13 @@ struct BenchmarkChoice: Hashable, Identifiable {
   }
 }
 
-/// A menu of popular benchmarks, plus a search for any stock or ETF.
+/// A menu of popular benchmarks, plus a search for any stock or ETF. The search sheet is presented by the screen
+/// (`BenchmarkSearchSheet`), not from here: the menu sits on a navy card that's always dark, and a sheet opened from
+/// inside it would be dark too, unlike every other sheet in light mode.
 struct BenchmarkMenu: View {
+  @Binding var showsSearch: Bool
   @AppStorage(BenchmarkChoice.symbolKey) private var symbol = Benchmark.symbol
   @AppStorage(BenchmarkChoice.nameKey) private var name = "S&P 500 (SPY)"
-  @State private var showsSearch = false
 
   var body: some View {
     Menu {
@@ -57,12 +59,6 @@ struct BenchmarkMenu: View {
       }
       .font(.subheadline.weight(.semibold))
     }
-    .dipwiseSheet(isPresented: $showsSearch) {
-      BenchmarkSearch { match in
-        symbol = match.symbol
-        name = match.name
-      }
-    }
   }
 
   private func choose(_ newSymbol: String) {
@@ -72,57 +68,132 @@ struct BenchmarkMenu: View {
   }
 }
 
-/// Search for any symbol to compare with.
+/// The "Any Stock or ETF…" sheet, saving the choice as the benchmark.
+struct BenchmarkSearchSheet: View {
+  @AppStorage(BenchmarkChoice.symbolKey) private var symbol = Benchmark.symbol
+  @AppStorage(BenchmarkChoice.nameKey) private var name = "S&P 500 (SPY)"
+
+  var body: some View {
+    BenchmarkSearch { match in
+      symbol = match.symbol
+      name = match.name
+    }
+  }
+}
+
+/// Choosing what to compare with, laid out like Add Stock: popular benchmarks first, and a search for any stock or ETF.
+/// The current choice has a checkmark.
 private struct BenchmarkSearch: View {
   var choose: (SymbolMatch) -> Void
   @Environment(\.dismiss) private var dismiss
+  @AppStorage(BenchmarkChoice.symbolKey) private var current = Benchmark.symbol
   @State private var query = ""
   @State private var results: [SymbolMatch] = []
+  @State private var isSearching = false
+  @State private var searchFailed = false
 
   var body: some View {
     NavigationStack {
       Group {
-      List(results) { match in
-        Button {
-          choose(match)
-          dismiss()
-        } label: {
-          HStack(spacing: 12) {
-            TickerBadge(symbol: match.symbol, size: 34)
-            VStack(alignment: .leading, spacing: 2) {
-              Text(match.symbol).font(.headline)
-              Text(match.name)
-                .font(.subheadline)
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(1)
+        List {
+          Group {
+            if query.isEmpty {
+              Section {
+                ForEach(BenchmarkChoice.presets) { preset in
+                  row(SymbolMatch(symbol: preset.symbol, name: preset.name, exchange: "", type: ""))
+                }
+              } header: {
+                Text("Popular benchmarks")
+              } footer: {
+                Text("Indexes are followed through the ETFs that track them.")
+              }
+            } else if searchFailed {
+              ContentUnavailableView("Search Unavailable", systemImage: "wifi.exclamationmark", description: Text("Check your connection and try again."))
+            } else if results.isEmpty && !isSearching {
+              ContentUnavailableView.search(text: query)
+            } else {
+              ForEach(results) { row($0) }
             }
           }
+          .dipwiseRows()
         }
-        .buttonStyle(.plain)
-      }
-      .overlay {
-        if results.isEmpty {
-          ContentUnavailableView("Compare With Anything", systemImage: "chart.line.uptrend.xyaxis",
-                                 description: Text("Search for an ETF or a stock."))
+        .dipwiseListStyle()
+        .overlay {
+          if isSearching && results.isEmpty { ProgressView() }
         }
-      }
-      .searchable(text: $query, placement: .dipwiseDrawer, prompt: "ETF or stock")
-      .task(id: query) {
-        let text = query.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { results = []; return }
-        try? await Task.sleep(for: .milliseconds(300))
-        guard !Task.isCancelled else { return }
-        results = (try? await QuoteService().search(text)) ?? []
-      }
-      .navigationTitle("Compare With")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
+        #if os(macOS)
+        .safeAreaInset(edge: .top, spacing: 0) {
+          TextField("ETF or stock", text: $query)
+            .textFieldStyle(.roundedBorder)
+            .controlSize(.large)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 4)
         }
-      }
+        #else
+        .searchable(text: $query, placement: .dipwiseDrawer, prompt: "ETF or stock")
+        #endif
+        .task(id: query) { await search() }
+        .navigationTitle("Compare With")
+        .navigationBarTitleDisplayMode(.inline)
+        .dipwiseSheetClose { dismiss() }
       }
       .dipwiseSheetBars()
+    }
+    .dipwiseMacSheet()
+  }
+
+  private func row(_ match: SymbolMatch) -> some View {
+    Button {
+      choose(match)
+      dismiss()
+    } label: {
+      HStack(spacing: 12) {
+        TickerBadge(symbol: match.symbol, size: 38)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(match.symbol)
+            .font(.headline)
+          Text(match.name)
+            .font(.subheadline)
+            .foregroundStyle(Palette.secondaryText)
+            .lineLimit(1)
+        }
+        Spacer(minLength: 8)
+        if match.symbol == current {
+          Image(systemName: "checkmark")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.tint)
+            .accessibilityLabel("Selected")
+        } else if !match.exchange.isEmpty {
+          Text(match.exchange)
+            .font(.caption)
+            .foregroundStyle(Palette.secondaryText)
+        }
+      }
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(match.symbol == current ? .isSelected : [])
+  }
+
+  private func search() async {
+    let text = query.trimmingCharacters(in: .whitespaces)
+    guard !text.isEmpty else {
+      results = []
+      searchFailed = false
+      return
+    }
+    try? await Task.sleep(for: .milliseconds(300))
+    guard !Task.isCancelled else { return }
+    isSearching = true
+    defer { isSearching = false }
+    do {
+      results = try await QuoteService().search(text)
+      searchFailed = false
+    } catch {
+      guard !Task.isCancelled else { return }
+      results = []
+      searchFailed = true
     }
   }
 }

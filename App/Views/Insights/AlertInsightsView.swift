@@ -8,7 +8,6 @@ struct AlertInsightsView: View {
   @Environment(QuoteStore.self) private var quotes
   @Environment(SubscriptionManager.self) private var subscription
   @State private var planHolding: Holding?
-  @State private var signalRequest: PlanRequest?
 
   private var insights: AlertInsights { AlertInsights(holdings: holdings, quotes: quotes.quotes) }
   @State private var showsAllSignals = false
@@ -49,9 +48,6 @@ struct AlertInsightsView: View {
     .dipwiseSheet(isPresented: $showsSignalsTour) { ProFeatureTour(feature: .signals) }
     .task(id: SignalScanKey(updated: quotes.lastUpdated, count: holdings.count)) {
       scannedSignals = SignalScanner.signals(for: holdings, quotes: quotes.quotes)
-    }
-    .dipwiseSheet(item: $signalRequest) { request in
-      PlanBuilderView(holding: request.holding, suggestion: request.suggestion)
     }
   }
 
@@ -116,7 +112,7 @@ struct AlertInsightsView: View {
                 showsSignalsTour = true
               }
             } label: {
-              Label(isPro ? (showsAllSignals ? "Show Fewer" : "Show All \(found.count) Signals") : "See All \(found.count) Signals with Pro",
+              Label(isPro ? (showsAllSignals ? "Show Less" : "Show All") : "Show All with Pro",
                     systemImage: isPro ? (showsAllSignals ? "chevron.up" : "chevron.down") : "lock.fill")
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 48)
@@ -132,8 +128,7 @@ struct AlertInsightsView: View {
   }
 
   private func signalRow(_ signal: MarketSignal) -> some View {
-    let holding = holdings.first { $0.symbol == signal.symbol }
-    let hasAlert = holding?.activeAlerts.contains { $0.kind == signal.kind } ?? false
+    let hasAlert = holdings.first { $0.symbol == signal.symbol }?.activeAlerts.contains { $0.kind == signal.kind } ?? false
     return HStack(spacing: 12) {
       Image(systemName: signal.kind.systemImage)
         .font(.subheadline.weight(.bold))
@@ -152,13 +147,6 @@ struct AlertInsightsView: View {
         Image(systemName: "bell.fill")
           .foregroundStyle(Palette.secondaryText)
           .accessibilityLabel("Alert already set")
-      } else if let holding, let quote = quotes[signal.symbol] {
-        Button("Alert me") {
-          signalRequest = PlanRequest(holding: holding, suggestion: AlertRule.defaults(for: signal.kind, price: quote.price, cost: holding.averageCost))
-        }
-        .font(.caption.weight(.semibold))
-        .buttonStyle(.bordered)
-        .controlSize(.small)
       }
     }
     .padding(14)
@@ -229,7 +217,7 @@ struct AlertInsightsView: View {
                   }
                   .frame(height: 6)
                   Text(item.odds.lastTriggeredText)
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(Palette.secondaryText)
                 }
                 Text(item.odds.monthChance, format: .percent.precision(.fractionLength(0)))

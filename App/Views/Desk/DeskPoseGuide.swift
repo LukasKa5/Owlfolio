@@ -50,9 +50,7 @@ struct DeskPoseGuide: View {
     .foregroundStyle(.white)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Brand.nightMiddle.ignoresSafeArea())
-    .toolbar {
-      ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-    }
+    .dipwiseSheetClose { dismiss() }
       }
       .dipwiseSheetBars()
     }

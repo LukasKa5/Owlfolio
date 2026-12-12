@@ -34,6 +34,10 @@ enum Palette {
     appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(Brand.owlInk) : .white
   })
   #endif
+
+  /// What comes through ETFs in "What You Really Own": the brand amber, the strongest contrast with the green of
+  /// what's held directly, in both appearances.
+  static let throughFunds = amber
 }
 
 extension TradeSide {

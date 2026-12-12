@@ -1,4 +1,4 @@
-name = "dipwise-quotes"
+name = "owlfolio-quotes"
 main = "worker.js"
 compatibility_date = "2026-10-01"
 
@@ -19,6 +19,13 @@ id = "REPLACE_WITH_KV_NAMESPACE_ID"
 [[kv_namespaces]]
 binding = "CACHE"
 id = "REPLACE_WITH_CACHE_NAMESPACE_ID"
+
+# Server alerts and the request count (schema.sql). Optional: without it, KV is used, which suits a small beta.
+# Create it with `npx wrangler d1 create owlfolio`, paste the id below, then load schema.sql (see that file).
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "owlfolio"
+# database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [vars]
 BUNDLE_ID = "app.kaniansky.owlfolio"

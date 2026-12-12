@@ -1,5 +1,7 @@
 import Foundation
 import Observation
+import SwiftUI
+import WidgetKit
 
 /// Latest prices and exchange rates for everything the user follows, cached for offline launches and widgets.
 @MainActor
@@ -34,10 +36,24 @@ final class QuoteStore {
     var merged = quotes
     merged.merge(fresh) { _, new in new }
     if merged != quotes {
-      quotes = merged
+      // New prices roll into place and charts glide to their new shape, instead of everything jumping at once.
+      withAnimation(.smooth) { quotes = merged }
       TargetSnapshotStore.save(quotes: quotes)
+      reloadPriceWidgets()
     }
     await refreshRates()
+  }
+
+  private var lastWidgetReload = Date.distantPast
+
+  /// New prices reach the widgets right away, at most every five minutes. Reloads asked for by the app while it's
+  /// open don't count against the widgets' own daily refresh budget.
+  private func reloadPriceWidgets() {
+    guard Date.now.timeIntervalSince(lastWidgetReload) > 5 * 60 else { return }
+    lastWidgetReload = .now
+    for kind in ["PortfolioWidget", "NearTargetsWidget", "StockPlanWidget", "OddsWidget"] {
+      WidgetCenter.shared.reloadTimelines(ofKind: kind)
+    }
   }
 
   func loadIntraday(symbols: [String]) async {
@@ -52,6 +68,20 @@ final class QuoteStore {
       for await (symbol, series) in group {
         if let series { intraday[symbol] = series }
       }
+    }
+  }
+
+  /// Keeps today's 5-minute bars loaded while a 1D chart is on screen: a stock whose bars didn't arrive (a slow or
+  /// failed request, which used to leave the line half drawn until a manual refresh) is asked for again a few seconds
+  /// later, and every stock is refreshed every two minutes. Ends when the view's task is cancelled.
+  func keepIntradayFresh(symbols: [String]) async {
+    var retries = 0
+    while !Task.isCancelled {
+      await loadIntraday(symbols: symbols)
+      let missing = symbols.contains { intraday[$0] == nil }
+      let wait: Duration = missing && retries < 4 ? .seconds(4) : .seconds(120)
+      if missing { retries += 1 }
+      try? await Task.sleep(for: wait)
     }
   }
 
@@ -85,6 +115,12 @@ final class QuoteStore {
   func formatBase(_ amount: Double) -> String {
     amount.formatted(.currency(code: baseCurrency))
   }
+}
+
+/// What a 1D chart's loading task depends on: restarts when the chart switches to or from 1D or the stocks change.
+struct IntradayKey: Hashable {
+  var isIntraday: Bool
+  var symbols: [String]
 }
 
 struct IntradaySeries {

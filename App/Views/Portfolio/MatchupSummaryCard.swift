@@ -20,9 +20,7 @@ struct MatchupSummaryCard: View {
       if let matchup {
         VStack(alignment: .leading, spacing: 14) {
           SectionHeader(title: "You vs the Market")
-          NavigationLink {
-            MarketMatchupView()
-          } label: {
+          NavigationLink(value: HomeScreen.matchup) {
             card(matchup)
           }
           .buttonStyle(.plain)

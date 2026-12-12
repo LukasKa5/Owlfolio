@@ -1,113 +1,79 @@
 import SwiftUI
 
-/// Alerts that fired and are waiting for an answer, in one card, each asking the only question that matters then:
-/// what did you do? One tap answers it, and the answer goes straight into the Dip Journal, the way a good habit app
-/// asks you to check in. "Bought" or "Sold" opens the journal to confirm the price, "Skipped" or "Held" is logged at
-/// once, and "Not Yet" leaves the alert on to fire again the next time the price gets there.
-struct FiredAlertsCard: View {
+/// Alerts that fired in the last week and haven't been looked at yet, as one short row on Home, however many there
+/// are: the logos of the stocks, what fired, and a tap to the alert history, where each one can be turned back on or
+/// deleted. Home stays the same size whether one alert fired or thirty.
+struct FiredAlertsBanner: View {
   var alerts: [PriceAlert]
-  var quotes: [String: Quote]
-  /// Logs a decision. Bought and sold come back here too, to open the journal for the price.
-  var decide: (PriceAlert, JournalAction) -> Void
-  var notYet: (PriceAlert) -> Void
-  var turnOff: (PriceAlert) -> Void
-  var open: (PriceAlert) -> Void
+  var open: () -> Void
+
+  private var symbols: [String] {
+    var seen = Set<String>()
+    return alerts.map(\.symbol).filter { seen.insert($0).inserted }
+  }
+
+  private var title: String {
+    alerts.count == 1
+      ? String(localized: "\(alerts[0].symbol) hit your \(alerts[0].kind.title.lowercased())")
+      : String(localized: "Your alerts fired")
+  }
+
+  private var subtitle: String {
+    if alerts.count == 1 {
+      let when = (alerts[0].triggeredAt ?? .now).formatted(.relative(presentation: .named))
+      return String(localized: "Fired \(when). Decide what's next.")
+    }
+    let names = symbols.prefix(3).formatted(.list(type: .and))
+    return symbols.count > 3
+      ? String(localized: "\(names) and others. Decide what's next.")
+      : String(localized: "\(names). Decide what's next.")
+  }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      Label(alerts.count == 1 ? "Your alert fired" : "Your alerts fired", systemImage: "bell.badge.fill")
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.primary)
-        .symbolEffect(.bounce, options: .nonRepeating)
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
-      ForEach(alerts) { alert in
-        row(alert)
-          .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .leading).combined(with: .opacity)))
-        if alert.id != alerts.last?.id {
-          Divider().padding(.leading, 16)
-        }
-      }
-    }
-    .padding(.bottom, 4)
-    .cardStyle()
-  }
-
-  private func row(_ alert: PriceAlert) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      HStack(spacing: 12) {
-        Button {
-          open(alert)
-        } label: {
-          HStack(spacing: 12) {
-            TickerBadge(symbol: alert.symbol, size: 40)
-            VStack(alignment: .leading, spacing: 2) {
-              Text("\(alert.symbol) · \(alert.kind.title)")
-                .font(.headline)
-                .fixedSize(horizontal: false, vertical: true)
-              Text(firedLine(alert))
-                .font(.subheadline)
-                .foregroundStyle(Palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 4)
+    Button(action: open) {
+      HStack(spacing: 14) {
+        // Up to three logos, overlapping like a stack of notifications.
+        ZStack(alignment: .leading) {
+          ForEach(Array(symbols.prefix(3).enumerated()), id: \.element) { index, symbol in
+            TickerBadge(symbol: symbol, size: 40)
+              .overlay { Circle().strokeBorder(Palette.card, lineWidth: 2) }
+              .offset(x: CGFloat(index) * 18)
+              .zIndex(Double(3 - index))
           }
-          .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens the stock")
-        Menu {
-          Button("Alert Me Again Next Time", systemImage: "arrow.clockwise") { notYet(alert) }
-          Button("Turn Off Without Logging", systemImage: "bell.slash") { turnOff(alert) }
-        } label: {
-          Image(systemName: "ellipsis")
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Palette.buy)
-            .frame(width: 36, height: 36)
-            .contentShape(.rect)
+        .frame(width: 40 + CGFloat(min(symbols.count, 3) - 1) * 18, alignment: .leading)
+        .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 3) {
+          Label(title, systemImage: "bell.badge.fill")
+            .labelStyle(BannerTitleLabelStyle())
+            .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
+          Text(subtitle)
+            .font(.subheadline)
+            .foregroundStyle(Palette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .menuIndicator(.hidden)
-        .buttonStyle(.plain)
-        .accessibilityLabel("More")
+        Spacer(minLength: 4)
+        DisclosureChevron()
       }
-      Text("What did you do?")
-        .font(.subheadline.weight(.semibold))
-      HStack(spacing: 8) {
-        let acted: JournalAction = alert.kind.side == .buy ? .bought : .sold
-        let passed: JournalAction = alert.kind.side == .buy ? .skipped : .held
-        choice(acted.title, systemImage: acted.systemImage, isPrimary: true) { decide(alert, acted) }
-        choice(passed.title, systemImage: passed.systemImage) { decide(alert, passed) }
-        choice(String(localized: "Not Yet"), systemImage: "binoculars.fill") { notYet(alert) }
-          .accessibilityHint("Keeps the alert on, so it fires again next time")
-      }
-    }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 12)
-  }
-
-  private func choice(_ title: String, systemImage: String, isPrimary: Bool = false, action: @escaping () -> Void) -> some View {
-    Button(action: action) {
-      VStack(spacing: 4) {
-        Image(systemName: systemImage)
-          .font(.body.weight(.semibold))
-        Text(title)
-          .font(.subheadline.weight(.semibold))
-          .lineLimit(1)
-          .minimumScaleFactor(0.8)
-      }
-      .foregroundStyle(isPrimary ? AnyShapeStyle(Palette.onTint) : AnyShapeStyle(Palette.buy))
-      .frame(maxWidth: .infinity, minHeight: 58)
-      .background(isPrimary ? AnyShapeStyle(Palette.buy) : AnyShapeStyle(Palette.buy.opacity(0.12)),
-                  in: .rect(cornerRadius: 14, style: .continuous))
-      .contentShape(.rect(cornerRadius: 14))
+      .padding(16)
+      .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .dipwiseHoverLift()
+    .cardStyle()
+    .accessibilityElement(children: .combine)
+    .accessibilityHint("Opens your alert history")
   }
+}
 
-  private func firedLine(_ alert: PriceAlert) -> String {
-    let when = (alert.triggeredAt ?? .now).formatted(.relative(presentation: .named))
-    guard let price = alert.triggeredPrice, let quote = quotes[alert.symbol] else { return String(localized: "Fired \(when)") }
-    return String(localized: "Fired \(when) at \(quote.formatted(price))")
+/// The bell in green before the title, sized with the text.
+private struct BannerTitleLabelStyle: LabelStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 6) {
+      configuration.icon
+        .foregroundStyle(Palette.buy)
+        .symbolEffect(.bounce, options: .nonRepeating)
+      configuration.title
+    }
   }
 }

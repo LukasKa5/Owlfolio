@@ -29,11 +29,23 @@ struct IncomePlannerView: View {
     value.formatted(.currency(code: quotes.baseCurrency).precision(.fractionLength(0)))
   }
 
+  /// Typed amounts stay sensible: never negative, never absurd, never NaN.
+  static func clamped(_ value: Double, to range: ClosedRange<Double>) -> Double {
+    guard value.isFinite else { return range.lowerBound }
+    return min(range.upperBound, max(range.lowerBound, value.rounded()))
+  }
+
   var body: some View {
     let plan = plan
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         hero(plan)
+        // Never a blank page: without shares or dividend payers yet, say what fills it.
+        if !summary.hasPositions {
+          EmptyHint(systemImage: "leaf", text: "Add the shares you own to your stocks, and your dividend income and the year you reach your goal appear here.")
+        } else if summary.annualDividendIncome == 0 {
+          EmptyHint(systemImage: "leaf", text: "None of your stocks pay a dividend yet. The plan below starts from what you invest each month.")
+        }
         Group {
           projection(plan)
           answer(plan)
@@ -53,7 +65,6 @@ struct IncomePlannerView: View {
     .background(Palette.canvas)
     .navigationTitle("Passive Income")
     .navigationBarTitleDisplayMode(.inline)
-    .sensoryFeedback(.selection, trigger: monthly)
   }
 
   // MARK: Sections
@@ -172,7 +183,7 @@ struct IncomePlannerView: View {
       SectionHeader(title: "Your Plan")
       VStack(spacing: 0) {
         LabeledContent("Goal per month") {
-          TextField("Goal", value: $goal, format: .currency(code: quotes.baseCurrency).precision(.fractionLength(0)))
+          TextField("Goal", value: Binding { goal } set: { goal = Self.clamped($0, to: 1...1_000_000) }, format: .currency(code: quotes.baseCurrency).precision(.fractionLength(0)))
             .keyboardType(.numberPad)
             .keyboardDoneButton()
             .multilineTextAlignment(.trailing)
@@ -180,18 +191,13 @@ struct IncomePlannerView: View {
         }
         .padding(16)
         Divider().padding(.leading, 16)
-        VStack(alignment: .leading, spacing: 8) {
-          LabeledContent("Invest every month", value: money(monthly))
+        LabeledContent("Invest every month") {
+          // Typed, not slid: people invest exact amounts like 250 or 1,250, and a savings plan can be any size.
+          TextField("Amount", value: Binding { monthly } set: { monthly = Self.clamped($0, to: 0...1_000_000) },
+                    format: .currency(code: quotes.baseCurrency).precision(.fractionLength(0)))
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.trailing)
             .monospacedDigit()
-          // Rounded to 25 in the binding rather than with `step:`, which draws a row of tick marks under the bar.
-          Slider(value: Binding { monthly } set: { monthly = ($0 / 25).rounded() * 25 }, in: 0...3000) {
-            Text("Invest every month")
-          } minimumValueLabel: {
-            Text(money(0)).font(.caption)
-          } maximumValueLabel: {
-            Text(money(3000)).font(.caption)
-          }
-          .labelsHidden()
         }
         .padding(16)
         Divider().padding(.leading, 16)
@@ -230,9 +236,7 @@ struct IncomeGoalCard: View {
   @AppStorage("income.goal") private var goal = 500.0
 
   var body: some View {
-    NavigationLink {
-      IncomePlannerView()
-    } label: {
+    NavigationLink(value: HomeScreen.income) {
       HStack(spacing: 14) {
         Gauge(value: min(currentPerMonth / max(goal, 1), 1)) {
           EmptyView()

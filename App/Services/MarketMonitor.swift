@@ -8,6 +8,12 @@ enum MarketMonitor {
     UserData.mergeDuplicates(in: context)
     let holdings = (try? context.fetch(FetchDescriptor<Holding>())) ?? []
     await quotes.refresh(symbols: holdings.map(\.symbol))
+    // Splits first, so a 10-for-1 split never looks like a 90% fall to the alerts or the portfolio.
+    for split in SplitAdjuster.apply(to: holdings, quotes: quotes.quotes) {
+      ToastCenter.shared.show(SplitAdjuster.note(symbol: split.symbol, ratio: split.ratio), systemImage: "arrow.triangle.branch")
+    }
+
+    await DividendNotices.check(holdings: holdings, quotes: quotes.quotes)
 
     let alerts = holdings.flatMap { $0.alerts ?? [] }
     let headsUp = AlertSettings.headsUpEnabled ? AlertSettings.headsUpThreshold : nil

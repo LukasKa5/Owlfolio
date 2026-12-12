@@ -40,7 +40,8 @@ struct DipwiseApp: App {
         .task { DemoPortfolio.install(in: Self.container.mainContext) }
         #endif
         #if os(macOS)
-        .frame(minWidth: 860, minHeight: 600)
+        // Small enough to sit beside other windows; the layout folds into one column when narrow.
+        .frame(minWidth: 620, minHeight: 480)
         .formStyle(.dipwise)
         #endif
     }
@@ -168,13 +169,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-    [.banner, .list, .sound]
+    await MainActor.run { AlertActions.recordFired(notification, context: DipwiseApp.container.mainContext) }
+    return [.banner, .list, .sound]
   }
 
+  @MainActor
   func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    AlertActions.recordFired(response.notification, context: DipwiseApp.container.mainContext)
     if await AlertActions.handle(response, context: DipwiseApp.container.mainContext) { return }
     if let symbol = response.notification.request.content.userInfo["symbol"] as? String {
-      await MainActor.run { Router.shared.open(symbol: symbol) }
+      Router.shared.open(symbol: symbol)
     }
   }
 }
@@ -197,10 +201,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-    [.banner, .list, .sound]
+    await MainActor.run { AlertActions.recordFired(notification, context: DipwiseApp.container.mainContext) }
+    return [.banner, .list, .sound]
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    await MainActor.run { AlertActions.recordFired(response.notification, context: DipwiseApp.container.mainContext) }
     if await AlertActions.handle(response, context: DipwiseApp.container.mainContext) { return }
     let info = response.notification.request.content.userInfo
     if let symbol = info["symbol"] as? String {

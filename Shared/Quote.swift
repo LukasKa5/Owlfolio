@@ -5,6 +5,12 @@ struct DividendPayment: Codable, Hashable {
   var amount: Double
 }
 
+/// A stock split: `ratio` new shares for every old one (10 for a 10-for-1 split, 0.1 for a 1-for-10 reverse split).
+struct StockSplit: Codable, Hashable {
+  var date: Date
+  var ratio: Double
+}
+
 struct Quote: Codable, Hashable {
   var symbol: String
   var name: String
@@ -18,11 +24,15 @@ struct Quote: Codable, Hashable {
   /// Session dates matching `closes`.
   var dates: [Date] = []
   var dividends: [DividendPayment] = []
+  /// Splits in the period. Optional, so quotes saved before splits were tracked still decode.
+  var splits: [StockSplit]? = nil
   var opens: [Double] = []
   var volumes: [Double] = []
   var updatedAt: Date
   /// How late this price is, when it isn't real-time.
   var delay: TimeInterval?
+  /// The quote server couldn't refresh this price while its market is open, so it's older than usual.
+  var stale: Bool? = nil
 
   /// Today's change. On a new trading day it's 0% until the session's first price arrives, never yesterday's move.
   /// The close today's change is measured from. While the market is shut today (weekends, holidays, mornings before

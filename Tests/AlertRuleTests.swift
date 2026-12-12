@@ -85,3 +85,34 @@ struct AlertRuleTests {
     #expect(copy == rule)
   }
 }
+
+@Suite("Alert odds")
+struct AlertOddsTests {
+  /// A year of ordinary 1% days around the price.
+  private func quote(price: Double, glitch: Bool = false) -> Quote {
+    var closes = (0..<260).map { day in price * (1 + 0.01 * sin(Double(day))) }
+    if glitch { closes[100] = 0; closes[150] = price * 3 }
+    return makeQuote(price: price, closes: closes + [price])
+  }
+
+  @Test("A stop loss far below the price is unlikely, not certain")
+  func stopLossFarBelow() throws {
+    let rule = AlertRule(kind: .stopLoss, lower: 368.78, percent: 0.1)
+    let odds = try #require(AlertOdds(rule: rule, quote: quote(price: 573.72)))
+    #expect(odds.monthChance < 0.01)
+  }
+
+  @Test("Bad closes in the history don't make a far target look certain")
+  func glitchedHistory() throws {
+    let rule = AlertRule(kind: .priceBelow, lower: 400)
+    let odds = try #require(AlertOdds(rule: rule, quote: quote(price: 573.72, glitch: true)))
+    #expect(odds.monthChance < 0.01)
+  }
+
+  @Test("A sell level above the price waits for a rise")
+  func sellAbove() throws {
+    let rule = AlertRule(kind: .priceAbove, lower: 580)
+    let odds = try #require(AlertOdds(rule: rule, quote: quote(price: 573.72)))
+    #expect(odds.monthChance > 0.2 && odds.monthChance < 0.99)
+  }
+}

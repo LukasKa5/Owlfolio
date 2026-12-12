@@ -22,7 +22,7 @@ struct FlockSentimentCard: View {
         VStack(alignment: .leading, spacing: 4) {
           Text("Flock Fear & Greed")
             .font(.headline)
-          Text("From \((sentiment.today?.count ?? 0).formatted()) anonymous check-ins today")
+          Text("From \(sentiment.recentCount.formatted()) anonymous check-ins this week")
             .font(.caption)
             .foregroundStyle(.white.opacity(0.8))
         }
@@ -71,30 +71,31 @@ struct FlockSentimentCard: View {
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("The flock's mood over the last month")
 
-      VStack(alignment: .leading, spacing: 8) {
+      // Same sizes wherever the card shows, Home or the Flock: nothing here shrinks to fit.
+      VStack(alignment: .leading, spacing: 10) {
         Text("This week, the flock is")
           .font(.subheadline.weight(.semibold))
-        ForEach(FlockAction.allCases) { action in
-          let share = sentiment.actions[action] ?? 0
-          HStack(spacing: 10) {
-            Label(action.title, systemImage: action.systemImage)
-              .font(.caption.weight(.semibold))
-              .frame(width: 150, alignment: .leading)
-              .lineLimit(1)
-              .dipwiseScale(0.7)
-            GeometryReader { geometry in
+        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+          ForEach(FlockAction.allCases) { action in
+            let share = sentiment.actions[action] ?? 0
+            GridRow {
+              Label(action.title, systemImage: action.systemImage)
+                .font(.subheadline)
+                .lineLimit(1)
+                .gridColumnAlignment(.leading)
               Capsule().fill(.white.opacity(0.1))
                 .overlay(alignment: .leading) {
                   Capsule().fill(action.tint)
-                    .frame(width: max(4, geometry.size.width * share))
+                    .scaleEffect(x: max(0.03, share), anchor: .leading)
                 }
+                .frame(height: 8)
+                .frame(minWidth: 60)
+              Text(share, format: .percent.precision(.fractionLength(0)))
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .gridColumnAlignment(.trailing)
             }
-            .frame(height: 8)
-            Text(share, format: .percent.precision(.fractionLength(0)))
-              .font(.caption.weight(.bold).monospacedDigit())
-              .frame(width: 40, alignment: .trailing)
+            .accessibilityElement(children: .combine)
           }
-          .accessibilityElement(children: .combine)
         }
       }
     }

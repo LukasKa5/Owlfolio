@@ -93,12 +93,12 @@ struct StoryTimeline: View {
   static func play(steps: Int, hold: Duration = .seconds(3), rest: Duration = .seconds(3), reduceMotion: Bool,
                    update: @MainActor (Int) -> Void) async {
     if reduceMotion {
-      await update(steps)
+      update(steps)
       return
     }
     while !Task.isCancelled {
       for step in 0...steps {
-        await update(step)
+        update(step)
         try? await Task.sleep(for: step == steps ? rest : hold)
         if Task.isCancelled { return }
       }

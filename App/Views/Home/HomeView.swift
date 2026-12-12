@@ -15,7 +15,6 @@ struct HomeView: View {
   @AppStorage(AlertSettings.briefHiddenDayKey) private var briefHiddenDay = ""
   @State private var showsAddStock = Router.startSheet == "add"
   /// Development only: `-show matchup` opens You vs the Market inside Home, for screenshots.
-  @State private var showsMatchup = Router.startSheet == "matchup"
   /// Development only: `-show tour` opens a Pro tour, for checking its layout.
   @State private var showsTour = Router.startSheet == "tour"
   @State private var showsAddPosition = false
@@ -40,6 +39,14 @@ struct HomeView: View {
     return hinge.isFoldable && isLandscape && (hinge.isInDeskPose || (widthClass == .compact && heightClass == .compact))
   }
   @State private var period: ChartPeriod = HomeView.startPeriod
+  /// The lower sections (the market board, the scanner, the Flock) join a moment after the first frame, so opening
+  /// Home, above all the first time after the intro, never stutters while they build and load.
+  @State private var showsMore = false
+  /// Five years of prices, loaded only when 5Y is chosen.
+  @State private var longQuotes: [String: Quote] = [:]
+  /// Prices that never arrive (offline) don't keep the outline up forever.
+  @State private var stopsWaiting = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   /// Development only: `-homePeriod 1mo` opens Home's chart on that range, for screenshots.
   private static var startPeriod: ChartPeriod {
@@ -50,19 +57,34 @@ struct HomeView: View {
     #endif
     return .preset(.day)
   }
-  @Environment(\.requestReview) private var requestReview
 
   /// The portfolio and the chart's line, worked out once whenever prices, rates, holdings, alerts or the period
   /// change, not on every redraw: Home redraws often (Dippy waking, the Flock, the market board), and rebuilding the
   /// whole summary each time is what made scrolling and switching tabs stutter.
   @State private var snapshot: HomeSnapshot?
 
+  /// The worked-out summary only while it still matches what's on screen; a stale one (from before the prices came
+  /// in) would say there's no portfolio yet for a moment.
   private var summary: PortfolioSummary {
-    snapshot?.summary ?? freshSummary()
+    snapshot.flatMap { $0.key == snapshotKey ? $0.summary : nil } ?? freshSummary()
+  }
+
+  /// True once every stock the person owns has its price, so Home never shows the "no portfolio yet" card while it's
+  /// still on its way.
+  private var pricesReady: Bool {
+    let owned = holdings.filter(\.isOwned)
+    if owned.isEmpty { return holdings.contains { quotes[$0.symbol] != nil } }
+    return owned.allSatisfy { quotes[$0.symbol] != nil }
   }
 
   private func freshSummary() -> PortfolioSummary {
     PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase, intraday: quotes.intraday)
+  }
+
+  /// The same portfolio priced with five years of history, for the 5Y chart.
+  private func longSummary() -> PortfolioSummary {
+    PortfolioSummary(holdings: holdings, quotes: quotes.quotes.merging(longQuotes) { $1 }, baseCurrency: quotes.baseCurrency,
+                     convert: quotes.toBase, intraday: quotes.intraday)
   }
 
   private var snapshotKey: HomeSnapshot.Key {
@@ -71,7 +93,7 @@ struct HomeView: View {
       stamp = stamp &* 31 &+ Int(holding.shares * 1000) &+ (holding.alerts?.count ?? 0) &* 7
       for alert in holding.alerts ?? [] where alert.isActive { stamp = stamp &+ 1 }
     }
-    return HomeSnapshot.Key(updated: quotes.lastUpdated, intraday: quotes.intraday.values.reduce(0) { $0 + $1.values.count },
+    return HomeSnapshot.Key(updated: quotes.lastUpdated, intraday: quotes.intraday.values.reduce(0) { $0 + $1.values.count } + longQuotes.count * 100_000,
                             currency: quotes.baseCurrency, rates: quotes.rates.count, period: period, holdings: stamp)
   }
 
@@ -108,20 +130,36 @@ struct HomeView: View {
               showsImport = true
             }
           } else {
-            // Your money first, then what needs a decision, then the daily habit: the order people look in.
-            WideColumns(spacing: 32) {
-              hero
-              firedAlerts
-              briefBanner
-              MatchupSummaryCard()
-              dipRadar
-            } trailing: {
-              nearTargets
-              // Never while an alert waits for a decision: Pro can wait, the alert can't.
-              if Self.unansweredFired(in: holdings).isEmpty { ProNudgeCard() }
-              MarketBoard(heldSymbols: Set(holdings.map(\.symbol))) { router.selectedTab = .flock }
-              flockPulse
-              flockMood
+            // Your money first, then what needs a decision, then the daily habit: the order people look in. Until the
+            // prices arrive, the same calm outline as a stock's page, so nothing jumps into place.
+            // The outline sits in Home's own scroll view and padding, so it's exactly the size of what replaces it.
+            if pricesReady || stopsWaiting {
+              WideColumns(spacing: 32) {
+                hero
+                firedAlerts
+                briefBanner
+                if showsMore {
+                  MatchupSummaryCard()
+                  dipRadar
+                }
+              } trailing: {
+                nearTargets
+                // Never while an alert waits for a decision: Pro can wait, the alert can't.
+                if Self.unansweredFired(in: holdings).isEmpty { ProNudgeCard() }
+                if showsMore {
+                  MarketBoard(heldSymbols: Set(holdings.map(\.symbol))) { router.selectedTab = .flock }
+                  DipScannerCard(heldSymbols: Set(holdings.map(\.symbol)))
+                  flockPulse
+                  flockMood
+                }
+              }
+              .transition(.opacity)
+            } else {
+              HomeSkeleton()
+                .shimmering()
+                .transition(.opacity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Loading")
             }
           }
           DisclaimerFooter(lastUpdated: quotes.lastUpdated)
@@ -135,7 +173,9 @@ struct HomeView: View {
       .navigationTitle("Owlfolio")
       .refreshable { await MarketMonitor.refresh(context: modelContext, quotes: quotes, flock: flock) }
       .toolbar {
-        if showsBrief {
+        // On iPhone Duo the bar runs down the side, and a lone leading item would sit apart from the rest, so there
+        // the streak joins the other buttons as a flame with the streak count as its badge, as Apple suggests.
+        if showsBrief && !hinge.isFoldable {
           ToolbarItem(placement: .dipwiseLeading) {
             Button {
               showsProgress = true
@@ -145,6 +185,28 @@ struct HomeView: View {
           }
         }
         ToolbarItemGroup(placement: .dipwiseTrailing) {
+          if showsBrief && hinge.isFoldable {
+            // The flame like every other toolbar symbol, the streak in an amber circle on its corner instead of the
+            // system's red notification badge.
+            Button {
+              showsProgress = true
+            } label: {
+              Image(systemName: progress.isBriefDoneToday ? "flame.fill" : "flame")
+                .overlay(alignment: .topTrailing) {
+                  if progress.streak > 0 {
+                    Text(progress.streak, format: .number)
+                      .font(.caption2.weight(.heavy).monospacedDigit())
+                      .foregroundStyle(Brand.owlInk)
+                      .padding(.horizontal, 4)
+                      .frame(minWidth: 17, minHeight: 17)
+                      .background(Palette.amber, in: .capsule)
+                      .fixedSize()
+                      .offset(x: 10, y: -8)
+                  }
+                }
+                .accessibilityLabel("Your Progress, \(progress.streak) day streak")
+            }
+          }
           if hinge.isFoldable {
             // Standing partly open, Desk Mode starts; otherwise the guide shows how to stand the phone.
             Button("Desk Mode", systemImage: "chart.xyaxis.line") {
@@ -155,12 +217,6 @@ struct HomeView: View {
         }
       }
       .dipwiseSheet(isPresented: $showsProgress) { ProgressHubView() }
-      // "What did you do?" from Home's card or straight from the alert's notification.
-      .dipwiseSheet(item: Bindable(router).journal) { request in
-        if let alert = Self.alert(request.alertID, in: holdings) {
-          JournalSheet(alert: alert, quote: quotes[alert.symbol], initialAction: request.action)
-        }
-      }
       .dipwiseCover(isPresented: $showsDesk) { DeskModeView() }
       .dipwiseSheet(isPresented: $showsDeskGuide) { DeskPoseGuide() }
       .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { landscape in
@@ -190,10 +246,6 @@ struct HomeView: View {
         }
       }
       .dipwiseCover(isPresented: $router.showsBrief) { DailyBriefView() }
-      .navigationDestination(isPresented: $showsMatchup) { MarketMatchupView() }
-      .navigationDestination(for: String.self) { symbol in
-        StockDetailView(symbol: symbol)
-      }
       .dipwiseHomeScreens()
       .dipwiseSheet(isPresented: $showsAddStock) {
         AddStockView { symbol in
@@ -213,22 +265,41 @@ struct HomeView: View {
         }
       }
       .onChange(of: router.addStockRequests) { showsAddStock = true }
+      .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: pricesReady)
       .task {
+        // One frame for the top of Home, then the rest.
+        try? await Task.sleep(for: .milliseconds(450))
+        withAnimation(reduceMotion ? nil : .smooth) { showsMore = true }
         await flock.loadOverview()
         if flock.sentiment == nil { await flock.loadSentiment() }
+      }
+      .task {
+        try? await Task.sleep(for: .seconds(4))
+        withAnimation(reduceMotion ? nil : .smooth) { stopsWaiting = true }
       }
       #if DEBUG
       .task {
         if Router.startSheet == "income" { router.show(.income) }
       }
       #endif
+      .task(id: IntradayKey(isIntraday: period.isIntraday, symbols: holdings.map(\.symbol))) {
+        if period.isIntraday { await quotes.keepIntradayFresh(symbols: holdings.map(\.symbol)) }
+      }
       .task(id: period) {
-        if period.isIntraday { await quotes.loadIntraday(symbols: holdings.map(\.symbol)) }
+        if period == .preset(.fiveYears) && longQuotes.isEmpty {
+          var loaded: [String: Quote] = [:]
+          for holding in holdings where holding.isOwned {
+            if let quote = try? await QuoteService().quote(for: holding.symbol, fiveYears: true) { loaded[holding.symbol] = quote }
+          }
+          longQuotes = loaded
+        }
       }
       .task(id: snapshotKey) {
         let key = snapshotKey
         let summary = freshSummary()
-        snapshot = HomeSnapshot(key: key, summary: summary, history: HomeSnapshot.line(summary, period: key.period))
+        let line = key.period == .preset(.fiveYears) && !longQuotes.isEmpty ? HomeSnapshot.line(longSummary(), period: key.period)
+          : HomeSnapshot.line(summary, period: key.period)
+        snapshot = HomeSnapshot(key: key, summary: summary, history: line)
       }
     }
   }
@@ -280,6 +351,10 @@ struct HomeView: View {
         status: status(for: summary)
       )
       .equatable()
+    } else if holdings.contains(where: \.isOwned) {
+      // Owned stocks whose prices haven't arrived: the card's outline, never "add your first position".
+      SkeletonHero(chartHeight: 230, showsTiles: true)
+        .shimmering()
     } else {
       FirstPositionCard(
         greeting: greeting,
@@ -318,9 +393,7 @@ struct HomeView: View {
     }.prefix(4))
     VStack(alignment: .leading, spacing: 14) {
       SectionHeader(title: "Your Plans", subtitle: alerts.isEmpty ? nil : "Closest to triggering first") {
-        NavigationLink {
-          AlertInsightsView()
-        } label: {
+        NavigationLink(value: HomeScreen.insights) {
           Label("Insights", systemImage: "chart.bar.xaxis")
             .font(.subheadline.weight(.semibold))
         }
@@ -343,15 +416,13 @@ struct HomeView: View {
   private var dipRadar: some View {
     if !flock.radar.isEmpty {
       VStack(alignment: .leading, spacing: 14) {
-        SectionHeader(title: "Dip Radar", subtitle: "In the crowd's buy zone right now") {
+        SectionHeader(title: "Crowd Picks", subtitle: "In the crowd's buy zone right now") {
           Button("More") { router.selectedTab = .flock }
             .font(.subheadline.weight(.semibold))
         }
         CardShelf {
           ForEach(flock.radar.prefix(6)) { item in
-            NavigationLink {
-              FlockDetailView(symbol: item.symbol)
-            } label: {
+            NavigationLink(value: CrowdReport(symbol: item.symbol)) {
               RadarCard(item: item)
                 .dipwiseHoverLift()
                 .modifier(ShelfCardWidth(width: 220))
@@ -363,43 +434,17 @@ struct HomeView: View {
     }
   }
 
-  /// Alerts that fired in the last week and haven't been answered yet, each with the same two choices as the
-  /// notification, so nothing that fired gets lost.
+  /// Alerts that fired in the last week and haven't been settled yet, so nothing that fired gets lost. An alert counts
+  /// as fired whether this device saw it happen or Owlfolio's server sent the push (see `AlertActions.recordFired`).
   @ViewBuilder
   private var firedAlerts: some View {
     let fired = Self.unansweredFired(in: holdings)
     if !fired.isEmpty {
-      FiredAlertsCard(alerts: Array(fired.prefix(4)), quotes: quotes.quotes) { alert, action in
-        if action.needsPrice {
-          // Bought or sold: the journal opens on that answer to confirm the price.
-          router.journal = JournalRequest(alertID: alert.id, action: action)
-        } else {
-          withAnimation(.smooth) { AlertActions.log(action, for: alert) }
-          progress.record(.journal)
-          ToastCenter.shared.show("Logged in your Dip Journal", systemImage: "book.closed.fill")
-          askForRatingIfDue()
-        }
-      } notYet: { alert in
-        withAnimation(.smooth) { AlertActions.keepWatching(alert) }
-        ToastCenter.shared.show("Dippy will tell you next time", systemImage: "binoculars.fill")
-      } turnOff: { alert in
-        withAnimation(.smooth) { alert.seenAt = .now }
-      } open: { alert in
-        router.homePath.append(alert.symbol)
+      FiredAlertsBanner(alerts: fired) {
+        router.selectedTab = .alerts
+        router.alertHistoryRequests += 1
       }
       .transition(.move(edge: .top).combined(with: .opacity))
-    }
-  }
-
-  /// The one moment to ask for a rating: right after Dippy's alert worked and the user dealt with it.
-  private func askForRatingIfDue() {
-    #if DEBUG
-    if DemoPortfolio.isRequested { return }
-    #endif
-    guard ReviewMoment.isDue(in: modelContext) else { return }
-    Task {
-      try? await Task.sleep(for: .seconds(1.5))
-      requestReview()
     }
   }
 
@@ -429,10 +474,6 @@ struct HomeView: View {
         .buttonStyle(.plain)
       }
     }
-  }
-
-  private static func alert(_ id: UUID, in holdings: [Holding]) -> PriceAlert? {
-    holdings.lazy.flatMap { $0.alerts ?? [] }.first { $0.id == id }
   }
 
   private static func unansweredFired(in holdings: [Holding]) -> [PriceAlert] {
@@ -466,9 +507,7 @@ struct TrendingChip: View {
   var item: TrendingSymbol
 
   var body: some View {
-    NavigationLink {
-      FlockDetailView(symbol: item.symbol)
-    } label: {
+    NavigationLink(value: CrowdReport(symbol: item.symbol)) {
       VStack(alignment: .leading, spacing: 8) {
         // The company's logo next to its ticker, as everywhere else in the Flock.
         HStack(spacing: 8) {
@@ -478,6 +517,12 @@ struct TrendingChip: View {
             .lineLimit(1)
             .dipwiseScale(0.7)
           Spacer(minLength: 0)
+        }
+        if let name = CompanyDirectory.name(for: item.symbol) {
+          Text(name)
+            .font(.subheadline)
+            .foregroundStyle(Palette.secondaryText)
+            .lineLimit(1)
         }
         Text("\(item.alertsThisWeek) alerts this week")
           .font(.caption)
@@ -496,6 +541,7 @@ struct DisclaimerFooter: View {
   var lastUpdated: Date?
   @Environment(SubscriptionManager.self) private var subscription
   @State private var showsPaywall = false
+  @State private var tour: LockedFeature?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
@@ -507,14 +553,14 @@ struct DisclaimerFooter: View {
           .font(.caption.weight(.semibold))
       } else if !subscription.isPro {
         Button {
-          showsPaywall = true
+          tour = .realtime
         } label: {
           Label("Prices are 15 minutes delayed. Real-time with Pro.", systemImage: "clock.badge.exclamationmark")
             .font(.caption.weight(.semibold))
         }
         .buttonStyle(.plain)
         .foregroundStyle(.tint)
-        .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+        .dipwiseSheet(item: $tour) { ProFeatureTour(feature: $0) }
       }
       Text("Market data may be delayed. Owlfolio is not a broker and doesn't give investment advice.")
     }
@@ -536,15 +582,30 @@ extension HomeView {
 }
 
 extension View {
-  /// Portfolio, profile and income, reachable from any tab's stack, so a link to them never lands on a missing screen.
+  /// Stocks, crowd reports, portfolio, profile and income, reachable from any tab's stack, so a link to them never lands on a missing screen.
   func dipwiseHomeScreens() -> some View {
-    navigationDestination(for: StockRoute.self) { StockDetailView(symbol: $0.symbol) }
+    navigationDestination(for: StockRoute.self) { StockDetailView(symbol: $0.symbol).marketingTabBar() }
+    // A plain ticker, as alerts, positions and the watchlist link to it.
+    .navigationDestination(for: String.self) { StockDetailView(symbol: $0).marketingTabBar() }
+    // Crowd reports too, so a stock and its crowd report can open each other back and forth, as deep as people go,
+    // in every tab: all by value, never a link that builds its screen inline, which breaks a stack that mixes both.
+    .navigationDestination(for: CrowdReport.self) { FlockDetailView(symbol: $0.symbol).marketingTabBar() }
     .navigationDestination(for: HomeScreen.self) { screen in
-      switch screen {
-      case .portfolio: PortfolioView()
-      case .profile: InvestorProfileView()
-      case .income: IncomePlannerView()
+      Group {
+        switch screen {
+        case .portfolio: PortfolioView()
+        case .profile: InvestorProfileView()
+        case .income: IncomePlannerView()
+        case .matchup: MarketMatchupView()
+        case .dipScanner: DipScannerView()
+        case .etfOverlap: ETFOverlapView()
+        case .etfCompare(let symbol): ETFOverlapView(start: symbol)
+        case .taxLoss: TaxLossView()
+        case .insights: AlertInsightsView()
+        case .investor(let id): InvestorView(id: id)
+        }
       }
+      .marketingTabBar()
     }
   }
 }

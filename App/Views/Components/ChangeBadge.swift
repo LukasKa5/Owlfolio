@@ -24,18 +24,20 @@ struct ChangeBadge: View {
     .font(.subheadline.weight(.semibold))
     .foregroundStyle(change >= 0 ? positiveColor : negativeColor)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always())) + Text(caption.map { " \($0)" } ?? ""))
+    .accessibilityLabel(Text(verbatim: change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())) + (caption.map { " \($0)" } ?? "")))
   }
 
   private var value: some View {
     HStack(spacing: 4) {
       Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
         .font(.caption.weight(.heavy))
+        .contentTransition(.symbolEffect(.replace))
         .accessibilityHidden(true)
       Text(change, format: .percent.precision(.fractionLength(1)).sign(strategy: .always()))
         .monospacedDigit()
         .lineLimit(1)
         .fixedSize()
+        .contentTransition(.numericText(value: change))
     }
   }
 }

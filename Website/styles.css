@@ -1,0 +1,672 @@
+/* Owlfolio's website: the app's night-and-sunset world, its navy, mint and amber, and Apple's own type. */
+
+:root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --night-top: #152e4a;
+  --night: #0b1a2e;
+  --night-deep: #060b17;
+  --card: #12263f;
+  --card-line: rgba(255, 255, 255, 0.08);
+  --mint: #2fe6a0;
+  --amber: #ffb020;
+  --text: #f4f7fb;
+  --muted: #a9b6c8;
+  --radius: 28px;
+  --max: 1160px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background-color: var(--ground, #0d2c31); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  /* The sky and forest are drawn behind everything. The page's own color (on html, above) is the forest floor's,
+     because that's what Safari on iPhone shows in the strip under its tab bar. */
+  background: transparent;
+  color: var(--text);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+h1, h2, h3 { line-height: 1.08; letter-spacing: -0.02em; margin: 0; }
+.mint { color: var(--mint); }
+
+.skip {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--mint); color: var(--night); padding: 10px 16px; border-radius: 999px; font-weight: 700;
+}
+.skip:focus { top: 12px; }
+
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: 8px; }
+
+/* MARK: Navigation */
+
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  display: flex; align-items: center; gap: 24px;
+  padding: 14px max(20px, calc((100vw - var(--max)) / 2));
+  padding-top: max(14px, env(safe-area-inset-top));
+  transition: background 0.3s, border-color 0.3s;
+  border-bottom: 1px solid transparent;
+}
+.nav.scrolled {
+  background: rgba(11, 26, 46, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-color: var(--card-line);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 20px; }
+.brand img { border-radius: 22%; }
+.nav nav { display: flex; gap: 26px; margin-left: auto; }
+.nav nav a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 16px; transition: color 0.2s; }
+.nav nav a:hover { color: var(--text); }
+.nav-cta {
+  text-decoration: none; font-weight: 700; font-size: 15px;
+  background: var(--mint); color: var(--night); padding: 9px 18px; border-radius: 999px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(47, 230, 160, 0.35); }
+
+@media (max-width: 760px) {
+  .nav nav { display: none; }
+  .nav-cta { margin-left: auto; }
+}
+
+/* MARK: Hero */
+
+.hero {
+  position: relative;
+  min-height: min(100svh, 980px);
+  display: flex; align-items: center;
+  padding: 190px 0 190px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* The living sky behind the whole page (sky.js), and the app's forests in day, dusk and night, blended with it. */
+/* The living sky (sky.js) and the app's forests, in one layer behind the page. It's part of the page (sticky, not
+   fixed) and reaches 120px past the window at the top and bottom, because Safari on iPhone keeps fixed things out of
+   the strips behind its status bar and tab bar and shows the page there instead: this way those strips show more sky
+   above and more forest floor below, under the bars' glass, as in any app. */
+.scenery {
+  --over: 120px;
+  position: sticky; top: calc(-1 * var(--over)); display: block; width: 100%;
+  height: calc(100vh + 2 * var(--over)); height: calc(100lvh + 2 * var(--over));
+  margin-top: calc(-1 * var(--over));
+  margin-bottom: calc(-100vh - var(--over)); margin-bottom: calc(-100lvh - var(--over));
+  z-index: -10; pointer-events: none; overflow: hidden;
+}
+.sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.forest {
+  /* One picture the full width of the window, never repeated, tree tips always whole, standing on the window's
+     bottom edge, its floor carrying on below it. */
+  --forest-height: min(28.3vw, max(24lvh, 15.6vw));
+  position: absolute; left: 0; right: 0; bottom: var(--over); height: var(--forest-height);
+}
+.forest::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: calc(var(--over) + 1px); background: var(--ground, #0d2c31); }
+.forest i { position: absolute; inset: 0; background: top center / 100vw auto no-repeat; }
+.forest .day { background-image: url("assets/forest-day.webp"); opacity: var(--forest-day, 1); }
+.forest .dusk { background-image: url("assets/forest-dusk.webp"); opacity: var(--forest-dusk, 0); }
+.forest .night { background-image: url("assets/forest-night.webp"); opacity: var(--forest-night, 0); }
+
+.hero-inner {
+  width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px;
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center;
+}
+h1 { font-size: clamp(52px, 8.4vw, 104px); font-weight: 800; text-shadow: 0 2px 30px rgba(11, 26, 46, 0.35); }
+.lede { font-size: clamp(18px, 1.7vw, 21px); max-width: 30em; color: #eef2f8; margin: 22px 0 30px; }
+.cta-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.badge { display: inline-block; line-height: 0; }
+.badge img { height: 56px; width: auto; transition: transform 0.2s; }
+.badge:hover img { transform: translateY(-2px) scale(1.02); }
+/* On a computer, hovering the App Store badge shows a code for the iPhone's camera, like Apple's own pages do. */
+.get { position: relative; }
+.qr {
+  position: absolute; left: calc(100% + 18px); top: 50%; z-index: 6; width: 164px;
+  display: grid; justify-items: center; gap: 8px; padding: 14px 14px 12px;
+  background: #fff; color: #10223a; border-radius: 22px; box-shadow: 0 24px 60px rgba(6, 11, 23, 0.45);
+  font-size: 12px; font-weight: 700; line-height: 1.25; text-align: center;
+  opacity: 0; visibility: hidden; transform: translateY(-50%) translateX(-8px) scale(0.92); transform-origin: 0 50%;
+  transition: opacity 0.25s var(--ease), transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), visibility 0s 0.25s;
+}
+.qr img { width: 124px; height: 124px; border-radius: 6px; }
+.get:hover .qr, .get:focus-within .qr { opacity: 1; visibility: visible; transform: translateY(-50%) scale(1); transition-delay: 0.15s, 0.15s, 0s; }
+@media (hover: none) { .qr { display: none; } }
+/* MARK: Hero art: the phone and Dippy float together, the alert on its own beat, and the three promises drift
+   freely around them, each on its own slow path, so the scene never repeats the same way twice. */
+
+.hero-art { position: relative; display: flex; justify-content: center; transition: transform 1.2s var(--ease); }
+.hero-float { position: relative; animation: float 7s ease-in-out 1.9s infinite; }
+.hero-phone {
+  width: min(360px, 70vw);
+  border-radius: 16% / 7.9%;
+  box-shadow: 0 40px 70px -10px rgba(6, 11, 23, 0.55);
+  animation: phone-in 1.6s var(--ease) 0.25s both;
+}
+.hero-owl {
+  /* Perched on the phone's top edge, a little right of center, like on the App Store images. */
+  position: absolute; z-index: 2; width: clamp(150px, 15vw, 200px); bottom: calc(100% - 14px); left: 52%;
+  transform-origin: 30% 100%;
+  animation: owl-in 1s cubic-bezier(0.34, 1.4, 0.64, 1) 1.15s both;
+}
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+
+/* The promises float across the whole first screen, in the free sky around the words and the phone. Each one
+   pops out after Dippy lands, then drifts on its own slow path (on the span), while the page's script moves the pill
+   itself (the li) out of the pointer's way and lifts it off at its own depth as the page scrolls. */
+.hero .promises { list-style: none; padding: 0; margin: 0; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.promises li { position: absolute; will-change: transform; }
+.promises span {
+  display: block; position: relative; white-space: nowrap;
+  font-weight: 800; font-size: 16px; color: var(--night);
+  background: var(--mint); padding: 9px 18px 9px 38px; border-radius: 999px;
+  box-shadow: 0 16px 34px rgba(6, 11, 23, 0.35);
+}
+.promises span::before {
+  content: ""; position: absolute; left: 14px; top: 50%; width: 12px; height: 7px; margin-top: -5px;
+  border-left: 2.5px solid var(--night); border-bottom: 2.5px solid var(--night); transform: rotate(-45deg);
+}
+/* Above the headline on the left, out past the phone on the right, and low between the two. */
+.promises li:nth-child(1) { top: 15%; left: max(3%, calc(50% - 560px)); }
+.promises li:nth-child(2) { top: 34%; right: max(2%, calc(50% - 650px)); }
+.promises li:nth-child(3) { top: 66%; left: calc(50% - 80px); }
+.promises li:nth-child(1) span { animation: pop 0.9s cubic-bezier(0.34, 1.5, 0.64, 1) 2.0s both, drift-a 17s ease-in-out 2.9s infinite; }
+.promises li:nth-child(2) span { animation: pop 0.9s cubic-bezier(0.34, 1.5, 0.64, 1) 2.15s both, drift-b 21s ease-in-out 3.05s infinite; }
+.promises li:nth-child(3) span { animation: pop 0.9s cubic-bezier(0.34, 1.5, 0.64, 1) 2.3s both, drift-c 19s ease-in-out 3.2s infinite; }
+@keyframes pop { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+@keyframes drift-a {
+  0%, 100% { translate: 0 0; rotate: -3deg; }
+  25% { translate: 90px -30px; rotate: 2deg; }
+  50% { translate: 40px 36px; rotate: -1deg; }
+  75% { translate: -30px 12px; rotate: 3deg; }
+}
+@keyframes drift-b {
+  0%, 100% { translate: 0 0; rotate: 3deg; }
+  30% { translate: -50px 60px; rotate: -2deg; }
+  60% { translate: 20px 110px; rotate: 1deg; }
+  80% { translate: 30px -30px; rotate: 4deg; }
+}
+@keyframes drift-c {
+  0%, 100% { translate: 0 0; rotate: 2deg; }
+  20% { translate: -60px -24px; rotate: -3deg; }
+  55% { translate: 70px -10px; rotate: 1deg; }
+  80% { translate: 10px 26px; rotate: -2deg; }
+}
+
+.toast {
+  position: absolute; z-index: 3; left: -8%; bottom: 10%;
+  display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center;
+  width: min(380px, 88vw); padding: 14px 16px;
+  background: rgb(245, 247, 250); color: #10223a;
+  border-radius: 22px; box-shadow: 0 24px 50px rgba(6, 11, 23, 0.45);
+  font-size: 15px; line-height: 1.3; rotate: -2deg;
+  animation: drop 1.1s cubic-bezier(0.34, 1.3, 0.64, 1) 1.7s both, float 6s ease-in-out 2.8s infinite;
+}
+.toast img { border-radius: 22%; }
+.toast strong { display: block; }
+.toast time { align-self: start; color: #6b7a8f; font-size: 13px; }
+@keyframes drop { from { opacity: 0; transform: translateY(-40px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes phone-in { from { opacity: 0; transform: translateY(90px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes owl-in { from { opacity: 0; transform: translateY(40px) scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* The hero plays in once, in order: the headline, its words and the buttons, then the phone rises, Dippy lands on it
+   and waves, the alert arrives, and the promises pop out and start drifting. */
+.hero-copy > * { animation: rise 1.3s var(--ease) both; }
+.hero-copy > :nth-child(1) { animation-delay: 0.1s; }
+.hero-copy > :nth-child(2) { animation-delay: 0.25s; }
+.hero-copy > :nth-child(3) { animation-delay: 0.4s; }
+.js:not(.ready) .hero * { animation-play-state: paused !important; }
+
+@media (max-width: 900px) {
+  .hero { padding-top: 110px; }
+  .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  .lede { margin-left: auto; margin-right: auto; }
+  .cta-row { justify-content: center; }
+  .hero-art { margin-top: 150px; }
+  .toast { left: 50%; margin-left: max(-190px, -44vw); bottom: 8%; }
+  .promises span { font-size: 14px; padding: 8px 15px 8px 34px; }
+  .promises span::before { left: 12px; }
+  /* Placed around the phone, which is min(70vw, 360px) wide and sits 190px above the hero's bottom. */
+  .promises li:nth-child(1) { top: auto; left: max(3%, calc(50% - min(35vw, 180px) - 60px)); bottom: calc(190px + min(150vw, 771px)); }
+  .promises li:nth-child(2) { top: auto; left: auto; right: max(3%, calc(50% - min(35vw, 180px) - 60px)); bottom: calc(190px + min(104vw, 535px)); }
+  .promises li:nth-child(3) { top: auto; left: max(4%, calc(50% - min(35vw, 180px) - 70px)); bottom: calc(190px + min(62vw, 319px)); }
+  .qr { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* MARK: Sections */
+
+.section { max-width: var(--max); margin: 0 auto; padding: 120px 24px 40px; }
+.section-head { text-align: center; max-width: 760px; margin: 0 auto 60px; }
+.section-head { text-shadow: 0 2px 28px rgba(6, 11, 23, 0.5); }
+.section-head p:last-child:not(.kicker) { color: #e3eaf3; font-size: 20px; margin: 18px 0 0; }
+.kicker { color: var(--mint); text-shadow: 0 1px 14px rgba(6, 11, 23, 0.6); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; margin: 0 0 14px; }
+h2 { font-size: clamp(36px, 5vw, 60px); font-weight: 800; }
+h3 { font-size: 24px; font-weight: 800; }
+
+/* Things rise a little and come into focus as they arrive, one after another in a row, on one long gentle curve. */
+.js .reveal {
+  opacity: 0; transform: translateY(36px) scale(0.985);
+  transition: opacity 1s var(--ease), transform 1.2s var(--ease);
+  transition-delay: calc(var(--order, 0) * 90ms);
+}
+.js .reveal.in { opacity: 1; transform: none; }
+.js .card.reveal.in.settled { transition: opacity 1s var(--ease), transform 0.5s var(--ease), border-color 0.3s, box-shadow 0.4s var(--ease); transition-delay: 0s; }
+@media (hover: hover) { .js .card.reveal.in:hover { transform: translateY(-6px); } }
+
+/* How it works: each step's words beside its own iPhone, alternating sides like an Apple feature page. On a phone,
+   each step's words sit right above its iPhone, so the two are always seen together. */
+.how-rows { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 72px; max-width: 980px; }
+.how-row { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.how-row img { width: min(100%, 320px); justify-self: center; }
+.how-row:nth-child(3) .how-copy { order: 2; }
+.how-copy .num {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--mint); color: var(--night); font-weight: 800; font-size: 18px; margin-bottom: 18px;
+}
+.how-copy h3 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12; text-shadow: 0 2px 24px rgba(6, 11, 23, 0.5); }
+.how-copy p { color: #e3eaf3; font-size: 19px; line-height: 1.55; margin: 14px 0 0; max-width: 30em; text-shadow: 0 1px 14px rgba(6, 11, 23, 0.6); }
+@media (max-width: 760px) {
+  .how-rows { gap: 56px; }
+  .how-row { grid-template-columns: 1fr; gap: 24px; text-align: center; }
+  .how-row:nth-child(3) .how-copy { order: 0; }
+  .how-copy p { margin-left: auto; margin-right: auto; }
+  .how-row img { width: min(66%, 260px); }
+}
+
+/* Features: pictures first. Each tile has a short title and a few words, and the same framed iPhone as the rest of
+   the page rises from its bottom edge. Pointing at a tile lifts the phone higher and a little larger, showing more of
+   the screen, on one soft spring. */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.card {
+  position: relative; overflow: hidden; text-align: center;
+  background: var(--card); border: 1px solid var(--card-line); border-radius: var(--radius);
+  padding: 30px 24px 0; display: flex; flex-direction: column;
+  transition: transform 0.5s var(--ease), border-color 0.3s, box-shadow 0.4s var(--ease);
+}
+.card h3 { font-size: 26px; }
+.card p { color: var(--muted); margin: 6px 0 0; font-size: 17px; }
+/* The phone's window: a fixed share of the phone shows; the rest waits below the tile's edge. */
+.card .shot { position: relative; height: 0; padding-bottom: 92%; margin-top: 26px; z-index: 1; }
+.card .shot img {
+  position: absolute; left: 50%; top: 0; width: 80%; height: auto; translate: -50% 0;
+  transition: transform 0.7s cubic-bezier(0.34, 1.3, 0.64, 1);
+  transform-origin: 50% 0;
+}
+@media (hover: hover) {
+  .card:hover { transform: translateY(-6px); border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint), 0 24px 50px rgba(6, 11, 23, 0.35); }
+  /* The words drift up and away, and the phone rises into their place: almost the whole screen shows. */
+  .card h3, .card p { transition: opacity 0.35s var(--ease), transform 0.5s var(--ease); }
+  .card:hover h3, .card:hover p { opacity: 0; transform: translateY(-18px); }
+  .card:hover .shot img { transform: translateY(-17%) scale(1.05); }
+}
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .card .shot { padding-bottom: 80%; } .card .shot img { width: 70%; } }
+
+/* Devices */
+.device-stage { position: relative; max-width: 980px; margin: 0 auto; padding: 0 60px; }
+.device-stage .mac {
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, #000 78%, transparent);
+  width: 100%; border-radius: 18px; box-shadow: 0 50px 100px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--card-line); }
+.side-phone { position: absolute; bottom: -70px; width: 24%; border-radius: 16% / 7.9%; box-shadow: 0 30px 60px -10px rgba(0, 0, 0, 0.55); }
+.side-phone.left { left: -9%; }
+/* A real Apple Watch is a bit over half as wide as an iPhone; here it's 80% as wide, standing on the same line,
+   so it reads as a watch beside a phone and its screen is still easy to read. */
+.side-watch { position: absolute; right: -10%; bottom: -70px; width: 19.2%; }
+.platforms { list-style: none; padding: 0; margin: 90px 0 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.platforms li { border: 1px solid var(--card-line); background: rgba(18, 38, 63, 0.85); padding: 8px 18px; border-radius: 999px; font-weight: 700; color: var(--muted); font-size: 16px; }
+@media (max-width: 700px) {
+  .device-stage { padding: 0; }
+  .side-phone { width: 32%; bottom: -70px; }
+  .side-phone.left { left: -5%; }
+  .side-watch { width: 25.6%; bottom: -70px; right: -5%; }
+}
+
+/* Privacy */
+.privacy-card {
+  display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: center;
+  background: var(--card);
+  border: 1px solid var(--card-line); border-radius: 36px; padding: 48px;
+}
+.privacy-card p:not(.kicker) { color: var(--muted); margin: 16px 0 18px; }
+.text-link { color: var(--mint); font-weight: 700; text-decoration: none; }
+.text-link:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+  .privacy-card { grid-template-columns: 1fr; text-align: center; padding: 36px 24px; }
+  .private-owl { width: 140px; }
+  .lock { width: 52px; height: 52px; }
+  .lock svg { width: 27px; height: 27px; }
+}
+
+/* FAQ */
+.faq { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
+.faq details { background: var(--card); border: 1px solid var(--card-line); border-radius: 20px; padding: 0 24px; }
+.faq summary {
+  cursor: pointer; list-style: none; font-weight: 700; font-size: 19px; padding: 22px 34px 22px 0; position: relative;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+"; position: absolute; right: 0; top: 50%; translate: 0 -50%;
+  color: var(--mint); font-size: 28px; font-weight: 600; transition: rotate 0.25s;
+}
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details p { color: var(--muted); margin: 0 0 22px; }
+
+/* Closing */
+.closing {
+  position: relative; margin-top: 120px; padding: 90px 24px 260px; text-align: center; overflow: hidden; isolation: isolate;
+}
+.closing-inner { display: grid; justify-items: center; gap: 28px; padding-bottom: 6vh; }
+.closing h2 { text-shadow: 0 2px 30px rgba(6, 11, 23, 0.6); }
+.hint { font-size: 15px; color: #dfe7f1; opacity: 0.8; margin: 0; }
+.closing { min-height: 100vh; display: grid; align-content: center; padding-bottom: calc(min(28.3vw, max(24vh, 15.6vw)) + 40px) !important; }
+
+/* Footer */
+.footer { background: linear-gradient(180deg, transparent, rgba(6, 12, 22, 0.55) 60%); text-shadow: 0 1px 10px rgba(6, 11, 23, 0.8); padding: 50px 24px calc(50px + env(safe-area-inset-bottom)); }
+.footer-inner { max-width: var(--max); margin: 0 auto; display: grid; gap: 16px; }
+.footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
+.footer nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+.footer nav a:hover { color: var(--text); }
+.footer p { color: #6f7f95; font-size: 14px; margin: 0; max-width: 820px; }
+
+/* MARK: Legal pages: the same moonlit sky and forest as the end of the home page, Dippy blinking at the top, and
+   each part in its own navy card, the way the app's Settings groups things. */
+
+.doc { max-width: 760px; margin: 0 auto; padding: 120px 20px calc(min(28.3vw, max(24vh, 15.6vw)) + 40px); display: grid; gap: 16px; }
+.doc-head { text-align: center; display: grid; justify-items: center; gap: 6px; margin-bottom: 18px; }
+.doc-owl { width: 120px; margin-bottom: 8px; animation: rise 1.1s var(--ease) both; }
+.doc h1 { font-size: clamp(38px, 6vw, 56px); text-shadow: 0 2px 30px rgba(6, 11, 23, 0.6); animation: rise 1.1s var(--ease) 0.08s both; }
+.doc .updated { color: #cfd8e4; margin: 0; animation: rise 1.1s var(--ease) 0.16s both; }
+.doc-card {
+  background: var(--card); border: 1px solid var(--card-line); border-radius: 24px; padding: 24px 28px;
+  animation: rise 1.1s var(--ease) both; animation-delay: 0.24s;
+}
+.doc-card.lead { font-size: 20px; font-weight: 600; color: var(--text); }
+.doc-card h2 { font-size: 20px; margin: 0 0 8px; color: var(--text); }
+.doc-card p, .doc-card li { color: #cfd8e4; margin: 8px 0 0; }
+.doc-card p:first-child { margin-top: 0; }
+.doc-card ul { padding-left: 20px; margin: 8px 0 0; display: grid; gap: 8px; }
+.doc-card strong { color: var(--text); }
+.doc a { color: var(--mint); }
+.legal .nav-cta { margin-left: 0; }
+/* The way back home from the legal pages: a glass pill beside Get the App. */
+.nav-home {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+  text-decoration: none; font-weight: 700; font-size: 15px; color: var(--text);
+  padding: 9px 16px 9px 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid var(--card-line);
+  transition: background 0.2s, transform 0.2s;
+}
+.nav-home svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.nav-home:hover { background: rgba(255, 255, 255, 0.14); }
+.nav-home:hover svg { transform: translateX(-2px); }
+
+/* The devices pop up together: the Mac rises into place, then the iPhone and the Apple Watch spring up beside it,
+   with a little bounce, one after the other. */
+.js .device-stage .mac { transform: translateY(60px) scale(0.92); opacity: 0; transition: transform 1.3s var(--ease), opacity 0.9s var(--ease); }
+.js .device-stage .side-phone, .js .device-stage .side-watch {
+  opacity: 0; transform: translateY(120px) scale(0.7);
+  transition: opacity 0.6s var(--ease) 0.35s, transform 1.1s cubic-bezier(0.34, 1.45, 0.64, 1) 0.35s;
+}
+.js .device-stage .side-watch { transition-delay: 0.55s; }
+.js .device-stage.in .mac, .js .device-stage.in .side-phone, .js .device-stage.in .side-watch { opacity: 1; transform: none; }
+/* The stage itself doesn't move; its devices do. */
+.js .device-stage.reveal { transform: none; opacity: 1; }
+
+/* Awake at the end of the page: the night sky is the sleep, and Dippy, eyes wide open, is the one on watch. He
+   breathes slowly and now and then turns his head a touch, as if he heard something in the trees. */
+.watching { width: 190px; }
+.watching img { width: 100%; transform-origin: 50% 100%; animation: breathe 4.2s ease-in-out infinite, look 9s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1 1.035; } }
+@keyframes look { 0%, 40%, 100% { rotate: 0deg; } 48%, 62% { rotate: -4deg; } 70%, 84% { rotate: 3deg; } 92% { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { .watching img { animation: none; } }
+.private-owl { position: relative; width: 170px; justify-self: center; }
+.private-owl img { width: 100%; }
+.lock {
+  position: absolute; right: -6px; bottom: 4px; width: 62px; height: 62px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--mint); color: var(--night);
+  box-shadow: 0 0 0 5px var(--card), 0 12px 26px rgba(6, 11, 23, 0.4);
+}
+.lock svg { width: 32px; height: 32px; overflow: visible; }
+.lock rect { fill: currentColor; }
+.lock .shackle { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.js .privacy-card .lock { opacity: 0; scale: 0.3; transition: opacity 0.4s var(--ease) 0.7s, scale 0.8s cubic-bezier(0.34, 1.6, 0.64, 1) 0.7s; }
+/* A real padlock: the shackle's long left leg stays in the body as the hinge. The lock arrives open, the shackle
+   raised and swung round so its free leg stands out beside the body, like an open padlock lying on a table. Then the
+   free leg swings round the hinge (seen from the front, a turn about the leg: its width goes through zero), lines up
+   over its hole, and the shackle is pressed down into the body, and the badge clicks. */
+.lock .shackle { transform-box: view-box; transform-origin: 8px 11px; }
+.js .privacy-card .lock .shackle { transform: translateY(-3.5px) scaleX(-1); }
+.js .privacy-card.in .lock { opacity: 1; scale: 1; animation: lock-click 0.35s ease-out 2.3s; }
+.js .privacy-card.in .lock .shackle { animation: lock-shut 1.05s linear 1.3s both; }
+@keyframes lock-shut {
+  /* The swing, at even steps of the angle (180° to 0°), so it turns at a steady pace. */
+  0% { transform: translateY(-3.5px) scaleX(-1); }
+  9% { transform: translateY(-3.5px) scaleX(-0.87); }
+  18% { transform: translateY(-3.5px) scaleX(-0.5); }
+  27% { transform: translateY(-3.5px) scaleX(0); }
+  36% { transform: translateY(-3.5px) scaleX(0.5); }
+  45% { transform: translateY(-3.5px) scaleX(0.87); }
+  54% { transform: translateY(-3.5px) scaleX(1); animation-timing-function: ease-in; }
+  /* A beat over the hole, then pressed home. */
+  72% { transform: translateY(-3.5px) scaleX(1); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
+  100% { transform: none; }
+}
+@keyframes lock-click { 40% { transform: scale(0.88); } }
+@media (prefers-reduced-motion: reduce) { .js .privacy-card .lock .shackle { transform: none; } }
+
+/* On phones the legal pages' nav keeps the icon, Home and Get the App on one line. */
+@media (max-width: 480px) {
+  .legal .brand span { display: none; }
+  .legal .nav { gap: 10px; }
+}
+
+/* MARK: Scrapbook: the App Store images' language, on the app's own sky. The sun and moon keep moving behind
+   everything; the content is the app's navy cards and iPhones, taped on with solid green tape, Dippy sitting on top
+   of them, and footprints or a loop leading from one step to the next. Headlines keep their mint second half. */
+.paper { position: relative; z-index: 1; }
+.hl { color: var(--mint); }
+
+/* Taped-in iPhones with Dippy sitting on the top edge. */
+.snap { position: relative; margin: 0; justify-self: center; width: min(100%, 320px); rotate: -2.5deg; }
+.how-row:nth-child(3) .snap { rotate: 2.5deg; }
+.snap > img:not(.perch) { display: block; width: 100%; border-radius: 16% / 7.9%; box-shadow: 0 30px 60px -10px rgba(0, 0, 0, 0.5); }
+.tape {
+  position: absolute; top: 3.5%; z-index: 2; width: 34%; height: 28px; background: var(--mint);
+  clip-path: polygon(0 0, 4% 20%, 0 40%, 4% 60%, 0 80%, 4% 100%, 96% 100%, 100% 80%, 96% 60%, 100% 40%, 96% 20%, 100% 0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.tape.l { left: -9%; rotate: -40deg; }
+.tape.r { right: -9%; rotate: 40deg; }
+.how-row:nth-child(3) .tape.l, .how-row:nth-child(5) .tape.r { display: none; }
+/* Feet on the phone's top edge, near a corner, so he really sits on it. */
+.perch { position: absolute; z-index: 3; bottom: calc(100% - 14px); width: 96px !important; height: auto; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3)); }
+.perch.r { right: 16%; }
+.perch.l { left: 16%; }
+img.perch[src*="surprise"] { width: 150px !important; right: 10%; }
+.how-row img.perch { width: 96px; justify-self: auto; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3)); }
+
+/* What leads from one step to the next. */
+.how-link { list-style: none; display: grid; place-items: center; margin: -30px 0; }
+.how-link svg { width: min(320px, 70%); height: auto; }
+
+/* Feature cards: one strip of green tape on top, each at its own small angle; the phone fills the card to its
+   bottom whatever the title's length, so pointing at it never shows an empty strip. */
+.grid .card { position: relative; overflow: visible; }
+.grid .card::before {
+  content: ""; position: absolute; top: -13px; left: 50%; z-index: 3; width: 104px; height: 28px; translate: -50% 0;
+  background: var(--mint); rotate: var(--tape-tilt, -4deg);
+  clip-path: polygon(0 0, 5% 25%, 0 50%, 5% 75%, 0 100%, 100% 100%, 95% 75%, 100% 50%, 95% 25%, 100% 0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.grid .card:nth-child(3n + 2) { --tape-tilt: 5deg; }
+.grid .card:nth-child(3n + 3) { --tape-tilt: -2deg; }
+.grid .card .shot {
+  flex: 1 1 auto; height: auto; padding-bottom: 0; aspect-ratio: 1 / 0.92;
+  overflow: hidden; border-radius: 0 0 var(--radius) var(--radius); margin-left: -24px; margin-right: -24px;
+}
+.grid .card .shot img { width: 68%; }
+.grid .card:nth-child(odd) { rotate: -0.8deg; }
+.grid .card:nth-child(even) { rotate: 0.8deg; }
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, 1fr); } .grid .card h3 { font-size: 23px; } }
+@media (prefers-reduced-motion: reduce) { .snap, .grid .card { rotate: none; } }
+
+/* Dippy walks from one phone to the next: each print appears after the one before, as if he's really stepping. */
+.how-link.reveal, .js .how-link.reveal { opacity: 1; transform: none; }
+.walk .step { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.walk.in .step { animation: step 0.35s ease-out forwards; animation-delay: calc(var(--i) * 0.28s); }
+@keyframes step { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+/* The loop paints itself in one stroke, then its arrowhead. */
+.draw .stroke, .draw .head { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.draw.in .stroke { animation: paint 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.draw.in .head { animation: paint 0.35s ease-out 1.55s forwards; }
+@keyframes paint { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .walk .step { opacity: 1; animation: none !important; }
+  .draw .stroke, .draw .head { stroke-dashoffset: 0; animation: none !important; }
+}
+/* Feature cards: pointing at one only lifts the card. The phone stays exactly where it is, whole and full size. */
+@media (hover: hover) {
+  .grid .card:hover h3, .grid .card:hover p { opacity: 1 !important; transform: none !important; }
+  .grid .card:hover .shot img { transform: none !important; }
+}
+
+/* Feature cards, the zoom: the title and line sit at the top; pointing at a card lets them drift away while the
+   iPhone glides up to just under the tape, the same size, nothing cropped at its top. Every card the same shape. */
+.grid .card { aspect-ratio: 3 / 4.1; padding: 0; overflow: visible; }
+.grid .card > h3, .grid .card > p { position: relative; z-index: 2; padding: 0 20px; }
+.grid .card > h3 { padding-top: 30px; }
+.grid .card .shot {
+  position: absolute; inset: 0; margin: 0; aspect-ratio: auto; padding: 0;
+  overflow: hidden; border-radius: var(--radius); z-index: 1;
+}
+.grid .card .shot img {
+  top: var(--rest, 46%); width: 66%; border-radius: 16% / 7.9%;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+  transform: none !important;
+  transition: top 0.75s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+.grid .card h3, .grid .card p { transition: opacity 0.35s var(--ease), translate 0.5s var(--ease); }
+@media (hover: hover) {
+  .grid .card:hover h3, .grid .card:hover p { opacity: 0 !important; translate: 0 -16px; }
+  .grid .card:hover .shot img { top: 28px; }
+}
+@media (max-width: 600px) { .grid .card { aspect-ratio: 3 / 3.6; } .grid .card .shot img { width: 52%; top: 40%; } }
+
+/* App Store doodles, one by each section's heading. */
+.section-head { position: relative; }
+.doodle { position: absolute; top: -10px; width: clamp(54px, 7vw, 86px); height: auto; rotate: -8deg; }
+.doodle.r { right: 0; rotate: 8deg; }
+.doodle.l { left: 0; }
+@media (max-width: 700px) { .doodle { top: -46px; width: 50px; } }
+/* Doodles sit beside the heading, never on it; on narrow screens, above it. */
+.doodle { top: 6px; }
+.doodle.r { right: -120px; }
+.doodle.l { left: -120px; }
+@media (max-width: 1000px) {
+  .doodle, .doodle.r, .doodle.l { position: static; display: block; margin: 0 auto 10px; width: 56px; }
+}
+/* On a phone the iPhones are smaller, with room above them for Dippy to sit without touching the words. */
+@media (max-width: 700px) {
+  .snap { width: min(68%, 250px); margin-top: 70px; }
+  .perch { width: 78px !important; }
+  img.perch[src*="surprise"] { width: 120px !important; }
+}
+@media (min-width: 701px) and (max-width: 1000px) { .snap { margin-top: 60px; } }
+
+/* Six cards, bigger: three across on a computer, two on a tablet, one on a phone. */
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr) !important; gap: 34px; } .grid .card h3 { font-size: 27px; } }
+.grid { max-width: 1080px; margin: 0 auto; }
+.grid .card p { font-size: 18px; }
+
+/* The footprints and the arrow always lead to the next step: across, where the phones alternate sides; straight
+   down, where they're stacked in one column. */
+@media (max-width: 1000px) {
+  .how-link { margin: -10px 0; }
+  .how-link svg { width: 200px; }
+  .how-link.walk svg { rotate: -68deg; }
+  .how-link.draw svg { rotate: 90deg; }
+}
+/* Bigger cards, bigger iPhones in them. */
+.grid .card .shot img { width: 76%; top: 42%; }
+@media (max-width: 600px) { .grid .card .shot img { width: 60%; top: 38%; } }
+
+/* The hand-drawn layer, as on the App Store images: a slightly wobbly pencil line and a soft shadow on the paper. */
+.doodle, .how-link svg { filter: url(#pencil) drop-shadow(4px 6px 4px rgba(6, 11, 23, 0.3)); }
+
+/* On a phone or tablet: one icon above each heading, never two stacked. */
+@media (max-width: 1000px) { .doodle.r { display: none; } }
+/* Phones: the shadow follows the phone itself, side buttons included, never a box around the picture. */
+.hero-phone, .side-phone, .snap > img:not(.perch), .grid .card .shot img {
+  border-radius: 0 !important; box-shadow: none !important;
+  filter: drop-shadow(0 22px 28px rgba(6, 11, 23, 0.45));
+}
+/* Icons stay razor sharp at any size: only a soft shadow, no filter that rasterizes them. */
+.doodle, .how-link svg { filter: drop-shadow(3px 5px 3px rgba(6, 11, 23, 0.28)); }
+
+/* MARK: Pricing: the two plans side by side as the app's navy cards, Pro outlined in mint, then a plain comparison
+   with a broker's alerts. */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 920px; margin: 0 auto; align-items: stretch; }
+.plan {
+  position: relative; background: var(--card); border: 1px solid var(--card-line); border-radius: var(--radius);
+  padding: 34px 32px 32px; text-align: left;
+}
+.plan.pro { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint), 0 24px 60px rgba(6, 11, 23, 0.35); }
+.plan h3 { font-size: 24px; }
+.plan .price { font-size: 44px; font-weight: 800; margin: 10px 0 0; letter-spacing: -0.01em; }
+.plan .price span { font-size: 17px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.plan .alt { color: var(--muted); margin: 4px 0 0; font-size: 16px; }
+.plan ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+.plan li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.4; }
+.check { flex: none; width: 20px; height: 20px; margin-top: 2px; fill: none; stroke: var(--mint); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ribbon {
+  position: absolute; top: 22px; right: 22px; margin: 0; padding: 6px 12px; border-radius: 999px;
+  background: var(--mint); color: var(--night); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.fine { text-align: center; color: var(--text); font-size: 15px; margin: 22px auto 0; max-width: 720px; text-shadow: 0 1px 12px rgba(6, 11, 23, 0.6); }
+.compare {
+  max-width: 920px; margin: 56px auto 0; background: var(--card); border: 1px solid var(--card-line);
+  border-radius: var(--radius); padding: 30px 32px;
+}
+.compare h3 { margin: 0 0 18px; }
+.compare table { width: 100%; border-collapse: collapse; font-size: 17px; }
+.compare th, .compare td { padding: 14px 8px; border-top: 1px solid var(--card-line); text-align: center; }
+.compare thead th { border-top: 0; color: var(--text); font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.compare tbody th { text-align: left; font-weight: 600; padding-left: 0; }
+.compare td .check { display: inline-block; vertical-align: middle; width: 22px; height: 22px; }
+.compare td.no { color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* What yearly saves against twelve months, in the app's amber tag, sitting on the Pro card's top edge. */
+.save {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); margin: 0; padding: 6px 14px; border-radius: 999px;
+  background: var(--amber); color: var(--night); font-weight: 800; font-size: 14px; white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(6, 11, 23, 0.35);
+}
+@media (max-width: 760px) {
+  .plans { grid-template-columns: 1fr; gap: 34px; }
+  .plan { padding: 30px 22px 26px; }
+  .ribbon { top: 26px; right: 18px; }
+  .plan .price span { display: block; margin-top: 2px; }
+  /* On a phone the table becomes one small card per question: the question, then both answers side by side. */
+  .compare { padding: 24px 18px 10px; }
+  .compare thead { display: none; }
+  .compare table, .compare tbody, .compare tr, .compare th, .compare td { display: block; }
+  .compare tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 16px 0; border-top: 1px solid var(--card-line); }
+  .compare tbody th { grid-column: 1 / -1; border: 0; padding: 0 0 4px; font-size: 16px; }
+  .compare td { border: 0; padding: 10px 8px; text-align: center; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 15px; }
+  .compare td::before { content: attr(data-label); display: block; color: var(--text); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .compare td .check { width: 22px; height: 22px; }
+}

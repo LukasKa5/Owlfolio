@@ -46,7 +46,7 @@ struct DeskModeView: View {
     }
   }
 
-  private static let indexes: [(symbol: String, name: String)] = [("SPY", "S&P 500"), ("QQQ", "Nasdaq 100"), ("DIA", "Dow")]
+  private static let indexes: [(symbol: String, name: String)] = [("SPY", "S&P 500"), ("QQQ", "Nasdaq"), ("DIA", "Dow")]
 
   private var pages: [Page] { flock.isAvailable ? Page.allCases : [.heatmap, .plans] }
 
@@ -79,7 +79,8 @@ struct DeskModeView: View {
           }
           .frame(maxHeight: .infinity)
           ticker
-            .frame(height: bottomCamera.map { $0.height } ?? 22)
+            // As tall as the camera beside it, never a thin strip: the stocks get room, the panels stay calm.
+            .frame(height: max(52, bottomCamera.map { $0.height } ?? 52))
             .padding(.trailing, bottomCamera.map { max(0, size.width - 12 - $0.minX + 10) } ?? 0)
         }
         .padding(.horizontal, 12)
@@ -118,7 +119,7 @@ struct DeskModeView: View {
       while !Task.isCancelled {
         try? await Task.sleep(for: .seconds(15))
         guard !isTouched, focus == nil, let index = pages.firstIndex(of: page) else { continue }
-        withAnimation(.easeInOut(duration: 0.35)) { page = pages[(index + 1) % pages.count] }
+        withAnimation(.smooth) { page = pages[(index + 1) % pages.count] }
       }
     }
   }
@@ -131,7 +132,9 @@ struct DeskModeView: View {
     return HStack(spacing: 8) {
       Text(now, format: .dateTime.hour().minute())
         .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
-        .fitsNumber(0.7)
+        .lineLimit(1)
+        .fixedSize()
+        .layoutPriority(3)
       HStack(spacing: 5) {
         Circle().fill(isOpen ? Palette.buy : .white.opacity(0.4)).frame(width: 7, height: 7)
         Text(isOpen ? "Closes in \(countdown)" : "Opens in \(countdown)")
@@ -143,19 +146,12 @@ struct DeskModeView: View {
       .background(.white.opacity(0.08), in: .capsule)
       .layoutPriority(1)
       Spacer(minLength: 4)
-      ForEach(Self.indexes, id: \.symbol) { index in
-        if let quote = quotes[index.symbol] {
-          HStack(spacing: 4) {
-            Text(index.name).foregroundStyle(.white.opacity(0.8))
-            Text(quote.change.formatted(.percent.precision(.fractionLength(2)).sign(strategy: .always())))
-              .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
-          }
-          .font(.footnote.weight(.bold).monospacedDigit())
-          .fitsNumber(0.6)
-          .padding(.horizontal, 10)
-          .padding(.vertical, 6)
-          .background(.white.opacity(0.08), in: .capsule)
-        }
+      // All three indexes at one size when they fit, two when space is short, never squeezing the clock.
+      ViewThatFits(in: .horizontal) {
+        indexPills(Self.indexes)
+        indexPills(Array(Self.indexes.prefix(2)))
+        indexPills(Array(Self.indexes.prefix(1)))
+        Color.clear.frame(width: 0)
       }
       Button("Close Desk Mode", systemImage: "xmark") { dismiss() }
         .labelStyle(.iconOnly)
@@ -163,6 +159,26 @@ struct DeskModeView: View {
         .foregroundStyle(.white.opacity(0.8))
         .frame(width: 28, height: 28)
         .background(.white.opacity(0.1), in: .circle)
+    }
+  }
+
+  private func indexPills(_ list: [(symbol: String, name: String)]) -> some View {
+    HStack(spacing: 8) {
+      ForEach(list, id: \.symbol) { index in
+        if let quote = quotes[index.symbol] {
+          HStack(spacing: 4) {
+            Text(index.name).foregroundStyle(.white.opacity(0.8))
+            Text(quote.change.formatted(.percent.precision(.fractionLength(2)).sign(strategy: .always())))
+              .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
+          }
+          .font(.footnote.weight(.bold).monospacedDigit())
+          .lineLimit(1)
+          .fixedSize()
+          .padding(.horizontal, 10)
+          .padding(.vertical, 6)
+          .background(.white.opacity(0.08), in: .capsule)
+        }
+      }
     }
   }
 
@@ -206,7 +222,7 @@ struct DeskModeView: View {
           Button {
             isTouched = true
             focus = nil
-            withAnimation(.easeInOut(duration: 0.2)) { page = option }
+            withAnimation(.snappy) { page = option }
           } label: {
             Text(option.title)
               .font(.caption.weight(.bold))
@@ -237,8 +253,8 @@ struct DeskModeView: View {
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
       .transition(.opacity)
-      .animation(.easeInOut(duration: 0.2), value: page)
-      .animation(.easeInOut(duration: 0.2), value: focus)
+      .animation(.snappy, value: page)
+      .animation(.snappy, value: focus)
     }
     .padding(10)
     .frame(maxHeight: .infinity, alignment: .top)
@@ -289,33 +305,35 @@ struct DeskModeView: View {
         .font(.subheadline)
         .foregroundStyle(.white.opacity(0.8))
     } else {
-      VStack(spacing: 6) {
-        ForEach(plans.prefix(3)) { status in
+      // The app's own plan rows, as in Your Plans: logo, the stock and its plan in words, how far to go. No rails.
+      VStack(spacing: 0) {
+        ForEach(Array(plans.prefix(4).enumerated()), id: \.element.id) { index, status in
           Button {
             isTouched = true
             focus = status.target.symbol
           } label: {
-            VStack(alignment: .leading, spacing: 5) {
-              HStack(spacing: 8) {
-                WidgetBadge(symbol: status.target.symbol, size: 24)
-                VStack(alignment: .leading, spacing: 0) {
-                  Text(status.target.symbol)
-                    .font(.caption.bold())
-                  Text(compactSummary(status))
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(status.target.rule.kind.side.brandColor)
-                    .fitsNumber(0.6)
-                }
-                Spacer(minLength: 4)
-                DistanceLabel(status: status)
+            HStack(spacing: 10) {
+              TickerBadge(symbol: status.target.symbol, size: 34)
+              VStack(alignment: .leading, spacing: 1) {
+                Text(status.target.symbol)
+                  .font(.headline)
+                Text(compactSummary(status))
+                  .font(.subheadline.weight(.semibold))
+                  .foregroundStyle(status.target.rule.kind.side.brandColor)
+                  .lineLimit(1)
+                  .fitsNumber(0.7)
               }
-              ZoneRuler(status: status)
+              Spacer(minLength: 4)
+              DistanceLabel(status: status)
             }
             .frame(maxHeight: .infinity)
             .contentShape(.rect)
           }
           .buttonStyle(.plain)
           .accessibilityElement(children: .combine)
+          if index < min(plans.count, 4) - 1 {
+            Divider().overlay(.white.opacity(0.12))
+          }
         }
       }
     }
@@ -430,12 +448,12 @@ struct DeskModeView: View {
         let row = HStack(spacing: 20) {
           ForEach(items, id: \.symbol) { quote in
             HStack(spacing: 6) {
-              Text(quote.symbol).font(.subheadline.weight(.bold))
+              Text(quote.symbol).font(.title3.weight(.bold))
               Text(quote.formatted(quote.price))
-                .font(.subheadline.monospacedDigit())
+                .font(.title3.monospacedDigit())
                 .foregroundStyle(.white.opacity(0.8))
               Text(changeText(quote.change))
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .font(.title3.weight(.semibold).monospacedDigit())
                 .foregroundStyle(quote.change >= 0 ? Palette.buy : Palette.sell)
             }
           }

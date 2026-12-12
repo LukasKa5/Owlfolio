@@ -64,7 +64,7 @@ struct PortfolioCompareCard: View {
         .font(.title3.bold().monospacedDigit())
         .foregroundStyle((value ?? 0) >= 0 ? Palette.gain : Palette.loss)
       Text("past 12 months")
-        .font(.caption2)
+        .font(.caption)
         .foregroundStyle(Palette.secondaryText)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,9 +79,7 @@ struct PortfolioCompareCard: View {
         .font(.subheadline.weight(.semibold))
         .accessibilityAddTraits(.isHeader)
       ForEach(positions, id: \.0) { symbol, weight in
-        NavigationLink {
-          FlockDetailView(symbol: symbol)
-        } label: {
+        NavigationLink(value: CrowdReport(symbol: symbol)) {
           HStack(spacing: 12) {
             TickerBadge(symbol: symbol, size: 30)
             Text(symbol)

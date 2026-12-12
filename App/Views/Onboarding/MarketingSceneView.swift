@@ -44,7 +44,7 @@ struct MarketingSceneView: View {
       if scene == "owls" {
         owls
       } else if scene == "crowd" {
-        NavigationStack { FlockDetailView(symbol: "NVDA") }
+        NavigationStack { FlockDetailView(symbol: "NVDA").dipwiseHomeScreens() }
       } else if scene == "live-activity" {
         #if os(iOS)
         VStack {
@@ -124,6 +124,10 @@ struct MarketingSceneView: View {
         NavigationStack { ProfileView() }
       } else if scene == "home-widgets" {
         MarketingHomeScreen()
+      } else if scene.hasPrefix("widget-solo") {
+        // `-marketingScene widget-solo-portfolio` (or -nvda, -plans, -portfolio-large): one widget alone on white,
+        // big and without a shadow, for cutting out for the App Store images.
+        MarketingHomeScreen(solo: String(scene.dropFirst("widget-solo-".count)))
       } else if isReady {
         if scene == "widget-large" {
           ZStack {
@@ -140,6 +144,10 @@ struct MarketingSceneView: View {
                 .background(Brand.nightMiddle, in: .rect(cornerRadius: 24, style: .continuous))
             }
           }
+        } else if scene == "web-renders" {
+          WebRenders(model: model)
+        } else if scene == "widget-gallery" {
+          WidgetGallery(model: model)
         } else if scene == "watch" {
           MarketingRenders(model: model)
         } else if scene == "lock" {
@@ -158,6 +166,7 @@ struct MarketingSceneView: View {
     .task {
       await model.loadQuotes()
       for symbol in ["NVDA", "MSFT", "AAPL"] { model.toggle(symbol) }
+      if scene == "widget-gallery" { for symbol in ["AMZN", "TSLA"] { model.toggle(symbol) } }
       model.prepareZone()
       isReady = true
     }

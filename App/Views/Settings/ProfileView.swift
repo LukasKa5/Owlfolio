@@ -72,10 +72,8 @@ struct ProfileView: View {
   /// Deleting the account deletes everything, everywhere: stocks, plans and alerts on every device, what was shared
   /// with the Flock, settings and the account itself. A subscription stays with the Apple Account.
   private func deleteAccount() {
-    Task {
-      await UserData.deleteEverything(in: modelContext, flock: flock)
-      DataStore.shared.resetToLocal()
-    }
+    UserData.deleteEverything(in: modelContext, flock: flock)
+    DataStore.shared.resetToLocal()
   }
 
   private func restore() {

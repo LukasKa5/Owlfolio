@@ -2,13 +2,16 @@ import Charts
 import SwiftUI
 
 struct ContentView: View {
+  @State private var page = ContentView.startPage
+  @State private var path = ContentView.startPath
+
   var body: some View {
-    NavigationStack {
-      TabView {
-        TodayPage()
-        PlansPage()
-        WatchlistPage()
-        StreakPage()
+    NavigationStack(path: $path) {
+      TabView(selection: $page) {
+        TodayPage().tag(0)
+        PlansPage().tag(1)
+        WatchlistPage().tag(2)
+        StreakPage().tag(3)
       }
       .tabViewStyle(.verticalPage)
       .navigationDestination(for: String.self) { StockDetail(symbol: $0) }
@@ -16,6 +19,18 @@ struct ContentView: View {
     .tint(Brand.mint)
     .foregroundStyle(.white)
   }
+
+  /// Development only: `-watchPage 2` opens that page and `-watchStock NVDA` opens that stock, for screenshots.
+  private static func argument(_ name: String) -> String? {
+    #if DEBUG
+    let arguments = ProcessInfo.processInfo.arguments
+    if let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) { return arguments[index + 1] }
+    #endif
+    return nil
+  }
+
+  private static var startPage: Int { argument("-watchPage").flatMap(Int.init) ?? 0 }
+  private static var startPath: [String] { argument("-watchStock").map { [$0] } ?? [] }
 }
 
 extension View {

@@ -9,6 +9,8 @@ struct AskDippyView: View {
   @Environment(Router.self) private var router
   @Query private var holdings: [Holding]
   @Environment(QuoteStore.self) private var quotes
+  @Environment(SubscriptionManager.self) private var subscription
+  @Environment(ProgressStore.self) private var progress
   @State private var messages: [DippyMessage] = [DippyMessage(isDippy: true, text: String(localized: "Hi, I'm Dippy! Ask me anything about Owlfolio or your plans."))]
   @State private var draft = ""
   @State private var isThinking = false
@@ -57,11 +59,7 @@ struct AskDippyView: View {
       .safeAreaInset(edge: .bottom) { composer }
       .navigationTitle("Ask Dippy")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
-        }
-      }
+      .dipwiseSheetClose { dismiss() }
       }
       .dipwiseSheetBars()
     }
@@ -228,12 +226,22 @@ struct AskDippyView: View {
     }
   }
 
+  /// Dippy's view of the user's own portfolio: exact answers to questions about their money, and the context for
+  /// everything else.
+  private var brain: DippyBrain {
+    DippyBrain(summary: PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase),
+               holdings: holdings, format: quotes.formatBase, isPro: subscription.isPro, streak: progress.streak)
+  }
+
   private func answer(_ question: String) async -> (text: String, action: DippyAction?) {
+    // Questions about the user's own money get their real numbers, worked out exactly, never a model's guess.
+    let brain = brain
+    if let exact = brain.answer(question) { return exact }
     let fallback = DippyFAQ.reply(for: question)
     guard isModelAvailable else { return fallback }
     do {
       let language = Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "English"
-      let session = self.session ?? LanguageModelSession(instructions: DippyFAQ.instructions(context: userContext, language: language))
+      let session = self.session ?? LanguageModelSession(instructions: DippyFAQ.instructions(context: brain.context, language: language))
       self.session = session
       let reply = try await session.respond(to: question, generating: DippyReply.self).content
       return (reply.answer, DippyAction(rawValue: reply.destination) ?? fallback.action)
@@ -242,17 +250,6 @@ struct AskDippyView: View {
     }
   }
 
-  /// What Dippy knows about this user, so answers can be about their own plans. It stays on the device.
-  private var userContext: String {
-    let lines = holdings.prefix(12).map { holding -> String in
-      let price = quotes[holding.symbol].map { $0.formatted($0.price) } ?? "unknown"
-      let plans = holding.activeAlerts.map { alert in
-        quotes[alert.symbol].map { alert.summary(for: $0) } ?? alert.kind.title
-      }
-      return "\(holding.symbol): price \(price), \(holding.isOwned ? "owns \(holding.shares.formatted()) shares" : "watching"); plans: \(plans.isEmpty ? "none" : plans.joined(separator: "; "))"
-    }
-    return lines.isEmpty ? "The user has no stocks yet." : lines.joined(separator: "\n")
-  }
 }
 
 struct DippyMessage: Identifiable {

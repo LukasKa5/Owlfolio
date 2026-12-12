@@ -7,7 +7,7 @@ import Foundation
 /// ETFs have a 1D chart; every other exchange has its latest price and daily history. Real-time for Pro is built in
 /// and switched off with `offersRealTime`, ready for when revenue covers exchange fees.
 enum MarketData {
-  /// Your deployed quote proxy, such as https://dipwise-quotes.yourname.workers.dev. Nil reads Yahoo Finance
+  /// Your deployed quote proxy, such as https://owlfolio-quotes.yourname.workers.dev. Nil reads Yahoo Finance
   /// directly in development builds; release builds then have no prices, so set it before submitting.
   static let proxyURL: URL? = nil
 

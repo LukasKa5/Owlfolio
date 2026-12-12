@@ -38,6 +38,10 @@ final class SubscriptionManager {
   #endif
 
   private var updatesTask: Task<Void, Never>?
+  /// Counts checks of the Apple Account's purchases. Several can run at once (coming back to the app, a purchase, a
+  /// renewal arriving); only the newest one's answer counts, so an older check that started before a purchase can
+  /// never switch Pro back off after it.
+  private var refreshCount = 0
 
   var isPro: Bool {
     #if DEBUG
@@ -50,7 +54,7 @@ final class SubscriptionManager {
   func start() {
     guard updatesTask == nil else { return }
     NotificationCenter.default.addObserver(forName: .accountDidSignIn, object: nil, queue: .main) { [weak self] _ in
-      MainActor.assumeIsolated { Task { await self?.restoreQuietly() } }
+      Task { @MainActor in await self?.restoreQuietly() }
     }
     // Back in the app: check again, so a renewal, a refund, an expiry or a purchase on another device of the same
     // Apple Account shows at once instead of on the next launch.
@@ -60,13 +64,17 @@ final class SubscriptionManager {
     let becameActive = NSApplication.didBecomeActiveNotification
     #endif
     NotificationCenter.default.addObserver(forName: becameActive, object: nil, queue: .main) { [weak self] _ in
-      MainActor.assumeIsolated { Task { await self?.refreshEntitlements() } }
+      Task { @MainActor in await self?.refreshEntitlements() }
     }
     updatesTask = Task { [weak self] in
       for await update in Transaction.updates {
         // Purchases made elsewhere, renewals, Ask to Buy approvals and refunds all arrive here.
         if case .verified(let transaction) = update {
           await transaction.finish()
+          if transaction.revocationDate == nil, transaction.expirationDate.map({ $0 > .now }) ?? true {
+            self?.grant(transaction)
+            continue
+          }
         }
         await self?.refreshEntitlements()
       }
@@ -74,7 +82,19 @@ final class SubscriptionManager {
     Task { await refreshEntitlements() }
   }
 
+  /// A purchase that just went through: Pro at once, from the transaction itself, without waiting for the App Store
+  /// to list it among the account's purchases, which can lag a moment, especially in the sandbox.
+  func grant(_ transaction: Transaction) {
+    guard Self.productIDs.contains(transaction.productID), transaction.revocationDate == nil else { return }
+    refreshCount += 1
+    if activeProductID != Self.lifetimeID { activeProductID = transaction.productID }
+    hasActiveSubscription = true
+    cacheProState()
+  }
+
   func refreshEntitlements() async {
+    refreshCount += 1
+    let check = refreshCount
     var active: String?
     for await result in Transaction.currentEntitlements {
       if case .verified(let transaction) = result,
@@ -84,6 +104,8 @@ final class SubscriptionManager {
         if active != Self.lifetimeID { active = transaction.productID }
       }
     }
+    // A newer check, or a purchase, has answered since this one started.
+    guard check == refreshCount else { return }
     activeProductID = active
     hasActiveSubscription = active != nil
     cacheProState()

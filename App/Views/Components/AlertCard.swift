@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One alert with its progress track and distance.
+/// One alert: the stock, its plan in words and how far the price is from it. No chart: the numbers say it.
 struct AlertCard: View {
   var alert: PriceAlert
   var quote: Quote?
@@ -22,28 +22,16 @@ struct AlertCard: View {
             .lineLimit(1)
         }
         Spacer()
-        if let quote {
-          VStack(alignment: .trailing, spacing: 2) {
-            Text(quote.formatted(quote.price))
-              .lineLimit(1)
-              .dipwiseScale(0.5)
-              .font(.headline)
-              .monospacedDigit()
-              ChangeBadge(change: quote.change)
-              .font(.caption)
-          }
-        }
       }
 
-      TargetTrack(progress: quote.map { alert.progress(for: $0) } ?? 0, isReached: !alert.isActive || distance == 0, tint: tint)
-
-      HStack {
+      HStack(alignment: .firstTextBaseline) {
+        // Always shown in full, both prices of a zone included, wrapping onto a second line when it needs to.
         Label(alert.summary(for: quote), systemImage: alert.kind.systemImage)
           .foregroundStyle(tint)
-          .lineLimit(1)
-          .dipwiseScale(0.8)
-        Spacer()
+          .fixedSize(horizontal: false, vertical: true)
+        Spacer(minLength: 8)
         status
+          .fixedSize()
       }
       .font(.footnote.weight(.semibold))
 
@@ -97,6 +85,7 @@ struct AlertCard: View {
     } else if let distance {
       Text("\(distance, format: .percent.precision(.fractionLength(1))) away")
         .foregroundStyle(Palette.secondaryText)
+        .contentTransition(.numericText(value: distance))
     }
   }
 }

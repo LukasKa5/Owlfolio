@@ -156,7 +156,7 @@ Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (t
 - [ ] Host `PrivacyPolicy.md` at a public URL (GitHub Pages, Notion, or your site) and paste it into App Store Connect.
 - [ ] Replace `support@example.com` in `App/Services/AppLinks.swift` and the contact line in `PrivacyPolicy.md` with a real support address.
 - [ ] Create the three Pro products above in App Store Connect, with a review screenshot of the paywall.
-- [ ] Market data: Owlfolio reads Yahoo Finance's unofficial chart API. It works, but it isn't licensed for commercial apps and can change without notice. Before scaling, move `Shared/QuoteService.swift` to a licensed provider (Financial Modeling Prep, EODHD, Twelve Data, or Polygon, about $20–80 a month at launch volume).
+- [ ] Market data: App Store builds read prices only from your own quote proxy (`Backend/quote-proxy`, Marketstack behind it); Yahoo Finance's unofficial API is used only in debug, TestFlight and sandbox builds (`MarketData.allowsDevelopmentSource`). Before launch, get Marketstack's written confirmation that showing their delayed prices in a paid app is allowed. If they say no, switch the proxy to a commercial delayed feed (Twelve Data, EODHD, MarketData.app; about $300–500 a month) — the app doesn't change, only the proxy.
 - [ ] The Flock: App Store builds hide it until CloudKit is connected. Set `FlockConfiguration.containerID`, add the iCloud entitlement, and deploy `CloudKitSchema.ckdb` to production. Crowd views stay hidden until enough members share (20 for ownership and buying/selling, 50 for Top Investors), so it's safe to launch early.
 
 ## Creative assets: product page header and search results (`Header/`, `Search/`)
@@ -166,9 +166,11 @@ Hi, I'm Dippy, made for iPhone Duo (inner display) · Stand it up. Desk Mode. (t
 - **Search results:** built for its real size, a small card in a list. It has three things: the header's line with the moon as a letter ("Get alerted when st●cks dip."), Dippy's big face from the header, and a real iOS alert large enough to read at thumbnail size. No phone. In all 8 languages. Test it against the previous phone version with Product Page Optimization when that's possible.
 - No pricing, URLs, ©, awards, or other platforms. No transparency, and the exact sizes App Store Connect accepts.
 
-**Header video (`HeaderVideo/<lang>/header-day-night-3840x1646.mov`):** one day and night in Dippy's forest, 20 seconds, no words, so the same video serves every language. The sun crosses by day; the full moon rises at dusk, crosses the sky at an even pace and sets before dawn. Dippy follows them with his eyes and winks.
+**Header video (`HeaderVideo/header-day-night-3840x1646.mov`):** one day and night in Dippy's forest, 28 seconds (App Store Connect takes 5–30; 3840 × 1646, 30 fps, H.264), no words, so the same video serves every language. The sun crosses by day; the full moon rises at dusk, crosses the sky at an even pace and sets before dawn. Dippy follows them with his eyes and winks.
 
 Regenerate with `python3 Marketing/ScreenshotStudio/header_daynight.py Marketing/ScreenshotStudio/Raw Marketing/AppStore/HeaderVideo`.
+
+**Header and search image (`Search/meet-dippy-5244x2950.png`, `Search/meet-dippy-3840x1646.png`):** Meet Dippy at the asset library's two sizes, laid out like Apple's featured art: one idea in two halves. "Never miss the dip." huge on the left and nothing under it (sub-captions go unread in search results; the room goes to bigger type), Dippy big and waving on the right against the sunset, and the one alert that is the whole app across him, every word readable in a search result a few centimetres wide. Regenerate with `python3 Marketing/ScreenshotStudio/meet_dippy.py Marketing/ScreenshotStudio/Raw Marketing/AppStore/Search`.
 
 **How the App Store crops the 21:9 header (and its videos), measured from previews:**
 - **iPhone** shows only the middle, about 1.5 times as wide as it is tall. The back and share buttons sit at the top corners, below the Dynamic Island.

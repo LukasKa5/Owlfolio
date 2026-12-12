@@ -14,6 +14,8 @@ struct FlockDetailView: View {
   @State private var quote: Quote?
   @State private var showsAddStock = false
   @State private var showsPaywall = false
+  /// The locked feature whose explainer is showing.
+  @State private var tour: LockedFeature?
   @State private var suggestion: PlanRequest?
 
   init(symbol: String) {
@@ -55,7 +57,6 @@ struct FlockDetailView: View {
             mix(report)
             feed(report)
             related(report)
-            if !isPro { proFooter }
             if report.isSample {
               Label("Sample data shown until Flock sync is connected.", systemImage: "info.circle")
                 .font(.caption)
@@ -91,6 +92,7 @@ struct FlockDetailView: View {
       }
     }
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
+    .dipwiseSheet(item: $tour) { ProFeatureTour(feature: $0) }
     .dipwiseSheet(item: $suggestion) { request in
       PlanBuilderView(holding: request.holding, suggestion: request.suggestion)
     }
@@ -135,8 +137,7 @@ struct FlockDetailView: View {
   }
 
   /// The stock itself, at the top, with no buttons: the whole row always opens the stock's page, from wherever the
-  /// report was opened. A stock that isn't watched yet is added to the watchlist first, since its page is built
-  /// around it.
+  /// report was opened, whether or not it's on the watchlist.
   private var header: some View {
     // A value link into the stack's own stock route, like every other stock row in the app, so it never fights the
     // stack's path (pushing by a flag there froze the screen). The stock is added first if it isn't watched yet.
@@ -151,18 +152,13 @@ struct FlockDetailView: View {
     }
     .buttonStyle(.plain)
     .simultaneousGesture(TapGesture().onEnded(prepareStock))
-    .accessibilityHint(holding == nil ? "Adds the stock to your watchlist and opens it" : "Opens the stock")
-    .accessibilityAction { prepareStock() }
+    .accessibilityHint("Opens the stock")
   }
 
-  /// Makes sure the stock's page has what it needs before it opens: the stock on the watchlist and its price.
+  /// Hands the stock's page the price already loaded here. Opening a stock never adds it to the watchlist; its page
+  /// offers that itself.
   private func prepareStock() {
     if let quote = quote ?? quotes[symbol] { quotes.store(quote) }
-    guard holding == nil else { return }
-    let name = (quote ?? quotes[symbol]).map { $0.name.isEmpty ? symbol : $0.name } ?? symbol
-    modelContext.insert(Holding(symbol: symbol, name: name))
-    try? modelContext.save()
-    SnapshotPublisher.publish(context: modelContext)
   }
 
   // MARK: Sections
@@ -288,36 +284,45 @@ struct FlockDetailView: View {
     .accessibilityElement(children: .combine)
   }
 
-  /// Where investors are waiting to buy and sell, as a price ladder, with the one takeaway in words.
+  /// Where investors are waiting to buy and sell, said in two plain sentences, then drawn on one price line: the
+  /// range where most buyers wait in green, where most sellers wait in red, today's price, and the person's own zone.
   private func distribution(_ report: FlockReport) -> some View {
     ReportSection(title: "Where investors buy and sell", systemImage: "chart.bar.xaxis", isLocked: !isPro, message: "See the prices investors are waiting for") {
-      VStack(alignment: .leading, spacing: 14) {
-        Text("How many investors have a buy alert (green) or a sell alert (red) at each price.")
+      VStack(alignment: .leading, spacing: 16) {
+        let buy = CrowdRange(levels: report.buyLevels, today: report.currentPrice)
+        let sell = CrowdRange(levels: report.sellLevels, today: report.currentPrice)
+        if let buy {
+          crowdLine(title: "Waiting to buy: ^[\(buy.count) investor](inflect: true)",
+                    detail: String(localized: "Most between \(format(buy.low)) and \(format(buy.high)), \(buy.distanceText) below today."),
+                    systemImage: "arrow.down.to.line", color: Palette.buy)
+        }
+        if let sell {
+          crowdLine(title: "Waiting to sell: ^[\(sell.count) investor](inflect: true)",
+                    detail: String(localized: "Most between \(format(sell.low)) and \(format(sell.high)), \(sell.distanceText) above today."),
+                    systemImage: "arrow.up.to.line", color: Palette.sell)
+        }
+        CrowdPriceLine(today: report.currentPrice, buy: buy, sell: sell,
+                       mine: holding?.buyZone?.rule.referencePrice, format: format)
+      }
+    }
+  }
+
+  private func crowdLine(title: LocalizedStringKey, detail: String, systemImage: String, color: Color) -> some View {
+    HStack(alignment: .top, spacing: 12) {
+      Image(systemName: systemImage)
+        .font(.headline)
+        .foregroundStyle(color)
+        .frame(width: 28)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(title)
+          .font(.headline)
+        Text(detail)
           .font(.subheadline)
           .foregroundStyle(Palette.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
-        HStack(spacing: 14) {
-          Label("Buy", systemImage: "circle.fill").foregroundStyle(Palette.buy)
-          Label("Sell", systemImage: "circle.fill").foregroundStyle(Palette.sell)
-        }
-        .font(.caption.weight(.semibold))
-        .labelStyle(LegendDotLabelStyle())
-        AlertLadder(report: report, userLevels: holding?.activeAlerts.compactMap(\.rule.referencePrice) ?? [], format: format)
-        if let busiestBuy = report.busiestBuyLevel {
-          Label("Most investors wait to buy around \(format(busiestBuy)), \((1 - busiestBuy / report.currentPrice).formatted(.percent.precision(.fractionLength(0)))) below today.", systemImage: "arrow.down.to.line")
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Palette.buy)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        ForEach(holding?.activeAlerts ?? []) { alert in
-          if let level = alert.rule.referencePrice, let patience = report.patience(of: level, side: alert.kind.side) {
-            Label("Your \(alert.kind.title.lowercased()) is more patient than \(patience.formatted(.percent.precision(.fractionLength(0)))) of investors", systemImage: "person.fill")
-              .font(.footnote)
-              .foregroundStyle(Palette.secondaryText)
-          }
-        }
       }
     }
+    .accessibilityElement(children: .combine)
   }
 
   private func momentum(_ report: FlockReport) -> some View {
@@ -396,7 +401,7 @@ struct FlockDetailView: View {
         FeedRow(event: event, showsSymbol: false)
       }
       if !isPro && report.feed.count > events.count {
-        ProUnlockButton(title: "See All Activity with Pro", isWide: true) { showsPaywall = true }
+        ProUnlockButton(title: "See All Activity with Pro", isWide: true) { tour = .live }
       }
     }
     .padding(18)
@@ -412,9 +417,7 @@ struct FlockDetailView: View {
         ScrollView(.horizontal) {
           HStack(spacing: 8) {
             ForEach(report.related) { item in
-              NavigationLink {
-                FlockDetailView(symbol: item.symbol)
-              } label: {
+              NavigationLink(value: CrowdReport(symbol: item.symbol)) {
                 HStack(spacing: 6) {
                   TickerBadge(symbol: item.symbol, size: 24)
                   Text(item.symbol).font(.subheadline.weight(.bold))
@@ -435,28 +438,6 @@ struct FlockDetailView: View {
       .padding(18)
       .cardStyle()
     }
-  }
-
-  private var proFooter: some View {
-    Button {
-      showsPaywall = true
-    } label: {
-      HStack(spacing: 14) {
-        LivelyOwl(hopsOnTap: false).frame(width: 40, height: 46)
-        VStack(alignment: .leading, spacing: 2) {
-          Text("Unlock the full crowd report")
-            .font(.headline)
-          Text("Every stock, every chart, the live feed, and track records.")
-            .font(.subheadline)
-            .foregroundStyle(Palette.secondaryText)
-        }
-        Spacer()
-        DisclosureChevron()
-      }
-      .padding(18)
-      .cardStyle()
-    }
-    .buttonStyle(.plain)
   }
 
   // MARK: Holdings and moves
@@ -517,9 +498,7 @@ struct FlockDetailView: View {
       ReportSection(title: "Top Investors Holding It", systemImage: "trophy.fill", isLocked: false, message: "") {
         VStack(spacing: 12) {
           ForEach(Array(leaders.prefix(4).enumerated()), id: \.element.id) { index, investor in
-            NavigationLink {
-              InvestorView(id: investor.id)
-            } label: {
+            NavigationLink(value: HomeScreen.investor(investor.id)) {
               HStack(spacing: 12) {
                 InvestorAvatar(investor: investor, size: 36)
                 VStack(alignment: .leading, spacing: 1) {
@@ -553,7 +532,7 @@ struct FlockDetailView: View {
       return
     }
     guard AlertLimits.canAddAlert(in: modelContext, isPro: isPro) else {
-      showsPaywall = true
+      tour = .alerts
       return
     }
     suggestion = PlanRequest(holding: holding, suggestion: AlertRule(kind: kind, lower: zone.lowerBound, upper: zone.upperBound))
@@ -590,17 +569,12 @@ struct MiniStat: View {
 
   var body: some View {
     VStack(spacing: 4) {
-      // Never cut off: one line at full size when it fits, otherwise it wraps between words ("AAPL" / "100 %") and only
-      // then shrinks; a number always stays in one piece with its currency.
-      let shown = StatTile.keepingCurrencyAttached(value)
-      ViewThatFits(in: .horizontal) {
-        Text(shown).lineLimit(1).fixedSize()
-        Text(shown)
-          .multilineTextAlignment(.center)
-          .lineLimit(2)
-          .minimumScaleFactor(0.55)
-          .fixedSize(horizontal: false, vertical: true)
-      }
+      // A number is never broken across lines: like Stocks and Wallet, it stays in one piece and gently shrinks to
+      // fit its tile instead ("−3 188,23 €" never becomes "−3" over "188,23 €").
+      Text(StatTile.keepingCurrencyAttached(value))
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .allowsTightening(true)
       .font(.title3.bold().monospacedDigit())
       .foregroundStyle(color)
       Text(title)
@@ -626,5 +600,96 @@ private struct LegendDotLabelStyle: LabelStyle {
       configuration.icon.font(.caption2).imageScale(.small)
       configuration.title.foregroundStyle(.primary)
     }
+  }
+}
+
+/// Where most of one side's alerts sit: the middle half of their prices, and how far that is from today.
+struct CrowdRange {
+  var count: Int
+  var low: Double
+  var high: Double
+  var today: Double
+
+  init?(levels: [Double], today: Double) {
+    let sorted = levels.filter { $0 > 0 }.sorted()
+    guard !sorted.isEmpty, today > 0 else { return nil }
+    count = sorted.count
+    low = sorted[sorted.count / 4]
+    high = sorted[min(sorted.count - 1, sorted.count * 3 / 4)]
+    self.today = today
+  }
+
+  /// "8–12%", or one number when the range is tight.
+  var distanceText: String {
+    let a = abs(low / today - 1), b = abs(high / today - 1)
+    let near = min(a, b), far = max(a, b)
+    let whole = FloatingPointFormatStyle<Double>.Percent.percent.precision(.fractionLength(0))
+    return far - near < 0.01 ? far.formatted(whole) : "\(Int((near * 100).rounded()))–\(far.formatted(whole))"
+  }
+}
+
+/// One price line, low on the left and high on the right: the buyers' range in green, the sellers' in red, today as
+/// a white pin with its price, and the person's own buy zone as an amber tick.
+struct CrowdPriceLine: View {
+  var today: Double
+  var buy: CrowdRange?
+  var sell: CrowdRange?
+  var mine: Double?
+  var format: (Double) -> String
+
+  private var bounds: ClosedRange<Double> {
+    let values = [today, buy?.low, buy?.high, sell?.low, sell?.high, mine].compactMap { $0 }
+    let low = values.min() ?? today, high = values.max() ?? today
+    let pad = max((high - low) * 0.12, today * 0.02)
+    return (low - pad)...(high + pad)
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      GeometryReader { geometry in
+        let width = geometry.size.width
+        let span = bounds.upperBound - bounds.lowerBound
+        let x = { (value: Double) in width * (value - bounds.lowerBound) / span }
+        ZStack(alignment: .leading) {
+          Capsule().fill(.quaternary).frame(height: 10)
+          if let buy {
+            Capsule().fill(Palette.buy).frame(width: max(10, x(buy.high) - x(buy.low)), height: 10).offset(x: x(buy.low))
+          }
+          if let sell {
+            Capsule().fill(Palette.sell).frame(width: max(10, x(sell.high) - x(sell.low)), height: 10).offset(x: x(sell.low))
+          }
+          if let mine {
+            Capsule().fill(Palette.amber).frame(width: 4, height: 24).offset(x: x(mine) - 2)
+          }
+          VStack(spacing: 4) {
+            Text("Today")
+              .font(.caption2.weight(.bold))
+            Circle().fill(.primary).frame(width: 14, height: 14)
+              .overlay(Circle().strokeBorder(Palette.canvas, lineWidth: 2))
+          }
+          .fixedSize()
+          .offset(x: x(today) - 14, y: -10)
+        }
+        .frame(height: 44, alignment: .bottom)
+      }
+      .frame(height: 44)
+      HStack {
+        Text(format(bounds.lowerBound))
+        Spacer()
+        Text(format(today)).fontWeight(.semibold)
+        Spacer()
+        Text(format(bounds.upperBound))
+      }
+      .font(.caption.monospacedDigit())
+      .foregroundStyle(Palette.secondaryText)
+      if mine != nil {
+        Label("Your buy zone", systemImage: "line.diagonal")
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(Palette.amberText)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("Prices investors are waiting for")
+    .accessibilityValue(Text("Today \(format(today))") + Text(buy.map { ", buyers around \(format($0.low)) to \(format($0.high))" } ?? "") + Text(sell.map { ", sellers around \(format($0.low)) to \(format($0.high))" } ?? ""))
   }
 }

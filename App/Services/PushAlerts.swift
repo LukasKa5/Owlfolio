@@ -1,4 +1,5 @@
 import Foundation
+import Security
 #if canImport(UIKit)
 import UIKit
 #else
@@ -6,13 +7,28 @@ import AppKit
 #endif
 import UserNotifications
 
-/// Instant alerts: the user's price-level alerts live on the quote proxy too, which checks them every minute while
-/// the market is open and sends a push the moment one is reached, instead of waiting for iOS to wake the app.
-/// The app's own background check stays as a backup. Needs `MarketData.proxyURL` and the push entitlement.
+/// Server alerts: the user's alerts live on the quote proxy too, which checks them every 15 minutes while markets are
+/// open and sends a push when one is reached, instead of waiting for iOS to wake the app. That covers price levels
+/// (zones, exact prices, moving averages, Bollinger bands, 52-week levels) and the smart alerts the server can work out
+/// from daily history (RSI, big moves and gaps, weekly drops, losing streaks, golden and death crosses, trailing stops).
+/// Only MACD, volume, dividend and crowd alerts stay with the app's background refresh. Needs `MarketData.proxyURL` and
+/// the push entitlement.
 @MainActor
 enum PushAlerts {
   private static let tokenKey = "push.deviceToken"
   private static let syncedKey = "push.syncedAlertIDs"
+  private static let secretKey = "push.deviceSecret"
+
+  /// A random secret made once per install and sent with every registration, so nobody who learns the push token
+  /// can replace or clear this device's alerts on the server.
+  private static var deviceSecret: String {
+    if let saved = UserDefaults.standard.string(forKey: secretKey) { return saved }
+    var bytes = [UInt8](repeating: 0, count: 32)
+    _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+    let secret = bytes.map { String(format: "%02x", $0) }.joined()
+    UserDefaults.standard.set(secret, forKey: secretKey)
+    return secret
+  }
 
   static var isEnabled: Bool { MarketData.proxyURL != nil }
 
@@ -39,12 +55,22 @@ enum PushAlerts {
     sync(targets: TargetSnapshotStore.loadTargets(), quotes: TargetSnapshotStore.loadQuotes())
   }
 
-  /// Sends the current price-level alerts to the proxy, replacing what it had for this device.
+  /// Sends the current alerts to the proxy, replacing what it had for this device.
   static func sync(targets: [WatchedTarget], quotes: [String: Quote]) {
     guard isEnabled, let base = MarketData.proxyURL, let token = UserDefaults.standard.string(forKey: tokenKey) else { return }
     let alerts: [ServerAlert] = targets.compactMap { target in
-      guard let quote = quotes[target.symbol], let level = target.rule.triggerLevel(for: quote), level > 0 else { return nil }
+      guard let quote = quotes[target.symbol] else { return nil }
       let text = Self.text(for: target, quote: quote)
+      // Smart alerts go with their rule, which the server works out from the same daily history, so they arrive as
+      // quickly as price levels instead of waiting for iOS to run the app in the background.
+      if let rule = ServerRule(target.rule, price: quote.price) {
+        // Today's level goes along too, for alerts that have one: a server that doesn't know the rule yet ignores it
+        // and keeps checking that level, as before. One that knows the rule uses the rule.
+        let level = target.rule.triggerLevel(for: quote) ?? 0
+        return ServerAlert(id: target.id.uuidString, symbol: target.symbol, below: target.rule.triggersBelow, level: max(level, 0),
+                           title: text.title, body: text.body, currency: quote.currency, rule: rule)
+      }
+      guard let level = target.rule.triggerLevel(for: quote), level > 0 else { return nil }
       return ServerAlert(id: target.id.uuidString, symbol: target.symbol, below: target.rule.triggersBelow, level: level,
                          title: text.title, body: text.body, currency: quote.currency)
     }
@@ -53,20 +79,22 @@ enum PushAlerts {
     var request = URLRequest(url: base.appending(path: "devices"))
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.setValue(deviceSecret, forHTTPHeaderField: "X-Device-Secret")
     request.httpBody = try? JSONEncoder().encode(payload)
     Task { _ = try? await URLSession.shared.data(for: request) }
   }
 
-  /// Empties this device's alerts on the server and waits for it, for Delete All My Data.
-  static func clearServer() async {
-    guard let base = MarketData.proxyURL, let token = UserDefaults.standard.string(forKey: tokenKey) else { return }
+  /// The request that empties this device's alerts on the server, for Delete All My Data. Made before the wipe,
+  /// while the push token and secret are still known, and sent after it.
+  static func clearServerRequest() -> URLRequest? {
+    guard let base = MarketData.proxyURL, let token = UserDefaults.standard.string(forKey: tokenKey) else { return nil }
     let payload = Registration(token: token, environment: environment, locale: Locale.current.identifier, alerts: [])
     var request = URLRequest(url: base.appending(path: "devices"))
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.setValue(deviceSecret, forHTTPHeaderField: "X-Device-Secret")
     request.httpBody = try? JSONEncoder().encode(payload)
-    _ = try? await URLSession.shared.data(for: request)
-    UserDefaults.standard.removeObject(forKey: syncedKey)
+    return request
   }
 
   /// The notification's words, written on the device in the user's language. `{price}` is filled in by the proxy.
@@ -112,5 +140,44 @@ enum PushAlerts {
     var title: String
     var body: String
     var currency: String
+    var rule: ServerRule? = nil
+  }
+
+  /// A smart alert as the server checks it (`ruleMet` in worker.js). Nil for alerts that are a fixed price level, or
+  /// that need data the server doesn't have (volume, dividends, the market comparison, the flock), which the app keeps
+  /// checking itself.
+  private struct ServerRule: Encodable {
+    var kind: String
+    var value: Double = 0
+    var days: Int = 1
+    var peak: Double = 0
+    var since: Int = 0
+
+    init?(_ rule: AlertRule, price: Double) {
+      switch rule.kind {
+      case .dailyMove: kind = "dailyMove"; value = rule.percent
+      case .gapMove: kind = "gapMove"; value = rule.percent
+      case .weeklyDrop: kind = "weeklyDrop"; value = rule.percent; days = rule.days
+      case .losingStreak: kind = "losingStreak"; days = rule.days
+      case .rsiOversold: kind = "rsiBelow"; value = rule.level
+      case .rsiOverbought: kind = "rsiAbove"; value = rule.level
+      case .goldenCross: kind = "goldenCross"
+      case .deathCross: kind = "deathCross"
+      // Levels that move every day: the server works them out from each day's history, so they stay right while the
+      // app is closed, instead of the level they had when the alert was sent.
+      case .belowAverage: kind = "belowAverage"; days = rule.averageDays
+      case .aboveAverage: kind = "aboveAverage"; days = rule.averageDays
+      case .newLow: kind = "newLow"
+      case .newHigh: kind = "newHigh"
+      case .bollingerLow: kind = "bollingerLow"
+      case .bollingerHigh: kind = "bollingerHigh"
+      case .macdBullish: kind = "macdBullish"
+      case .macdBearish: kind = "macdBearish"
+      case .trailingStop:
+        // The high so far; the server raises it with every new high close from now on, even while the app is closed.
+        kind = "trailingStop"; value = rule.percent; peak = max(rule.peak, price); since = Int(Date.now.timeIntervalSince1970)
+      default: return nil
+      }
+    }
   }
 }
