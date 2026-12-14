@@ -4,6 +4,11 @@ import WidgetKit
 
 @main
 struct DipwiseComplications: WidgetBundle {
+  /// Prices in the user's own currency, with the rates the iPhone app saved.
+  init() {
+    Quote.displayConversion.loadShared()
+  }
+
   var body: some Widget {
     NearestPlanComplication()
     PortfolioComplication()

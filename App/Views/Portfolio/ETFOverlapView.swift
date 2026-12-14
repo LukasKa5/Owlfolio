@@ -171,15 +171,20 @@ struct ETFOverlapView: View {
   private func summary(_ result: ETFOverlap, right: Side) -> some View {
     VStack(alignment: .leading, spacing: 16) {
       VStack(alignment: .leading, spacing: 4) {
-        Text("Overlap")
+        // What the number means, said plainly: overlap is by weight, not by how many companies match.
+        Text("Overlap, by weight")
           .font(.subheadline.weight(.semibold))
           .foregroundStyle(.white.opacity(0.8))
         Text(result.overlap, format: .percent.precision(.fractionLength(0)))
           .heroNumber()
           .contentTransition(.numericText(value: result.overlap))
-        Text(verdict(result.overlap))
+        Text("\(result.overlap.formatted(.percent.precision(.fractionLength(0)))) of the money sits in the same companies, even when only a few of them match.")
           .font(.subheadline)
           .foregroundStyle(.white.opacity(0.85))
+          .fixedSize(horizontal: false, vertical: true)
+        Text(verdict(result.overlap))
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(.white)
           .fixedSize(horizontal: false, vertical: true)
       }
       HStack(spacing: 10) {
@@ -255,17 +260,15 @@ struct ETFOverlapView: View {
       }
       Spacer(minLength: 8)
       if let second, let labels {
-        // In both: each weight with the name of its side, so it's clear which number belongs where.
-        // Two columns: the percentages right-aligned, then the tags, also right-aligned, so both rows end in the
-        // same place and never wrap.
-        Grid(alignment: .trailing, horizontalSpacing: 6, verticalSpacing: 4) {
+        // In both: the side's name on the left, its weight on the right, each pair on one line, in neat columns.
+        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 4) {
           GridRow {
-            percent(first)
             tag(labels.0, color: Palette.buy)
+            percent(first).gridColumnAlignment(.trailing)
           }
           GridRow {
-            percent(second)
             tag(labels.1, color: Palette.throughFunds)
+            percent(second)
           }
         }
         .fixedSize()
@@ -295,6 +298,7 @@ struct ETFOverlapView: View {
     Text(value, format: .percent.precision(.fractionLength(2)))
       .font(.subheadline.weight(.semibold).monospacedDigit())
       .lineLimit(1)
+      .fixedSize()
   }
 
   /// The side's name in a small tag of its color.
@@ -306,6 +310,7 @@ struct ETFOverlapView: View {
       .padding(.horizontal, 7)
       .padding(.vertical, 2)
       .background(color.opacity(0.14), in: .capsule)
+      .fixedSize()
   }
 
   // MARK: Loading

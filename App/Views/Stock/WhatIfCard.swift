@@ -58,10 +58,10 @@ struct WhatIfCard: View {
           row("New average price", quote.formatted(average), detail: quote.formatted(holding.averageCost))
         }
         row("Share of your portfolio", after.formatted(.percent.precision(.fractionLength(1))),
-            detail: before.formatted(.percent.precision(.fractionLength(1))))
+            detail: before.formatted(.percent.precision(.fractionLength(1))), isLast: cash <= 0)
         if cash > 0 {
           let left = cash - added
-          row("Cash left", left.formatted(.currency(code: quotes.baseCurrency)), isWarning: left < 0)
+          row("Cash left", left.formatted(.currency(code: quotes.baseCurrency)), isWarning: left < 0, isLast: true)
         }
       }
       .cardStyle()
@@ -77,7 +77,7 @@ struct WhatIfCard: View {
   }
 
   /// One line: the label, and the value, with what it was before in small type when it changes something.
-  private func row(_ title: LocalizedStringKey, _ value: String, detail: String? = nil, isWarning: Bool = false) -> some View {
+  private func row(_ title: LocalizedStringKey, _ value: String, detail: String? = nil, isWarning: Bool = false, isLast: Bool = false) -> some View {
     VStack(spacing: 0) {
       HStack(alignment: .firstTextBaseline) {
         Text(title)
@@ -101,7 +101,8 @@ struct WhatIfCard: View {
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
       .accessibilityElement(children: .combine)
-      Divider().padding(.leading, 16)
+      // A line between rows only, never under the last one, where the card's own edge ends it.
+      if !isLast { Divider().padding(.leading, 16) }
     }
   }
 }

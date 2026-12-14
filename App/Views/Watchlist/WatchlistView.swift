@@ -23,7 +23,11 @@ struct WatchlistView: View {
 
   private var sort: Sort { Sort(rawValue: sortRaw) ?? .added }
 
+  /// Only stocks added to the watchlist: alerts and positions alone keep a stock in Alerts and Portfolio, not here.
+  private var watched: [Holding] { holdings.filter(\.isWatched) }
+
   private var sorted: [Holding] {
+    let holdings = watched
     let filtered = search.isEmpty ? holdings : holdings.filter {
       $0.symbol.localizedCaseInsensitiveContains(search) || $0.name.localizedCaseInsensitiveContains(search)
     }
@@ -98,7 +102,9 @@ struct WatchlistView: View {
           VStack(spacing: 0) {
             ForEach(sorted) { holding in
               Button {
-                path.append(holding.symbol)
+                // Always one stock deep: a fresh path, so the back button returns to the list and never walks back
+                // through stocks opened earlier (a quick double click used to push the same stock twice, too).
+                path = NavigationPath([holding.symbol])
               } label: {
                 WatchlistRow(holding: holding, quote: quotes[holding.symbol], today: quotes.intraday[holding.symbol]?.values)
                   .padding(.horizontal, 16)

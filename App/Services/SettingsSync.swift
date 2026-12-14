@@ -6,7 +6,7 @@ import Foundation
 enum SettingsSync {
   /// What follows the user between devices. Device-only things (notification state, caches, the intro) stay put.
   static let keys: [String] = [
-    AlertSettings.headsUpEnabledKey, AlertSettings.bigDaysKey, AlertSettings.headsUpThresholdKey,
+    AlertSettings.headsUpEnabledKey, AlertSettings.bigDaysKey, AlertSettings.headsUpThresholdKey, WeeklyReportNotice.enabledKey,
     AlertSettings.shareWithFlockKey, AlertSettings.baseCurrencyKey, AlertSettings.cashBalanceKey,
     AlertSettings.quietHoursKey, AlertSettings.briefReminderKey, AlertSettings.briefReminderMinutesKey,
     AlertSettings.investorStyleKey, AlertSettings.showsBriefKey, "appearanceMode", DippyOutfit.storageKey,

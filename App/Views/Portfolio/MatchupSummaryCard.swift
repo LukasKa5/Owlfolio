@@ -43,7 +43,7 @@ struct MatchupSummaryCard: View {
     return VStack(alignment: .leading, spacing: 16) {
       HStack(alignment: .top, spacing: 16) {
         figure(title: String(localized: "You"), value: result.you, color: Brand.mint)
-        figure(title: shortName, value: result.market, color: .white.opacity(0.75))
+        figure(title: shortName, value: result.market, color: Brand.amber)
       }
 
       MatchupChart(points: matchup.points(.year), marketName: shortName, isCompact: true)

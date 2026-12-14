@@ -37,7 +37,7 @@ enum UserData {
         "shares": holding.shares,
         "averageCost": holding.averageCost,
         "added": holding.addedAt.ISO8601Format(),
-        "purchases": holding.purchases.map { ["date": $0.date.ISO8601Format(), "shares": $0.shares, "price": $0.price] },
+        "purchases": holding.purchases.map { ["date": $0.date.ISO8601Format(), "shares": $0.shares, "price": $0.price, "type": $0.kind.rawValue, "fee": $0.fee] as [String: Any] },
         "alerts": (holding.alerts ?? []).map { alert in
           [
             "kind": alert.kindRaw,

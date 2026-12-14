@@ -198,10 +198,13 @@ struct MarketMatchup {
   // MARK: Months
 
   /// The last twelve calendar months, each from its last close to the next month's last close.
-  var months: [Month] {
+  var months: [Month] { Array(months(in: dates.indices.lowerBound...max(dates.indices.lowerBound, dates.count - 1)).suffix(12)) }
+
+  /// Every calendar month in the window, each from its last close to the next month's last close.
+  func months(in window: ClosedRange<Int>) -> [Month] {
     let calendar = Calendar.current
     var ends: [(start: Date, index: Int)] = []
-    for index in dates.indices {
+    for index in window where dates.indices.contains(index) {
       let month = calendar.dateInterval(of: .month, for: dates[index])?.start ?? dates[index]
       if let last = ends.last, last.start == month { ends[ends.count - 1].index = index } else { ends.append((month, index)) }
     }
@@ -212,16 +215,21 @@ struct MarketMatchup {
       guard you[from] > 0, market[from] > 0 else { return nil }
       return Month(start: ends[position].start, you: you[to] / you[from] - 1, market: market[to] / market[from] - 1)
     }
-    .suffix(12)
   }
 
   // MARK: Down and up markets
 
   /// On days the benchmark fell, how much you fell for each 1% it fell; the same for rising days. Below 100% on falling
   /// days and above 100% on rising ones is the combination everyone wants.
-  var capture: (down: Double, up: Double)? {
+  var capture: (down: Double, up: Double)? { capture(in: 0...max(0, dates.count - 1)) }
+
+  /// The same, over the window only.
+  func capture(in window: ClosedRange<Int>) -> (down: Double, up: Double)? {
     var downYou = 0.0, downMarket = 0.0, upYou = 0.0, upMarket = 0.0
-    for index in 1..<dates.count where you[index - 1] > 0 && market[index - 1] > 0 {
+    let first = max(1, window.lowerBound + 1)
+    let last = min(dates.count - 1, window.upperBound)
+    guard first <= last else { return nil }
+    for index in first...last where you[index - 1] > 0 && market[index - 1] > 0 {
       let mine = you[index] / you[index - 1] - 1
       let theirs = market[index] / market[index - 1] - 1
       if theirs < 0 { downYou += mine; downMarket += theirs } else if theirs > 0 { upYou += mine; upMarket += theirs }
@@ -234,6 +242,13 @@ struct MarketMatchup {
 
   var yourRisk: Risk { Self.risk(you) }
   var marketRisk: Risk { Self.risk(market) }
+
+  /// Both risks over the window only, when it has enough days to mean something.
+  func risks(in window: ClosedRange<Int>) -> (you: Risk, market: Risk)? {
+    let lower = max(0, window.lowerBound), upper = min(dates.count - 1, window.upperBound)
+    guard upper - lower >= 5 else { return nil }
+    return (Self.risk(Array(you[lower...upper])), Self.risk(Array(market[lower...upper])))
+  }
 
   private static func risk(_ values: [Double]) -> Risk {
     let returns = zip(values.dropFirst(), values).compactMap { $1 > 0 ? $0 / $1 - 1 : nil }

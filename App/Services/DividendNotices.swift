@@ -28,7 +28,9 @@ enum DividendNotices {
           let content = UNMutableNotificationContent()
           content.title = String(localized: "\(holding.symbol) goes ex-dividend tomorrow")
           let total = quote.formatted(next.amount * holding.shares)
-          content.body = String(localized: "Own it at today's close to get about \(quote.formatted(next.amount)) a share, \(total) for your shares. Expected from last year's dates.")
+          content.body = next.isDeclared == true
+            ? String(localized: "Own it at today's close to get \(quote.formatted(next.amount)) a share, \(total) for your shares. Declared by the company.")
+            : String(localized: "Own it at today's close to get about \(quote.formatted(next.amount)) a share, \(total) for your shares. Expected from last year's dates.")
           content.sound = .default
           content.userInfo = ["symbol": holding.symbol]
           let trigger = at > .now
@@ -37,6 +39,19 @@ enum DividendNotices {
           try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
           sent.insert(id)
         }
+      }
+      // Payday: a declared dividend's payment date is today, so the money arrives in the account today.
+      for declared in quote.upcomingDividends ?? [] {
+        guard let paid = declared.paymentDate, Calendar.current.isDateInToday(paid), declared.amount > 0 else { continue }
+        let id = "payday-\(holding.symbol)-\(paid.formatted(.iso8601.year().month().day()))"
+        guard !sent.contains(id) else { continue }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "\(holding.symbol) pays you today")
+        content.body = String(localized: "\(quote.formatted(declared.amount * holding.shares)) in dividends for your \(holding.shares.formatted()) shares, before any taxes.")
+        content.sound = .default
+        content.userInfo = ["symbol": holding.symbol]
+        try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+        sent.insert(id)
       }
       // A raise: the newest payment at least 2% above the one before it, paid in the last ten days. Stocks only: an
       // ETF's payout follows what its holdings paid that quarter, so it moves up and down without anyone raising it.

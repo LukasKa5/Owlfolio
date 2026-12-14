@@ -81,6 +81,8 @@ struct RiskPill: View {
 struct OwnershipRow: View {
   var rank: Int
   var stat: OwnershipStat
+  /// This week's adding and trimming, when enough members moved, so a held stock also shows where it's heading.
+  var flow: FlowStat? = nil
 
   var body: some View {
     HStack(spacing: 12) {
@@ -103,9 +105,22 @@ struct OwnershipRow: View {
           }
         }
         .frame(height: 6)
-        Text("Typically \(stat.averageWeight, format: .percent.precision(.fractionLength(0))) of their portfolio")
-          .font(.caption)
-          .foregroundStyle(Palette.secondaryText)
+        HStack(spacing: 8) {
+          Text("Typically \(stat.averageWeight, format: .percent.precision(.fractionLength(0))) of their portfolio")
+            .foregroundStyle(Palette.secondaryText)
+          Spacer(minLength: 4)
+          if let flow {
+            let adding = flow.buyers >= flow.sellers
+            Label(adding ? "\(flow.buyers) added" : "\(flow.sellers) trimmed",
+                  systemImage: adding ? "arrow.up.right" : "arrow.down.right")
+              .labelStyle(.titleAndIcon)
+              .fontWeight(.semibold)
+              .foregroundStyle(adding ? Palette.gain : Palette.loss)
+          }
+        }
+        .font(.caption.monospacedDigit())
+        .lineLimit(1)
+        .dipwiseScale(0.8)
       }
       DisclosureChevron()
     }

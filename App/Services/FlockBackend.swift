@@ -37,7 +37,7 @@ enum FlockConfiguration {
     #if DEBUG
     // Development only: `-sampleFlock` or the demo portfolio fills the Flock with made-up members, for screenshots.
     let arguments = ProcessInfo.processInfo.arguments
-    if arguments.contains("-sampleFlock") || arguments.contains("-demoPortfolio") { return SampleFlockBackend() }
+    if arguments.contains("-sampleFlock") || DemoPortfolio.isRequested { return SampleFlockBackend() }
     #endif
     return containerID.map { CloudKitFlockBackend(containerID: $0) }
   }
@@ -117,7 +117,7 @@ struct CloudKitFlockBackend: FlockBackend {
     return watchersBySymbol
       .map { RelatedSymbol(symbol: $0.key, overlap: Double($0.value.count) / Double(sample.count)) }
       .sorted { $0.overlap > $1.overlap }
-      .prefix(8)
+      .prefix(16)
       .map { $0 }
   }
 

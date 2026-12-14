@@ -11,6 +11,7 @@ struct FlockDetailView: View {
   @Environment(SubscriptionManager.self) private var subscription
   @Environment(\.modelContext) private var modelContext
   @Environment(ProgressStore.self) private var progress
+  @State private var showsAllRelated = false
   @State private var quote: Quote?
   @State private var showsAddStock = false
   @State private var showsPaywall = false
@@ -51,8 +52,7 @@ struct FlockDetailView: View {
               if isFirst { progress.record(.vote) }
             }
             crowdZone(report)
-            distribution(report)
-            momentum(report)
+            momentum(report).id("momentum")
             trackRecord(report)
             mix(report)
             feed(report)
@@ -77,6 +77,10 @@ struct FlockDetailView: View {
       .frame(maxWidth: .infinity)
       .dipwiseNoSideScroll()
     }
+    #if DEBUG
+    // Development only: `-scrollToMomentum` brings the Momentum card to the top, for checking it.
+    .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-scrollToMomentum") ? .center : nil)
+    #endif
     }
     .background(Palette.canvas)
     .navigationTitle("Crowd Report")
@@ -335,8 +339,8 @@ struct FlockDetailView: View {
           MiniStat(title: "Fired 24h", value: "\(report.triggeredLast24h)")
         }
         ActivityBars(counts: report.weeklyActivity)
-          .frame(height: 60)
-        Text("New alerts per week, last 8 weeks")
+          .frame(height: 96)
+        Text("New alerts per week")
           .font(.caption)
           .foregroundStyle(Palette.secondaryText)
       }
@@ -411,31 +415,51 @@ struct FlockDetailView: View {
   @ViewBuilder
   private func related(_ report: FlockReport) -> some View {
     if !report.related.isEmpty {
-      VStack(alignment: .leading, spacing: 12) {
+      let rows = showsAllRelated ? report.related : Array(report.related.prefix(4))
+      let widest = report.related.map(\.overlap).max() ?? 1
+      VStack(alignment: .leading, spacing: 0) {
         Label("Investors watching \(symbol) also watch", systemImage: "person.2.wave.2.fill")
           .font(.headline)
-        ScrollView(.horizontal) {
-          HStack(spacing: 8) {
-            ForEach(report.related) { item in
-              NavigationLink(value: CrowdReport(symbol: item.symbol)) {
-                HStack(spacing: 6) {
-                  TickerBadge(symbol: item.symbol, size: 24)
+          .padding([.horizontal, .top], 18)
+          .padding(.bottom, 6)
+        // One row per stock, like What the Flock Owns: logo, ticker, and how many of the same people watch it.
+        ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
+          NavigationLink(value: CrowdReport(symbol: item.symbol)) {
+            HStack(spacing: 12) {
+              TickerBadge(symbol: item.symbol, size: 32)
+              VStack(alignment: .leading, spacing: 5) {
+                HStack {
                   Text(item.symbol).font(.subheadline.weight(.bold))
-                  Text(item.overlap, format: .percent.precision(.fractionLength(0)))
-                    .font(.caption)
+                  Spacer()
+                  Text("\(item.overlap, format: .percent.precision(.fractionLength(0))) also watch it")
+                    .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Palette.secondaryText)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .background(.quaternary.opacity(0.6), in: .capsule)
+                Capsule().fill(.quaternary)
+                  .overlay(alignment: .leading) {
+                    Capsule().fill(Palette.green).scaleEffect(x: max(0.04, item.overlap / widest), anchor: .leading)
+                  }
+                  .frame(height: 5)
               }
-              .buttonStyle(.plain)
+              DisclosureChevron()
             }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 11)
+            .contentShape(.rect)
+          }
+          .buttonStyle(.plain)
+          .accessibilityElement(children: .combine)
+          if index < rows.count - 1 {
+            Divider().padding(.leading, 62)
           }
         }
-        .scrollIndicators(.never)
+        if report.related.count > 4 {
+          Divider()
+          ShowAllButton(isExpanded: $showsAllRelated)
+        } else {
+          Spacer().frame(height: 8)
+        }
       }
-      .padding(18)
       .cardStyle()
     }
   }

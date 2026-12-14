@@ -219,6 +219,12 @@ struct QuoteService: Sendable {
     }
   }
 
+  /// Sector, industry and country, from the quote server. Nil without a server or when it doesn't know the stock.
+  func profile(for symbol: String) async -> StockProfile? {
+    guard let proxy = MarketData.proxyURL else { return nil }
+    return try? await Self.proxied(StockProfile.self, proxy, "profile", ["symbol": symbol])
+  }
+
   /// How many units of `target` one unit of `source` buys.
   func exchangeRate(from source: String, to target: String) async -> Double? {
     guard source != target else { return 1 }
@@ -322,4 +328,13 @@ private struct SearchResponse: Decodable {
     var typeDisp: String?
   }
   var quotes: [Item]
+}
+
+/// What a company is and where it's based, for the sector and country breakdowns.
+struct StockProfile: Codable, Hashable {
+  var symbol: String
+  var name: String?
+  var sector: String?
+  var industry: String?
+  var country: String?
 }

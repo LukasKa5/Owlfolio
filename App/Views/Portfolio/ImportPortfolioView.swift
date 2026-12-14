@@ -307,10 +307,13 @@ struct ImportPortfolioView: View {
         if position.averageCost > 0 { existing.averageCost = position.averageCost }
         existing.splitsAppliedThrough = .now
         if let purchased = position.purchased { existing.addedAt = min(existing.addedAt, purchased) }
+        // Dated buys become the individual purchases, so nothing has to be typed again.
+        if !position.lots.isEmpty { existing.purchases = position.lots }
       } else {
         let holding = Holding(symbol: symbol, name: position.name.isEmpty ? symbol : position.name,
                               shares: position.shares, averageCost: position.averageCost)
         if let purchased = position.purchased { holding.addedAt = purchased }
+        if !position.lots.isEmpty { holding.purchases = position.lots }
         // The broker's numbers already include every split so far.
         holding.splitsAppliedThrough = .now
         modelContext.insert(holding)

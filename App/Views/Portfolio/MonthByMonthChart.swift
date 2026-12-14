@@ -29,18 +29,19 @@ struct MonthByMonthChart: View {
         .foregroundStyle(month.difference >= 0 ? Palette.buy : Palette.sell)
         .opacity(selected == nil || selected?.id == month.id ? 1 : 0.35)
         .cornerRadius(3)
-      if let selected, selected.id == month.id {
-        RuleMark(x: .value("Month", selected.start, unit: .month))
-          .foregroundStyle(.primary.opacity(0.18))
-          .lineStyle(StrokeStyle(lineWidth: 1))
-          .zIndex(-1)
-      }
     }
     .chartXSelection(value: $selectedDate)
     .keepsHorizontalDrags()
     .chartXAxis {
-      AxisMarks(values: .stride(by: .month)) { _ in
-        AxisValueLabel(format: .dateTime.month(.narrow), centered: true)
+      // A year or less: every month's letter. Longer periods: a few labelled years.
+      if months.count > 14 {
+        AxisMarks(values: .stride(by: .year)) { _ in
+          AxisValueLabel(format: .dateTime.year(), centered: false)
+        }
+      } else {
+        AxisMarks(values: .stride(by: .month)) { _ in
+          AxisValueLabel(format: .dateTime.month(.narrow), centered: true)
+        }
       }
     }
     .chartYAxis {

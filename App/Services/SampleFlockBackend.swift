@@ -36,7 +36,7 @@ struct SampleFlockBackend: FlockBackend {
 
   func related(to symbol: String, watchers: [String]) async throws -> [RelatedSymbol] {
     var generator = SeededGenerator(seed: symbol + "related")
-    let candidates = Self.universe.map(\.0).filter { $0 != symbol }.shuffled(using: &generator).prefix(6)
+    let candidates = Self.universe.map(\.0).filter { $0 != symbol }.shuffled(using: &generator).prefix(12)
     var overlap = Double.random(in: 0.45...0.7, using: &generator)
     return candidates.map { candidate in
       defer { overlap *= Double.random(in: 0.7...0.9, using: &generator) }

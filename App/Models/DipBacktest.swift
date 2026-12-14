@@ -19,6 +19,8 @@ struct DipBacktest {
   /// How far below its recent high the stock has to close before a buy, 0.10 for 10%.
   var dip: Double
   var closes: [Double]
+  /// The day of each close, when known.
+  var dates: [Date]
   var buys: [Buy]
   /// The average price paid across every dip buy.
   var averagePrice: Double?
@@ -37,6 +39,7 @@ struct DipBacktest {
     self.symbol = symbol
     self.dip = min(Self.range.upperBound, max(Self.range.lowerBound, dip))
     self.closes = closes
+    self.dates = dates
     lumpReturn = current / first - 1
 
     var buys: [Buy] = []

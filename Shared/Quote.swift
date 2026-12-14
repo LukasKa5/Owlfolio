@@ -1,8 +1,22 @@
 import Foundation
 
 struct DividendPayment: Codable, Hashable {
+  /// The ex-dividend date: own the stock at the close the day before to get this payment.
   var date: Date
   var amount: Double
+  /// When the money arrives, for a dividend the company has declared.
+  var paymentDate: Date? = nil
+  /// Declared by the company, with its real dates, rather than expected from last year's.
+  var isDeclared: Bool? = nil
+}
+
+/// A dividend the company has declared, with its real dates, from the quote server (Marketstack's dividends).
+struct DeclaredDividend: Codable, Hashable {
+  var exDate: Date
+  var recordDate: Date?
+  var paymentDate: Date?
+  var amount: Double
+  var frequency: String?
 }
 
 /// A stock split: `ratio` new shares for every old one (10 for a 10-for-1 split, 0.1 for a 1-for-10 reverse split).
@@ -33,6 +47,8 @@ struct Quote: Codable, Hashable {
   var delay: TimeInterval?
   /// The quote server couldn't refresh this price while its market is open, so it's older than usual.
   var stale: Bool? = nil
+  /// Dividends the company has declared, with ex-date and payment date. Optional, so older quotes still decode.
+  var upcomingDividends: [DeclaredDividend]? = nil
 
   /// Today's change. On a new trading day it's 0% until the session's first price arrives, never yesterday's move.
   /// The close today's change is measured from. While the market is shut today (weekends, holidays, mornings before
@@ -87,12 +103,19 @@ struct Quote: Codable, Hashable {
   var projectedDividends: [DividendPayment] {
     let cutoff = Date.now.addingTimeInterval(-365 * 24 * 3600)
     let lastYear = dividends.filter { $0.date > cutoff }.sorted { $0.date < $1.date }
-    return lastYear.map { payment in
+    let estimated = lastYear.map { payment in
       var date = payment.date
       while date < .now { date = Calendar.current.date(byAdding: .year, value: 1, to: date) ?? date.addingTimeInterval(365 * 24 * 3600) }
       return DividendPayment(date: date, amount: payment.amount)
     }
-    .sorted { $0.date < $1.date }
+    // Declared dividends still to come replace the estimate for the same payment (within about a month of it), so
+    // the next one shows its real ex-date, payment date and amount.
+    let today = Calendar.current.startOfDay(for: .now)
+    let declared = (upcomingDividends ?? []).filter { $0.exDate >= today }.map {
+      DividendPayment(date: $0.exDate, amount: $0.amount, paymentDate: $0.paymentDate, isDeclared: true)
+    }
+    let kept = estimated.filter { guess in !declared.contains { abs($0.date.timeIntervalSince(guess.date)) < 32 * 86_400 } }
+    return (declared + kept).sorted { $0.date < $1.date }
   }
 
   // MARK: Indicators
@@ -184,8 +207,45 @@ struct Quote: Codable, Hashable {
     projectedDividends.first.map { Calendar.current.dateComponents([.day], from: .now, to: $0.date).day ?? 0 }
   }
 
+  /// A price or amount of this stock, shown in the user's own currency: everything in Owlfolio reads in the currency
+  /// they chose, converted at today's rate. Falls back to the stock's own currency until a rate is known.
   func formatted(_ value: Double) -> String {
+    if let (amount, code) = Self.displayConversion.convert(value, from: currency) {
+      return amount.formatted(.currency(code: code).precision(.fractionLength(amount < 10 ? 2...4 : 2...2)))
+    }
+    return nativeFormatted(value)
+  }
+
+  /// In the currency the stock trades in, for where a price is typed and must match the exchange's.
+  func nativeFormatted(_ value: Double) -> String {
     value.formatted(.currency(code: currency).precision(.fractionLength(value < 10 ? 2...4 : 2...2)))
+  }
+
+  /// The user's currency and today's rates, set by the app (and read from the shared store by widgets and the watch).
+  static let displayConversion = DisplayConversion()
+}
+
+/// Converts amounts into the user's chosen currency for display. Thread-safe, read from any view.
+final class DisplayConversion: @unchecked Sendable {
+  private let lock = NSLock()
+  private var base: String?
+  private var rates: [String: Double] = [:]
+
+  func update(base: String, rates: [String: Double]) {
+    lock.lock(); defer { lock.unlock() }
+    self.base = base
+    self.rates = rates
+  }
+
+  /// Uses the base currency and rates the iPhone app saved, for widgets and the watch.
+  func loadShared() {
+    update(base: TargetSnapshotStore.loadBaseCurrency(), rates: TargetSnapshotStore.loadRates())
+  }
+
+  func convert(_ amount: Double, from currency: String) -> (Double, String)? {
+    lock.lock(); defer { lock.unlock() }
+    guard let base, currency != base, let rate = rates[currency] else { return nil }
+    return (amount * rate, base)
   }
 }
 

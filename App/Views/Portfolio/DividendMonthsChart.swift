@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// The next twelve months of dividends as amber bars, read the same way as the month-by-month comparison: above the
+/// The next twelve months of dividends as green bars, the app's colour for money coming in, read the same way as the month-by-month comparison: above the
 /// bars, one month's amount, the next paying month's or whichever bar the finger is on as it touches and drags across
 /// them. The row keeps its height, so nothing jumps.
 struct DividendMonthsChart: View {
@@ -37,7 +37,7 @@ struct DividendMonthsChart: View {
         .contentTransition(.opacity)
       Text(money(item.amount))
         .font(.title3.bold().monospacedDigit())
-        .foregroundStyle(Palette.amberText)
+        .foregroundStyle(Palette.green)
         .contentTransition(.numericText())
     }
     .accessibilityElement(children: .combine)
@@ -46,15 +46,9 @@ struct DividendMonthsChart: View {
   private var chart: some View {
     Chart(Array(months.enumerated()), id: \.offset) { index, item in
       BarMark(x: .value("Month", item.month, unit: .month), y: .value("Income", item.amount))
-        .foregroundStyle(Palette.amberText)
+        .foregroundStyle(Palette.green)
         .opacity(selectedIndex == nil || selectedIndex == index ? 1 : 0.35)
         .cornerRadius(4)
-      if selectedIndex == index {
-        RuleMark(x: .value("Month", item.month, unit: .month))
-          .foregroundStyle(.primary.opacity(0.18))
-          .lineStyle(StrokeStyle(lineWidth: 1))
-          .zIndex(-1)
-      }
     }
     .chartXSelection(value: $selectedDate)
     .keepsHorizontalDrags()

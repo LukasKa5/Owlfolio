@@ -24,8 +24,9 @@ struct StockDetailView: View {
   @State private var fiveYearQuote: Quote?
   @State private var selectedIndex: Int?
   @State private var showsPositionEditor = false
-  @State private var showsRemoveConfirmation = false
   @State private var showsPlanBuilder = Router.startSheet == "plan"
+  /// Set when alerts were started from a stock not watched yet: if none get saved, the stock isn't left behind.
+  @State private var addedForAlerts = false
   @State private var showsPaywall = false
   /// A stock that isn't on the watchlist still opens in full, like Apple's Stocks, on a stand-in that's never saved.
   /// It joins the watchlist only when the user taps Add.
@@ -121,10 +122,10 @@ struct StockDetailView: View {
       }
     }
     #endif
-    .dipwiseSheet(isPresented: $showsPositionEditor) {
+    .dipwiseSheet(isPresented: $showsPositionEditor, onDismiss: removeIfUnused) {
       if let holding { PositionEditorView(holding: holding) }
     }
-    .dipwiseSheet(isPresented: $showsPlanBuilder) {
+    .dipwiseSheet(isPresented: $showsPlanBuilder, onDismiss: removeIfUnused) {
       if let holding { PlanBuilderView(holding: holding) }
     }
     .dipwiseSheet(isPresented: $showsPaywall) { PaywallView() }
@@ -209,21 +210,25 @@ struct StockDetailView: View {
     .refreshable { await quotes.refresh(symbols: [symbol]) }
     .toolbar {
       ToolbarItem(placement: .dipwiseTrailing) {
-        if isPreview {
-          Button("Add to Watchlist", systemImage: "plus") { addToWatchlist() }
-        } else {
+        // One "…" whether the stock is watched or not: watching is its own choice (the eye), separate from alerts
+        // and owning, so setting an alert or adding a position never puts a stock on the watchlist by itself.
         Menu("Options", systemImage: "ellipsis") {
-          Button("Add Alerts", systemImage: "bell.badge") { showsPlanBuilder = true }
-          Button(holding.isOwned ? "Edit Position" : "Add Position", systemImage: "chart.pie") { showsPositionEditor = true }
-          Button("Stop Watching", systemImage: "trash", role: .destructive) { showsRemoveConfirmation = true }
-        }
+          if isPreview || !holding.isWatched {
+            Button("Add to Watchlist", systemImage: "eye") { addToWatchlist() }
+          }
+          if isPreview {
+            Button("Set Alerts", systemImage: "bell.badge") { setAlertsWithoutWatching() }
+            Button("I Own It", systemImage: "chart.pie") { ownWithoutWatching() }
+          } else {
+            Button("Add Alerts", systemImage: "bell.badge") { showsPlanBuilder = true }
+            Button(holding.isOwned ? "Edit Position" : "Add Position", systemImage: "chart.pie") { showsPositionEditor = true }
+          }
+          if !isPreview && holding.isWatched {
+            Button("Stop Watching", systemImage: "eye.slash", role: .destructive) { stopWatching(holding) }
+              .tint(.red)
+          }
         }
       }
-    }
-    .confirmationDialog("Stop watching \(symbol)?", isPresented: $showsRemoveConfirmation, titleVisibility: .visible) {
-      Button("Stop Watching", role: .destructive) { remove(holding) }
-    } message: {
-      Text("This removes the stock and all of its alerts.")
     }
   }
 
@@ -240,18 +245,19 @@ struct StockDetailView: View {
           .background(Palette.buy.opacity(0.12), in: .circle)
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
-          Text("Not on your watchlist")
+          Text("Set your price for \(symbol)")
             .font(.headline)
-          Text("Add \(symbol) and Dippy can watch your price.")
+          Text("Choose a buy or sell zone and Dippy watches it for you.")
             .font(.subheadline)
             .foregroundStyle(Palette.secondaryText)
         }
       }
       HStack(spacing: 10) {
+        // Straight to the alerts: no need to add the stock to the watchlist first.
         Button {
-          addToWatchlist()
+          setAlertsWithoutWatching()
         } label: {
-          Label("Add to Watchlist", systemImage: "plus")
+          Label("Set Alerts", systemImage: "bell.badge.fill")
             .font(.subheadline.weight(.semibold))
             .frame(maxWidth: .infinity, minHeight: 46)
             .foregroundStyle(Palette.onTint)
@@ -260,8 +266,7 @@ struct StockDetailView: View {
         }
         .buttonStyle(.plain)
         Button {
-          addToWatchlist()
-          showsPositionEditor = true
+          ownWithoutWatching()
         } label: {
           Label("I Own It", systemImage: "briefcase.fill")
             .font(.subheadline.weight(.semibold))
@@ -277,13 +282,65 @@ struct StockDetailView: View {
     .cardStyle()
   }
 
+  /// Straight to the alerts. The stock is kept only if the user saves an alert, and stays off the watchlist.
+  private func setAlertsWithoutWatching() {
+    keep(watched: false)
+    addedForAlerts = true
+    Task { @MainActor in
+      await Task.yield()
+      showsPlanBuilder = true
+    }
+  }
+
+  /// Straight to the position. The stock joins Portfolio once shares are saved, without joining the watchlist.
+  private func ownWithoutWatching() {
+    keep(watched: false)
+    addedForAlerts = true
+    showsPositionEditor = true
+  }
+
   private func addToWatchlist() {
-    guard holding == nil else { return }
-    let name = quote.map { $0.name.isEmpty ? symbol : $0.name } ?? symbol
-    withAnimation(.smooth) { modelContext.insert(Holding(symbol: symbol, name: name)) }
+    if let holding {
+      withAnimation(.smooth) { holding.isWatched = true }
+    } else {
+      keep(watched: true)
+    }
     try? modelContext.save()
     SnapshotPublisher.publish(context: modelContext)
     ToastCenter.shared.show("Added to your watchlist", systemImage: "binoculars.fill")
+  }
+
+  /// Saves the stock, on the watchlist or only for its alerts and position.
+  private func keep(watched: Bool) {
+    guard holding == nil else { return }
+    let name = quote.map { $0.name.isEmpty ? symbol : $0.name } ?? symbol
+    let new = Holding(symbol: symbol, name: name)
+    new.isWatched = watched
+    withAnimation(.smooth) { modelContext.insert(new) }
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
+  }
+
+  /// Off the watchlist. A stock with alerts or shares stays in Alerts and Portfolio; one with neither goes entirely.
+  private func stopWatching(_ holding: Holding) {
+    if (holding.alerts ?? []).isEmpty && !holding.isOwned {
+      remove(holding)
+      return
+    }
+    withAnimation(.smooth) { holding.isWatched = false }
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
+    ToastCenter.shared.show("Removed from your watchlist", systemImage: "eye.slash")
+  }
+
+  /// Alerts opened from a stock that wasn't watched, then closed without any: the stock goes again, as if never added.
+  private func removeIfUnused() {
+    guard addedForAlerts else { return }
+    addedForAlerts = false
+    guard let holding, !holding.isWatched, (holding.alerts ?? []).isEmpty, !holding.isOwned else { return }
+    withAnimation(.smooth) { modelContext.delete(holding) }
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
   }
 
   // MARK: Header

@@ -11,6 +11,8 @@ struct ImportedPosition: Identifiable, Hashable {
   /// When it was first bought, if the file says. Optional: returns come from the average cost either way; the date
   /// only makes "held since" and the market comparison start on the right day.
   var purchased: Date?
+  /// Every dated buy the file lists, so the position arrives with its individual purchases already filled in.
+  var lots: [Holding.Purchase] = []
   /// The Yahoo ticker after checking it exists. Nil until resolved, or when it couldn't be found.
   var symbol: String?
   var isIncluded = true
@@ -85,6 +87,7 @@ enum PortfolioImport {
     var price: Int?
     var action: Int?
     var date: Int?
+    var fee: Int?
 
     init?(headers: [String]) {
       func find(_ names: [String]) -> Int? {
@@ -106,6 +109,7 @@ enum PortfolioImport {
       price = find(["price", "price / share", "price per share", "trade price", "t. price", "execution price"])
       action = find(["action", "type", "trans code", "transaction type", "side", "activity", "buy/sell", "transaction"])
       date = find(["date bought", "purchase date", "date acquired", "acquired", "open date", "trade date", "date", "buy date"])
+      fee = find(["fee", "fees", "commission", "commissions", "comm/fee", "transaction costs", "costs", "fees & commissions"])
     }
   }
 
@@ -118,7 +122,8 @@ enum PortfolioImport {
       if cost <= 0, let total = columns.totalCost.flatMap({ number(value(row, $0)) }), total > 0 { cost = total / shares }
       let name = columns.name.map { value(row, $0) } ?? ""
       let purchased = columns.date.flatMap { date(value(row, $0)) }
-      positions.append(ImportedPosition(rawSymbol: raw, name: name, shares: shares, averageCost: max(0, cost), purchased: purchased))
+      let lots = purchased.map { [Holding.Purchase(date: $0, shares: shares, price: max(0, cost))] } ?? []
+      positions.append(ImportedPosition(rawSymbol: raw, name: name, shares: shares, averageCost: max(0, cost), purchased: purchased, lots: lots))
     }
     return merged(positions)
   }
@@ -126,6 +131,12 @@ enum PortfolioImport {
   /// Adds up buys and sells per ticker. The average cost is the average buy price, so row order doesn't matter.
   private static func transactionRows(_ rows: [[String]], columns: Columns) -> [ImportedPosition] {
     var books: [String: (name: String, bought: Double, sold: Double, cost: Double)] = [:]
+    // Dated buys per ticker, oldest first once sorted; sells take shares from the oldest first (FIFO), as brokers do.
+    var lots: [String: [Holding.Purchase]] = [:]
+    var sales: [String: Double] = [:]
+    // Dated sells, kept as sell transactions so their realized gains are known; any undated sell drops back to FIFO.
+    var sells: [String: [Holding.Purchase]] = [:]
+    var undatedSell: Set<String> = []
     var order: [String] = []
     for row in rows {
       guard let action = columns.action.map({ value(row, $0).lowercased() }),
@@ -135,20 +146,50 @@ enum PortfolioImport {
       let isSell = action.contains("sell") || action == "sld" || action.contains("sold")
       guard isBuy || isSell else { continue }
       let price = columns.price.flatMap { number(value(row, $0)).map(abs) } ?? 0
+      let fee = columns.fee.flatMap { number(value(row, $0)).map(abs) } ?? 0
+      let day = columns.date.flatMap { date(value(row, $0)) }
       if books[raw] == nil { order.append(raw) }
       var book = books[raw] ?? (columns.name.map { value(row, $0) } ?? "", 0, 0, 0)
       if isBuy {
         book.bought += quantity
         book.cost += quantity * price
+        if let day {
+          lots[raw, default: []].append(Holding.Purchase(date: day, shares: quantity, price: price, fee: fee))
+        }
       } else {
         book.sold += quantity
+        sales[raw, default: 0] += quantity
+        if let day, price > 0 {
+          sells[raw, default: []].append(Holding.Purchase(date: day, shares: quantity, price: price, kind: .sell, fee: fee))
+        } else {
+          undatedSell.insert(raw)
+        }
       }
       books[raw] = book
     }
     return order.compactMap { symbol in
       guard let book = books[symbol], book.bought - book.sold > 0.000_001 else { return nil }
       let average = book.bought > 0 ? book.cost / book.bought : 0
-      return ImportedPosition(rawSymbol: symbol, name: book.name, shares: book.bought - book.sold, averageCost: average)
+      var position = ImportedPosition(rawSymbol: symbol, name: book.name, shares: book.bought - book.sold, averageCost: average)
+      // Only when every buy has a date: the purchases then add up to exactly what's still held.
+      let dated = (lots[symbol] ?? []).sorted { $0.date < $1.date }
+      if !dated.isEmpty, abs(dated.reduce(0) { $0 + $1.shares } - book.bought) < 0.000_001, !undatedSell.contains(symbol) {
+        // The whole history, buys and sells, so realized gains and fees are kept.
+        position.lots = (dated + (sells[symbol] ?? [])).sorted { $0.date < $1.date }
+        position.purchased = dated.first?.date
+      } else if !dated.isEmpty, abs(dated.reduce(0) { $0 + $1.shares } - book.bought) < 0.000_001 {
+        var remaining = sales[symbol] ?? 0
+        var kept: [Holding.Purchase] = []
+        for var lot in dated {
+          let taken = min(lot.shares, remaining)
+          remaining -= taken
+          lot.shares -= taken
+          if lot.shares > 0.000_001 { kept.append(lot) }
+        }
+        position.lots = kept
+        position.purchased = kept.first?.date
+      }
+      return position
     }
   }
 
@@ -174,6 +215,8 @@ enum PortfolioImport {
         let shares = existing.shares + position.shares
         result[index].averageCost = shares > 0 ? (existing.averageCost * existing.shares + position.averageCost * position.shares) / shares : 0
         result[index].shares = shares
+        // Every dated lot, when all of them have a date; otherwise the totals alone.
+        result[index].lots = existing.lots.isEmpty || position.lots.isEmpty ? [] : (existing.lots + position.lots).sorted { $0.date < $1.date }
         // The earliest purchase, when several rows have one.
         if let date = position.purchased { result[index].purchased = min(existing.purchased ?? date, date) }
       } else {

@@ -18,7 +18,7 @@ struct BriefStats {
   var dividendsPerDay: Double
 
   init(summary: PortfolioSummary, market: Quote?) {
-    let values = summary.history(sessions: 260).values
+    let values = summary.performance(sessions: 260).values
     let returns = zip(values, values.dropFirst()).compactMap { $0 > 0 ? $1 / $0 - 1 : nil }
     let today = summary.dayChange
     isUpDay = today >= 0

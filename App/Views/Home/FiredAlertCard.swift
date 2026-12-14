@@ -34,14 +34,17 @@ struct FiredAlertsBanner: View {
       HStack(spacing: 14) {
         // Up to three logos, overlapping like a stack of notifications.
         ZStack(alignment: .leading) {
-          ForEach(Array(symbols.prefix(3).enumerated()), id: \.element) { index, symbol in
+          // Drawn last to first, so the first stock's logo sits on top and nothing shows through it.
+          ForEach(Array(symbols.prefix(3).enumerated()).reversed(), id: \.element) { index, symbol in
+            // A ring in the card's colour that follows the tile's own rounded corners, so the overlap reads as a
+            // stack of app icons instead of a circle cut over a square.
             TickerBadge(symbol: symbol, size: 40)
-              .overlay { Circle().strokeBorder(Palette.card, lineWidth: 2) }
-              .offset(x: CGFloat(index) * 18)
-              .zIndex(Double(3 - index))
+              .padding(2)
+              .background(Palette.card, in: .rect(cornerRadius: 42 * 0.3, style: .continuous))
+              .offset(x: CGFloat(index) * 22)
           }
         }
-        .frame(width: 40 + CGFloat(min(symbols.count, 3) - 1) * 18, alignment: .leading)
+        .frame(width: 44 + CGFloat(min(symbols.count, 3) - 1) * 22, alignment: .leading)
         .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 3) {
           Label(title, systemImage: "bell.badge.fill")

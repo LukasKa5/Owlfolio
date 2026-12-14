@@ -10,9 +10,13 @@ final class QuoteStore {
   private(set) var quotes: [String: Quote]
   private(set) var isRefreshing = false
   private(set) var lastError: Error?
-  private(set) var baseCurrency = AlertSettings.baseCurrency
+  private(set) var baseCurrency = AlertSettings.baseCurrency {
+    didSet { Quote.displayConversion.update(base: baseCurrency, rates: rates) }
+  }
   /// Units of base currency per unit of each quote currency.
-  private(set) var rates: [String: Double] = [:]
+  private(set) var rates: [String: Double] = [:] {
+    didSet { Quote.displayConversion.update(base: baseCurrency, rates: rates) }
+  }
   /// Today's five-minute prices, loaded on demand for 1D charts.
   private(set) var intraday: [String: IntradaySeries] = [:]
   private let service = QuoteService()

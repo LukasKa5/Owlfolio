@@ -39,19 +39,19 @@ struct MarketMatchupView: View {
   private var active: MarketMatchup? { needsLong ? longMatchup : matchup }
 
   var body: some View {
-    SmoothLoad(isDataReady: matchup != nil || hasTried, placeholder: MatchupSkeleton()) {
+    SmoothLoad(isDataReady: matchup != nil || hasTried, wrapsPlaceholder: false, placeholder: MatchupSkeleton()) {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
-        if let matchup {
+        if matchup != nil {
           verdict(active)
+          // Every section follows the period picked above the chart.
           if let active {
-            growth(active, window: active.window(period))
-          }
-          months(matchup)
-          capture(matchup)
-          risk(matchup)
-          if let active {
-            contributions(active, window: active.window(period))
+            let window = active.window(period)
+            growth(active, window: window)
+            months(active, window: window)
+            capture(active, window: window)
+            risk(active, window: window)
+            contributions(active, window: window)
           }
           Text("Based on today's positions held over the whole period, in your currency at today's exchange rates, and the benchmark's closing prices. Past results don't predict future ones. Not investment advice.")
             .font(.caption)
@@ -129,16 +129,18 @@ struct MarketMatchupView: View {
     let gap = result.you - result.market
     let isAhead = gap >= 0
     return VStack(alignment: .leading, spacing: 16) {
+      // The date in white, as on Home's card, exactly where the menu sits: the menu keeps its space, so nothing moves.
       HStack {
-        if let scrubbed {
-          // The date in white, as on Home's card, in the menu's place.
-          Text(scrubbed.date.formatted(date: .abbreviated, time: .omitted))
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.white)
-            .frame(minHeight: 34)
-        } else {
-          BenchmarkMenu(showsSearch: $showsBenchmarkSearch).tint(Brand.mint)
-        }
+        BenchmarkMenu(showsSearch: $showsBenchmarkSearch).tint(Brand.mint)
+          .opacity(scrubbed == nil ? 1 : 0)
+          .overlay(alignment: .leading) {
+            if let scrubbed {
+              Text(scrubbed.date.formatted(date: .abbreviated, time: .omitted))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .fixedSize()
+            }
+          }
         Spacer()
       }
       if let matchup, let window {
@@ -153,7 +155,7 @@ struct MarketMatchupView: View {
         }
         HStack(spacing: 10) {
           legendTile(title: String(localized: "You"), value: result.you, color: Brand.mint)
-          legendTile(title: shortName, value: result.market, color: .white.opacity(0.82))
+          legendTile(title: shortName, value: result.market, color: Brand.amber)
         }
         MatchupChart(points: matchup.points(in: window), marketName: shortName, scrubbed: $scrubbed)
           .frame(height: 210)
@@ -237,8 +239,8 @@ struct MarketMatchupView: View {
   // MARK: Month by month
 
   @ViewBuilder
-  private func months(_ matchup: MarketMatchup) -> some View {
-    let months = matchup.months
+  private func months(_ matchup: MarketMatchup, window: ClosedRange<Int>) -> some View {
+    let months = matchup.months(in: window)
     if months.count >= 3 {
       let beaten = months.filter { $0.difference > 0 }.count
       VStack(alignment: .leading, spacing: 14) {
@@ -258,8 +260,8 @@ struct MarketMatchupView: View {
   // MARK: Down and up markets
 
   @ViewBuilder
-  private func capture(_ matchup: MarketMatchup) -> some View {
-    if let capture = matchup.capture {
+  private func capture(_ matchup: MarketMatchup, window: ClosedRange<Int>) -> some View {
+    if let capture = matchup.capture(in: window) {
       VStack(alignment: .leading, spacing: 14) {
         SectionHeader(title: "When the Market Moves", subtitle: "How much of each move you take with you") {
           InfoButton(topic: .risk)
@@ -299,12 +301,12 @@ struct MarketMatchupView: View {
 
   // MARK: Risk
 
-  private func risk(_ matchup: MarketMatchup) -> some View {
-    let mine = matchup.yourRisk
-    let theirs = matchup.marketRisk
+  @ViewBuilder
+  private func risk(_ matchup: MarketMatchup, window: ClosedRange<Int>) -> some View {
+    if let (mine, theirs) = matchup.risks(in: window) {
     let percent = FloatingPointFormatStyle<Double>.Percent.percent.precision(.fractionLength(1))
-    return VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "Risk Side by Side", subtitle: "Over the past year")
+    VStack(alignment: .leading, spacing: 14) {
+      SectionHeader(title: "Risk Side by Side", subtitle: "Over \(periodText)")
       VStack(spacing: 0) {
         riskRow("Swings (volatility)", mine.volatility.formatted(percent), theirs.volatility.formatted(percent), isBetter: mine.volatility <= theirs.volatility)
         Divider().padding(.leading, 16)
@@ -315,6 +317,7 @@ struct MarketMatchupView: View {
         riskRow("Best day", mine.bestDay.formatted(signed), theirs.bestDay.formatted(signed), isBetter: false)
       }
       .cardStyle()
+    }
     }
   }
 
@@ -394,7 +397,7 @@ extension MarketMatchup {
     guard let market = quotes[benchmark] else { return nil }
     let summary = PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
     guard summary.hasPositions else { return nil }
-    return MarketMatchup(portfolio: summary.history(sessions: 260), benchmark: market, positions: summary.positions)
+    return MarketMatchup(portfolio: summary.performance(sessions: 260), benchmark: market, positions: summary.positions)
   }
 
   /// The same over five years: every owned stock's and the benchmark's long history, loaded once, side by side.
@@ -412,7 +415,7 @@ extension MarketMatchup {
     let merged = quotes.quotes.merging(long) { _, history in history }
     let summary = PortfolioSummary(holdings: holdings, quotes: merged, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
     guard summary.hasPositions else { return nil }
-    var matchup = MarketMatchup(portfolio: summary.history(sessions: 1_300), benchmark: market, positions: summary.positions)
+    var matchup = MarketMatchup(portfolio: summary.performance(sessions: 1_300), benchmark: market, positions: summary.positions)
     matchup?.benchmarkSymbol = benchmark
     return matchup
   }
@@ -450,8 +453,8 @@ struct MatchupChart: View {
       }
       ForEach(points) { point in
         LineMark(x: .value("Date", point.date), y: .value("Change", point.market * 100), series: .value("Series", "market"))
-          .foregroundStyle(.white.opacity(isCompact ? 0.45 : 0.75))
-          .lineStyle(StrokeStyle(lineWidth: isCompact ? 1.6 : 1.8, lineCap: .round, dash: isCompact ? [] : [4, 4]))
+          .foregroundStyle(Brand.amber)
+          .lineStyle(StrokeStyle(lineWidth: isCompact ? 2.2 : 2.4, lineCap: .round))
           .interpolationMethod(.monotone)
       }
       ForEach(points) { point in
@@ -466,11 +469,8 @@ struct MatchupChart: View {
       }
       // Scrubbing: the day and both lines' points on it; the numbers above the chart follow the finger.
       if let point = selected {
-        RuleMark(x: .value("Date", point.date))
-          .foregroundStyle(.white.opacity(0.6))
-          .lineStyle(StrokeStyle(lineWidth: 1))
         PointMark(x: .value("Date", point.date), y: .value("Change", point.market * 100))
-          .foregroundStyle(.white)
+          .foregroundStyle(Brand.amber)
           .symbolSize(50)
         PointMark(x: .value("Date", point.date), y: .value("Change", point.you * 100))
           .foregroundStyle(Brand.mint)

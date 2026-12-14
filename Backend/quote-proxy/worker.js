@@ -26,6 +26,9 @@
 //   /fx?from=EUR&to=USD
 //   /etf?symbol=EUNL.DE           what an ETF holds: top companies and countries (European ETFs via their US twin)
 //   /usage                         today's Marketstack requests and the budget
+//   /profile?symbol=NVDA           sector, industry and country (Marketstack ticker info), cached for a month
+// Quotes also carry `upcomingDividends`: declared dividends with ex-date, record date and payment date, from
+// Marketstack's dividends endpoint (in the Professional plan's "Splits & Dividends"), cached for a day.
 //   POST /devices                  a device's push token and its price-level alerts (with X-Device-Secret), checked by the cron below
 //
 // Instant alerts: a cron trigger runs every 15 minutes on weekdays. It reads every device's alerts, prices each stock
@@ -41,6 +44,8 @@ const TTL = {
   longHistory: 24 * 60 * 60,
   search: 7 * 24 * 60 * 60,
   fx: 6 * 60 * 60,
+  dividends: 24 * 60 * 60,
+  profile: 30 * 24 * 60 * 60,
 };
 const KEEP = 7 * 24 * 60 * 60;
 
@@ -88,6 +93,7 @@ export default {
         case "/fx": return json(await fx(url.searchParams, env, ctx), 3600);
         case "/etf": return json(await etf(url.searchParams, env, ctx), 3600);
         case "/usage": return json(await usage(env));
+        case "/profile": return json(await profile(url.searchParams, env, ctx), 86400);
         default: return new Response("Not found", { status: 404 });
       }
     } catch (error) {
@@ -139,8 +145,13 @@ async function quote(params, env, ctx) {
     }
   }
 
+  // Declared dividends, with their real dates, so the calendar and the ex-dividend reminders don't have to guess from
+  // last year. Missing data never fails the quote.
+  const upcomingDividends = fiveYears ? [] : await declaredDividends(listing, env, ctx).catch(() => []);
+
   return {
     symbol,
+    upcomingDividends,
     name: history.name || symbol,
     currency: history.currency,
     exchange: history.exchange,
@@ -156,6 +167,46 @@ async function quote(params, env, ctx) {
     updatedAt: Math.floor(Date.now() / 1000),
     delay: null,
     stale,
+  };
+}
+
+/// The latest declared dividends: ex-date (Marketstack's `date`), record and payment dates, amount and how often it
+/// pays. Only dividends from the last 45 days onwards, newest first; the app keeps the ones still to come.
+async function declaredDividends(listing, env, ctx) {
+  const from = new Date(Date.now() - 45 * 86400 * 1000).toISOString().slice(0, 10);
+  const body = await vendor("dividends", { symbols: listing.vendor, date_from: from, limit: 12, sort: "DESC" }, TTL.dividends, env, ctx);
+  const rows = Array.isArray(body.data) ? body.data : [];
+  const seconds = (text) => (text ? Math.floor(Date.parse(String(text).slice(0, 10) + "T12:00:00Z") / 1000) : null);
+  return rows
+    .map((row) => ({
+      exDate: seconds(row.date),
+      recordDate: seconds(row.record_date),
+      paymentDate: seconds(row.payment_date),
+      declaredDate: seconds(row.declaration_date),
+      amount: Number(row.dividend || 0),
+      frequency: row.distr_freq || null,
+    }))
+    .filter((row) => row.exDate && row.amount > 0)
+    .sort((a, b) => a.exDate - b.exDate);
+}
+
+/// Sector, industry and country for one stock, from Marketstack's ticker info. Asked once a month per stock, for
+/// everyone, so sector and region breakdowns cover every stock instead of a built-in list.
+async function profile(params, env, ctx) {
+  const symbol = (params.get("symbol") || "").toUpperCase();
+  if (!symbol) throw failure(400, "symbol required");
+  const listing = parse(symbol);
+  const body = await vendor("tickerinfo", { ticker: listing.vendor }, TTL.profile, env, ctx);
+  const info = Array.isArray(body.data) ? body.data[0] || {} : body.data || body;
+  const exchange = Array.isArray(info.stock_exchanges) ? info.stock_exchanges[0] || {} : {};
+  const address = info.address || {};
+  const country = exchange.alpha2_code || exchange.country_code || info.country || address.state_or_country_description || null;
+  return {
+    symbol,
+    name: info.name || null,
+    sector: info.sector || null,
+    industry: info.industry || null,
+    country: listing.isUS && !country ? "US" : country,
   };
 }
 

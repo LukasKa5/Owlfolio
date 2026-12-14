@@ -29,6 +29,9 @@ final class DataStore {
     let arguments = ProcessInfo.processInfo.arguments
     let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     if isTesting || arguments.contains("-localStoreOnly") || arguments.contains("-demoPortfolio") { return false }
+    #if DEBUG
+    if DemoPortfolio.isShowcase { return false }
+    #endif
     return FlockConfiguration.containerID != nil
   }
 
@@ -44,6 +47,13 @@ final class DataStore {
       moveDeviceOnlyData(into: container, schema: schema)
       return container
     }
+    #if DEBUG
+    // Showcase Mode gets its own file, so the demo portfolio never replaces the real one.
+    if DemoPortfolio.isShowcase,
+       let container = try? ModelContainer(for: schema, configurations: ModelConfiguration("Showcase", schema: schema, cloudKitDatabase: .none)) {
+      return container
+    }
+    #endif
     // The device-only store keeps the original file name, so data from before sync existed is still there.
     do {
       return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none))
@@ -103,6 +113,7 @@ final class DataStore {
     for holding in (try? source.fetch(FetchDescriptor<Holding>())) ?? [] where !existing.contains(holding.symbol) {
       let copy = Holding(symbol: holding.symbol, name: holding.name, shares: holding.shares, averageCost: holding.averageCost)
       copy.addedAt = holding.addedAt
+      copy.isWatched = holding.isWatched
       copy.splitsAppliedThrough = holding.splitsAppliedThrough
       copy.purchasesData = holding.purchasesData
       destination.insert(copy)

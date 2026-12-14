@@ -30,6 +30,8 @@ NAVY, GREEN, MINT, AMBER = B.NAVY, B.GREEN, B.MINT, B.AMBER
 RED = (230, 70, 80)
 WHITE = (255, 255, 255)
 N = A.N
+# The watch stands on its own, cut out at its real edge, without a white sticker rim.
+A.NO_STICKER.add("watch")
 
 
 # MARK: - The pencil pass
@@ -386,7 +388,7 @@ def iphone(kit):
     s.device = "iphone"
     for i, t in enumerate(A.IPHONE_HEADS):
         s.headline(i, t, 200, 156)
-    s.doodles(lambda: under_links(s, [(None, 0), (None, 0), (None, 0), ("feather", 2720), ("loop", 2420, 210),
+    s.doodles(lambda: under_links(s, [(None, 0), (None, 0), (None, 0), ("feather", 2720), (None, 0),
                                       ("footprints", 2790), (None, 0), ("rising", 2620), (None, 0)]))
     g = s.g
     cards = {}
@@ -402,10 +404,11 @@ def iphone(kit):
     cards[5] = s.piece("matchup", 5, 660, 1500, 1100, 1440, -3); cards[5].perch("blush", 320, 250)
     s.piece("income", 6, 640, 900, 1100, 400, 3)
     s.piece("positions", 6, 660, 1680, 1100, 940, -3)
-    s.owl_at("wink", g(6, 420), 2830, 360)
+    s.owl_at("wink", g(6, 580), 2830, 360)
     c = s.piece("scanner", 7, 650, 1420, 1100, 1260, 3); c.perch("look-down-left", 320, 250)
     cards[8] = s.piece("fear", 8, 650, 1380, 1100, 1260, -3)
-    s.owl_at("look-up", g(8, 1000), 2840, 340)
+    # Under the Fear & Greed card, looking up at it, where the arrow from 08 points (its head stops short of him).
+    s.owl_at("look-up", g(8, 600), 2640, 340)
     c = s.piece("widget-plans", 9, 620, 1290, 980, 1000, -3); c.perch("wink", 250, 240)
     s.piece("widget-nvda", 9, 330, 2230, 450, 450, -6)
     s.piece("watch", 9, 920, 2260, 540, 780, 7, tape=False)
@@ -426,7 +429,8 @@ def iphone(kit):
         D.ring(cards[2], 0.165, 0.5, 0.975, 0.685)
         D.ring(cards[3], 0.022, 0.645, 0.505, 0.805)
         D.ring(cards[5], 0.022, 0.232, 0.505, 0.405)
-        D.ring(cards[8], 0.04, 0.19, 0.66, 0.45)
+        # Around the gauge and its score, on the whole card with its month of mood bars.
+        D.ring(cards[8], 0.035, 0.19, 0.6, 0.362)
         # Each one placed by hand: image, kind, x, y, radius, angle.
         spots = [
             (0, "coin", 140, 150, 72, -8), (0, "candles", 660, 2560, 150, 0),
@@ -441,9 +445,11 @@ def iphone(kit):
         ]
         for i, kind, x, y, _r, rot in spots:
             icon(s, s.g(i, x), y, sized(s, kind), kind, rot)
-        # From 02 into 03, drawn over the card so its head points right at it.
-        A.loop(s, s.g(1, 980), 2760, s.g(2, 250), 2560)
-        tag(s, s.g(5, 600), 2560, "+1.6 pts", GREEN, 10, 1.35)
+        # Every dotted arrow ends with its head just touching what it points at, never running into it: from 02 to
+        # the left edge of 03's plan card, and from 05 to the +1.6 pts tag in 06.
+        A.loop(s, s.g(1, 930), 2560, s.g(2, 168), 2500)
+        A.loop(s, s.g(4, 1080), 2700, s.g(5, 360), 2640)
+        tag(s, s.g(5, 610), 2640, "+1.6 pts", GREEN, 10, 1.35)
         tag(s, s.g(6, 1040), 2690, "$43/mo", AMBER, 5, 1.35)
         tag(s, s.g(7, 330), 2620, "−50%", RED, 7, 1.35)
 
@@ -454,6 +460,8 @@ def iphone(kit):
 # MARK: - Mac
 
 MAC = list(A.MAC)
+# Finding dips, then what buying every one of them would have made: the dip card instead of a stock's price.
+MAC[7] = ("Find the\n*biggest dips.*", "scanner", "backtest", "look-down-left")
 MAC[9] = ("Widgets on your\n*desktop and wrist.*", "widget-portfolio-large", "watch", "wave")
 
 
@@ -474,7 +482,11 @@ def mac(kit):
             c = s.piece(main, i, 1440, 1070, 2200, 1220, tilt)
             if acc:
                 s.piece(acc, i, 2280, 1500, 1000, 330, -tilt)
-            c.perch(pose, (-1 if i % 2 == 0 else 1) * (c.w / 2 - 220), 230, flip=i % 2 == 1)
+            if i in (1, 2):
+                # Dippy watching the screen he sits on: looking down and in, toward the window.
+                c.perch("look-down-left", (-1 if i % 2 == 0 else 1) * (c.w / 2 - 220), 230, flip=i % 2 == 0)
+            else:
+                c.perch(pose, (-1 if i % 2 == 0 else 1) * (c.w / 2 - 220), 230, flip=i % 2 == 1)
         else:
             a = s.piece(main, i, 820, 1030, 1020, 1300, tilt)
             if acc == "watch":
@@ -503,7 +515,8 @@ def mac(kit):
         icon(s, s.g(8, 2470), 360, sized(s, "star"), "star", 0)
         icon(s, s.g(9, 330), 300, sized(s, "star"), "star", 0)
         # From 02 into 03, over the card, pointing at it.
-        A.loop(s, s.g(1, 2520), 1730, s.g(2, 600), 1560)
+        # The head stops short of the window, like the iPhone's arrows.
+        A.loop(s, s.g(1, 2640), 1560, s.g(2, 430), 1500)
         for card, box in rings:
             D.ring(card, *box)
         for i, kinds in enumerate(plan):
@@ -528,7 +541,7 @@ def duo(kit):
         kit.cache[key] = F.rounded(image.crop((0, 0, image.width, round(image.height * 0.86))), 96)
     for i, (head, *_rest) in enumerate(DUO):
         s.headline(i, head, 210, 168)
-    s.doodles(lambda: under_links(s, [(None, 0), (None, 0), ("rising", 1500, 150), ("feather", 2650), ("loop", 1900),
+    s.doodles(lambda: under_links(s, [(None, 0), (None, 0), ("rising", 1500, 150), ("feather", 2650), ("loop", 2640),
                                       ("footprints", 2750), ("loop", 1600), ("rising", 2600), (None, 0)], reach=300))
     for i, (head, main, acc, pose) in enumerate(DUO):
         tilt = -3 if i % 2 == 0 else 3
@@ -550,26 +563,31 @@ def duo(kit):
                 c.perch(pose, (-1 if left else 1) * (c.w / 2 - 260), 300, flip=not left)
         elif main.startswith("duo-"):
             c = s.piece(main, i, W / 2, 1700, 1500, 1420, tilt)
-            c.perch(pose, (1 if left else -1) * (c.w / 2 - 230), 280, flip=left)
+            if i in (3, 8):
+                # Dippy looking down at the screen he sits on.
+                c.perch("look-down-left", (1 if left else -1) * (c.w / 2 - 230), 280, flip=left)
+            else:
+                c.perch(pose, (1 if left else -1) * (c.w / 2 - 230), 280, flip=left)
         else:
             s.piece(main, i, W / 2 - 300, 1380, 1050, 1350, tilt)
             if acc:
                 s.piece(acc, i, W / 2 + 420, 2330, 900, 600, -tilt)
             s.owl_at(pose, s.g(i, 420), 2810, 400)
-    plan = [["bell@TR"], ["star@TR"], ["bell@TL", "star@TR"], ["star@TR"], ["trophy@TR"],
+    # No bell on 01: its stand-up desk picture says enough.
+    plan = [[], ["star@TR"], ["bell@TL", "star@TR"], ["star@TR"], ["trophy@TR"],
             ["pie@TL"], ["star@TL"], ["zone@TL"], ["star@TL", "bell@TR"], ["pie@TR"]]
     def draw():
         # From Dippy beside the stand in 01 along the bottom into 02, and from 09 into 10 the same way: one gentle,
         # level curve each, steps evenly spaced.
         trail(s, [(s.g(0, 1450), 2740), (s.g(0, 1850), 2775), (s.g(1, 150), 2775), (s.g(1, 520), 2735)])
         trail(s, [(s.g(8, 1450), 2700), (s.g(8, 1850), 2760), (s.g(9, 100), 2770), (s.g(9, 200), 2760)])
-        icon(s, s.g(3, 170), 150, sized(s, "magnifier") * 0.8, "magnifier", 0)
+        icon(s, s.g(3, 270), 250, sized(s, "magnifier") * 0.8, "magnifier", 0)
         # Under and right of "does", the headline's last word.
         icon(s, s.g(5, 1790), 560, sized(s, "coin"), "coin", 8)
         # Under "desk", the headline's last word.
         icon(s, s.g(6, 1470), 760, sized(s, "candles"), "candles", 0)
         # From 02 into 03, over the card, pointing at it.
-        A.loop(s, s.g(1, 1650), 2760, s.g(2, 470), 2290)
+        A.loop(s, s.g(1, 1800), 2360, s.g(2, 458), 2282)
         for i, kinds in enumerate(plan):
             place(s, i, kinds, 520)
 

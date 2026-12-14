@@ -68,7 +68,7 @@ def radius(top, y0):
     return best
 
 
-def cut(name, source, test, index=0, bottom=None, top=None, pad=0, r=None, box=None):
+def cut(name, source, test, index=0, bottom=None, top=None, pad=0, r=None, box=None, drop=None):
     image = Image.open(RAW / f"{source}.png").convert("RGB")
     a = np.asarray(image).astype(int)
     if box:
@@ -84,6 +84,13 @@ def cut(name, source, test, index=0, bottom=None, top=None, pad=0, r=None, box=N
     if bottom is not None:
         b = bottom
     piece = image.crop((left, t, right, b)).convert("RGBA")
+    if drop:
+        # Rows cut out of the card, top to bottom within the piece, such as a chart that only distracts in a store image.
+        y0, y1 = drop
+        joined = Image.new("RGBA", (piece.width, piece.height - (y1 - y0)))
+        joined.paste(piece.crop((0, 0, piece.width, y0)), (0, 0))
+        joined.paste(piece.crop((0, y1, piece.width, piece.height)), (0, y0))
+        piece = joined
     mask = Image.new("L", piece.size, 0)
     # Drawn 4× and scaled down, for smooth corners.
     big = Image.new("L", (piece.width * 4, piece.height * 4), 0)
@@ -100,10 +107,11 @@ def main():
         cut("portfolio", "home", is_navy),
         cut("stock", "stock", is_navy),
         cut("odds", "odds", is_navy),
-        cut("backtest", "backtest", is_navy),
+        # The dip card, white like the sections around it on the stock's page.
+        cut("backtest", "backtest", is_white, box=(63, 580, 1257, 2120)),
         cut("crowd", "flock", is_navy, 0),
-        # The whole Fear & Greed card, from a capture scrolled to it (`-scrollToSentiment`).
-        cut("fear", "fear", is_navy, 2),
+        # The whole Fear & Greed card, the second navy card on the Flock tab, with its month of mood bars.
+        cut("fear", "fear", is_navy, 1),
         cut("matchup", "matchup", is_navy),
         cut("income", "income", is_navy),
         cut("overlap", "overlap", is_navy),

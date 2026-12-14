@@ -122,6 +122,7 @@ struct MarketBoard: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(row.symbol)
           .font(.headline)
+          .fixedSize()
         Text(row.detail)
           .font(.subheadline)
           .foregroundStyle(Palette.secondaryText)
@@ -140,8 +141,11 @@ struct MarketBoard: View {
             .font(.caption.monospacedDigit())
             .foregroundStyle(Palette.secondaryText)
             .lineLimit(1)
+            .fixedSize()
         }
       }
+      // The numbers keep their full width; a long company name is what gets shortened.
+      .layoutPriority(1)
       DisclosureChevron()
     }
     .padding(.horizontal, 16)

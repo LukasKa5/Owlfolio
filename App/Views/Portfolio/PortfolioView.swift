@@ -12,7 +12,16 @@ struct PortfolioView: View {
   @AppStorage(AlertSettings.cashBalanceKey) private var cash = 0.0
   @State private var period: ChartPeriod = .preset(.day)
   @State private var selectedIndex: Int?
-  @State private var allocation: AllocationMode = .holding
+  @State private var allocation: AllocationMode = Self.startAllocation
+  /// Where the finger is on the donut, as a value along it, so every slice can be read, even the smallest.
+  @State private var allocationAngle: Double?
+  /// The slice picked from the list, for people who'd rather tap than drag.
+  @State private var allocationPick: String?
+  /// The legend row under the pointer on Mac and iPad, previewed in the donut until the pointer leaves.
+  @State private var allocationHover: String?
+  /// How far the market falls in the Risk card's crash test.
+  @State private var crashFall = 0.2
+  @State private var showsAllSlices = false
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var sort: PositionSort = .value
   @State private var showsCashEditor = false
@@ -23,6 +32,8 @@ struct PortfolioView: View {
   @State private var cachedRisk: PortfolioRisk?
   /// What each ETF in the portfolio holds, for "What You Really Own".
   @State private var fundHoldings: [String: ETFHoldings] = [:]
+  /// Bumped when stock profiles arrive, so the sector and country breakdowns redraw with them.
+  @State private var profilesVersion = 0
 
   /// The summary, kept between redraws: scrubbing the chart redraws on every frame, and rebuilding every position's
   /// history, currency conversion and dividends each time made it stutter. Rebuilt only when what it's made from changes.
@@ -53,12 +64,17 @@ struct PortfolioView: View {
 
   var body: some View {
     let summary = summary
-    SmoothLoad(placeholder: PortfolioSkeleton()) {
+    SmoothLoad(placeholder: PortfolioSkeleton(
+      tiles: 4 + (summary.realizedGain == nil ? 0 : 1) + (summary.moneyWeighted == nil ? 0 : 1),
+      showsFollowLive: ZoneActivityManager.isEnabled,
+      positions: max(1, min(summary.positions.count, 6))
+    )) {
+    ScrollViewReader { proxy in
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if summary.hasPositions {
           WideColumns(spacing: 28) {
-            overview(summary)
+            overview(summary).id("overview")
             followLiveButton(summary)
             positions(summary)
           } trailing: {
@@ -66,14 +82,17 @@ struct PortfolioView: View {
             if let profile = InvestorProfile.make(summary: summary, holdings: holdings, quotes: quotes.quotes, flock: flock.portfolios) {
               InvestorProfileCard(profile: profile)
             }
-            allocationSection(summary)
+            allocationSection(summary).id("allocation")
+              // Every stock's sector and home country from the quote server, for stocks the built-in table doesn't know.
+              .task(id: summary.positions.map(\.holding.symbol)) {
+                let stocks = summary.positions.filter { $0.quote.assetType.uppercased() != "ETF" }.map(\.holding.symbol)
+                if await StockProfiles.load(stocks) { profilesVersion += 1 }
+              }
             exposureSection(summary)
             ETFOverlapLink()
-            if summary.positions.contains(where: { $0.cost > 0 && $0.value < $0.cost }) {
-              TaxLossLink(count: summary.positions.filter { $0.cost > 0 && $0.value < $0.cost }.count)
-            }
-            riskSection(summary)
-            dividends(summary)
+            TaxLossLink(count: summary.positions.filter { $0.cost > 0 && $0.value < $0.cost }.count)
+            riskSection(summary).id("risk")
+            dividends(summary).id("dividends")
             buyingPower(summary)
           }
         } else {
@@ -90,12 +109,38 @@ struct PortfolioView: View {
       .padding(.bottom, 32)
       .dipwiseContentWidth()
     }
+    #if DEBUG
+    // Development only: `-scrollToSection allocation` scrolls there once loaded, for checking and screenshots.
+    .task {
+      let arguments = ProcessInfo.processInfo.arguments
+      guard let index = arguments.firstIndex(of: "-scrollToSection"), arguments.indices.contains(index + 1) else { return }
+      try? await Task.sleep(for: .seconds(2.5))
+      proxy.scrollTo(arguments[index + 1], anchor: .top)
+    }
+    #endif
+    }
     }
     .background(Palette.canvas)
     .task(id: summaryKey) {
       let key = summaryKey
       cachedSummary = (key, freshSummary())
     }
+    #if DEBUG
+    // Development only: `-allocation sector` opens on that grouping; `-cycleAllocation` switches through every grouping,
+    // picking a slice on the way, to check switching never crashes.
+    .task {
+      let arguments = ProcessInfo.processInfo.arguments
+      guard arguments.contains("-cycleAllocation") else { return }
+      for round in 0..<12 {
+        try? await Task.sleep(for: .milliseconds(700))
+        allocationPick = summary.allocationByHolding.first?.label
+        allocationAngle = round.isMultiple(of: 2) ? summary.totalValue * 0.5 : nil
+        try? await Task.sleep(for: .milliseconds(300))
+        withAnimation(.smooth) { allocation = AllocationMode.allCases[(round + 1) % AllocationMode.allCases.count] }
+        print("ALLOCATION switched to \(allocation.rawValue)")
+      }
+    }
+    #endif
     .task(id: RiskKey(updated: quotes.lastUpdated, count: holdings.count, currency: quotes.baseCurrency)) {
       cachedRisk = PortfolioRisk.make(summary: summary, benchmark: quotes[Benchmark.symbol])
     }
@@ -142,6 +187,17 @@ struct PortfolioView: View {
                systemImage: "chart.line.uptrend.xyaxis", tint: (summary.totalReturn ?? 0) >= 0 ? Palette.green : Palette.loss,
                detail: summary.totalReturn == nil ? missing : String(localized: "Since you bought"),
                detailTint: summary.totalReturn == nil ? Palette.buy : nil)
+      // From the transactions: what sells locked in, and how the money did with its timing counted.
+      if let realized = summary.realizedGain {
+        StatTile(title: "Realized gain", value: signed(realized), systemImage: "checkmark.seal.fill",
+                 tint: realized >= 0 ? Palette.gain : Palette.loss,
+                 detail: summary.feesPaid > 0 ? String(localized: "After \(money(summary.feesPaid)) in fees") : String(localized: "From your sells"))
+      }
+      if let money = summary.moneyWeighted {
+        StatTile(title: "Money-weighted", value: money.rate.formatted(percent), systemImage: "clock.arrow.circlepath",
+                 tint: money.rate >= 0 ? Palette.green : Palette.loss,
+                 detail: money.isAnnual ? String(localized: "Per year") : String(localized: "So far"), info: .moneyWeighted)
+      }
     }
     .padding(.top, 8)
   }
@@ -152,10 +208,23 @@ struct PortfolioView: View {
 
   // MARK: Allocation
 
+  /// Development only: `-allocation sector` opens on that grouping.
+  private static var startAllocation: AllocationMode {
+    #if DEBUG
+    let arguments = ProcessInfo.processInfo.arguments
+    if let index = arguments.firstIndex(of: "-allocation"), arguments.indices.contains(index + 1),
+       let mode = AllocationMode.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(arguments[index + 1]) }) {
+      return mode
+    }
+    #endif
+    return .holding
+  }
+
   private enum AllocationMode: String, CaseIterable, Identifiable {
     case holding = "Holdings"
     case type = "Asset type"
     case country = "Country"
+    case sector = "Sector"
     var id: Self { self }
 
     var centerCaption: String {
@@ -163,6 +232,7 @@ struct PortfolioView: View {
       case .holding: String(localized: "holdings")
       case .type: String(localized: "asset types")
       case .country: String(localized: "countries")
+      case .sector: String(localized: "sectors")
       }
     }
   }
@@ -186,40 +256,100 @@ struct PortfolioView: View {
     }
   }
 
+  /// The eleven standard sectors, with ETFs opened up by what they hold or the index they track.
+  private func sectorSlices(_ summary: PortfolioSummary) -> [PortfolioSummary.Slice] {
+    var shares: [String: Double] = [:]
+    let other = String(localized: "Other")
+    for position in summary.positions where position.weight > 0 {
+      let symbol = position.holding.symbol
+      if position.quote.assetType.uppercased() == "ETF",
+         let weights = Sector.weights(ofFund: symbol, name: position.quote.name, holdings: fundHoldings[symbol]) {
+        for (sector, weight) in weights { shares[sector.name, default: 0] += position.weight * weight }
+      } else {
+        shares[Sector.of(symbol)?.name ?? other, default: 0] += position.weight
+      }
+    }
+    return shares.map { PortfolioSummary.Slice(label: $0.key, value: $0.value * summary.totalValue, share: $0.value) }
+      // "Other" always last, the rest biggest first.
+      .sorted { ($0.label == other ? 0 : $0.value) > ($1.label == other ? 0 : $1.value) }
+  }
+
   private func allocationSection(_ summary: PortfolioSummary) -> some View {
+    // Read so the breakdown redraws when stock profiles arrive.
+    _ = profilesVersion
     let slices: [PortfolioSummary.Slice] = switch allocation {
     case .holding: summary.allocationByHolding
     case .type: summary.allocationByType
     case .country: countrySlices(summary)
+    case .sector: sectorSlices(summary)
     }
     let palette: [Color] = [Palette.buy, Palette.amber, .teal, .indigo, .pink, .orange, .cyan, .purple, .yellow, .gray]
     return VStack(alignment: .leading, spacing: 14) {
       SectionHeader(title: "Allocation") { InfoButton(topic: .allocation) }
       VStack(spacing: 18) {
-        Picker("Group by", selection: $allocation) {
+        // A new grouping starts fresh: no slice carried over from the last one, and a new chart rather than one
+        // morphing between different sets of slices (Charts can crash doing that).
+        Picker("Group by", selection: Binding(get: { allocation }, set: { mode in
+          var instant = Transaction()
+          instant.disablesAnimations = true
+          withTransaction(instant) {
+            allocationAngle = nil
+            allocationPick = nil
+            allocationHover = nil
+            showsAllSlices = false
+            allocation = mode
+          }
+        })) {
           ForEach(AllocationMode.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
         }
         .pickerStyle(.segmented)
 
         HStack(spacing: 20) {
+          let picked = pickedSlice(in: slices)
           Chart(Array(slices.enumerated()), id: \.element.id) { index, slice in
             SectorMark(angle: .value("Value", slice.value), innerRadius: .ratio(0.62), angularInset: 1.5)
               .foregroundStyle(palette[index % palette.count])
+              .opacity(picked == nil || picked?.id == slice.id ? 1 : 0.3)
               .cornerRadius(3)
           }
+          .id(allocation)
+          // Touch and drag around the ring: the middle shows whichever slice is under the finger.
+          .chartAngleSelection(value: $allocationAngle)
           .chartBackground { _ in
             VStack(spacing: 0) {
-              Text("\(slices.count)")
-                .font(.title2.bold())
-              Text(allocation.centerCaption)
-                .font(.caption)
-                .foregroundStyle(Palette.secondaryText)
+              if let picked {
+                Text(picked.share, format: .percent.precision(.fractionLength(picked.share < 0.1 ? 1 : 0)))
+                  .font(.title3.bold().monospacedDigit())
+                Text(picked.shortLabel ?? picked.label)
+                  .font(.caption.weight(.semibold))
+                  .foregroundStyle(Palette.secondaryText)
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.7)
+                  .frame(maxWidth: 76)
+              } else {
+                Text("\(slices.count)")
+                  .font(.title2.bold())
+                Text(allocation.centerCaption)
+                  .font(.caption)
+                  .foregroundStyle(Palette.secondaryText)
+              }
             }
           }
           .frame(width: 140, height: 140)
+          // The picked slice stands out by lifting the ring, a transform rather than new geometry, so it stays smooth
+          // under a fast pointer on Mac.
+          .scaleEffect(picked == nil ? 1 : 1.03)
+          .animation(.smooth(duration: 0.22), value: picked?.id)
+          .sensoryFeedback(.selection, trigger: picked?.id)
 
           VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(slices.prefix(6).enumerated()), id: \.element.id) { index, slice in
+            ForEach(Array(slices.prefix(showsAllSlices ? slices.count : 6).enumerated()), id: \.element.id) { index, slice in
+              Button {
+                withAnimation(.snappy(duration: 0.2)) {
+                  allocationAngle = nil
+                  allocationPick = allocationPick == slice.id ? nil : slice.id
+                }
+              } label: {
               HStack(spacing: 8) {
                 Circle().fill(palette[index % palette.count]).frame(width: 9, height: 9)
                 // The whole name when it fits, else its short form (United States becomes US), and only then smaller
@@ -233,12 +363,25 @@ struct PortfolioView: View {
                 .accessibilityLabel(slice.label)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 4)
-                Text(slice.share, format: .percent.precision(.fractionLength(0)))
+                Text(slice.share, format: .percent.precision(.fractionLength(slice.share < 0.01 ? 1 : 0)))
                   .font(.subheadline.monospacedDigit())
                   .foregroundStyle(.primary)
               }
+              .opacity(picked == nil || picked?.id == slice.id ? 1 : 0.45)
+              .contentShape(.rect)
+              }
+              .buttonStyle(.plain)
+              .onHover { inside in
+                withAnimation(.smooth(duration: 0.22)) {
+                  if inside { allocationHover = slice.id } else if allocationHover == slice.id { allocationHover = nil }
+                }
+              }
             }
           }
+        }
+        // Every slice, not only the biggest six.
+        if slices.count > 6 {
+          ShowAllButton(isExpanded: $showsAllSlices)
         }
 
         if let biggest = summary.biggestPosition, biggest.weight > 0.35 {
@@ -252,11 +395,24 @@ struct PortfolioView: View {
     }
   }
 
+  /// The slice under the finger on the donut, or the one tapped in the list.
+  private func pickedSlice(in slices: [PortfolioSummary.Slice]) -> PortfolioSummary.Slice? {
+    if let allocationAngle {
+      var running = 0.0
+      for slice in slices {
+        running += slice.value
+        if allocationAngle <= running { return slice }
+      }
+      return slices.last
+    }
+    return (allocationHover ?? allocationPick).flatMap { id in slices.first { $0.id == id } }
+  }
+
   // MARK: Dividends
 
   private func dividends(_ summary: PortfolioSummary) -> some View {
     VStack(alignment: .leading, spacing: 14) {
-      SectionHeader(title: "Dividends", subtitle: "Projected from the last twelve months") {
+      SectionHeader(title: "Dividends", subtitle: "Declared dates first, the rest expected from last year") {
         HStack(spacing: 4) {
           if !subscription.isPro { ProBadge() }
           InfoButton(topic: .dividends)
@@ -269,7 +425,7 @@ struct PortfolioView: View {
           DividendFigure(title: "Per month", value: money(summary.annualDividendIncome / 12))
           DividendFigure(title: "Yield", value: summary.dividendYield.formatted(.percent.precision(.fractionLength(2))))
           if let yieldOnCost = summary.yieldOnCost {
-            DividendFigure(title: "On cost", value: yieldOnCost.formatted(.percent.precision(.fractionLength(2))))
+            DividendFigure(title: "On cost", value: yieldOnCost.formatted(.percent.precision(.fractionLength(2))), info: .yieldOnCost)
           }
         }
 
@@ -282,24 +438,45 @@ struct PortfolioView: View {
               .font(.subheadline)
               .foregroundStyle(Palette.secondaryText)
           } else {
-            VStack(spacing: 10) {
-              ForEach(Array(upcoming)) { payment in
-                HStack {
-                  HStack {
-                    TickerBadge(symbol: payment.symbol, size: 30)
-                    Text(payment.symbol)
-                      .font(.subheadline.weight(.semibold))
-                  }
-                  .opensStock(payment.symbol)
-                  Spacer()
-                  Text(payment.date, format: .dateTime.day().month(.abbreviated))
-                    .font(.subheadline)
+            // The calendar like a broker's: when to own it by (the ex-date), when it's paid, and whether the company
+            // has declared it or it's expected from last year's dates.
+            VStack(spacing: 0) {
+              ForEach(Array(upcoming.enumerated()), id: \.element.id) { index, payment in
+                HStack(spacing: 12) {
+                  TickerBadge(symbol: payment.symbol, size: 34)
+                  VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                      Text(payment.symbol)
+                        .font(.subheadline.weight(.semibold))
+                      Text(payment.isDeclared ? "Declared" : "Expected")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(payment.isDeclared ? Palette.green : Palette.secondaryText)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1)
+                        .background((payment.isDeclared ? Palette.green : Color.secondary).opacity(0.12), in: .capsule)
+                    }
+                    Group {
+                      if let paid = payment.paymentDate {
+                        Text("Ex-date \(payment.date.formatted(.dateTime.day().month(.abbreviated))) · Paid \(paid.formatted(.dateTime.day().month(.abbreviated)))")
+                      } else {
+                        Text("Ex-date around \(payment.date.formatted(.dateTime.day().month(.abbreviated)))")
+                      }
+                    }
+                    .font(.caption)
                     .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                    .dipwiseScale(0.8)
+                  }
+                  Spacer(minLength: 8)
                   Text(money(payment.amount))
                     .font(.subheadline.weight(.semibold).monospacedDigit())
-                    .frame(minWidth: 80, alignment: .trailing)
+                    .foregroundStyle(Palette.green)
                 }
+                .padding(.vertical, 9)
+                .contentShape(.rect)
+                .opensStock(payment.symbol)
                 .accessibilityElement(children: .combine)
+                if index < upcoming.count - 1 { Divider().padding(.leading, 46) }
               }
             }
           }
@@ -393,12 +570,29 @@ struct PortfolioView: View {
             MiniStat(title: "Biggest fall", value: risk.maxDrawdown.formatted(percent), color: Palette.loss)
             MiniStat(title: "Worst day", value: risk.worstDay.formatted(.percent.precision(.fractionLength(1))), color: Palette.loss)
             MiniStat(title: "Beta vs S&P 500", value: risk.beta.map { $0.formatted(.number.precision(.fractionLength(2))) } ?? "–")
-            MiniStat(title: "If the market fell 20%", value: risk.crashLoss.map { "−" + $0.formatted(.currency(code: quotes.baseCurrency).precision(.fractionLength(0))) } ?? "–", color: Palette.loss)
+            MiniStat(title: "If the market fell \(crashFall.formatted(percent))", value: risk.crashLoss.map { "−" + ($0 / 0.2 * crashFall).formatted(.currency(code: quotes.baseCurrency).precision(.fractionLength(0))) } ?? "–", color: Palette.loss)
             // The symbol goes in the caption, so the tile's number reads like every other one.
             if let largest = risk.largest {
               MiniStat(title: "Largest: \(largest.symbol)", value: largest.weight.formatted(percent))
             } else {
               MiniStat(title: "Largest position", value: "–")
+            }
+          }
+          // The crash test: how far the market falls is yours to choose, and the tile above follows.
+          if risk.crashLoss != nil {
+            VStack(alignment: .leading, spacing: 4) {
+              Text("Crash test: drag to choose how far the market falls")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Palette.secondaryText)
+              Slider(value: $crashFall, in: 0.1...0.5) {
+                Text("How far the market falls")
+              } minimumValueLabel: {
+                Text("10%").font(.caption2.monospacedDigit())
+              } maximumValueLabel: {
+                Text("50%").font(.caption2.monospacedDigit())
+              }
+              .tint(Palette.loss)
+              .accessibilityValue(crashFall.formatted(percent))
             }
           }
           Text(risk.verdict)
@@ -443,11 +637,13 @@ struct PortfolioView: View {
             PositionRow(position: position, money: money)
           }
           .buttonStyle(.plain)
-          // Swipe to delete, like the watchlist; a long press does the same on any device.
+          // Swipe to delete, like the watchlist; a long press, or a right-click on a Mac, offers both choices, the way
+          // Finder and Mail keep a row's actions. The stock's own page has them too, under Edit Position.
           .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button("Delete", systemImage: "trash", role: .destructive) { delete(position.holding) }
           }
           .contextMenu {
+            Button("Remove Position, Keep Watching", systemImage: "binoculars") { clearPosition(position.holding) }
             Button("Delete", systemImage: "trash", role: .destructive) { delete(position.holding) }
           }
           if position.id != sorted.last?.id {
@@ -458,6 +654,17 @@ struct PortfolioView: View {
       .cardStyle()
       .swipeActionsContainerIfAvailable()
     }
+  }
+
+  /// Takes the shares and purchases off but keeps the stock and its alerts on the watchlist.
+  private func clearPosition(_ holding: Holding) {
+    withAnimation(.smooth) {
+      holding.shares = 0
+      holding.averageCost = 0
+      holding.purchasesData = nil
+    }
+    try? modelContext.save()
+    SnapshotPublisher.publish(context: modelContext)
   }
 
   /// Removes the stock with its alerts, the same as deleting it from the watchlist.
@@ -516,6 +723,7 @@ struct PortfolioView: View {
 private struct DividendFigure: View {
   var title: LocalizedStringKey
   var value: String
+  var info: HelpTopic? = nil
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
@@ -523,12 +731,16 @@ private struct DividendFigure: View {
         .font(.headline.monospacedDigit())
         .lineLimit(1)
         .dipwiseScale(0.5)
-      Text(title)
-        .font(.caption)
-        .foregroundStyle(Palette.secondaryText)
+      HStack(spacing: 2) {
+        Text(title)
+          .font(.caption)
+          .foregroundStyle(Palette.secondaryText)
+        if let info { InfoButton(topic: info, compact: true) }
+      }
+      .frame(height: 16)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: info == nil ? .combine : .contain)
   }
 }
 
@@ -704,7 +916,7 @@ private struct ETFOverlapLink: View {
   }
 }
 
-/// The way into the Tax-Loss Check: a quiet row most of the year, a reminder in November and December.
+/// The way into Taxes: the tax year and the tax-loss check. A quiet row most of the year, a reminder in November and December.
 private struct TaxLossLink: View {
   var count: Int
 
@@ -718,9 +930,10 @@ private struct TaxLossLink: View {
           .foregroundStyle(isYearEnd ? Palette.amberText : Palette.buy)
           .frame(width: 30)
         VStack(alignment: .leading, spacing: 2) {
-          Text("Tax-Loss Check")
+          Text("Taxes")
             .font(.headline)
-          Text(isYearEnd ? "Before the year ends: ^[\(count) position](inflect: true) below what you paid" : "^[\(count) position](inflect: true) below what you paid")
+          Text(count == 0 ? "Your tax year: gains, dividends and allowance" :
+               isYearEnd ? "Before the year ends: ^[\(count) position](inflect: true) below what you paid" : "Your tax year, and ^[\(count) position](inflect: true) below what you paid")
             .font(.subheadline)
             .foregroundStyle(Palette.secondaryText)
         }
@@ -734,3 +947,4 @@ private struct TaxLossLink: View {
     .buttonStyle(.plain)
   }
 }
+

@@ -133,7 +133,7 @@ struct HomeView: View {
             // Your money first, then what needs a decision, then the daily habit: the order people look in. Until the
             // prices arrive, the same calm outline as a stock's page, so nothing jumps into place.
             // The outline sits in Home's own scroll view and padding, so it's exactly the size of what replaces it.
-            if pricesReady || stopsWaiting {
+            if (pricesReady || stopsWaiting) && !SmoothLoadMemory.holdsOutline {
               WideColumns(spacing: 32) {
                 hero
                 firedAlerts
@@ -353,7 +353,7 @@ struct HomeView: View {
       .equatable()
     } else if holdings.contains(where: \.isOwned) {
       // Owned stocks whose prices haven't arrived: the card's outline, never "add your first position".
-      SkeletonHero(chartHeight: 230, showsTiles: true)
+      HomeHeroSkeleton()
         .shimmering()
     } else {
       FirstPositionCard(

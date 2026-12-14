@@ -13,6 +13,8 @@ enum HelpTopic: Identifiable, Hashable {
   case streak
   case buyingPower
   case dividends
+  case yieldOnCost
+  case moneyWeighted
   case allocation
   case risk
   case radar
@@ -42,6 +44,8 @@ enum HelpTopic: Identifiable, Hashable {
     case .streak: String(localized: "Streaks and XP")
     case .buyingPower: String(localized: "Buying power")
     case .dividends: String(localized: "Dividend income")
+    case .yieldOnCost: String(localized: "Yield on cost")
+    case .moneyWeighted: String(localized: "Money-weighted return")
     case .allocation: String(localized: "Allocation")
     case .risk: String(localized: "Portfolio risk")
     case .radar: String(localized: "Crowd Picks")
@@ -65,7 +69,8 @@ enum HelpTopic: Identifiable, Hashable {
     case .trackRecord: "checkmark.seal.fill"
     case .streak: "flame.fill"
     case .buyingPower: "banknote.fill"
-    case .dividends: "leaf.fill"
+    case .dividends, .yieldOnCost: "leaf.fill"
+    case .moneyWeighted: "clock.arrow.circlepath"
     case .allocation: "chart.pie.fill"
     case .category: "sparkles"
     case .alert(let kind): kind.systemImage
@@ -100,6 +105,10 @@ enum HelpTopic: Identifiable, Hashable {
       String(localized: "Buying power compares the cash you keep ready with the budgets on your buy zones. If your zones need more than you have, you'll know before the dip arrives.")
     case .dividends:
       String(localized: "Expected income is based on what each stock paid over the last twelve months, times your shares. Yield on cost compares that income with what you originally paid.")
+    case .yieldOnCost:
+      String(localized: "Yield on cost is a year of dividends divided by what you paid for your shares, not by what they're worth today. Buy a stock that pays $3 a year at $100 and your yield on cost is 3%. If the price doubles and the dividend grows to $4, the stock's yield is only 2%, but you earn 4% on your money.")
+    case .moneyWeighted:
+      String(localized: "Money-weighted return is how your own money did, with your timing counted: when you added money, how much, and when you sold. Money that went in just before a rise counts for more than money that sat in a fall. It's the rate a savings account would have needed to pay to end up where you are, per year once your first transaction is a year old. Only stocks with dated transactions are included. Banks and brokers also call it IRR, XIRR or IZF.")
     case .allocation:
       String(localized: "Allocation shows how your money is spread across stocks, asset types, and countries, with your ETFs opened up country by country. If one position is a large share of the total, a bad day for it is a bad day for you.")
     case .flock:
@@ -132,6 +141,7 @@ enum HelpTopic: Identifiable, Hashable {
     case .zones: String(localized: "NVDA is $182. Buy zone $165–175, sell zone $210–225.")
     case .dipBacktest: String(localized: "A 10% dip size, after a high of $100: buy at $90. If it slides to $81, buy again. If it first climbs to $110, the next buy waits for $99.")
     case .medianAverage: String(localized: "Targets $90, $95, $96, $98, $150: median $96, average $106.")
+    case .moneyWeighted: String(localized: "You buy $1,000 of a stock, it rises 50%, then you add $10,000 just before it falls 10%. The stock is up 35%, but you've lost money: the money-weighted return is negative.")
     case .risk: String(localized: "A beta of 1.4 means that on a day the S&P 500 falls 2%, your portfolio has tended to fall about 2.8%.")
     case .odds: String(localized: "A stock that often moves 3% a day is far more likely to drop 10% within a month than one that moves 1%.")
     case .alert(.rsiOversold): String(localized: "RSI ranges from 0 to 100. Below 30 is usually called oversold.")

@@ -128,9 +128,7 @@ struct InteractiveChart: View {
       }
 
       if let selectedIndex, values.indices.contains(selectedIndex) {
-        RuleMark(x: .value("Selected", selectedIndex))
-          .foregroundStyle(.primary.opacity(0.35))
-          .lineStyle(StrokeStyle(lineWidth: 1))
+        // Only the point under the finger, no line through the chart: the price above already says which day it is.
         PointMark(x: .value("Selected", selectedIndex), y: .value("Price", values[selectedIndex]))
           .symbolSize(140)
           .foregroundStyle(.primary)

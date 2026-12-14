@@ -75,7 +75,7 @@ struct IncomePlannerView: View {
         Circle().stroke(.white.opacity(0.12), lineWidth: 12)
         Circle()
           .trim(from: 0, to: plan.progress)
-          .stroke(Palette.amber, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+          .stroke(Palette.green, style: StrokeStyle(lineWidth: 12, lineCap: .round))
           .rotationEffect(.degrees(-90))
         Text(plan.progress, format: .percent.precision(.fractionLength(0)))
           .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
@@ -242,7 +242,7 @@ struct IncomeGoalCard: View {
           EmptyView()
         }
         .gaugeStyle(.accessoryCircularCapacity)
-        .tint(Palette.amber)
+        .tint(Palette.green)
         .scaleEffect(0.9)
         VStack(alignment: .leading, spacing: 2) {
           Text("Passive income goal")

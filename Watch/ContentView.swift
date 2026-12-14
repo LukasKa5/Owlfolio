@@ -281,8 +281,6 @@ private struct StockDetail: View {
               .interpolationMethod(.monotone)
           }
           if !isLatest {
-            RuleMark(x: .value("Selected", index))
-              .foregroundStyle(.white.opacity(0.5))
             PointMark(x: .value("Selected", index), y: .value("Price", values[index]))
               .foregroundStyle(.white)
               .symbolSize(36)

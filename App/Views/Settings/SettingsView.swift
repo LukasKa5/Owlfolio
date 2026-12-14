@@ -10,6 +10,7 @@ struct SettingsView: View {
   @AppStorage(AlertSettings.headsUpThresholdKey) private var headsUpThreshold = 0.03
   @AppStorage(AlertSettings.bigDaysKey) private var bigDays = true
   @AppStorage(DividendNotices.enabledKey) private var dividendNotices = true
+  @AppStorage(WeeklyReportNotice.enabledKey) private var weeklyReport = true
   @AppStorage(AlertSettings.shareWithFlockKey) private var shareWithFlock = false
   @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
   @AppStorage(AlertSettings.baseCurrencyKey) private var baseCurrency = AlertSettings.defaultBaseCurrency
@@ -27,6 +28,9 @@ struct SettingsView: View {
   @Environment(\.openURL) private var openURL
   @Environment(\.requestReview) private var requestReview
   @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
+  #if DEBUG
+  @State private var showsShowcaseRestart = false
+  #endif
   @State private var showsPaywall = Router.startSheet == "paywall"
   /// The locked feature whose explainer is showing.
   @State private var tour: LockedFeature?
@@ -175,12 +179,24 @@ struct SettingsView: View {
         Label {
           VStack(alignment: .leading, spacing: 2) {
             Text("Dividends")
-            Text("The day before a stock you own goes ex-dividend, and when it raises its dividend.")
+            Text("The day before a stock you own goes ex-dividend, the day it pays, and when it raises its dividend.")
               .font(.caption)
               .foregroundStyle(Palette.secondaryText)
           }
         } icon: {
           Image(systemName: "leaf.fill")
+        }
+      }
+      Toggle(isOn: $weeklyReport) {
+        Label {
+          VStack(alignment: .leading, spacing: 2) {
+            Text("Your week")
+            Text("After Friday's close: your week against the S&P 500, your best and worst stock, and the plan closest to happening.")
+              .font(.caption)
+              .foregroundStyle(Palette.secondaryText)
+          }
+        } icon: {
+          Image(systemName: "calendar.badge.checkmark")
         }
       }
       Toggle(isOn: $quietAlerts) {
@@ -440,7 +456,18 @@ struct SettingsView: View {
   #if DEBUG
   private var developerSection: some View {
     @Bindable var subscription = subscription
-    return Section("Developer") {
+    return Section {
+      Toggle("Showcase Mode", isOn: Binding(get: { DemoPortfolio.isShowcase }, set: { isOn in
+        UserDefaults.standard.set(isOn, forKey: DemoPortfolio.showcaseKey)
+        if isOn { subscription.previewPro = true }
+        showsShowcaseRestart = true
+      }))
+      .alert("Reopen Owlfolio", isPresented: $showsShowcaseRestart) {
+        Button("Quit Now") { exit(0) }
+        Button("Later", role: .cancel) {}
+      } message: {
+        Text("Showcase Mode switches the next time Owlfolio opens.")
+      }
       Toggle("Preview Pro Features", isOn: $subscription.previewPro)
       Button("Send Test Notification") {
         Task {
@@ -455,6 +482,10 @@ struct SettingsView: View {
         progress.resetTodayForTesting()
         DeveloperReset.briefAndFlock()
       }
+    } header: {
+      Text("Developer")
+    } footer: {
+      Text("Showcase Mode fills every screen with a demo portfolio, transactions, alerts and a busy Flock, with Pro on. It uses its own storage; your portfolio is untouched and returns when you turn it off.")
     }
   }
   #endif

@@ -2,7 +2,7 @@ import Charts
 import SwiftUI
 
 /// The flock's own fear and greed index, from everyone's anonymous daily check-ins: today's score on a gauge,
-/// the last month as a line, and what members say they're doing with their money.
+/// the last month as one bar a day, and what members say they're doing with their money.
 struct FlockSentimentCard: View {
   var sentiment: FlockSentiment
   var mine: FlockCheckIn?
@@ -55,21 +55,7 @@ struct FlockSentimentCard: View {
         .fitsNumber(0.7)
       }
 
-      Chart(sentiment.days) { day in
-        LineMark(x: .value("Day", day.day), y: .value("Score", day.score))
-          .foregroundStyle(color(for: score))
-          .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-          .interpolationMethod(.monotone)
-        RuleMark(y: .value("Neutral", 50))
-          .foregroundStyle(.white.opacity(0.15))
-          .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
-      }
-      .chartXAxis(.hidden)
-      .chartYAxis(.hidden)
-      .chartYScale(domain: 0...100)
-      .frame(height: 54)
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel("The flock's mood over the last month")
+      MoodHistory(days: sentiment.days, color: color(for:))
 
       // Same sizes wherever the card shows, Home or the Flock: nothing here shrinks to fit.
       VStack(alignment: .leading, spacing: 10) {
@@ -102,6 +88,55 @@ struct FlockSentimentCard: View {
     .padding(20)
     // The same navy card as Home's and the app icon's.
     .heroCardStyle()
+  }
+}
+
+/// The last month of the flock's mood, one bar a day from a middle line: up for greed, down for fear, as far as the day
+/// leaned, in that day's colour, today's at full strength. A calm month stays close to the line; a swing shows at once.
+private struct MoodHistory: View {
+  var days: [FlockSentiment.Day]
+  var color: (Double) -> Color
+
+  private let half: CGFloat = 24
+
+  var body: some View {
+    let shown = Array(days.suffix(30))
+    // Scaled to the month's biggest swing, so a month between 40 and 65 still reads clearly.
+    let widest = max(0.15, shown.map { abs($0.score - 50) / 50 }.max() ?? 0)
+    VStack(spacing: 6) {
+      // Across the whole card on any width: bars up to 10 points wide, the room left shared out between them.
+      GeometryReader { geometry in
+        let count = CGFloat(max(shown.count, 1))
+        let width = min(10, max(3, (geometry.size.width - (count - 1) * 3) / count))
+        let gap = count > 1 ? (geometry.size.width - count * width) / (count - 1) : 0
+        HStack(alignment: .center, spacing: gap) {
+          ForEach(Array(shown.enumerated()), id: \.offset) { index, day in
+            let isToday = index == shown.count - 1
+            let lean = (day.score - 50) / 50
+            let height = max(3, half * CGFloat(abs(lean) / widest))
+            Capsule()
+              .fill(color(day.score).opacity(isToday ? 1 : 0.6))
+              .frame(width: width, height: height)
+              .offset(y: lean >= 0 ? -height / 2 : height / 2)
+          }
+        }
+        .frame(width: geometry.size.width, height: geometry.size.height)
+      }
+      .frame(height: half * 2)
+      .background {
+        Rectangle().fill(.white.opacity(0.18)).frame(height: 1)
+      }
+      HStack {
+        Text("30 days ago")
+        Spacer()
+        Text("Today")
+      }
+      .font(.caption2.weight(.semibold))
+      .foregroundStyle(.white.opacity(0.6))
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("The flock's mood over the last month")
+    .accessibilityValue(Text(shown.first.map { "From \(Int($0.score.rounded())) to \(Int((shown.last?.score ?? $0.score).rounded()))" } ?? ""))
   }
 }
 

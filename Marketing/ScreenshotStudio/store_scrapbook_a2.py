@@ -236,6 +236,8 @@ def loop(s, x0, y0, x1, y1):
     S.dashed(d, path, NAVY + (220,), round(9 * u), round(30 * u), round(20 * u))
     (ax, ay), (bx, by) = path[-6], path[-1]
     ang = math.atan2(by - ay, bx - ax)
+    # The line always runs into the head: a solid last stretch, so the dash pattern never leaves the head floating.
+    d.line([(bx - 34 * u * math.cos(ang), by - 34 * u * math.sin(ang)), (bx, by)], fill=NAVY + (220,), width=round(9 * u))
     for da in (2.6, -2.6):
         d.line([(bx, by), (bx + 44 * u * math.cos(ang + da), by + 44 * u * math.sin(ang + da))], fill=NAVY + (220,), width=round(9 * u))
 

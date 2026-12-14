@@ -259,7 +259,14 @@ struct AlertsView: View {
 
   private func delete(_ alert: PriceAlert) {
     Task { await flock.withdraw(alert) }
-    withAnimation(.smooth) { modelContext.delete(alert) }
+    let holding = alert.holding
+    withAnimation(.smooth) {
+      modelContext.delete(alert)
+      // A stock kept only for its alerts goes with its last one: it's on neither the watchlist nor the portfolio.
+      if let holding, !holding.isWatched, !holding.isOwned, (holding.alerts ?? []).allSatisfy({ $0.id == alert.id }) {
+        modelContext.delete(holding)
+      }
+    }
     try? modelContext.save()
     SnapshotPublisher.publish(context: modelContext)
   }
@@ -402,14 +409,16 @@ private struct StockAlertsCard: View {
           }
         }
         .contextMenu {
-          Button(alert.isActive ? "Edit" : "Log Decision", systemImage: alert.isActive ? "pencil" : "book.closed") { edit(alert) }
+          if alert.isActive {
+            Button("Edit", systemImage: "pencil") { edit(alert) }
+          }
           if !alert.isActive {
             Button("Alert Me Again", systemImage: "bell") { rearm(alert) }
           }
           Button("Delete", systemImage: "trash", role: .destructive) { delete(alert) }
         }
         // The same choices for VoiceOver and Switch Control, without opening a menu first.
-        .accessibilityAction(named: alert.isActive ? "Edit" : "Log Decision") { edit(alert) }
+        .accessibilityAction(named: "Edit") { edit(alert) }
         .accessibilityActions {
           if !alert.isActive {
             Button("Alert Me Again") { rearm(alert) }

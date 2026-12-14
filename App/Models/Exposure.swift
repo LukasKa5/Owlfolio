@@ -119,6 +119,15 @@ struct Exposure {
 
   /// Where a directly held stock trades, as the country it counts for.
   static func country(of symbol: String) -> String {
+    // Where the company is based, from its profile, when known: a US listing of a Taiwanese company counts for Taiwan.
+    if let code = StockProfiles.profile(for: symbol)?.country, code.count == 2 {
+      return code.uppercased()
+    }
+    return listingCountry(of: symbol)
+  }
+
+  /// The country of the exchange a stock trades on.
+  static func listingCountry(of symbol: String) -> String {
     switch MarketData.exchangeSuffix(of: symbol) {
     case nil: "US"
     case "DE", "F": "DE"

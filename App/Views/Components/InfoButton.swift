@@ -3,6 +3,8 @@ import SwiftUI
 /// A small "?" that opens a plain-language explanation from Dippy.
 struct InfoButton: View {
   var topic: HelpTopic
+  /// Smaller, for sitting beside a caption inside a card instead of beside a section title.
+  var compact = false
   @Environment(\.isOnNavyCard) private var isOnNavyCard
   @Environment(\.colorScheme) private var colorScheme
   /// Navy from a navy card, and always in dark mode, so no sheet is ever white there.
@@ -14,9 +16,9 @@ struct InfoButton: View {
       isPresented = true
     } label: {
       Image(systemName: "questionmark.circle")
-        .font(.subheadline)
+        .font(compact ? .caption : .subheadline)
         .foregroundStyle(Palette.buy)
-        .frame(minWidth: 28, minHeight: 28)
+        .frame(minWidth: compact ? 20 : 28, minHeight: compact ? 16 : 28)
         .contentShape(.rect)
     }
     .buttonStyle(.plain)

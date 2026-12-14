@@ -413,24 +413,35 @@ private struct TraitRow: View {
         ZStack(alignment: .leading) {
           Capsule().fill(.quaternary)
           Capsule().fill(Palette.green).frame(width: max(8, geometry.size.width * Double(trait.score) / 100))
+          // The flock's average as a bold amber pin standing out of the bar, ringed in the card's colour so it reads
+          // on the green part and on the grey track alike.
           if let average = trait.flockAverage {
             Capsule()
-              .fill(.primary)
-              .frame(width: 3, height: 16)
-              .offset(x: geometry.size.width * Double(average) / 100 - 1.5)
+              .fill(Palette.amber)
+              .frame(width: 5, height: 22)
+              .padding(1.5)
+              .background(Palette.card, in: .capsule)
+              .offset(x: min(max(0, geometry.size.width * Double(average) / 100 - 4), geometry.size.width - 8))
           }
         }
+        .frame(height: 10)
+        .frame(maxHeight: .infinity)
       }
-      .frame(height: 10)
-      HStack {
+      .frame(height: 26)
+      HStack(spacing: 6) {
         Text(trait.detail)
+          .foregroundStyle(Palette.secondaryText)
         Spacer()
         if let average = trait.flockAverage {
-          Text("Flock \(average)")
+          HStack(spacing: 4) {
+            Capsule().fill(Palette.amber).frame(width: 4, height: 11)
+            Text("Flock \(average)")
+          }
+          .fontWeight(.semibold)
+          .foregroundStyle(Palette.amberText)
         }
       }
       .font(.caption)
-      .foregroundStyle(Palette.secondaryText)
     }
     .accessibilityElement(children: .combine)
   }

@@ -701,15 +701,39 @@ private struct ExposureDemo: View {
 // MARK: - Demos for the alerts, the scanner, the live feed and real-time prices
 
 private struct AlertsDemo: View {
-  @State private var watched: Set<String> = ["NVDA", "AAPL", "AMZN"]
-  private let stocks = [("NVDA", "Buy at $206–$218"), ("AAPL", "Buy at $306–$323"), ("AMZN", "Buy at $236–$249"),
-                        ("META", "Sell at $780–$810"), ("TSLA", "Dip of 10% from high"), ("MSFT", "Golden cross")]
+  /// Each stock carries a buy and a sell zone, two alerts, the way most people set them up: five stocks fill the free
+  /// plan's ten, and the sixth needs Pro. The same limit the app really has.
+  @State private var watched: Set<String> = ["NVDA", "AAPL", "AMZN", "META"]
+  private let stocks = [("NVDA", "Buy at $206 · Sell at $260"), ("AAPL", "Buy at $306 · Sell at $360"),
+                        ("AMZN", "Buy at $236 · Sell at $290"), ("META", "Buy at $700 · Sell at $810"),
+                        ("MSFT", "Buy at $480 · Sell at $560"), ("TSLA", "Buy at $380 · Sell at $520")]
+  private let limit = FreeTier.maxActiveAlerts
+  private var used: Int { watched.count * 2 }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text(watched.count > 3 ? "\(watched.count) alerts. No limit with Pro." : "\(watched.count) of 3 free alerts")
-        .font(.headline)
-        .contentTransition(.numericText())
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(alignment: .firstTextBaseline) {
+          Text(used > limit ? "\(used) alerts" : "\(used) of \(limit) free alerts")
+            .font(.headline)
+            .contentTransition(.numericText())
+          Spacer()
+          if used > limit {
+            Label("Pro", systemImage: "infinity")
+              .font(.subheadline.weight(.bold))
+              .foregroundStyle(Palette.buy)
+              .transition(.scale.combined(with: .opacity))
+          }
+        }
+        // The free plan's ten as a bar that fills up; past it, the bar turns green: no limit with Pro.
+        ProgressView(value: Double(min(used, limit)), total: Double(limit))
+          .tint(used > limit ? Palette.buy : used == limit ? Palette.amber : .white)
+        Text(used > limit ? "No limit with Pro. Watch every stock you care about." :
+             used == limit ? "That's the free plan full. Tap another stock to see Pro." : "Tap a stock to add its buy and sell alerts.")
+          .font(.caption)
+          .foregroundStyle(.white.opacity(0.8))
+          .contentTransition(.opacity)
+      }
       ForEach(stocks, id: \.0) { symbol, plan in
         let on = watched.contains(symbol)
         Button {

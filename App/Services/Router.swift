@@ -81,6 +81,8 @@ final class Router {
     case "dip-scanner": path.append(HomeScreen.dipScanner)
     case "etf-overlap": path.append(HomeScreen.etfOverlap)
     case "tax-loss": path.append(HomeScreen.taxLoss)
+    case "insights": path.append(HomeScreen.insights)
+    case "crowd": path.append(CrowdReport(symbol: "NVDA"))
     default: break
     }
     return path

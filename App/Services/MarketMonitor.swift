@@ -34,6 +34,7 @@ enum MarketMonitor {
       await flock.syncPortfolio(holdings: holdings.map { ($0.symbol, $0.shares) }, quotes: quotes.quotes)
     }
     SnapshotPublisher.publish(context: context)
+    await WeeklyReportNotice.check()
     let summary = PortfolioSummary(holdings: holdings, quotes: quotes.quotes, baseCurrency: quotes.baseCurrency, convert: quotes.toBase)
     if AlertSettings.bigDaysEnabled, summary.hasPositions, abs(summary.dayChange) >= 0.03,
        !summary.positions.contains(where: { $0.quote.isShowingLastSession }) {

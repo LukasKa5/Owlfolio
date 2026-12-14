@@ -21,6 +21,8 @@ struct FlockView: View {
   /// The locked feature whose explainer is showing.
   @State private var tour: LockedFeature?
   @State private var showsFullFeed = false
+  @State private var showsAllOwned = false
+  @State private var showsAllFlows = false
   @AppStorage(AlertSettings.shareWithFlockKey) private var sharesPortfolio = false
   @Environment(\.modelContext) private var modelContext
 
@@ -107,11 +109,9 @@ struct FlockView: View {
 
   // MARK: Hero
 
-  /// The flock at a glance on the app's navy: a row of anonymous owls, how many set alerts this week, the mood,
-  /// and the stocks trading inside the crowd's buy zone right now.
+  /// The flock at a glance on the app's navy: how many investors set alerts this week, and the mood.
   private var hero: some View {
     let overview = flock.overview
-    let faces = Array(flock.leaders.prefix(6))
     let bullish = overview.mood.bullShare >= 0.5
     return VStack(alignment: .leading, spacing: 18) {
       HStack {
@@ -138,21 +138,6 @@ struct FlockView: View {
         LivelyOwl()
           .frame(width: 58, height: 67)
       }
-      if !faces.isEmpty {
-        HStack(spacing: -4) {
-          ForEach(faces) { investor in
-            InvestorAvatar(investor: investor, size: 38)
-          }
-          Text("+\(max(0, overview.investors - faces.count).formatted())")
-            .font(.caption.weight(.bold).monospacedDigit())
-            .padding(.horizontal, 10)
-            .frame(height: 38)
-            .background(.white.opacity(0.14), in: .capsule)
-            .padding(.leading, 18)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(overview.investors) anonymous investors")
-      }
       VStack(alignment: .leading, spacing: 8) {
         HStack {
           Text("Market mood")
@@ -174,37 +159,6 @@ struct FlockView: View {
           .foregroundStyle(.white.opacity(0.8))
       }
       .accessibilityElement(children: .combine)
-      if !flock.radar.isEmpty {
-        VStack(alignment: .leading, spacing: 10) {
-          Text("In the crowd's buy zone now")
-            .font(.subheadline.weight(.semibold))
-          // The company's name with its ticker, so nobody has to know what PLTR is.
-          VStack(spacing: 8) {
-            ForEach(flock.radar.prefix(3)) { item in
-              NavigationLink(value: CrowdReport(symbol: item.symbol)) {
-                HStack(spacing: 10) {
-                  TickerBadge(symbol: item.symbol, size: 32)
-                  VStack(alignment: .leading, spacing: 0) {
-                    Text(item.name.isEmpty ? (CompanyDirectory.name(for: item.symbol) ?? item.symbol) : item.name.companyShortName)
-                      .font(.subheadline.weight(.semibold))
-                      .lineLimit(1)
-                    Text(item.symbol)
-                      .font(.caption)
-                      .foregroundStyle(.white.opacity(0.7))
-                  }
-                  Spacer(minLength: 8)
-                  DisclosureChevron()
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(Palette.buy.opacity(0.18), in: .rect(cornerRadius: 14, style: .continuous))
-                .contentShape(.rect)
-              }
-              .buttonStyle(.plain)
-            }
-          }
-        }
-      }
     }
     .padding(20)
     // The same navy card as Home's and the app icon's.
@@ -241,17 +195,22 @@ struct FlockView: View {
   @ViewBuilder
   private var owned: some View {
     if !flock.ownership.isEmpty {
+      let rows = showsAllOwned ? flock.ownership : Array(flock.ownership.prefix(5))
       VStack(alignment: .leading, spacing: 12) {
         SectionHeader(title: "What the Flock Owns", subtitle: "Share of members holding each stock")
         VStack(spacing: 0) {
-          ForEach(Array(flock.ownership.prefix(8).enumerated()), id: \.element.id) { index, stat in
+          ForEach(Array(rows.enumerated()), id: \.element.id) { index, stat in
             NavigationLink(value: CrowdReport(symbol: stat.symbol)) {
-              OwnershipRow(rank: index + 1, stat: stat)
+              OwnershipRow(rank: index + 1, stat: stat, flow: subscription.isPro ? flock.flow(of: stat.symbol) : nil)
             }
             .buttonStyle(.plain)
-            if index < min(flock.ownership.count, 8) - 1 {
+            if index < rows.count - 1 {
               Divider().padding(.leading, 84)
             }
+          }
+          if flock.ownership.count > 5 {
+            Divider()
+            ShowAllButton(isExpanded: $showsAllOwned)
           }
         }
         .cardStyle()
@@ -262,20 +221,25 @@ struct FlockView: View {
   @ViewBuilder
   private var buyingAndSelling: some View {
     if !flock.flows.isEmpty {
+      let rows = showsAllFlows && subscription.isPro ? flock.flows : Array(flock.flows.prefix(5))
       VStack(alignment: .leading, spacing: 12) {
         SectionHeader(title: "Buying and Selling", subtitle: "What members added and trimmed this week") {
           if !subscription.isPro { ProBadge() }
         }
         VStack(spacing: 0) {
-          ForEach(Array(flock.flows.prefix(6).enumerated()), id: \.element.id) { index, stat in
+          ForEach(Array(rows.enumerated()), id: \.element.id) { index, stat in
             NavigationLink(value: CrowdReport(symbol: stat.symbol)) {
               FlowRow(stat: stat)
             }
             .buttonStyle(.plain)
             .proLocked(!subscription.isPro && index >= 1, message: "See what the flock is buying and selling", feature: .crowd, prompt: index == 1)
-            if index < min(flock.flows.count, 6) - 1 {
+            if index < rows.count - 1 {
               Divider().padding(.leading, 62)
             }
+          }
+          if subscription.isPro && flock.flows.count > 5 {
+            Divider()
+            ShowAllButton(isExpanded: $showsAllFlows)
           }
         }
         .cardStyle()

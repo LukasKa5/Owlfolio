@@ -38,7 +38,7 @@ enum SplitAdjuster {
     guard ratio.isFinite, ratio > 0, ratio != 1 else { return }
     if !holding.purchases.isEmpty {
       // Each purchase splits too; the totals follow from them.
-      holding.purchases = holding.purchases.map { Holding.Purchase(id: $0.id, date: $0.date, shares: $0.shares * ratio, price: $0.price / ratio) }
+      holding.purchases = holding.purchases.map { var lot = $0; lot.shares *= ratio; lot.price /= ratio; return lot }
     } else {
       if holding.shares > 0 { holding.shares *= ratio }
       if holding.averageCost > 0 { holding.averageCost /= ratio }

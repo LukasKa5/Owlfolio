@@ -22,7 +22,7 @@ struct PortfolioRisk {
   var topThreeWeight: Double
 
   static func make(summary: PortfolioSummary, benchmark: Quote?) -> PortfolioRisk? {
-    let history = summary.history(sessions: 260).values
+    let history = summary.performance(sessions: 260).values
     guard history.count > 30 else { return nil }
     let returns = dailyReturns(history)
     let positions = summary.positions

@@ -346,14 +346,43 @@ struct VoteCard: View {
 struct ActivityBars: View {
   var counts: [Int]
 
+  /// One continuous line over the weeks, filled softly beneath, with this week as a dot: a trend reads at a glance,
+  /// where eight bars spread across the card read as separate numbers.
   var body: some View {
-    Chart(Array(counts.enumerated()), id: \.offset) { index, count in
-      BarMark(x: .value("Week", index), y: .value("Alerts", count))
-        .foregroundStyle(index == counts.count - 1 ? Palette.buy : Palette.buy.opacity(0.4))
-        .cornerRadius(3)
+    let points = Array(counts.enumerated())
+    let top = Double(max(counts.max() ?? 1, 1))
+    VStack(spacing: 6) {
+      Chart(points, id: \.offset) { index, count in
+        AreaMark(x: .value("Week", index), y: .value("Alerts", count))
+          .foregroundStyle(LinearGradient(colors: [Palette.buy.opacity(0.28), Palette.buy.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+          .interpolationMethod(.monotone)
+        LineMark(x: .value("Week", index), y: .value("Alerts", count))
+          .foregroundStyle(Palette.buy)
+          .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+          .interpolationMethod(.monotone)
+        if index == counts.count - 1 {
+          PointMark(x: .value("Week", index), y: .value("Alerts", count))
+            .foregroundStyle(Palette.buy)
+            .symbolSize(60)
+            .annotation(position: .top, alignment: .trailing, spacing: 4) {
+              Text("\(count)")
+                .font(.caption.weight(.bold).monospacedDigit())
+                .foregroundStyle(Palette.buy)
+            }
+        }
+      }
+      .chartXScale(domain: 0...max(counts.count - 1, 1))
+      .chartYScale(domain: 0...(top * 1.25))
+      .chartXAxis(.hidden)
+      .chartYAxis(.hidden)
+      HStack {
+        Text("8 weeks ago")
+        Spacer()
+        Text("This week")
+      }
+      .font(.caption2.weight(.semibold))
+      .foregroundStyle(Palette.secondaryText)
     }
-    .chartXAxis(.hidden)
-    .chartYAxis(.hidden)
     .accessibilityElement()
     .accessibilityLabel("New alerts per week for the last eight weeks")
     .accessibilityValue(counts.map(String.init).joined(separator: ", "))

@@ -11,13 +11,21 @@ struct StatTile: View {
   /// A short line under the name, like "-1.9 %" or "Add what you paid", in `detailTint`.
   var detail: String? = nil
   var detailTint: Color? = nil
+  /// A "?" in the corner, for a number that needs explaining.
+  var info: HelpTopic? = nil
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Image(systemName: systemImage)
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(tint)
-        .frame(height: 22, alignment: .leading)
+      HStack(alignment: .center) {
+        Image(systemName: systemImage)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(tint)
+        if let info {
+          Spacer(minLength: 0)
+          InfoButton(topic: info, compact: true)
+        }
+      }
+      .frame(height: 22, alignment: .leading)
       // Never cut off, and every tile's number the same size whenever it fits: one line at full size, otherwise a
       // range wraps after its dash and a single number shrinks only as much as it must. A number never breaks apart.
       let shown = Self.keepingCurrencyAttached(value)
@@ -49,7 +57,7 @@ struct StatTile: View {
     // Fills the height its row gives it, so tiles side by side always match.
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .cardStyle(cornerRadius: 20)
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: info == nil ? .combine : .contain)
   }
 
   /// Joins a currency sign or code to the number beside it with a non-breaking space, and digit groups to each other, so

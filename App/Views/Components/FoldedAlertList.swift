@@ -47,7 +47,12 @@ struct FoldedAlertList<Row: View>: View {
     ForEach(list) { alert in
       #if os(macOS)
       // No swipe on a Mac: a delete button shows on the row under the pointer, and Delete removes it from the menu too.
-      HoverDeleteRow { row(alert) } delete: { delete(alert) }
+      // A fired alert already has its own Delete button under it, so it gets no second one.
+      if alert.isActive {
+        HoverDeleteRow { row(alert) } delete: { delete(alert) }
+      } else {
+        row(alert)
+      }
       #else
       row(alert)
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {

@@ -19,7 +19,7 @@ struct AlertInsightsView: View {
 
   var body: some View {
     let insights = insights
-    SmoothLoad(placeholder: InsightsSkeleton()) {
+    SmoothLoad(wrapsPlaceholder: false, placeholder: InsightsSkeleton()) {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         health(insights)

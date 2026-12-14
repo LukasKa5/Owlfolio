@@ -28,10 +28,14 @@ struct StockHistoryInsights {
   var dipSize: Double
   /// Finished recoveries, oldest first, at most six.
   var recoveries: [Recovery]
+  /// A fall of that size it's in right now: since when, how deep at worst, and how far below its high today.
+  var current: (start: Date, deepest: Double, belowHigh: Double, days: Int)?
   /// The month the seasonality is about: the current one.
   var month: Int
   /// That month in each past year with data, oldest first.
-  var monthResults: [MonthResult]
+  var monthResults: [MonthResult] { results(for: month) }
+  /// Every calendar month in each past year, 1…12, oldest first.
+  var monthsByYear: [Int: [MonthResult]]
   /// Every calendar month's average move across the years, 1…12.
   var monthAverages: [Int: Double]
   var bestWeek: (change: Double, date: Date)?
@@ -44,14 +48,17 @@ struct StockHistoryInsights {
     let calendar = Calendar.current
 
     // Recoveries: the deepest size with enough history to say something.
-    var chosen: (Double, [Recovery])?
+    var chosen: (Double, [Recovery], (Date, Double, Double)?)?
     for size in [0.20, 0.15, 0.10] {
-      let done = Self.recoveries(closes: closes, dates: dates, size: size)
-      if done.count >= 2 { chosen = (size, done); break }
-      if chosen == nil && !done.isEmpty { chosen = (size, done) }
+      let (done, open) = Self.recoveries(closes: closes, dates: dates, size: size)
+      if done.count >= 2 { chosen = (size, done, open); break }
+      if chosen == nil && !done.isEmpty { chosen = (size, done, open) }
     }
     dipSize = chosen?.0 ?? 0.10
     recoveries = Array((chosen?.1 ?? []).suffix(6))
+    current = chosen?.2.map { open in
+      (open.0, open.1, open.2, max(1, calendar.dateComponents([.day], from: open.0, to: last).day ?? 1))
+    }
 
     // Each month's last close, to measure months from one month end to the next.
     var lastClose: [Int: Double] = [:] // year * 100 + month
@@ -65,16 +72,20 @@ struct StockHistoryInsights {
       return end / start - 1
     }
 
-    // Seasonality: the current month in every past year.
+    // Seasonality: every month in every past year; the current month is shown first.
     month = calendar.component(.month, from: now)
     let thisYear = calendar.component(.year, from: now)
-    var results: [MonthResult] = []
-    for year in (thisYear - 10)...(thisYear - 1) {
-      guard let move = change(year: year, month: month),
-            let date = calendar.date(from: DateComponents(year: year, month: month, day: 15)) else { continue }
-      results.append(MonthResult(year: year, change: move, date: date))
+    var byMonth: [Int: [MonthResult]] = [:]
+    for m in 1...12 {
+      for year in (thisYear - 10)...thisYear {
+        // This year's months only once they're over.
+        if year == thisYear && m >= month { continue }
+        guard let move = change(year: year, month: m),
+              let date = calendar.date(from: DateComponents(year: year, month: m, day: 15)) else { continue }
+        byMonth[m, default: []].append(MonthResult(year: year, change: move, date: date))
+      }
     }
-    monthResults = results
+    monthsByYear = byMonth
 
     // Every month's average, for the best and toughest month, from complete months only.
     var averages: [Int: Double] = [:]
@@ -97,12 +108,15 @@ struct StockHistoryInsights {
     bestWeek = best.map { (change: $0.0, date: $0.1) }
     worstWeek = worst.map { (change: $0.0, date: $0.1) }
 
-    if recoveries.isEmpty && monthResults.count < 3 { return nil }
+    if recoveries.isEmpty && monthResults.count < 3 && current == nil { return nil }
   }
+
+  /// One month in each past year, oldest first.
+  func results(for month: Int) -> [MonthResult] { monthsByYear[month] ?? [] }
 
   /// Every time the stock closed `size` below its running high, and when it closed back at that high. A fall it hasn't
   /// climbed back from yet isn't counted.
-  private static func recoveries(closes: [Double], dates: [Date], size: Double) -> [Recovery] {
+  private static func recoveries(closes: [Double], dates: [Date], size: Double) -> ([Recovery], (Date, Double, Double)?) {
     var done: [Recovery] = []
     var peak = closes[0]
     var current: (start: Date, deepest: Double)?
@@ -122,7 +136,8 @@ struct StockHistoryInsights {
         current = (date, close / peak - 1)
       }
     }
-    return done
+    let open = current.map { ($0.start, $0.deepest, (closes.last ?? peak) / peak - 1) }
+    return (done, open)
   }
 
   /// The average time back to the old high, in days.
@@ -157,10 +172,21 @@ struct StockHistoryInsights {
   }
 
   /// "In December, MSFT rose in 4 of the last 5 years, +2.3% on average."
-  func seasonLine(symbol: String) -> String? {
-    guard monthResults.count >= 3, let averageMonth else { return nil }
-    let average = averageMonth.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
-    return String(localized: "In \(monthName), \(symbol) rose in \(upYears) of the last \(monthResults.count) years, \(average) on average.")
+  func seasonLine(symbol: String, month: Int? = nil) -> String? {
+    let month = month ?? self.month
+    let results = results(for: month)
+    guard results.count >= 3 else { return nil }
+    let ups = results.filter { $0.change > 0 }.count
+    let average = (results.map(\.change).reduce(0, +) / Double(results.count)).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always()))
+    let name = Calendar.current.standaloneMonthSymbols[month - 1]
+    return String(localized: "In \(name), \(symbol) rose in \(ups) of the last \(results.count) years, \(average) on average.")
+  }
+
+  /// "Right now NVDA is 47% below its high, a fall like these, for 3 months so far."
+  func currentLine(symbol: String) -> String? {
+    guard let current else { return nil }
+    let below = abs(current.belowHigh).formatted(.percent.precision(.fractionLength(0)))
+    return String(localized: "Right now \(symbol) is \(below) below its high, in a fall like these for \(Self.duration(days: current.days)) so far.")
   }
 
   /// "41 days", or "5 months" once it's long.
